@@ -1,5 +1,4 @@
 /* LAED · Perfil de ingreso y egreso */
-#perfiles{background:var(--mid);display:grid;grid-template-columns:1fr 1fr;gap:0}
 .perfil-block{padding:72px 56px;border-radius:0}
 .perfil-tag{font-family:"DM Mono",monospace;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);margin-bottom:14px}
 .perfil-title{font-family:"Bebas Neue",sans-serif;color:var(--white);margin-bottom:24px;letter-spacing:.04em;line-height:1;font-weight:400;font-size:clamp(34px,3.2vw,44px)}
@@ -7,7 +6,6 @@
 .perfil-list li{display:flex;gap:12px;font-size:15.5px;color:var(--muted);line-height:1.55}
 .perfil-list li::before{content:"✓";color:var(--accent);font-weight:700;flex-shrink:0;margin-top:2px}
 @media (max-width:960px){
-  #perfiles{grid-template-columns:1fr}
   .perfil-block{padding:44px 24px}
 }
 .perfil-in{background:var(--mid);padding:var(--sec-y) 48px var(--sec-y) var(--gutter)}

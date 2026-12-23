@@ -33,3 +33,19 @@
 @media (max-width:599px){
   .stat-uap .stat-num img{height:72px}
 }
+
+/* Franja de indicadores más compacta */
+.stat-item{padding:20px 20px}
+.stat-num{font-size:44px}
+.stat-uap .stat-num img{height:64px}
+@media (max-width:959px){
+  .stat-item{padding:18px 10px}
+  .stat-num{font-size:36px}
+  .stat-uap .stat-num img{height:56px}
+}
+@media (max-width:599px){
+  .stat-item{padding:14px 10px}
+  .stat-num{font-size:32px}
+  .stat-lbl{font-size:10.5px}
+  .stat-uap .stat-num img{height:44px}
+}

@@ -1,5 +1,4 @@
 /* LAED · Competencias */
-#competencias{background:var(--mid)}
 .comp-item{background:var(--card);text-align:center;transition:background .2s;padding:24px 16px}
 .comp-item:hover{background:#202020}
 .comp-icon{font-family:"Bebas Neue",sans-serif;font-size:28px;color:var(--accent);display:grid;place-items:center;height:32px;margin-bottom:10px}

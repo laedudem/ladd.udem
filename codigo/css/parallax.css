@@ -60,3 +60,30 @@
 @media (prefers-reduced-motion:reduce){
   .plx-arte img{transform:none;transition:none}
 }
+
+/* Indicador de fecha: Próximamente | Mayo 2027 */
+.plx-fecha{display:inline-flex;align-items:center;gap:10px;margin:0 0 18px;padding:8px 14px;border:1px solid rgba(255,224,51,.55);border-radius:999px;background:rgba(13,13,13,.35);font-family:"DM Mono",monospace;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--white)}
+.plx-fecha [data-i18n="446"]{color:var(--accent)}
+.plx-fecha-sep{color:rgba(240,237,230,.5)}
+.plx-fecha-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 0 rgba(255,224,51,.6);animation:plx-pulso 2s ease-out infinite}
+@keyframes plx-pulso{0%{box-shadow:0 0 0 0 rgba(255,224,51,.55)}80%,100%{box-shadow:0 0 0 8px rgba(255,224,51,0)}}
+
+/* Logotipo oficial (logos/parallax.png) como título */
+.plx-titulo{margin-bottom:28px}
+.plx-titulo picture{display:block}
+.plx-logo{display:block;width:min(100%,480px);height:auto;margin:0}
+
+/* Mascota oficial (logos/parallax-mascota.png): sin máscara ni halo, proporción intacta */
+.plx-arte--mascota img{-webkit-mask-image:none;mask-image:none;border-radius:0;width:auto;max-width:100%;max-height:min(70vh,620px);height:auto;margin:0 auto;object-fit:contain;transform:translate3d(0,var(--plx-y,0px),0)}
+@media (max-width:1023px){
+  .plx-arte--mascota img{max-height:420px}
+}
+@media (prefers-reduced-motion:reduce){
+  .plx-fecha-dot{animation:none}
+}
+/* iPad y móvil: la mascota va después del texto (evita dos logotipos seguidos) y sin desplazamiento, para no tapar el pie */
+@media (max-width:1023px){
+  .plx-arte.plx-arte--mascota{order:0;max-width:440px;margin-top:8px}
+  .plx-arte--mascota img{transform:none;max-height:none;width:100%}
+  .plx-tagline{margin-top:12px}
+}

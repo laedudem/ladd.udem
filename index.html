@@ -30,6 +30,7 @@
 <link rel="stylesheet" href="./codigo/css/testimonios.css">
 <link rel="stylesheet" href="./codigo/css/competencias.css">
 <link rel="stylesheet" href="./codigo/css/faq.css">
+<link rel="stylesheet" href="./codigo/css/acordeon.css">
 <link rel="stylesheet" href="./codigo/css/cta-final.css">
 <link rel="stylesheet" href="./codigo/css/footer.css">
 <link rel="stylesheet" href="./codigo/css/legales.css">
@@ -75,16 +76,16 @@
     <h2 class="sr-only" data-i18n="15">Líneas de especialización</h2>
     <div class="tray-cards" id="trayectorias">
       <div class="tray-card">
-        <h3 class="tray-num" data-i18n="8">Animación 2D</h3>
-        <div class="tray-desc" data-i18n="9">Visual Development, diseño de personajes y escenarios, storyboard, producción de cortometrajes y narrativa visual.</div>
+        <h3 class="tray-hh"><button type="button" class="tray-h" aria-expanded="false" aria-controls="tray-panel-2d" id="tray-btn-2d"><span class="tray-num" data-i18n="8">Animación 2D</span><span class="pl-chev" aria-hidden="true"></span></button></h3>
+        <div class="pl-panel tray-panel" id="tray-panel-2d" role="region" aria-labelledby="tray-btn-2d"><div class="pl-panel-in"><div class="tray-desc" data-i18n="9">Visual Development, diseño de personajes y escenarios, storyboard, producción de cortometrajes y narrativa visual.</div></div></div>
       </div>
       <div class="tray-card">
-        <h3 class="tray-num" data-i18n="10">Animación 3D</h3>
-        <div class="tray-desc" data-i18n="11">Modelado, texturizado, rigging, animación, iluminación, composición, efectos y simulación para cine y VFX.</div>
+        <h3 class="tray-hh"><button type="button" class="tray-h" aria-expanded="false" aria-controls="tray-panel-3d" id="tray-btn-3d"><span class="tray-num" data-i18n="10">Animación 3D</span><span class="pl-chev" aria-hidden="true"></span></button></h3>
+        <div class="pl-panel tray-panel" id="tray-panel-3d" role="region" aria-labelledby="tray-btn-3d"><div class="pl-panel-in"><div class="tray-desc" data-i18n="11">Modelado, texturizado, rigging, animación, iluminación, composición, efectos y simulación para cine y VFX.</div></div></div>
       </div>
       <div class="tray-card">
-        <h3 class="tray-num" data-i18n="12">Videojuegos</h3>
-        <div class="tray-desc" data-i18n="13">Game design, narrativa, mecánicas, game art, experiencias interactivas y desarrollo en motores de tiempo real.</div>
+        <h3 class="tray-hh"><button type="button" class="tray-h" aria-expanded="false" aria-controls="tray-panel-videojuegos" id="tray-btn-videojuegos"><span class="tray-num" data-i18n="12">Videojuegos</span><span class="pl-chev" aria-hidden="true"></span></button></h3>
+        <div class="pl-panel tray-panel" id="tray-panel-videojuegos" role="region" aria-labelledby="tray-btn-videojuegos"><div class="pl-panel-in"><div class="tray-desc" data-i18n="13">Game design, narrativa, mecánicas, game art, experiencias interactivas y desarrollo en motores de tiempo real.</div></div></div>
       </div>
       <p class="tray-nota" data-i18n="14">Eliges tu especialidad en 6.° semestre y la aplicas en 7.° y 8.°</p>
     </div>
@@ -102,11 +103,147 @@
   </a>
 </div>
 
-<!-- ── 8 razones ── -->
-<section id="diffs">
-  <div class="sec-eye" data-i18n="18">Por qué elegir en UDEM</div>
-  <h2 class="sec-title" data-i18n="19">8 razones para <span>elegir esta carrera</span></h2>
-  <div class="diff-grid">
+<!-- ── Información de la carrera: perfiles, preguntas frecuentes, razones y competencias (acordeones) ── -->
+<section id="saber" class="acc-sec" aria-label="Información de la carrera" data-en-aria-label="About the program">
+  <div class="pl-area acc-item" id="perfiles">
+    <h2 class="pl-area-hh">
+      <button type="button" class="pl-area-h" aria-expanded="false" aria-controls="acc-panel-perfiles" id="acc-btn-perfiles">
+        <span class="pl-area-n" aria-hidden="true">01</span>
+        <span class="pl-area-txt"><span class="pl-area-t" data-i18n="102">Perfil de <span class="acento">ingreso</span></span><span class="pl-area-r" data-i18n="101">¿Eres candidato?</span></span>
+        <span class="pl-area-c">5 <span data-i18n="442">puntos</span></span>
+        <span class="pl-chev" aria-hidden="true"></span>
+      </button>
+    </h2>
+    <div class="pl-panel" id="acc-panel-perfiles" role="region" aria-labelledby="acc-btn-perfiles">
+      <div class="pl-panel-in"><div class="acc-cuerpo">
+<ul class="perfil-list">
+      <li data-i18n="103">Interés por la creación visual, animación, videojuegos o medios digitales</li>
+      <li data-i18n="104">Curiosidad y disposición para aprender con herramientas tecnológicas</li>
+      <li data-i18n="105">Apertura al trabajo colaborativo y al aprendizaje mediante proyectos</li>
+      <li data-i18n="106">Disposición para experimentar, resolver problemas y adaptarse</li>
+      <li data-i18n="107">No se requiere experiencia previa en software o dibujo técnico</li>
+    </ul>
+      </div></div>
+    </div>
+  </div>
+  <div class="pl-area acc-item" id="perfil-egreso">
+    <h2 class="pl-area-hh">
+      <button type="button" class="pl-area-h" aria-expanded="false" aria-controls="acc-panel-perfil-egreso" id="acc-btn-perfil-egreso">
+        <span class="pl-area-n" aria-hidden="true">02</span>
+        <span class="pl-area-txt"><span class="pl-area-t" data-i18n="109">Perfil de <span class="acento">egreso</span></span><span class="pl-area-r" data-i18n="108">Al terminar la carrera</span></span>
+        <span class="pl-area-c">5 <span data-i18n="442">puntos</span></span>
+        <span class="pl-chev" aria-hidden="true"></span>
+      </button>
+    </h2>
+    <div class="pl-panel" id="acc-panel-perfil-egreso" role="region" aria-labelledby="acc-btn-perfil-egreso">
+      <div class="pl-panel-in"><div class="acc-cuerpo">
+<ul class="perfil-list">
+      <li data-i18n="110">Gestión de proyectos de animación, videojuegos y experiencias interactivas</li>
+      <li data-i18n="111">Dominio de herramientas profesionales: modelado, animación 2D/3D, simulación, iluminación y render</li>
+      <li data-i18n="112">Integración y optimización de contenidos en motores de tiempo real</li>
+      <li data-i18n="113">Portafolio profesional competitivo listo para la industria</li>
+      <li data-i18n="114">Capacidad de emprender y desarrollar proyectos propios</li>
+    </ul>
+      </div></div>
+    </div>
+  </div>
+  <div class="pl-area acc-item" id="faq">
+    <h2 class="pl-area-hh">
+      <button type="button" class="pl-area-h" aria-expanded="false" aria-controls="acc-panel-faq" id="acc-btn-faq">
+        <span class="pl-area-n" aria-hidden="true">03</span>
+        <span class="pl-area-txt"><span class="pl-area-t" data-i18n="145">Todo lo que <span>necesitas saber</span></span><span class="pl-area-r" data-i18n="144">Preguntas frecuentes</span></span>
+        <span class="pl-area-c">10 <span data-i18n="443">preguntas</span></span>
+        <span class="pl-chev" aria-hidden="true"></span>
+      </button>
+    </h2>
+    <div class="pl-panel" id="acc-panel-faq" role="region" aria-labelledby="acc-btn-faq">
+      <div class="pl-panel-in"><div class="acc-cuerpo">
+<div class="faq-list" id="faqList">    <div class="faq-item">
+      <div class="faq-q" data-i18n="146">
+        <span class="faq-q-text">¿La carrera está enfocada en animación o en videojuegos?</span>
+        <span class="faq-arrow">+</span>
+      </div>
+      <div class="faq-a"><div class="faq-a-inner" data-i18n="147">En ambas áreas. Durante los primeros semestres formas una base común en arte, animación, 3D y motores de tiempo real, que sirve tanto para producción de cine y VFX como para videojuegos. En sexto semestre eliges una de tres líneas terminales: Animación 2D, Animación 3D o Videojuegos; las materias de personajes y entornos 3D se cursan con enfoque de VFX o de videojuegos. En séptimo y octavo aplicas tu línea con electivas de especialidad y proyectos de producción.</div></div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" data-i18n="148">
+        <span class="faq-q-text">¿Necesito saber dibujar o usar software para entrar?</span>
+        <span class="faq-arrow">+</span>
+      </div>
+      <div class="faq-a"><div class="faq-a-inner" data-i18n="149">No se requiere experiencia previa en software ni habilidades técnicas avanzadas. Lo que sí necesitas es interés por la creación visual, curiosidad tecnológica y disposición para aprender mediante proyectos. La carrera te forma desde la base.</div></div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" data-i18n="150">
+        <span class="faq-q-text">¿Qué es storytelling y por qué es importante en la carrera?</span>
+        <span class="faq-arrow">+</span>
+      </div>
+      <div class="faq-a"><div class="faq-a-inner" data-i18n="151">El storytelling es la capacidad de construir y comunicar historias con intención. En LAED se aplica tanto a un cortometraje como a un videojuego, una cinemática, un personaje o una experiencia interactiva. Es el fundamento creativo de todo lo que produces.</div></div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" data-i18n="152">
+        <span class="faq-q-text">¿Para qué sirve Unreal Engine en la carrera?</span>
+        <span class="faq-arrow">+</span>
+      </div>
+      <div class="faq-a"><div class="faq-a-inner" data-i18n="153">Unreal Engine es el motor de tiempo real más demandado de la industria. En LAED lo usas para crear videojuegos, cortometrajes, cinematics, experiencias interactivas y efectos. Somos Unreal Academic Partner desde 2023, lo que garantiza acceso a recursos, formación y certificaciones oficiales de Epic Games.</div></div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" data-i18n="154">
+        <span class="faq-q-text">¿Se pueden crear cortometrajes o videojuegos completos?</span>
+        <span class="faq-arrow">+</span>
+      </div>
+      <div class="faq-a"><div class="faq-a-inner" data-i18n="155">Sí. La formación incluye producción de cortometrajes 2D y 3D, videojuegos y prototipos jugables. También participas en dinámicas como Game Jams y Animation Jams. Algunos proyectos se trabajan para clientes, marcas o llegan a festivales y concursos internacionales.</div></div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" data-i18n="156">
+        <span class="faq-q-text">¿Qué diferencia hay entre las tres líneas terminales?</span>
+        <span class="faq-arrow">+</span>
+      </div>
+      <div class="faq-a"><div class="faq-a-inner" data-i18n="157">Animación 2D: Visual Development, storyboard, diseño de personajes y escenarios, cortometrajes. Animación 3D: modelado, texturizado, rigging, animación, iluminación, composición, efectos y simulación. Videojuegos: narrativa, mecánicas, game art, diseño de experiencias y motores de tiempo real.</div></div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" data-i18n="158">
+        <span class="faq-q-text">¿La carrera prepara para trabajar fuera de México?</span>
+        <span class="faq-arrow">+</span>
+      </div>
+      <div class="faq-a"><div class="faq-a-inner" data-i18n="159">Sí. Egresados de LAED trabajan actualmente en Sony Pictures Imageworks (Montreal), Walt Disney Animation, Ubisoft, MPC/Technicolor y otros estudios internacionales. El programa incluye experiencias, intercambios y prácticas internacionales.</div></div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" data-i18n="160">
+        <span class="faq-q-text">¿Puedo emprender mi propio proyecto o estudio?</span>
+        <span class="faq-arrow">+</span>
+      </div>
+      <div class="faq-a"><div class="faq-a-inner" data-i18n="161">Sí. La formación contempla el desarrollo de un portafolio profesional y una perspectiva de emprendimiento que permite crear estudios independientes, proyectos de animación, videojuegos, contenido digital y experiencias propias.</div></div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" data-i18n="162">
+        <span class="faq-q-text">¿Qué herramientas aprendo?</span>
+        <span class="faq-arrow">+</span>
+      </div>
+      <div class="faq-a"><div class="faq-a-inner" data-i18n="163">ToonBoom Harmony, Maya, ZBrush, Substance 3D Painter y Designer, Unreal Engine, Houdini, Marvelous Designer/CLO, Gaea, SpeedTree y Nuke, entre otras. Las herramientas se aprenden dentro de proyectos de producción, no como software aislado.</div></div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" data-i18n="164">
+        <span class="faq-q-text">¿Hay oportunidades de intercambio o experiencias internacionales?</span>
+        <span class="faq-arrow">+</span>
+      </div>
+      <div class="faq-a"><div class="faq-a-inner" data-i18n="165">Sí. El programa ofrece intercambios de uno o dos semestres en universidades de Canadá, Europa, Asia y Oceanía, veranos de especialidad, prácticas internacionales, viajes académicos y participación en eventos como LightBox Expo y Pixelatl.</div></div>
+    </div>
+  </div>
+      </div></div>
+    </div>
+  </div>
+  <div class="pl-area acc-item" id="diffs">
+    <h2 class="pl-area-hh">
+      <button type="button" class="pl-area-h" aria-expanded="false" aria-controls="acc-panel-diffs" id="acc-btn-diffs">
+        <span class="pl-area-n" aria-hidden="true">04</span>
+        <span class="pl-area-txt"><span class="pl-area-t" data-i18n="19">8 razones para <span>elegir esta carrera</span></span><span class="pl-area-r" data-i18n="18">Por qué elegir en UDEM</span></span>
+        <span class="pl-area-c">8 <span data-i18n="444">razones</span></span>
+        <span class="pl-chev" aria-hidden="true"></span>
+      </button>
+    </h2>
+    <div class="pl-panel" id="acc-panel-diffs" role="region" aria-labelledby="acc-btn-diffs">
+      <div class="pl-panel-in"><div class="acc-cuerpo">
+<div class="diff-grid">
     <article class="diff-card"><span class="eco-n" aria-hidden="true">01</span><h3 class="diff-title" data-i18n="20">Tres líneas de especialización</h3><p class="diff-desc" data-i18n="21">Animación 2D, Animación 3D o Videojuegos, con electivas y proyectos de especialidad sobre una base sólida en todas las disciplinas.</p><a class="diff-go" href="#optativas"><span data-i18n="420">Ver optativas</span></a></article>
     <article class="diff-card"><span class="eco-n" aria-hidden="true">02</span><h3 class="diff-title" data-i18n="22">Storytelling como núcleo creativo</h3><p class="diff-desc" data-i18n="23">Narrativa, personajes, mundos y experiencias integrados en cada proceso, sin importar la línea que elijas.</p><a class="diff-go" href="#tesis"><span data-i18n="421">Ver proyectos de tesis</span></a></article>
     <article class="diff-card"><span class="eco-n" aria-hidden="true">03</span><h3 class="diff-title" data-i18n="24">Unreal Engine en producción real</h3><p class="diff-desc" data-i18n="25">Cortometrajes, cinematics, videojuegos y experiencias interactivas con el motor más demandado de la industria. Unreal Academic Partner desde 2023.</p><a class="diff-go" href="https://www.unrealengine.com/academic-partners" target="_blank" rel="noopener noreferrer"><span data-i18n="422">Academic Partners ↗</span><span class="sr-only"> (abre en otra pestaña)</span></a></article>
@@ -115,6 +252,35 @@
     <article class="diff-card"><span class="eco-n" aria-hidden="true">06</span><h3 class="diff-title" data-i18n="30">Vinculación internacional real</h3><p class="diff-desc" data-i18n="31">Profesionales de la industria invitados cada semestre, presencia en LightBox Expo y Pixelatl, e intercambios con universidades de Canadá, Europa y Asia.</p><a class="diff-go" href="#internacional"><span data-i18n="425">Ver experiencias internacionales</span></a></article>
     <article class="diff-card"><span class="eco-n" aria-hidden="true">07</span><h3 class="diff-title" data-i18n="32">Proyectos que llegan a festivales</h3><p class="diff-desc" data-i18n="33">Cortometrajes, videojuegos y cinematicas que compiten en concursos y espacios de exhibición internacionales.</p><a class="diff-go" href="#festivales"><span data-i18n="426">Ver festivales</span></a></article>
     <article class="diff-card"><span class="eco-n" aria-hidden="true">08</span><h3 class="diff-title" data-i18n="34">Infraestructura de nivel profesional</h3><p class="diff-desc" data-i18n="35">Laboratorio CINTIQ PRO, render farm para producción, software de control de versiones, salas audiovisuales.</p><a class="diff-go" href="#campus"><span data-i18n="427">Ver campus</span></a></article>
+  </div>
+      </div></div>
+    </div>
+  </div>
+  <div class="pl-area acc-item" id="competencias">
+    <h2 class="pl-area-hh">
+      <button type="button" class="pl-area-h" aria-expanded="false" aria-controls="acc-panel-competencias" id="acc-btn-competencias">
+        <span class="pl-area-n" aria-hidden="true">05</span>
+        <span class="pl-area-txt"><span class="pl-area-t" data-i18n="133">Competencias que <span>desarrollarás</span></span><span class="pl-area-r" data-i18n="132">Formación humana y profesional</span></span>
+        <span class="pl-area-c">10 <span data-i18n="445">competencias</span></span>
+        <span class="pl-chev" aria-hidden="true"></span>
+      </button>
+    </h2>
+    <div class="pl-panel" id="acc-panel-competencias" role="region" aria-labelledby="acc-btn-competencias">
+      <div class="pl-panel-in"><div class="acc-cuerpo">
+<div class="comp-grid">
+    <div class="comp-item"><div class="comp-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><circle cx="9" cy="8" r="3"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.2c2.4.1 4 1.7 4.5 4.8"/></svg></div><div class="comp-name" data-i18n="134">Trabajo colaborativo</div></div>
+    <div class="comp-item"><div class="comp-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg></div><div class="comp-name" data-i18n="135">Comunicación efectiva</div></div>
+    <div class="comp-item"><div class="comp-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M5 8h3.5a2 2 0 1 1 4 0H16v3.5a2 2 0 1 1 0 4V19H5z"/></svg></div><div class="comp-name" data-i18n="136">Resolución de problemas</div></div>
+    <div class="comp-item"><div class="comp-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M13 3 5 13.5h6L10 21l8-10.5h-6z"/></svg></div><div class="comp-name" data-i18n="137">Adaptabilidad</div></div>
+    <div class="comp-item"><div class="comp-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.2"/></svg></div><div class="comp-name" data-i18n="138">Gestión del tiempo</div></div>
+    <div class="comp-item"><div class="comp-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg></div><div class="comp-name" data-i18n="139">Atención al detalle</div></div>
+    <div class="comp-item"><div class="comp-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M9 17h6M10 20.5h4"/><path d="M8.2 13.8A6 6 0 1 1 15.8 13.8c-.8.8-1.3 1.7-1.3 3.2h-5c0-1.5-.5-2.4-1.3-3.2z"/></svg></div><div class="comp-name" data-i18n="140">Proactividad y autonomía</div></div>
+    <div class="comp-item"><div class="comp-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 5.5c-1-1.6-4.5-1.6-5.3.6-2 .1-3 2.4-1.9 4-1.5 1.3-.9 4 1 4.5.2 2.2 2.8 3.2 4.6 2v3.4M12 5.5c1-1.6 4.5-1.6 5.3.6 2 .1 3 2.4 1.9 4 1.5 1.3.9 4-1 4.5-.2 2.2-2.8 3.2-4.6 2M12 5.5v11"/></svg></div><div class="comp-name" data-i18n="141">Pensamiento crítico</div></div>
+    <div class="comp-item"><div class="comp-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M19 8a7.5 7.5 0 0 0-13.4-.6M5 16a7.5 7.5 0 0 0 13.4.6"/><path d="M19 3.5V8h-4.5M5 20.5V16h4.5"/></svg></div><div class="comp-name" data-i18n="142">Recepción de feedback</div></div>
+    <div class="comp-item"><div class="comp-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7M10 17h4"/></svg></div><div class="comp-name" data-i18n="143">Liderazgo</div></div>
+  </div>
+      </div></div>
+    </div>
   </div>
 </section>
 
@@ -458,9 +624,9 @@
     <a class="pl-pdf" href="https://crgs.udem.edu.mx/sites/default/files/2025-11/Mapa_Curricular_LAED.pdf" target="_blank" rel="noopener noreferrer"><span data-i18n="364">Mapa curricular oficial (PDF)</span> <span aria-hidden="true">↗</span></a>
   </div>
   <div class="pl-areas">
-      <div class="pl-area pl-fundamentos abierta">
+      <div class="pl-area pl-fundamentos">
         <h3 class="pl-area-hh">
-          <button type="button" class="pl-area-h" aria-expanded="true" aria-controls="pl-panel-fundamentos" id="pl-btn-fundamentos">
+          <button type="button" class="pl-area-h" aria-expanded="false" aria-controls="pl-panel-fundamentos" id="pl-btn-fundamentos">
             <span class="pl-area-n" aria-hidden="true">01</span>
             <span class="pl-area-txt"><span class="pl-area-t" data-i18n="365">Fundamentos</span><span class="pl-area-r" data-i18n="368">1.° a 3.° semestre</span></span>
             <span class="pl-area-c">17 <span data-i18n="372">materias</span></span>
@@ -852,12 +1018,13 @@
 <section id="parallax" aria-labelledby="plx-titulo">
   <div class="plx-wrap">
     <div class="plx-texto">
+      <p class="plx-fecha"><span class="plx-fecha-dot" aria-hidden="true"></span><span data-i18n="446">Próximamente</span><span class="plx-fecha-sep" aria-hidden="true">|</span><span data-i18n="447">Mayo 2027</span></p>
       <div class="sec-eye plx-eye" data-i18n="430">Festival internacional de animación · LAED × UDEM</div>
-      <h2 class="sec-title plx-titulo" id="plx-titulo"><span class="plx-marca">PARALLAX</span> <span class="plx-sub" data-i18n="431">International Animation Festival</span></h2>
+      <h2 class="sec-title plx-titulo" id="plx-titulo"><picture><source srcset="./logos/parallax.webp" type="image/webp"><img class="plx-logo" src="./logos/parallax.png" width="1920" height="619" alt="PARALLAX International Animation Festival" decoding="async"></picture></h2>
       <p class="plx-lead" data-i18n="432">El festival internacional de animación impulsado por LAED y la Universidad de Monterrey: una plataforma para proyectar el talento estudiantil, conectar instituciones y dar visibilidad internacional a la animación, los videojuegos y el arte digital.</p>
-      <p class="plx-hito" data-i18n="433"><strong>Somos la primera carrera en Latinoamérica</strong> con un festival internacional de animación propio, con una muestra de 16 cortometrajes de nuestros alumnos en su primera edición.</p>
+      <p class="plx-hito" data-i18n="433"><strong>Somos la primera universidad en Latinoamérica</strong> con un festival internacional de animación propio, con una muestra de 16 cortometrajes de nuestros alumnos en su segunda edición.</p>
       <dl class="plx-cifras">
-        <div class="plx-cifra"><dt class="plx-num">16</dt><dd class="plx-cifra-txt" data-i18n="434">cortometrajes propios en la primera edición</dd></div>
+        <div class="plx-cifra"><dt class="plx-num">16</dt><dd class="plx-cifra-txt" data-i18n="434">cortometrajes propios en la segunda edición</dd></div>
         <div class="plx-cifra"><dt class="plx-num">3</dt><dd class="plx-cifra-txt" data-i18n="435">universidades internacionales invitadas</dd></div>
       </dl>
       <ul class="plx-unis" aria-label="Universidades internacionales invitadas" data-en-aria-label="Invited international universities">
@@ -868,10 +1035,10 @@
       <p class="plx-colab" data-i18n="439">Una iniciativa colaborativa: los estudiantes participan en la producción del festival, su identidad visual y el desarrollo de su plataforma.</p>
       <a class="btn-y plx-cta" href="https://parallaxfestival.com/" target="_blank" rel="noopener noreferrer"><span data-i18n="440">Conoce PARALLAX</span> <span aria-hidden="true">↗</span><span class="sr-only" data-i18n="441">(abre en otra pestaña)</span></a>
     </div>
-    <figure class="plx-arte">
+    <figure class="plx-arte plx-arte--mascota">
       <picture>
-        <source srcset="./img/parallax.webp" type="image/webp">
-        <img src="./img/parallax.jpg" width="1492" height="1000" loading="lazy" decoding="async" alt="Cartel de PARALLAX International Animation Festival: personaje con paracaídas sobre fondo morado" data-en-alt="PARALLAX International Animation Festival poster: parachuting character on a purple background">
+        <source srcset="./logos/parallax-mascota.webp" type="image/webp">
+        <img src="./logos/parallax-mascota.png" width="1920" height="1880" loading="lazy" decoding="async" alt="Mascota de PARALLAX International Animation Festival: personaje con paracaídas" data-en-alt="PARALLAX International Animation Festival mascot: parachuting character">
       </picture>
       <figcaption class="plx-tagline">Animation · Video Games · Digital Art</figcaption>
     </figure>
@@ -1098,32 +1265,6 @@
   </div>
 </section>
 
-<!-- ── Perfiles de ingreso y egreso ── -->
-<div id="perfiles">
-  <div class="perfil-block perfil-in">
-    <div class="perfil-tag" data-i18n="101">¿Eres candidato?</div>
-    <h3 class="perfil-title" data-i18n="102">Perfil de <span class="acento">ingreso</span></h3>
-    <ul class="perfil-list">
-      <li data-i18n="103">Interés por la creación visual, animación, videojuegos o medios digitales</li>
-      <li data-i18n="104">Curiosidad y disposición para aprender con herramientas tecnológicas</li>
-      <li data-i18n="105">Apertura al trabajo colaborativo y al aprendizaje mediante proyectos</li>
-      <li data-i18n="106">Disposición para experimentar, resolver problemas y adaptarse</li>
-      <li data-i18n="107">No se requiere experiencia previa en software o dibujo técnico</li>
-    </ul>
-  </div>
-  <div class="perfil-block perfil-out">
-    <div class="perfil-tag" data-i18n="108">Al terminar la carrera</div>
-    <h3 class="perfil-title" data-i18n="109">Perfil de <span class="acento">egreso</span></h3>
-    <ul class="perfil-list">
-      <li data-i18n="110">Gestión de proyectos de animación, videojuegos y experiencias interactivas</li>
-      <li data-i18n="111">Dominio de herramientas profesionales: modelado, animación 2D/3D, simulación, iluminación y render</li>
-      <li data-i18n="112">Integración y optimización de contenidos en motores de tiempo real</li>
-      <li data-i18n="113">Portafolio profesional competitivo listo para la industria</li>
-      <li data-i18n="114">Capacidad de emprender y desarrollar proyectos propios</li>
-    </ul>
-  </div>
-</div>
-
 <!-- ── Testimonios ── -->
 <section id="testimonios">
   <div class="sec-eye" data-i18n="115">Voces de la comunidad</div>
@@ -1179,101 +1320,6 @@
     </div>
   </div>
 </dialog>
-
-<!-- ── Competencias ── -->
-<section id="competencias">
-  <div class="sec-eye" data-i18n="132">Formación humana y profesional</div>
-  <h2 class="sec-title" data-i18n="133">Competencias que <span>desarrollarás</span></h2>
-  <div class="comp-grid">
-    <div class="comp-item"><div class="comp-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><circle cx="9" cy="8" r="3"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.2c2.4.1 4 1.7 4.5 4.8"/></svg></div><div class="comp-name" data-i18n="134">Trabajo colaborativo</div></div>
-    <div class="comp-item"><div class="comp-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg></div><div class="comp-name" data-i18n="135">Comunicación efectiva</div></div>
-    <div class="comp-item"><div class="comp-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M5 8h3.5a2 2 0 1 1 4 0H16v3.5a2 2 0 1 1 0 4V19H5z"/></svg></div><div class="comp-name" data-i18n="136">Resolución de problemas</div></div>
-    <div class="comp-item"><div class="comp-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M13 3 5 13.5h6L10 21l8-10.5h-6z"/></svg></div><div class="comp-name" data-i18n="137">Adaptabilidad</div></div>
-    <div class="comp-item"><div class="comp-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.2"/></svg></div><div class="comp-name" data-i18n="138">Gestión del tiempo</div></div>
-    <div class="comp-item"><div class="comp-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg></div><div class="comp-name" data-i18n="139">Atención al detalle</div></div>
-    <div class="comp-item"><div class="comp-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M9 17h6M10 20.5h4"/><path d="M8.2 13.8A6 6 0 1 1 15.8 13.8c-.8.8-1.3 1.7-1.3 3.2h-5c0-1.5-.5-2.4-1.3-3.2z"/></svg></div><div class="comp-name" data-i18n="140">Proactividad y autonomía</div></div>
-    <div class="comp-item"><div class="comp-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 5.5c-1-1.6-4.5-1.6-5.3.6-2 .1-3 2.4-1.9 4-1.5 1.3-.9 4 1 4.5.2 2.2 2.8 3.2 4.6 2v3.4M12 5.5c1-1.6 4.5-1.6 5.3.6 2 .1 3 2.4 1.9 4 1.5 1.3.9 4-1 4.5-.2 2.2-2.8 3.2-4.6 2M12 5.5v11"/></svg></div><div class="comp-name" data-i18n="141">Pensamiento crítico</div></div>
-    <div class="comp-item"><div class="comp-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M19 8a7.5 7.5 0 0 0-13.4-.6M5 16a7.5 7.5 0 0 0 13.4.6"/><path d="M19 3.5V8h-4.5M5 20.5V16h4.5"/></svg></div><div class="comp-name" data-i18n="142">Recepción de feedback</div></div>
-    <div class="comp-item"><div class="comp-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7M10 17h4"/></svg></div><div class="comp-name" data-i18n="143">Liderazgo</div></div>
-  </div>
-</section>
-
-<!-- ── Preguntas frecuentes ── -->
-<section id="faq">
-  <div class="sec-eye" data-i18n="144">Preguntas frecuentes</div>
-  <h2 class="sec-title" data-i18n="145">Todo lo que <span>necesitas saber</span></h2>
-  <div class="faq-list" id="faqList">    <div class="faq-item">
-      <div class="faq-q" data-i18n="146">
-        <span class="faq-q-text">¿La carrera está enfocada en animación o en videojuegos?</span>
-        <span class="faq-arrow">+</span>
-      </div>
-      <div class="faq-a"><div class="faq-a-inner" data-i18n="147">En ambas áreas. Durante los primeros semestres formas una base común en arte, animación, 3D y motores de tiempo real, que sirve tanto para producción de cine y VFX como para videojuegos. En sexto semestre eliges una de tres líneas terminales: Animación 2D, Animación 3D o Videojuegos; las materias de personajes y entornos 3D se cursan con enfoque de VFX o de videojuegos. En séptimo y octavo aplicas tu línea con electivas de especialidad y proyectos de producción.</div></div>
-    </div>
-    <div class="faq-item">
-      <div class="faq-q" data-i18n="148">
-        <span class="faq-q-text">¿Necesito saber dibujar o usar software para entrar?</span>
-        <span class="faq-arrow">+</span>
-      </div>
-      <div class="faq-a"><div class="faq-a-inner" data-i18n="149">No se requiere experiencia previa en software ni habilidades técnicas avanzadas. Lo que sí necesitas es interés por la creación visual, curiosidad tecnológica y disposición para aprender mediante proyectos. La carrera te forma desde la base.</div></div>
-    </div>
-    <div class="faq-item">
-      <div class="faq-q" data-i18n="150">
-        <span class="faq-q-text">¿Qué es storytelling y por qué es importante en la carrera?</span>
-        <span class="faq-arrow">+</span>
-      </div>
-      <div class="faq-a"><div class="faq-a-inner" data-i18n="151">El storytelling es la capacidad de construir y comunicar historias con intención. En LAED se aplica tanto a un cortometraje como a un videojuego, una cinemática, un personaje o una experiencia interactiva. Es el fundamento creativo de todo lo que produces.</div></div>
-    </div>
-    <div class="faq-item">
-      <div class="faq-q" data-i18n="152">
-        <span class="faq-q-text">¿Para qué sirve Unreal Engine en la carrera?</span>
-        <span class="faq-arrow">+</span>
-      </div>
-      <div class="faq-a"><div class="faq-a-inner" data-i18n="153">Unreal Engine es el motor de tiempo real más demandado de la industria. En LAED lo usas para crear videojuegos, cortometrajes, cinematics, experiencias interactivas y efectos. Somos Unreal Academic Partner desde 2023, lo que garantiza acceso a recursos, formación y certificaciones oficiales de Epic Games.</div></div>
-    </div>
-    <div class="faq-item">
-      <div class="faq-q" data-i18n="154">
-        <span class="faq-q-text">¿Se pueden crear cortometrajes o videojuegos completos?</span>
-        <span class="faq-arrow">+</span>
-      </div>
-      <div class="faq-a"><div class="faq-a-inner" data-i18n="155">Sí. La formación incluye producción de cortometrajes 2D y 3D, videojuegos y prototipos jugables. También participas en dinámicas como Game Jams y Animation Jams. Algunos proyectos se trabajan para clientes, marcas o llegan a festivales y concursos internacionales.</div></div>
-    </div>
-    <div class="faq-item">
-      <div class="faq-q" data-i18n="156">
-        <span class="faq-q-text">¿Qué diferencia hay entre las tres líneas terminales?</span>
-        <span class="faq-arrow">+</span>
-      </div>
-      <div class="faq-a"><div class="faq-a-inner" data-i18n="157">Animación 2D: Visual Development, storyboard, diseño de personajes y escenarios, cortometrajes. Animación 3D: modelado, texturizado, rigging, animación, iluminación, composición, efectos y simulación. Videojuegos: narrativa, mecánicas, game art, diseño de experiencias y motores de tiempo real.</div></div>
-    </div>
-    <div class="faq-item">
-      <div class="faq-q" data-i18n="158">
-        <span class="faq-q-text">¿La carrera prepara para trabajar fuera de México?</span>
-        <span class="faq-arrow">+</span>
-      </div>
-      <div class="faq-a"><div class="faq-a-inner" data-i18n="159">Sí. Egresados de LAED trabajan actualmente en Sony Pictures Imageworks (Montreal), Walt Disney Animation, Ubisoft, MPC/Technicolor y otros estudios internacionales. El programa incluye experiencias, intercambios y prácticas internacionales.</div></div>
-    </div>
-    <div class="faq-item">
-      <div class="faq-q" data-i18n="160">
-        <span class="faq-q-text">¿Puedo emprender mi propio proyecto o estudio?</span>
-        <span class="faq-arrow">+</span>
-      </div>
-      <div class="faq-a"><div class="faq-a-inner" data-i18n="161">Sí. La formación contempla el desarrollo de un portafolio profesional y una perspectiva de emprendimiento que permite crear estudios independientes, proyectos de animación, videojuegos, contenido digital y experiencias propias.</div></div>
-    </div>
-    <div class="faq-item">
-      <div class="faq-q" data-i18n="162">
-        <span class="faq-q-text">¿Qué herramientas aprendo?</span>
-        <span class="faq-arrow">+</span>
-      </div>
-      <div class="faq-a"><div class="faq-a-inner" data-i18n="163">ToonBoom Harmony, Maya, ZBrush, Substance 3D Painter y Designer, Unreal Engine, Houdini, Marvelous Designer/CLO, Gaea, SpeedTree y Nuke, entre otras. Las herramientas se aprenden dentro de proyectos de producción, no como software aislado.</div></div>
-    </div>
-    <div class="faq-item">
-      <div class="faq-q" data-i18n="164">
-        <span class="faq-q-text">¿Hay oportunidades de intercambio o experiencias internacionales?</span>
-        <span class="faq-arrow">+</span>
-      </div>
-      <div class="faq-a"><div class="faq-a-inner" data-i18n="165">Sí. El programa ofrece intercambios de uno o dos semestres en universidades de Canadá, Europa, Asia y Oceanía, veranos de especialidad, prácticas internacionales, viajes académicos y participación en eventos como LightBox Expo y Pixelatl.</div></div>
-    </div>
-  </div>
-</section>
 
 <!-- ── Llamado final ── -->
 <section id="cta-final">
@@ -1496,6 +1542,7 @@
 
 <script src="./codigo/js/legales.js"></script>
 <script src="./codigo/js/faq.js"></script>
+<script src="./codigo/js/acordeon.js"></script>
 <script src="./codigo/js/galeria.js"></script>
 <script src="./codigo/js/navegacion.js"></script>
 <script src="./codigo/js/videos.js"></script>

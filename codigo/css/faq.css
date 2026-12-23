@@ -1,5 +1,4 @@
 /* LAED · Preguntas frecuentes */
-#faq{background:var(--dark)}
 .faq-list{display:grid;grid-template-columns:repeat(2,1fr);gap:var(--gap);align-items:start}
 @media (max-width:960px){
   .faq-list{grid-template-columns:1fr}

@@ -81,3 +81,20 @@ h1.htitle{white-space:nowrap;line-height:1;margin-bottom:384px;font-size:calc((1
 #hero{padding:0}
 .tray-nota{font-family:"DM Mono",monospace;font-size:15px;letter-spacing:.12em;text-transform:uppercase;color:var(--white);margin-top:8px}
 .hero-left,.hero-right{min-width:0}
+
+/* Encabezado compacto: menos espacio muerto bajo el título (el video sigue visible en esa franja),
+   texto con ancho de lectura cómodo y las tres líneas de especialización contraídas debajo. */
+h1.htitle{margin-bottom:clamp(88px,22vh,200px)}
+@media (max-width:959px){
+  h1.htitle{margin-bottom:clamp(80px,14vh,160px)}
+  .hero-left{padding-top:88px}
+}
+@media (max-width:599px){
+  h1.htitle{margin-bottom:clamp(72px,16vh,120px)}
+  .hero-left{padding-top:80px}
+}
+.hero-sub{max-width:72ch;margin-bottom:0}
+.hero-right{padding-bottom:clamp(32px,5vh,56px)}
+.tray-cards > .tray-nota{margin:4px 0 0;font-family:"DM Mono",monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:rgba(240,237,230,.8)}
+/* Sin altura mínima de pantalla completa: el encabezado mide lo que su contenido y la franja de indicadores entra en la primera vista */
+#hero{min-height:0;align-content:start}

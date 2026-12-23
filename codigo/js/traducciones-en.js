@@ -395,13 +395,19 @@ window.LAED_EN = {
   "430": "International animation festival · LAED × UDEM",
   "431": "International Animation Festival",
   "432": "The international animation festival driven by LAED and Universidad de Monterrey: a platform to showcase student talent, connect institutions and give international visibility to animation, video games and digital art.",
-  "433": "<strong>We are the first program in Latin America</strong> with its own international animation festival, showcasing 16 short films by our students in its first edition.",
-  "434": "original short films in the first edition",
+  "433": "<strong>We are the first university in Latin America</strong> with its own international animation festival, showcasing 16 short films by our students in its second edition.",
+  "434": "original short films in the second edition",
   "435": "invited international universities",
   "436": "Chile",
   "437": "Spain",
   "438": "Italy",
   "439": "A collaborative initiative: students take part in producing the festival, its visual identity and the development of its platform.",
   "440": "Discover PARALLAX",
-  "441": "(opens in a new tab)"
+  "441": "(opens in a new tab)",
+  "442": "points",
+  "443": "questions",
+  "444": "reasons",
+  "445": "skills",
+  "446": "Coming soon",
+  "447": "May 2027"
 };

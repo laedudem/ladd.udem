@@ -1,5 +1,4 @@
 /* LAED · 8 razones para elegir LAED */
-#diffs{background:var(--mid)}
 .diff-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--gap)}
 .diff-card:hover{border-top-color:var(--accent);background:#202020}
 .diff-title{font-weight:700;font-size:19px;color:var(--accent);line-height:1.25;margin:0}
