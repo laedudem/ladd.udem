@@ -1,0 +1,75 @@
+/* LAED · Barra de navegación */
+nav{position:fixed;top:0;left:0;right:0;z-index:500;height:64px;display:flex;align-items:center;justify-content:space-between;background:rgba(13,13,13,.96);backdrop-filter:blur(14px);border-bottom:1px solid var(--rule)}
+.nav-logo img{height:42px}
+.nav-links{display:flex;list-style:none;gap:2px;margin:0 auto;align-items:center}
+.nav-links a{color:var(--muted);text-decoration:none;font-family:"DM Mono",monospace;text-transform:uppercase;transition:color .2s;display:inline-flex;align-items:center;min-height:44px;padding:0 9px;font-size:13px;letter-spacing:.1em;white-space:nowrap}
+.nav-links a:hover{color:var(--accent)}
+.nav-cta{background:var(--accent);color:var(--dark);font-family:"DM Mono",monospace;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:10px 20px;border:none;cursor:pointer;text-decoration:none;transition:opacity .2s;display:inline-block}
+.nav-cta:hover{opacity:.85}
+@media (max-width:960px){
+  nav{padding:0 20px;height:56px}
+  .nav-links{display:none}
+}
+.lang-switch{display:flex;align-items:center;gap:6px;font-family:"DM Mono",monospace;font-size:13px;letter-spacing:.08em}
+.lang-btn{display:flex;align-items:center;gap:6px;background:none;border:1px solid transparent;color:rgba(255,255,255,.55);font:inherit;cursor:pointer;padding:5px 7px;transition:color .2s,border-color .2s;min-height:40px}
+.lang-btn:hover{color:#fff}
+.lang-btn.active{color:#fff;border-color:var(--rule)}
+.lang-sep{color:rgba(255,255,255,.3)}
+@media (max-width:640px){
+  .nav-right{gap:10px}
+  .lang-switch{font-size:11px;gap:2px}
+  .lang-btn{padding:4px;gap:4px}
+  .nav-cta{padding:8px 12px;font-size:11px}
+}
+.nav-access{font-family:"DM Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);border:1px solid var(--accent);padding:9px 16px;text-decoration:none;border-radius:var(--radius-sm);transition:background .2s,color .2s;white-space:nowrap}
+.nav-access:hover{background:var(--accent);color:var(--dark)}
+@media (max-width:640px){
+  .nav-access{padding:7px 10px;font-size:11px}
+}
+@media (max-width:400px){
+  .nav-access{display:none}
+}
+nav{padding:0 var(--gutter);gap:20px}
+.nav-right{display:flex;align-items:center;gap:14px}
+.nav-cta, .nav-access{display:inline-flex;align-items:center;min-height:40px;white-space:nowrap}
+.nav-cta{font-size:13px}
+.nav-access{font-size:13px}
+.nav-menu{align-items:center;gap:10px;min-height:40px;padding:0 14px;background:none;border:1px solid var(--rule);border-radius:var(--radius-sm);color:var(--white);font-family:"DM Mono",monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;display:inline-flex}
+.nav-menu:hover{border-color:var(--accent);color:var(--accent)}
+.nav-menu i{display:block;width:16px;height:10px;border-top:2px solid currentColor;border-bottom:2px solid currentColor;position:relative}
+.nav-menu i::after{content:"";position:absolute;left:0;right:0;top:2px;border-top:2px solid currentColor}
+.nav-menu[aria-expanded=true]{border-color:var(--accent);color:var(--accent)}
+@media (min-width:1360px){
+  .nav-menu{padding:0 12px}
+  .nav-menu span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+  nav{gap:14px}
+  .nav-links a{padding:0 7px;letter-spacing:.07em}
+  .nav-right{gap:12px}
+}
+@media (max-width:1359px){
+  .nav-links{display:none}
+  .nav-logo{margin-right:auto}
+}
+@media (max-width:639px){
+  .nav-cta{display:none}
+}
+@media (max-width:359px){
+  .lang-sep{display:none}
+  .lang-switch{gap:0}
+  .nav-logo img{height:32px}
+}
+@media (max-width:479px){
+  nav{gap:12px}
+  .nav-right{gap:8px}
+  .nav-menu{padding:0 12px}
+  .nav-menu span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+  .nav-logo img{height:36px}
+}
+@media (max-width:959px){
+  .nav-access{min-height:36px}
+}
+.lang-btn span{font-family:"DM Mono",monospace;letter-spacing:.08em}
+button.nav-access{background:transparent;font:inherit;font-family:"DM Mono",monospace;cursor:pointer}
+@media (max-width:599px){
+  .lang-btn{min-width:40px;justify-content:center}
+}

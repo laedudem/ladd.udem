@@ -1,0 +1,32 @@
+/* LAED · Festivales y laureles */
+#festivales{background:var(--dark)}
+#festivales-grid{gap:32px 16px;align-items:center}
+.fest-card{aspect-ratio:auto;height:clamp(80px,8vw,120px)}
+@media (max-width:959px){
+  #festivales-grid{gap:24px 16px}
+  .fest-card{height:clamp(80px,12vw,104px)}
+}
+@media (max-width:479px){
+  #festivales-grid{gap:20px 12px}
+  .fest-card{height:80px}
+}
+.sec-video{position:relative;overflow:hidden;isolation:isolate}
+.sec-video>*{position:relative;z-index:2}
+.sec-video>.sec-video-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;opacity:0;transition:opacity .6s}
+.sec-video>.sec-video-bg.listo{opacity:1}
+.sec-video>.sec-video-overlay{position:absolute;inset:0;z-index:1;background:linear-gradient(135deg,rgba(13,13,13,.85) 0%,rgba(13,13,13,.6) 100%);opacity:0;transition:opacity .6s}
+.sec-video.con-video>.sec-video-overlay{opacity:1}
+@media (prefers-reduced-motion:reduce){
+  .sec-video>.sec-video-bg{display:none}
+}
+#festivales-grid .fest-card{position:relative;overflow:visible;cursor:pointer;transition:transform .3s ease;-webkit-tap-highlight-color:transparent}
+#festivales-grid .fest-card::before{content:"";position:absolute;top:0;left:12%;right:12%;height:2px;background:var(--accent);transform:scaleX(0);transform-origin:center;transition:transform .3s ease}
+@media (hover:hover){
+  #festivales-grid .fest-card:hover{transform:scale(1.05)}
+  #festivales-grid .fest-card:hover::before{transform:scaleX(1)}
+}
+#festivales-grid .fest-card.activo{transform:scale(1.05)}
+#festivales-grid .fest-card.activo::before{transform:scaleX(1)}
+@media (prefers-reduced-motion:reduce){
+  #festivales-grid .fest-card, #festivales-grid .fest-card::before{transition:none}
+}

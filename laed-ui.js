@@ -2,7 +2,7 @@
    LAED · NAVEGACIÓN GLOBAL (laed-ui.js + laed-ui.css)
    Se usa en todas las páginas del sitio.
 
-   1. Menú tipo hamburguesa: abre un panel lateral con las 17
+   1. Menú tipo hamburguesa: abre un panel lateral con las
       secciones de la página de admisiones agrupadas en 5 categorías
       desplegables (acordeón, una abierta a la vez) y las páginas de
       Comunidad LAED. Se abre con el botón .nav-menu (admisiones) o .c-menu
@@ -20,7 +20,7 @@
   var enInicio = !!document.getElementById('hero');
   var aqui = location.pathname.replace(/index\.html$/, '');   // p. ej. /ladd.udem/practicas/
 
-  /* Las 20 secciones de la página de admisiones, agrupadas por lo que
+  /* Secciones de la página de admisiones, agrupadas por lo que
      busca quien visita el sitio. [id, español, inglés] */
   var GRUPOS = [
     { id: 'carrera', es: 'La carrera', en: 'The program', des: 'Qué estudias y en qué trabajarás', den: 'What you study and where you will work', items: [

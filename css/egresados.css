@@ -1,0 +1,31 @@
+/* LAED · Historias de éxito (egresados) */
+#egresados{background:var(--mid)}
+.egr-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--gap);margin-bottom:2px}
+.egr-card{background:var(--card);overflow:hidden;border-top:2px solid transparent;transition:all .25s;display:flex;flex-direction:column;height:100%}
+.egr-card:hover{border-top-color:var(--accent);background:#202020}
+.egr-project-img{width:100%;aspect-ratio:16/6;background:var(--faint);overflow:hidden;display:flex;align-items:center;justify-content:center}
+.egr-project-img img{width:100%;height:100%;object-fit:cover;display:block}
+.egr-bottom{display:flex;flex-direction:row;gap:14px;padding:18px}
+.egr-photo{width:110px;min-width:110px;height:110px;background:var(--faint);display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;border-radius:4px}
+.egr-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.egr-info{padding:0;flex:1;display:flex;flex-direction:column;justify-content:center}
+.egr-name{font-size:16px;font-weight:700;color:var(--white);margin-bottom:4px}
+.egr-role{font-family:"DM Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-bottom:8px;font-size:11px}
+.egr-studio{color:var(--muted);margin-bottom:10px;font-size:14px}
+@media (max-width:960px){
+  .egr-grid{grid-template-columns:repeat(2,1fr)}
+  .egr-project-img{aspect-ratio:16/6}
+  .egr-photo{width:95px;height:95px}
+  .egr-bottom{gap:12px;padding:16px}
+}
+@media (max-width:480px){
+  .egr-grid{grid-template-columns:1fr}
+  .egr-project-img{aspect-ratio:16/6}
+  .egr-photo{width:85px;height:85px}
+  .egr-bottom{padding:14px;gap:12px}
+  .egr-info{font-size:12px}
+}
+.nav-cta, .btn-y, .btn-g, .gal-filter, .egr-photo{border-radius:var(--radius-sm)}
+@media (min-width:760px) and (max-width:959px){
+  .egr-photo{width:72px;min-width:72px;height:72px}
+}

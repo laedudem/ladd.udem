@@ -1,0 +1,39 @@
+/* LAED · Comunidad LAED */
+#ecosistema{background:var(--mid);border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.eco-lead{max-width:640px;color:var(--white);opacity:.85;margin:-28px 0 36px}
+.eco-tabs{display:flex;gap:4px;border-bottom:1px solid var(--rule);margin-bottom:24px;overflow-x:auto}
+.eco-tab{background:none;border:0;border-bottom:3px solid transparent;color:var(--muted);font-family:"DM Mono",monospace;font-size:13px;letter-spacing:.14em;text-transform:uppercase;padding:14px 18px 12px;min-height:48px;cursor:pointer;white-space:nowrap}
+.eco-tab[aria-selected="true"]{color:var(--white);border-bottom-color:var(--accent)}
+.eco-tab:hover{color:var(--accent)}
+.eco-panel[hidden]{display:none}
+.eco-intro{font-size:15.5px;color:var(--muted);margin-bottom:18px;max-width:720px}
+.eco-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:var(--gap)}
+.eco-card{background:var(--card);border-left:4px solid var(--faint);border-radius:var(--radius);padding:20px 22px;display:flex;flex-direction:column;gap:8px;color:var(--white);text-decoration:none;transition:border-color .3s,background .3s}
+a.eco-card:hover{border-left-color:var(--accent);background:#222}
+.eco-card .eco-n{font-family:"Bebas Neue",sans-serif;font-size:32px;line-height:1;color:var(--faint);transition:color .3s}
+a.eco-card:hover .eco-n{color:var(--accent)}
+.eco-card h3{font-size:19px;font-weight:700;color:var(--accent);line-height:1.25}
+.eco-card p{font-size:14.5px;line-height:1.55;opacity:.9}
+.eco-tag{margin-top:auto;font-family:"DM Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-size:12px}
+.eco-tag.lock::before{content:"● ";color:var(--accent)}
+.eco-card.soon{opacity:.6}
+.eco-feature{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:var(--gap);margin-bottom:var(--gap)}
+.eco-hi{background:var(--accent);color:var(--dark);border-radius:var(--radius);padding:28px 30px;display:flex;flex-direction:column;gap:14px;text-decoration:none}
+.eco-hi .eco-k{font-family:"DM Mono",monospace;font-size:11.5px;letter-spacing:.18em;text-transform:uppercase}
+.eco-hi h3{font-family:"Bebas Neue",sans-serif;font-weight:400;font-size:clamp(34px,3.4vw,50px);line-height:.95;letter-spacing:.03em}
+.eco-hi p{font-size:15.5px;max-width:460px}
+.eco-hi .eco-go{font-family:"DM Mono",monospace;font-size:12.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;margin-top:auto}
+.eco-ex{background:var(--dark);border:1px solid var(--accent);border-radius:var(--radius);padding:28px 30px;display:flex;flex-direction:column;gap:12px;color:var(--white);text-decoration:none;transition:background .2s}
+.eco-ex:hover{background:#151515}
+.eco-ex h3{font-family:"Bebas Neue",sans-serif;font-weight:400;font-size:clamp(34px,3.4vw,50px);line-height:.95;letter-spacing:.03em}
+.eco-ex h3 span{color:var(--accent)}
+.eco-ex p{font-size:15px;opacity:.9}
+.eco-ex .eco-go{font-family:"DM Mono",monospace;font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-top:auto}
+@media (max-width:960px){
+  .eco-feature{grid-template-columns:1fr}
+  .eco-lead{margin-top:-24px}
+}
+@media (max-width:599px){
+  .eco-tabs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);overflow:visible}
+  .eco-tab{white-space:normal;padding:10px 6px;font-size:11.5px;letter-spacing:.08em;line-height:1.3;text-align:center}
+}

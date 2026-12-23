@@ -1,0 +1,30 @@
+/* LAED · Preguntas frecuentes */
+#faq{background:var(--dark)}
+.faq-list{display:grid;grid-template-columns:repeat(2,1fr);gap:var(--gap);align-items:start}
+@media (max-width:960px){
+  .faq-list{grid-template-columns:1fr}
+}
+.faq-item{background:var(--card);border-left:3px solid var(--faint);overflow:hidden;transition:border-color .25s}
+.faq-item.open{border-left-color:var(--accent)}
+.faq-q{display:flex;align-items:center;justify-content:space-between;padding:20px 24px;cursor:pointer;user-select:none;min-height:64px}
+.faq-q-text{font-weight:600;color:var(--white);line-height:1.4;padding-right:16px;font-size:17px}
+.faq-arrow{font-family:"DM Mono",monospace;font-size:18px;color:var(--accent);flex-shrink:0;transition:transform .3s}
+.faq-item.open .faq-arrow{transform:rotate(45deg)}
+.faq-a{max-height:0;overflow:hidden;transition:max-height .4s ease}
+.faq-item.open .faq-a{max-height:400px}
+.faq-a-inner{padding:0 24px 20px;font-size:15px;color:var(--muted);line-height:1.7;border-top:1px solid var(--rule)}
+.test-grid, .faq-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:959px){
+  .test-grid, .faq-list{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:599px){
+  .faq-q{padding:16px 20px}
+  .faq-q-text{font-size:16px}
+}
+.test-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media (max-width:599px){
+  .tool-list, .infra-grid, .test-grid{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:959px){
+  .test-grid{grid-template-columns:minmax(0,1fr)}
+}

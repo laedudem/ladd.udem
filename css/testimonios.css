@@ -1,0 +1,33 @@
+/* LAED · Testimonios */
+#testimonios{background:var(--dark)}
+.test-grid{display:grid}
+.test-card:hover{border-left-color:var(--accent);background:#202020}
+.test-quote{font-size:16px;color:var(--white);line-height:1.7;font-style:italic;margin-bottom:12px}
+.test-quote::before{content:"\"";font-family:"Bebas Neue",sans-serif;color:var(--accent);display:block;font-size:36px;line-height:.7;margin-bottom:6px}
+.test-author{font-family:"DM Mono",monospace;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+@media (max-width:960px){
+  .test-grid{grid-template-columns:1fr}
+}
+.test-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.test-ini{font-family:"Bebas Neue",sans-serif;font-size:40px;letter-spacing:.04em;color:var(--accent);line-height:1}
+.test-photo.con-foto .test-ini{display:none}
+.test-body{min-width:0}
+@media (min-width:600px) and (max-width:959px){
+  .test-card{grid-template-columns:minmax(0,1fr);gap:16px;padding:28px 24px}
+  .test-photo{width:72px;height:72px}
+  .test-ini{font-size:30px}
+}
+.test-card{background:var(--card);border-left:3px solid var(--faint);transition:border-color .3s,background .3s;display:grid;grid-template-columns:136px minmax(0,1fr);gap:24px;padding:24px 28px;align-items:center}
+.test-photo{border-radius:4px;background:var(--faint);overflow:hidden;display:flex;align-items:center;justify-content:center;flex-shrink:0;width:136px;height:136px}
+@media (max-width:959px){
+  .test-card{grid-template-columns:112px minmax(0,1fr);gap:20px;padding:22px 24px}
+  .test-photo{width:112px;height:112px}
+}
+@media (max-width:599px){
+  .test-card{grid-template-columns:88px minmax(0,1fr);gap:16px;padding:20px;align-items:start}
+  .test-photo{width:88px;height:88px}
+  .test-ini{font-size:34px}
+}
+@media (max-width:359px){
+  .test-card{grid-template-columns:minmax(0,1fr)}
+}

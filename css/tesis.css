@@ -1,0 +1,77 @@
+/* LAED · Proyectos de tesis */
+.tes-intro{font-size:16px;color:var(--muted);line-height:1.65;max-width:680px;margin-bottom:32px}
+.tes-poster{position:absolute;inset:0;display:flex;align-items:flex-end;padding:12px 16px;background:repeating-linear-gradient(135deg,#161616 0 14px,#1a1a1a 14px 28px);font-family:"DM Mono",monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.tes-ficha{display:grid;gap:8px;margin:4px 0 8px;padding-top:12px;border-top:1px solid var(--rule)}
+.tes-ficha>div{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:baseline}
+.tes-ficha dt{font-family:"DM Mono",monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.tes-ficha dd{font-size:14.5px;line-height:1.45;color:var(--white);margin:0}
+.tes-vacio .tes-ficha dd{color:var(--muted)}
+.tes-more{margin-top:auto;display:inline-flex;align-items:center;gap:6px;min-height:44px;font-family:"DM Mono",monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);text-decoration:none}
+a.tes-more:hover{text-decoration:underline;text-underline-offset:4px}
+.tes-more[aria-disabled="true"]{color:var(--muted);cursor:not-allowed}
+@media (max-width:599px){
+  .tes-ficha>div{grid-template-columns:88px minmax(0,1fr)}
+}
+.tc{max-width:1080px;margin:0 auto}
+.tc-stage{position:relative;display:grid;grid-template-columns:56px minmax(0,1fr) 56px;align-items:center;gap:16px}
+.tc-viewport{overflow:hidden;border-radius:var(--radius);min-width:0}
+.tc-track{display:flex;align-items:flex-start;transition:transform .5s cubic-bezier(.22,.61,.36,1);will-change:transform}
+.tc-slide{flex:0 0 100%;min-width:0}
+.tc-card{background:var(--card);border-radius:var(--radius);overflow:hidden;border-bottom:3px solid var(--accent)}
+.tc-media{position:relative;display:block;width:100%;aspect-ratio:16/9;padding:0;border:0;background:#000;overflow:hidden}
+button.tc-media{cursor:pointer}
+.tc-media img{width:100%;height:100%;object-fit:cover;display:block;opacity:.88;transition:opacity .25s,transform .5s}
+button.tc-media:hover img{opacity:1;transform:scale(1.02)}
+.tc-media iframe, .tc-media video{display:block;width:100%;height:100%;border:0;background:#000}
+.tc-media .tes-poster{padding:16px 20px}
+.tc-play{position:absolute;left:50%;top:50%;width:80px;height:80px;margin:-40px 0 0 -40px;border-radius:50%;background:var(--accent);box-shadow:0 6px 24px rgba(0,0,0,.45);transition:transform .2s}
+.tc-play::after{content:"";position:absolute;left:32px;top:24px;border-style:solid;border-width:16px 0 16px 24px;border-color:transparent transparent transparent var(--dark)}
+button.tc-media:hover .tc-play, button.tc-media:focus-visible .tc-play{transform:scale(1.07)}
+button.tc-media:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.tes-vacio .tc-play{opacity:.55}
+.tc-body{display:flex;flex-direction:column;gap:8px;padding:24px 28px 20px}
+.tc-title{font-size:clamp(22px,2.2vw,28px);font-weight:700;line-height:1.25;color:var(--white)}
+.tes-vacio .tc-title{color:var(--muted)}
+.tc-det{border-top:1px solid var(--rule)}
+.tc-det-btn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:56px;padding:0 28px;background:transparent;border:0;color:var(--white);font-family:"DM Mono",monospace;font-size:12px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;transition:background .2s,color .2s}
+.tc-det-btn:hover{background:#202020;color:var(--accent)}
+.tc-det-btn:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.tc-det-panel{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s ease}
+.tc-det-in{overflow:hidden;min-height:0;visibility:hidden;transition:visibility 0s .35s;padding:0 28px}
+.det-abierto .tc-det-panel{grid-template-rows:1fr}
+.det-abierto .tc-det-in{visibility:visible;transition:none;padding-bottom:20px}
+.tc-det .tes-ficha{margin-top:0;border-top:0;padding-top:4px}
+.tc-arrow{width:56px;height:56px;display:grid;place-items:center;padding:0;background:transparent;border:1px solid var(--rule);border-radius:50%;color:var(--white);cursor:pointer;transition:border-color .2s,background .2s}
+.tc-arrow span{width:12px;height:12px;border-right:2px solid currentColor;border-bottom:2px solid currentColor}
+.tc-prev span{transform:translateX(3px) rotate(135deg)}
+.tc-next span{transform:translateX(-3px) rotate(-45deg)}
+.tc-arrow:hover, .tc-arrow:focus-visible{border-color:var(--accent);background:var(--accent);color:var(--dark)}
+.tc-arrow:focus-visible{outline:2px solid var(--white);outline-offset:2px}
+.tc-arrow[hidden]{display:grid;visibility:hidden}
+.tc-nav{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:20px}
+.tc-count{font-family:"DM Mono",monospace;font-size:12px;letter-spacing:.12em;color:var(--muted);min-width:44px}
+.tc-dots{display:flex;gap:4px}
+.tc-dots[hidden]{display:none}
+.tc-dot{width:32px;height:32px;padding:0;border:0;background:transparent;cursor:pointer;display:grid;place-items:center}
+.tc-dot::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--rule);transition:background .2s,width .2s}
+.tc-dot[aria-current="true"]::before{width:24px;border-radius:4px;background:var(--accent)}
+.tc-dot:focus-visible{outline:2px solid var(--accent);outline-offset:-4px;border-radius:50%}
+@media (max-width:959px){
+  .tc{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;grid-template-areas:"view view view" "prev nav next";row-gap:16px;align-items:center}
+  .tc-stage{display:contents}
+  .tc-viewport{grid-area:view}
+  .tc-prev{grid-area:prev}
+  .tc-next{grid-area:next}
+  .tc-nav{grid-area:nav;margin-top:0}
+  .tc-arrow{width:48px;height:48px}
+}
+@media (max-width:599px){
+  .tc-body{padding:20px 20px 16px}
+  .tc-det-btn{padding:0 20px}
+  .tc-det-in{padding:0 20px}
+  .tc-play{width:64px;height:64px;margin:-32px 0 0 -32px}
+  .tc-play::after{left:26px;top:19px;border-width:13px 0 13px 19px}
+}
+@media (prefers-reduced-motion:reduce){
+  .tc-track, .tc-det-panel{transition:none}
+}
