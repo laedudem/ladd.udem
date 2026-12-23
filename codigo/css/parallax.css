@@ -1,0 +1,62 @@
+/* LAED · PARALLAX — International Animation Festival
+   Colores tomados de la identidad del festival (parallaxfestival.com): morado #3a1f5f, borde del cartel #331b6d
+   y el magenta de su degradado. Tipografía, botón, radios y etiquetas son los del sitio LAED. */
+#parallax{
+  --plx-morado:#331b6d; --plx-profundo:#1d1036; --plx-magenta:rgba(190,58,110,.55);
+  position:relative;overflow:hidden;color:var(--white);
+  background:
+    radial-gradient(60% 70% at 76% 50%,var(--plx-magenta) 0%,rgba(190,58,110,0) 70%),
+    linear-gradient(180deg,var(--dark) 0%,var(--plx-profundo) 14%,var(--plx-morado) 50%,var(--plx-profundo) 86%,var(--dark) 100%);
+}
+.plx-wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(32px,5vw,72px);align-items:center}
+
+/* Texto */
+.plx-eye{color:var(--accent)}
+.plx-titulo{display:flex;flex-direction:column;gap:6px;margin-bottom:24px}
+.sec-title .plx-marca{font-family:"Bebas Neue",sans-serif;font-size:clamp(64px,8vw,120px);line-height:.9;letter-spacing:.04em;color:var(--white)}
+.sec-title .plx-sub{font-family:"DM Mono",monospace;font-size:clamp(11px,1.1vw,13px);letter-spacing:.24em;text-transform:uppercase;color:rgba(240,237,230,.82)}
+.plx-lead{font-size:17px;line-height:1.7;color:rgba(240,237,230,.9);max-width:58ch;margin:0 0 20px}
+.plx-hito{margin:0 0 32px;padding:16px 20px;border-left:3px solid var(--accent);border-radius:var(--radius);background:rgba(13,13,13,.32);font-size:15px;line-height:1.6;color:var(--white);max-width:58ch}
+.plx-hito strong{color:var(--accent);font-weight:700}
+
+/* Cifras: protagonistas */
+.plx-cifras{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:0 0 20px}
+.plx-cifra{display:flex;flex-direction:column;gap:6px;padding:20px 22px 22px;border-radius:var(--radius);background:rgba(13,13,13,.38);border-top:3px solid var(--accent)}
+.plx-num{order:-1;font-family:"Bebas Neue",sans-serif;font-size:clamp(72px,8vw,112px);line-height:.85;letter-spacing:.02em;color:var(--accent)}
+.plx-cifra-txt{margin:0;font-family:"DM Mono",monospace;font-size:12px;letter-spacing:.12em;text-transform:uppercase;line-height:1.5;color:var(--white)}
+
+/* Universidades invitadas */
+.plx-unis{list-style:none;margin:0 0 24px;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.plx-uni{display:flex;flex-direction:column;gap:2px;min-width:112px;padding:10px 16px;border:1px solid rgba(240,237,230,.28);border-radius:var(--radius);background:rgba(13,13,13,.22)}
+.plx-uni-nom{font-weight:700;font-size:15px;line-height:1.3;color:var(--white)}
+.plx-uni-pais{font-family:"DM Mono",monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+
+.plx-colab{font-size:14px;line-height:1.6;color:rgba(240,237,230,.82);max-width:58ch;margin:0 0 28px}
+.plx-cta{gap:8px}
+.plx-cta:focus-visible{outline:2px solid var(--white);outline-offset:3px}
+
+/* Cartel del festival: bordes que se funden con el fondo y movimiento leve con el desplazamiento */
+.plx-arte{margin:0;position:relative}
+.plx-arte img{display:block;width:100%;height:auto;border-radius:var(--radius);
+  -webkit-mask-image:radial-gradient(closest-side,#000 80%,transparent 100%);mask-image:radial-gradient(closest-side,#000 80%,transparent 100%);
+  transform:translate3d(0,var(--plx-y,0px),0) scale(1.04);transition:transform .2s linear;will-change:transform}
+.plx-tagline{position:relative;z-index:1;margin-top:16px;text-align:center;font-family:"DM Mono",monospace;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:rgba(240,237,230,.75)}
+
+/* iPad: una columna, el cartel arriba con tamaño contenido */
+@media (max-width:1023px){
+  .plx-wrap{grid-template-columns:minmax(0,1fr)}
+  .plx-arte{order:-1;max-width:640px;margin:0 auto;width:100%}
+  .plx-lead, .plx-hito, .plx-colab{max-width:none}
+}
+/* Móvil */
+@media (max-width:599px){
+  .plx-lead{font-size:16px}
+  .plx-cifras{gap:12px}
+  .plx-cifra{padding:16px 16px 18px}
+  .plx-cifra-txt{font-size:11px}
+  .plx-uni{flex:1 1 0;min-width:0;padding:10px 12px}
+  .plx-cta{width:100%}
+}
+@media (prefers-reduced-motion:reduce){
+  .plx-arte img{transform:none;transition:none}
+}

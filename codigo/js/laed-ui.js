@@ -42,7 +42,8 @@
       ['egresados', 'Historias de éxito', 'Success stories'],
       ['testimonios', 'Testimonios', 'Testimonials'],
       ['galeria', 'Galería de alumnos', 'Student gallery'],
-      ['tesis', 'Proyectos de tesis', 'Thesis projects']] },
+      ['tesis', 'Proyectos de tesis', 'Thesis projects'],
+      ['parallax', 'PARALLAX · Festival internacional', 'PARALLAX · International festival']] },
     { id: 'admision', es: 'Admisión', en: 'Admissions', des: 'Dudas frecuentes y solicitud', den: 'FAQ and how to apply', items: [
       ['faq', 'Preguntas frecuentes', 'FAQ'],
       ['cta-final', 'Solicitar información', 'Request information']] },
