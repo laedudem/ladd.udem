@@ -1,0 +1,50 @@
+# ─────────────────────────────────────────────────────────────
+# LAED · Índice automático de logos de software
+# Cada vez que se sube, cambia o borra un archivo en img/software/,
+# regenera img/software/logos.json. Así un logo nuevo aparece solo
+# en su categoría (página de admisiones y biblioteca de Guías) sin
+# tocar código. Nomenclatura: img/software/LEEME.md
+# ─────────────────────────────────────────────────────────────
+name: Índice de logos de software
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'img/software/**'
+      - 'scripts/logos-software.mjs'
+      - '!img/software/logos.json'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: logos-software
+  cancel-in-progress: true
+
+jobs:
+  indexar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Generar img/software/logos.json
+        run: node scripts/logos-software.mjs
+
+      - name: Guardar cambios
+        run: |
+          if git diff --quiet -- img/software/logos.json && git ls-files --error-unmatch img/software/logos.json >/dev/null 2>&1; then
+            echo "Sin cambios."
+            exit 0
+          fi
+          git config user.name "laed-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add img/software/logos.json
+          git commit -m "Software: índice de logos actualizado"
+          git push

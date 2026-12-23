@@ -1,0 +1,271 @@
+/* ─────────────────────────────────────────────────────────────
+   LAED · NAVEGACIÓN GLOBAL (laed-ui.js + laed-ui.css)
+   Se usa en todas las páginas del sitio.
+
+   1. Menú tipo hamburguesa: abre un panel lateral con las 17
+      secciones de la página de admisiones agrupadas en 5 categorías
+      desplegables (acordeón, una abierta a la vez) y las páginas de
+      Comunidad LAED. Se abre con el botón .nav-menu (admisiones) o .c-menu
+      (subpáginas). Cierra con Escape, con el botón ×, al tocar fuera
+      o al elegir un enlace. Mantiene el foco dentro mientras está
+      abierto y lo devuelve al botón al cerrar.
+   2. Botón flotante "Volver al inicio": aparece al bajar una pantalla.
+
+   Para agregar una sección al menú, súmala al grupo que le toca en GRUPOS.
+   ───────────────────────────────────────────────────────────── */
+(function () {
+  'use strict';
+  var yo = document.currentScript && document.currentScript.src || '';
+  var RAIZ = yo.replace(/laed-ui\.js(\?.*)?$/, '');
+  var enInicio = !!document.getElementById('hero');
+  var aqui = location.pathname.replace(/index\.html$/, '');   // p. ej. /ladd.udem/practicas/
+
+  /* Las 20 secciones de la página de admisiones, agrupadas por lo que
+     busca quien visita el sitio. [id, español, inglés] */
+  var GRUPOS = [
+    { id: 'carrera', es: 'La carrera', en: 'The program', des: 'Qué estudias y en qué trabajarás', den: 'What you study and where you will work', items: [
+      ['hero', 'Inicio', 'Home'],
+      ['trayectorias', 'Trayectorias', 'Specializations'],
+      ['diffs', '8 razones para elegir LAED', '8 reasons to choose LAED'],
+      ['campo', 'Campo profesional', 'Career fields'],
+      ['perfiles', 'Perfil de ingreso y egreso', 'Admission & graduate profile'],
+      ['competencias', 'Competencias', 'Skills']] },
+    { id: 'formacion', es: 'Formación y campus', en: 'Training & campus', des: 'Plan de estudios, herramientas, intercambios y prácticas', den: 'Curriculum, tools, exchanges and internships', items: [
+      ['plan', 'Plan de estudios', 'Curriculum'],
+      ['optativas', 'Optativas profesionales', 'Professional electives'],
+      ['tools', 'Herramientas y campus', 'Tools & campus'],
+      ['internacional', 'Experiencias internacionales', 'International experiences'],
+      ['convenios', 'Convenios y prácticas', 'Agreements & internships']] },
+    { id: 'logros', es: 'Logros y egresados', en: 'Achievements & alumni', des: 'Festivales, egresados y trabajos de alumnos', den: 'Festivals, alumni and student work', items: [
+      ['festivales', 'Festivales', 'Festivals'],
+      ['estudios-section', 'Dónde trabajan los egresados', 'Where alumni work'],
+      ['egresados', 'Historias de éxito', 'Success stories'],
+      ['testimonios', 'Testimonios', 'Testimonials'],
+      ['galeria', 'Galería de alumnos', 'Student gallery'],
+      ['tesis', 'Proyectos de tesis', 'Thesis projects']] },
+    { id: 'admision', es: 'Admisión', en: 'Admissions', des: 'Dudas frecuentes y solicitud', den: 'FAQ and how to apply', items: [
+      ['faq', 'Preguntas frecuentes', 'FAQ'],
+      ['cta-final', 'Solicitar información', 'Request information']] },
+    { id: 'comunidad', es: 'Comunidad LAED', en: 'LAED Community', des: 'Plataforma para alumnos y egresados', den: 'Platform for students and alumni', items: [
+      ['ecosistema', 'Comunidad LAED en esta página', 'LAED Community on this page']], paginas: true }
+  ];
+  /* Páginas de Comunidad LAED: [carpeta, español, inglés, para quién] */
+  /* ── INTERRUPTOR DE COMUNIDAD LAED ──
+     false = las páginas con acceso (Guías, Prácticas, Bolsa, ExLAED, Actualiza tus datos)
+     están apagadas: el menú y la página principal las muestran como «Próximamente», sin enlace.
+     Para encenderlas: publicar esas carpetas (rama comunidad-laed), activar Firebase
+     (laed-firebase-config.js) y cambiar esto a true. */
+  var COMUNIDAD_ACTIVA = false;
+  var RUTA_PRIVADA = /(^|\/)(alumnos|bolsa|practicas|exlaed|actualiza)\/(index\.html)?(#.*)?$/;
+
+  var COMUNIDAD = [
+    ['alumnos/', 'Guías y herramientas', 'Guides & tools', 'Alumnos'],
+    ['practicas/', 'Prácticas profesionales', 'Internships', 'Alumnos'],
+    ['bolsa/', 'Bolsa de trabajo', 'Job board', 'Alumnos y ExLAED'],
+    ['exlaed/', 'ExLAED', 'ExLAED', 'Egresados'],
+    ['actualiza/', 'Actualiza tus datos', 'Update your details', 'Solo ExLAED', 'egresado']
+  ];
+  /* Páginas con perfil exclusivo (5.º dato): se ocultan si hay sesión de otro perfil.
+     "Actualiza tus datos" es solo para ExLAED; a los alumnos actuales los administra la universidad. */
+  function sesion() { try { return window.LAEDAuth && LAEDAuth.current(); } catch (e) { return null; } }
+  function visiblePara(c) { var s = sesion(); return !c[4] || !s || s.perfil === c[4] || s.perfil === 'admin'; }
+  function ocultarExclusivos() {
+    COMUNIDAD.forEach(function (c) {
+      if (visiblePara(c)) return;
+      document.querySelectorAll('.c-links a[href$="' + c[0] + 'index.html"]').forEach(function (a) { var li = a.closest('li'); (li || a).hidden = true; });
+    });
+  }
+  var SECCIONES = [];
+  GRUPOS.forEach(function (g) { g.items.forEach(function (it) { SECCIONES.push(it); }); });
+  var abierto = null;   // grupo desplegado en el menú
+
+  function en() { return (document.documentElement.lang || 'es').slice(0, 2) === 'en'; }
+  function esc(t) { return String(t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ── Panel ── */
+  var fondo = document.createElement('div');
+  fondo.className = 'lu-fondo';
+  var panel = document.createElement('div');
+  panel.className = 'lu-panel';
+  panel.id = 'lu-panel';
+  panel.setAttribute('role', 'dialog');
+  panel.setAttribute('aria-modal', 'true');
+  panel.setAttribute('aria-labelledby', 'lu-titulo');
+  panel.hidden = true; fondo.hidden = true;
+
+  function grupoActual() {
+    if (!enInicio) return 'comunidad';
+    var g = GRUPOS.filter(function (g) { return g.items.some(function (it) { return it[0] === visible; }); })[0];
+    return g ? g.id : 'carrera';
+  }
+  function pintar() {
+    var E = en();
+    if (!abierto) abierto = grupoActual();
+    panel.innerHTML =
+      '<div class="lu-top"><span class="lu-titulo" id="lu-titulo">' + (E ? 'Menu' : 'Menú') + '</span>' +
+      '<button type="button" class="lu-x" aria-label="' + (E ? 'Close menu' : 'Cerrar menú') + '"><span aria-hidden="true">×</span></button></div>' +
+      '<div class="lu-nav" role="navigation" aria-label="' + (E ? 'All sections' : 'Todas las secciones') + '">' +
+        GRUPOS.map(function (g) {
+          var items = g.items.filter(function (it) { return !enInicio || document.getElementById(it[0]); });
+          var n = items.length + (g.paginas ? COMUNIDAD.filter(visiblePara).length : 0);
+          var open = abierto === g.id;
+          var lista = items.map(function (it) {
+            var href = enInicio ? '#' + it[0] : RAIZ + 'index.html#' + it[0];
+            return '<li><a href="' + esc(href) + '" data-sec="' + esc(it[0]) + '">' + esc(E ? it[2] : it[1]) + '</a></li>';
+          }).join('') + (g.paginas ? COMUNIDAD.filter(visiblePara).map(function (c) {
+            var actual = aqui.indexOf('/' + c[0]) >= 0;
+            if (!COMUNIDAD_ACTIVA) return '<li><span class="lu-pag lu-prox" aria-disabled="true"><span>' + esc(E ? c[2] : c[1]) + '</span><small>' + (E ? 'Coming soon' : 'Próximamente') + '</small></span></li>';
+            return '<li><a href="' + esc(RAIZ + c[0] + 'index.html') + '" class="lu-pag"' + (actual ? ' aria-current="page"' : '') + '><span>' + esc(E ? c[2] : c[1]) + '</span><small>' + esc(c[3]) + '</small></a></li>';
+          }).join('') : '');
+          return '<div class="lu-g' + (open ? ' open' : '') + '" role="group">' +
+            '<h2 class="lu-gh"><button type="button" class="lu-gb" aria-expanded="' + open + '" aria-controls="lu-g-' + g.id + '" data-g="' + g.id + '">' +
+              '<span class="lu-gt"><b>' + esc(E ? g.en : g.es) + '</b><small>' + esc(E ? g.den : g.des) + '</small></span>' +
+              '<span class="lu-gn">' + n + '</span><i aria-hidden="true"></i></button></h2>' +
+            '<ul class="lu-lista" id="lu-g-' + g.id + '"' + (open ? '' : ' hidden') + '>' + lista + '</ul></div>';
+        }).join('') +
+      '</div>';
+    panel.querySelector('.lu-x').addEventListener('click', function () { cerrar(); });
+    marcarSeccion();
+  }
+  // Acordeón: un grupo abierto a la vez
+  panel.addEventListener('click', function (e) {
+    var b = e.target.closest('.lu-gb'); if (!b) return;
+    var id = b.getAttribute('data-g');
+    abierto = abierto === id ? '' : id;
+    panel.querySelectorAll('.lu-gb').forEach(function (x) {
+      var on = x.getAttribute('data-g') === abierto;
+      x.setAttribute('aria-expanded', on ? 'true' : 'false');
+      x.closest('.lu-g').classList.toggle('open', on);
+      document.getElementById(x.getAttribute('aria-controls')).hidden = !on;
+    });
+  });
+
+  var boton = null, ultimo = null;
+  function enfocables() { return [].slice.call(panel.querySelectorAll('a[href],button')).filter(function (x) { return x.offsetParent !== null; }); }
+  function abrir(b, grupo) {
+    boton = b; ultimo = document.activeElement;
+    abierto = grupo || grupoActual();
+    pintar();
+    panel.hidden = false; fondo.hidden = false;
+    document.documentElement.classList.add('lu-abierto');
+    requestAnimationFrame(function () { panel.classList.add('on'); fondo.classList.add('on'); });
+    document.querySelectorAll(grupo ? '[data-lu-grupo]' : '.nav-menu,.c-menu').forEach(function (x) { x.setAttribute('aria-expanded', 'true'); });
+    setTimeout(function () { panel.querySelector('.lu-x').focus(); var g = panel.querySelector('.lu-g.open'); if (g && g.scrollIntoView) g.scrollIntoView({ block: 'nearest' }); }, 30);
+  }
+  function cerrar(sinFoco) {
+    if (panel.hidden) return;
+    panel.classList.remove('on'); fondo.classList.remove('on');
+    document.documentElement.classList.remove('lu-abierto');
+    document.querySelectorAll('.nav-menu,.c-menu,[data-lu-grupo]').forEach(function (x) { x.setAttribute('aria-expanded', 'false'); });
+    setTimeout(function () { panel.hidden = true; fondo.hidden = true; }, reduce ? 0 : 220);
+    if (!sinFoco && (boton || ultimo)) (boton || ultimo).focus();
+  }
+
+  fondo.addEventListener('click', function () { cerrar(); });
+  panel.addEventListener('click', function (e) {
+    var a = e.target.closest('a'); if (!a) return;
+    var h = a.getAttribute('href');
+    if (h.charAt(0) === '#') {
+      var t = document.getElementById(h.slice(1));
+      if (t) {
+        e.preventDefault(); cerrar(true);
+        setTimeout(function () {
+          t.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+          if (history.replaceState) history.replaceState(null, '', h);
+          t.setAttribute('tabindex', '-1'); t.focus({ preventScroll: true });
+        }, reduce ? 0 : 60);
+      }
+    } else { cerrar(true); }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (panel.hidden) return;
+    if (e.key === 'Escape') { e.preventDefault(); cerrar(); return; }
+    if (e.key === 'Tab') {
+      var f = enfocables(); if (!f.length) return;
+      if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+      else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+    }
+  });
+
+  /* Sección visible (solo en la página de admisiones) */
+  var visible = '';
+  function marcarSeccion() {
+    if (!enInicio) return;
+    panel.querySelectorAll('.lu-lista a[data-sec]').forEach(function (a) {
+      if (a.getAttribute('data-sec') === visible) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current');
+    });
+  }
+  if (enInicio && 'IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (ents) {
+      ents.forEach(function (en) { if (en.isIntersecting) { visible = en.target.id; marcarSeccion(); } });
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    SECCIONES.forEach(function (s) { var el = document.getElementById(s[0]); if (el) io.observe(el); });
+  }
+
+  /* ── Volver al inicio ── */
+  var arriba = document.createElement('button');
+  arriba.type = 'button';
+  arriba.className = 'lu-arriba';
+  arriba.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"/></svg>';
+  function etiquetas() {
+    var t = en() ? 'Back to top' : 'Volver al inicio';
+    arriba.setAttribute('aria-label', t); arriba.title = t;
+  }
+  arriba.addEventListener('click', function () {
+    window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+    var destino = document.querySelector('.c-brand,.nav-logo a,.nav-logo') || document.body;
+    if (destino.tabIndex < 0 && !destino.hasAttribute('tabindex')) destino.setAttribute('tabindex', '-1');
+    setTimeout(function () { destino.focus({ preventScroll: true }); }, reduce ? 0 : 400);
+  });
+  var tic = false;
+  function revisar() {
+    tic = false;
+    arriba.classList.toggle('on', window.scrollY > Math.max(480, window.innerHeight * 0.8));
+  }
+  window.addEventListener('scroll', function () { if (!tic) { tic = true; requestAnimationFrame(revisar); } }, { passive: true });
+
+  /* Con Comunidad apagada, ningún enlace de la página lleva a una sección con acceso:
+     se convierten en elementos informativos marcados «Próximamente». */
+  function apagarComunidad() {
+    if (COMUNIDAD_ACTIVA) return;
+    document.documentElement.classList.add('comunidad-off');
+    [].forEach.call(document.querySelectorAll('a[href]'), function (a) {
+      if (a.closest('#lu-panel')) return;
+      var h = a.getAttribute('href');
+      if (!RUTA_PRIVADA.test(h.replace(/^\.\//, ''))) return;
+      var d = document.createElement(a.classList.contains('eco-card') ? 'div' : 'span');
+      d.className = a.className + ' laed-prox';
+      d.setAttribute('aria-disabled', 'true');
+      d.innerHTML = a.innerHTML;
+      var go = d.querySelector('.eco-go');
+      if (go) { go.removeAttribute('data-i18n'); go.setAttribute('data-i18n', '429'); go.textContent = en() ? 'Coming soon' : 'Próximamente'; }
+      else { var b = document.createElement('small'); b.className = 'laed-prox-tag'; b.setAttribute('data-i18n', '429'); b.textContent = en() ? 'Coming soon' : 'Próximamente'; d.appendChild(document.createTextNode(' ')); d.appendChild(b); }
+      a.replaceWith(d);
+    });
+  }
+
+  function montar() {
+    apagarComunidad();
+    document.body.appendChild(fondo);
+    document.body.appendChild(panel);
+    document.body.appendChild(arriba);
+    etiquetas(); revisar(); ocultarExclusivos();
+    document.addEventListener('laed:sesion', ocultarExclusivos);
+    document.querySelectorAll('.nav-menu,.c-menu').forEach(function (b) {
+      b.setAttribute('aria-controls', 'lu-panel');
+      b.setAttribute('aria-haspopup', 'dialog');
+      b.addEventListener('click', function (e) { e.stopPropagation(); if (panel.hidden) abrir(b); else cerrar(); });
+    });
+    /* Accesos directos a un grupo del menú, p. ej. el botón «Comunidad» del encabezado */
+    document.querySelectorAll('[data-lu-grupo]').forEach(function (b) {
+      b.setAttribute('aria-controls', 'lu-panel');
+      b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); if (panel.hidden) abrir(b, b.getAttribute('data-lu-grupo')); else cerrar(); });
+    });
+    // Idioma (página de admisiones): actualiza textos del menú y del botón
+    new MutationObserver(function () { etiquetas(); if (!panel.hidden) pintar(); })
+      .observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+    window.addEventListener('resize', function () { if (!panel.hidden && window.innerWidth < 1) cerrar(); });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', montar); else montar();
+})();

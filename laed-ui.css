@@ -1,0 +1,57 @@
+/* ─────────────────────────────────────────────────────────────
+   LAED · NAVEGACIÓN GLOBAL (laed-ui.css) — ver laed-ui.js
+   Usa la paleta del sitio. Panel lateral de 420 px máx., 5 categorías
+   desplegables de 64 px y enlaces de 44 px, botón flotante de 48 px (área táctil ≥ 44 px, HIG/Material).
+   ───────────────────────────────────────────────────────────── */
+.lu-fondo{position:fixed;inset:0;z-index:1200;background:rgba(0,0,0,.6);backdrop-filter:blur(2px);opacity:0;transition:opacity .2s ease}
+.lu-fondo.on{opacity:1}
+.lu-panel{position:fixed;top:0;right:0;bottom:0;z-index:1201;width:min(420px,100vw);display:flex;flex-direction:column;background:#0d0d0d;border-left:1px solid #444;color:#F0EDE6;font-family:'DM Sans',sans-serif;transform:translateX(100%);transition:transform .22s ease;box-shadow:-24px 0 48px rgba(0,0,0,.5)}
+.lu-panel.on{transform:none}
+.lu-fondo[hidden],.lu-panel[hidden]{display:none}
+html.lu-abierto,html.lu-abierto body{overflow:hidden}
+.lu-top{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px;padding:0 16px 0 24px;border-bottom:1px solid #444;flex:none}
+.lu-titulo{font-family:'Bebas Neue',sans-serif;font-size:30px;letter-spacing:.06em;line-height:1}
+.lu-x{width:48px;height:48px;display:grid;place-items:center;background:none;border:1px solid #444;border-radius:3px;color:#F0EDE6;font-size:28px;line-height:1;cursor:pointer}
+.lu-x:hover{border-color:#FFE033;color:#FFE033}
+.lu-nav{overflow-y:auto;padding:8px 16px 32px;overscroll-behavior:contain}
+/* Categorías desplegables (acordeón) */
+.lu-g{border-bottom:1px solid #262626}
+.lu-gh{margin:0;font:inherit}
+.lu-gb{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto 16px;align-items:center;gap:12px;min-height:64px;padding:12px 8px;background:none;border:0;color:#F0EDE6;text-align:left;cursor:pointer;font-family:'DM Sans',sans-serif}
+.lu-gb:hover{color:#FFE033}
+.lu-gt{display:grid;gap:2px;min-width:0}
+.lu-gt b{font-size:17px;font-weight:700;line-height:1.25}
+.lu-gt small{font-size:13px;color:#9a9a9a;line-height:1.35}
+.lu-gn{font-family:'DM Mono',monospace;font-size:12px;color:#9a9a9a;min-width:22px;height:22px;display:grid;place-items:center;border:1px solid #444;border-radius:3px}
+.lu-gb i{width:9px;height:9px;border-right:2px solid #FFE033;border-bottom:2px solid #FFE033;transform:rotate(45deg) translate(-2px,-2px);transition:transform .2s}
+.lu-g.open .lu-gb i{transform:rotate(-135deg) translate(-2px,-2px)}
+.lu-g.open .lu-gb b{color:#FFE033}
+.lu-g.open .lu-gn{border-color:#FFE033;color:#FFE033}
+.lu-lista{list-style:none;margin:0 0 12px;padding:0 0 0 8px}
+.lu-lista[hidden]{display:none}
+.lu-lista a{display:flex;align-items:center;gap:12px;min-height:44px;padding:4px 8px 4px 14px;color:#d6d3cc;text-decoration:none;font-size:15px;line-height:1.3;border-left:2px solid #333}
+.lu-lista a:hover{background:#1c1c1c;color:#FFE033;border-left-color:#FFE033}
+.lu-lista a[aria-current]{border-left-color:#FFE033;color:#FFE033;background:#141414;font-weight:500}
+.lu-pag{justify-content:space-between}
+.lu-pag small{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#9a9a9a;white-space:nowrap}
+.lu-lista a[data-sec="ecosistema"]{margin-bottom:6px}
+.lu-panel :focus-visible,.lu-arriba:focus-visible{outline:2px solid #FFE033;outline-offset:2px}
+
+/* Volver al inicio */
+.lu-arriba{position:fixed;right:24px;bottom:24px;z-index:900;width:48px;height:48px;display:grid;place-items:center;padding:0;background:#141414;color:#FFE033;border:1px solid #FFE033;border-radius:3px;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.5);opacity:0;visibility:hidden;transform:translateY(12px);transition:opacity .2s ease,transform .2s ease,visibility .2s,background .2s,color .2s}
+.lu-arriba.on{opacity:1;visibility:visible;transform:none}
+.lu-arriba:hover{background:#FFE033;color:#0d0d0d}
+.lu-arriba svg{width:22px;height:22px}
+@media(max-width:599px){.lu-arriba{right:16px;bottom:16px;width:48px;height:48px}.lu-nav{padding:4px 12px 24px}.lu-top{padding-left:20px}}
+@media print{.lu-arriba,.lu-panel,.lu-fondo{display:none!important}}
+@media (prefers-reduced-motion:reduce){.lu-fondo,.lu-panel,.lu-arriba{transition:none}}
+
+/* Comunidad LAED apagada: accesos informativos marcados «Próximamente» */
+.laed-prox{cursor:default}
+.eco-card.laed-prox{opacity:.72}
+.eco-card.laed-prox:hover{transform:none;border-color:inherit}
+.eco-card.laed-prox .eco-go{color:var(--muted,#8a8a8a)}
+.eco-card.laed-prox .eco-go::after{content:none}
+.laed-prox-tag{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent,#FFE033);opacity:.85}
+.lu-prox{opacity:.6;cursor:default}
+.lu-prox small{color:var(--accent,#FFE033)}

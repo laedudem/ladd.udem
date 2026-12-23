@@ -1,0 +1,15 @@
+{
+  "_info": "Proyectos de tesis LAED. Agrega un objeto por proyecto en 'proyectos'. Mientras la lista esté vacía, el sitio muestra 3 espacios de ejemplo sin datos. Campos: titulo, autor, descripcion, disciplina, software (lista), anio, imagen (ruta a la portada, p. ej. ./img/tesis/mi-proyecto.jpg), video ({ \"youtube\": \"ID\" } o { \"mp4\": \"./videos/tesis/mi-proyecto.mp4\" }), breakdown (URL de la página o video del breakdown).",
+  "_ejemplo": {
+    "titulo": "Título del proyecto",
+    "autor": "Nombre del autor o autores",
+    "descripcion": "Descripción breve del proyecto (1–2 líneas).",
+    "disciplina": "Animación 2D | Animación 3D | Videojuegos",
+    "software": ["Maya", "Unreal Engine"],
+    "anio": 2026,
+    "imagen": "./img/tesis/proyecto.jpg",
+    "video": { "youtube": "ID_DEL_VIDEO" },
+    "breakdown": "https://…"
+  },
+  "proyectos": []
+}
