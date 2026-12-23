@@ -11,7 +11,7 @@
   function pintar() {
     lista.innerHTML = D.software.map(function (s) {
       var icono = s.logo
-        ? '<img src="' + esc(s.logo) + '" alt="' + esc(s.nombre) + '">'
+        ? '<img src="' + esc(s.logo) + '" alt="' + esc(s.nombre) + '" loading="lazy" decoding="async">'
         : '<span class="sw-mono" aria-hidden="true">' + esc(LAEDSoftware.iniciales(s.nombre)) + '</span>';
       return '<div class="tool-row" data-sw="' + esc(s.slug) + '"><div class="tool-icon-box">' + icono + '</div><div>' +
         '<div class="tool-name">' + esc(s.nombre) + '<span class="tool-cat">' + esc(cat(s.categoria)) + '</span></div>' +

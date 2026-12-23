@@ -29,7 +29,7 @@
         var sw = (d.software || []).filter(function (s) { return s && s.slug && s.nombre; }).map(function (s) {
           var o = Object.assign({}, s);
           var archivo = String(o.logo || '').trim().replace(/^.*\//, '');
-          o.logo = /^[\w.-]+\.(svg|png|webp|jpe?g)$/i.test(archivo) ? RAIZ + 'img/software/' + archivo : null;
+          o.logo = /^[\w .()-]+\.(svg|png|webp|jpe?g)$/i.test(archivo) ? RAIZ + 'img/software/' + encodeURIComponent(archivo) : null;
           if (o.categoria && !cats.some(function (c) { return c.id === o.categoria; })) cats.push({ id: o.categoria, es: o.categoria, en: o.categoria });
           return o;
         });

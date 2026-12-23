@@ -16,36 +16,32 @@ No hace falta tocar `index.html` ni ningún archivo de `codigo/`.
 | Proporción | Se ajusta sin deformarse: un logo horizontal se ve completo y centrado. Deja poco margen alrededor |
 | Peso | Máximo 100 KB |
 | Color | Pensado para fondo oscuro: logo claro o a color, nunca negro |
-| Nombre | El **slug** del programa + extensión, en minúsculas y sin espacios: `katana.png`, `after-effects.svg` |
+| Nombre | Recomendado: el **slug** del programa + extensión, en minúsculas y sin espacios (`blender.png`). Se aceptan espacios si el nombre se escribe igual en `"logo"` |
 
-## Poner el logo de un programa que ya está en la lista
+## Logos actuales
 
-Sube el archivo con el nombre de la tabla y aparece solo en 1 o 2 minutos; no hay que editar nada más.
+Cada programa usa el archivo que indica su campo `"logo"` en `catalogo.json`:
 
-| Programa | Archivo de logo |
+| Programa | Archivo |
 | --- | --- |
-| Katana | `katana.png` (o `.svg` / `.webp`) |
+| Houdini | `houdini.png` |
+| Autodesk Maya | `maya.png` |
+| Maxon ZBrush | `zbrush.png` |
+| Adobe Substance Painter | `painter.png` |
+| Adobe Substance Designer | `designer.png` |
+| Marvelous Designer | `marvelous.png` |
+| Unreal Engine 5 | `unreal.png` |
+| ToonBoom Harmony | `toonBoom Harmony.png` |
+| SpeedTree | `speedtree.png` |
+| Katana | `katana.png` |
 | Arnold | `arnold.png` |
 | RenderMan | `renderman.png` |
 | Nuke | `nuke.png` |
-| Adobe After Effects | `after-effects.png` |
+| Adobe After Effects | `After Effects.png` |
 | Perforce | `perforce.png` |
 
-Los 9 que ya tienen logo usan el archivo que indica su campo `"logo"` en `catalogo.json`:
-
-| Programa | Archivo actual |
-| --- | --- |
-| Houdini | `fx-y-simulacion--houdini.png` |
-| Autodesk Maya | `3d-y-animacion--maya.png` |
-| Maxon ZBrush | `escultura-digital--zbrush.png` |
-| Adobe Substance Painter | `texturizado--substance-painter.png` |
-| Adobe Substance Designer | `texturizado--substance-designer.png` |
-| Marvelous Designer | `fx-y-simulacion--marvelous-designer.png` |
-| Unreal Engine 5 | `tiempo-real--unreal-engine.png` |
-| ToonBoom Harmony | `animacion-2d--harmony.png` |
-| SpeedTree | `tiempo-real--speedtree.png` |
-
-Para **cambiar** uno de esos, sube el archivo nuevo con el mismo nombre y reemplaza al anterior.
+Para **cambiar** un logo, sube el archivo nuevo con el mismo nombre y reemplaza al anterior.
+Sin usar en la sección: `blender.png` (Blender aún no está en la lista), `ST_Square_Green-1.png` (otra versión de SpeedTree) y los archivos antiguos `categoria--programa.png`.
 
 ## Agregar un programa nuevo
 
