@@ -13,11 +13,11 @@
     "breakdown": "Enlace del botón «Conoce más» (opcional)."
   },
   "proyectos": [
-    { "titulo": "", "tipo": "", "director": "", "descripcion": "", "disciplina": "", "software": [], "anio": "", "portada": "", "video": "", "breakdown": "" },
-    { "titulo": "", "tipo": "", "director": "", "descripcion": "", "disciplina": "", "software": [], "anio": "", "portada": "", "video": "", "breakdown": "" },
-    { "titulo": "", "tipo": "", "director": "", "descripcion": "", "disciplina": "", "software": [], "anio": "", "portada": "", "video": "", "breakdown": "" },
-    { "titulo": "", "tipo": "", "director": "", "descripcion": "", "disciplina": "", "software": [], "anio": "", "portada": "", "video": "", "breakdown": "" },
-    { "titulo": "", "tipo": "", "director": "", "descripcion": "", "disciplina": "", "software": [], "anio": "", "portada": "", "video": "", "breakdown": "" },
-    { "titulo": "", "tipo": "", "director": "", "descripcion": "", "disciplina": "", "software": [], "anio": "", "portada": "", "video": "", "breakdown": "" }
+    { "titulo": "You know my name", "tipo": "Teaser de animación 3D", "director": "Anna Alcalá", "descripcion": "", "disciplina": "Produccion de Cinematica en tiempo real", "software": [Unreal Engine, Autodesk Maya, Zbrush], "anio": "2023", "portada": "", "video": "", "breakdown": "" },
+    { "titulo": "Escape of the tortured Artist", "tipo": "Teaser de animación 3D para videojuegos", "director": "Mara Diaz", "descripcion": "", "disciplina": "Produccion de Cinematica en tiempo real", "software": [Unreal Engine, Autodesk Maya, Zbrush, Substance Painter, Substance Designer, Marvelous, Fibermesh], "anio": "2025", "portada": "", "video": "", "breakdown": "" },
+    { "titulo": "Echoes of the Tree", "tipo": "Teaser de animación 3D", "director": "Lizbeth Gonzalez", "descripcion": "", "disciplina": "Producción de animación 3D para Cine/TV", "software": [Autodesk Maya, Houdini, Zbrush, Substance Painter, Substance Designer, SpeedTree, Marvelous], "anio": "2025", "portada": "", "video": "", "breakdown": "" },
+    { "titulo": "A Hellish Show", "tipo": "Teaser de animación 3D", "director": "Abigail Moreno", "descripcion": "", "disciplina": "Producción de animación 3D para Cine/TV", "software": [Autodesk Maya, Zbrush, Substance Painter, Substance Designer, Marvelous], "anio": "2025", "portada": "", "video": "", "breakdown": "" },
+    { "titulo": "Proyecto Ánima", "tipo": "Teaser de animación 3D", "director": "Lucia Ramirez", "descripcion": "", "disciplina": "Produccion de Cinematica en tiempo real", "software": [Unreal Engine, Autodesk Maya, Houdini, Zbrush, Substance Painter, Substance Designer, Marvelous], "anio": "2024", "portada": "", "video": "", "breakdown": "" },
+    { "titulo": "Imaginarium", "tipo": "Teaser de animación 3D", "director": "Emilio Castillo", "descripcion": "", "disciplina": "Producción de animación 3D para Cine/TV", "software": [Autodesk Maya, Houdini, Zbrush, Substance Painter, Substance Designer, Marvelous], "anio": "", "portada": "", "video": "", "breakdown": "" }
   ]
 }
