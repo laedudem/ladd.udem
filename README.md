@@ -40,7 +40,7 @@ Las carpetas marcadas «se muestran solas» tienen un `LEEME.md` que dice exacta
 **Para subir archivos en GitHub:** abre la carpeta → *Add file* → *Upload files* → arrastra el archivo → *Commit changes*.
 **Para editar un .json:** ábrelo → ícono de lápiz → edita → *Commit changes*. Si falta una coma o una comilla, GitHub lo marca en rojo.
 
-**Video de tesis:** cada proyecto empieza así en `index.html` (busca el título, p. ej. `Kisper`, y sube unas líneas):
+**Video de tesis:** cada proyecto empieza así en `index.html` (busca el título, p. ej. `Krisper`, y sube unas líneas):
 
 ```html
 <article class="tc-slide tes-vacio" data-video="" data-portada="" data-breakdown="" …>
