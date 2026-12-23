@@ -23,29 +23,30 @@
   /* Secciones de la página de admisiones, agrupadas por lo que
      busca quien visita el sitio. [id, español, inglés] */
   var GRUPOS = [
-    { id: 'carrera', es: 'La carrera', en: 'The program', des: 'Qué estudias y en qué trabajarás', den: 'What you study and where you will work', items: [
+    { id: 'carrera', es: 'La carrera', en: 'The program', des: 'Qué estudias, cómo aprendes y en qué trabajarás', den: 'What you study, how you learn and where you will work', items: [
       ['hero', 'Inicio', 'Home'],
       ['trayectorias', 'Trayectorias', 'Specializations'],
-      ['diffs', '8 razones para elegir LAED', '8 reasons to choose LAED'],
       ['campo', 'Campo profesional', 'Career fields'],
-      ['perfiles', 'Perfil de ingreso y egreso', 'Admission & graduate profile'],
-      ['competencias', 'Competencias', 'Skills']] },
-    { id: 'formacion', es: 'Formación y campus', en: 'Training & campus', des: 'Plan de estudios, herramientas, intercambios y prácticas', den: 'Curriculum, tools, exchanges and internships', items: [
       ['plan', 'Plan de estudios', 'Curriculum'],
       ['optativas', 'Optativas profesionales', 'Professional electives'],
-      ['tools', 'Herramientas y campus', 'Tools & campus'],
-      ['internacional', 'Experiencias internacionales', 'International experiences'],
-      ['convenios', 'Convenios y prácticas', 'Agreements & internships']] },
-    { id: 'logros', es: 'Logros y egresados', en: 'Achievements & alumni', des: 'Festivales, egresados y trabajos de alumnos', den: 'Festivals, alumni and student work', items: [
-      ['festivales', 'Festivales', 'Festivals'],
-      ['estudios-section', 'Dónde trabajan los egresados', 'Where alumni work'],
-      ['egresados', 'Historias de éxito', 'Success stories'],
-      ['testimonios', 'Testimonios', 'Testimonials'],
+      ['tools', 'Herramientas y campus', 'Tools & campus']] },
+    { id: 'proyectos', es: 'Proyectos y experiencias', en: 'Projects & experiences', des: 'Lo que crean los alumnos y lo que viven fuera del aula', den: 'What students create and experience beyond the classroom', items: [
       ['galeria', 'Galería de alumnos', 'Student gallery'],
       ['tesis', 'Proyectos de tesis', 'Thesis projects'],
-      ['parallax', 'PARALLAX · Festival internacional', 'PARALLAX · International festival']] },
-    { id: 'admision', es: 'Admisión', en: 'Admissions', des: 'Dudas frecuentes y solicitud', den: 'FAQ and how to apply', items: [
-      ['faq', 'Preguntas frecuentes', 'FAQ'],
+      ['parallax', 'PARALLAX · Festival internacional', 'PARALLAX · International festival'],
+      ['internacional', 'Experiencias internacionales', 'International experiences']] },
+    { id: 'logros', es: 'Logros y egresados', en: 'Achievements & alumni', des: 'Festivales, dónde trabajan los egresados y lo que opinan los alumnos', den: 'Festivals, where alumni work and what students say', items: [
+      ['festivales', 'Festivales', 'Festivals'],
+      ['estudios-section', 'Dónde trabajan los egresados', 'Where alumni work'],
+      ['convenios', 'Convenios y prácticas', 'Agreements & internships'],
+      ['egresados', 'Historias de éxito', 'Success stories'],
+      ['testimonios', 'Testimonios', 'Testimonials']] },
+    { id: 'admision', es: 'Admisión', en: 'Admissions', des: '¿Es para ti? Perfiles, dudas frecuentes y solicitud', den: 'Is it for you? Profiles, FAQ and how to apply', items: [
+      ['perfiles', 'Perfil de ingreso', 'Admission profile'],
+      ['perfil-egreso', 'Perfil de egreso', 'Graduate profile'],
+      ['faq', 'Todo lo que necesitas saber', 'Everything you need to know'],
+      ['diffs', '8 razones para elegir esta carrera', '8 reasons to choose this program'],
+      ['competencias', 'Competencias que desarrollarás', 'Skills you will develop'],
       ['cta-final', 'Solicitar información', 'Request information']] },
     { id: 'comunidad', es: 'Comunidad LAED', en: 'LAED Community', des: 'Plataforma para alumnos y egresados', den: 'Platform for students and alumni', items: [
       ['ecosistema', 'Comunidad LAED en esta página', 'LAED Community on this page']], paginas: true }

@@ -5,6 +5,7 @@
 
 /* Secciones informativas: perfil de ingreso, perfil de egreso, preguntas frecuentes, 8 razones, competencias */
 .acc-sec{display:grid;gap:8px;background:var(--dark)}
+.acc-encabezado .sec-title{margin-bottom:24px}
 .acc-item{scroll-margin-top:80px}
 .acc-item .pl-area-t span{color:inherit}
 .acc-js .acc-item:not(.abierta) .pl-panel{grid-template-rows:0fr}

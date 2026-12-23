@@ -87,3 +87,22 @@
   .plx-arte--mascota img{transform:none;max-height:none;width:100%}
   .plx-tagline{margin-top:12px}
 }
+
+/* Tamaño equilibrado del logotipo y la mascota: acompañan al contenido sin competir con las cifras ni el botón.
+   Proporción original siempre intacta (width/height automáticos, object-fit: contain). */
+.plx-wrap{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+.plx-logo{width:min(100%,300px)}
+.plx-titulo{margin-bottom:24px}
+.plx-arte.plx-arte--mascota{justify-self:center;align-self:center;width:100%;max-width:400px}
+.plx-arte--mascota img{width:100%;max-width:400px;max-height:400px;object-fit:contain}
+@media (max-width:1023px){
+  .plx-wrap{grid-template-columns:minmax(0,1fr)}
+  .plx-logo{width:min(100%,280px)}
+  .plx-arte.plx-arte--mascota{max-width:320px}
+  .plx-arte--mascota img{max-width:320px;max-height:320px}
+}
+@media (max-width:599px){
+  .plx-logo{width:min(100%,240px)}
+  .plx-arte.plx-arte--mascota{max-width:260px}
+  .plx-arte--mascota img{max-width:260px;max-height:260px}
+}

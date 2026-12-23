@@ -409,5 +409,7 @@ window.LAED_EN = {
   "444": "reasons",
   "445": "skills",
   "446": "Coming soon",
-  "447": "May 2027"
+  "447": "May 2027",
+  "448": "Admissions",
+  "449": "Is LAED <span>for you?</span>"
 };
