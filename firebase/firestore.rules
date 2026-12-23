@@ -1,0 +1,189 @@
+rules_version = '2';
+
+// ─────────────────────────────────────────────────────────────
+// LAED · REGLAS DE SEGURIDAD DE FIRESTORE
+//
+// Colecciones:
+//   registros/{matricula}  Datos de "Actualiza tus datos" (solo ExLAED).
+//                          Solo el dueño (por su token) y la coordinación.
+//   padron/{matricula}     Padrón cargado por la coordinación. Nadie lo
+//                          lee ni escribe desde el sitio.
+//   mail/{id}              Cola de correos (extensión Trigger Email).
+//                          Solo la escribe la Cloud Function.
+//   practicas/{id}         Solicitudes de prácticas (alumno ↔ profesor).
+//   estudios_privado/{id}  Correo de prácticas de cada estudio. Cerrado.
+//
+// Cada cuenta es <usuario>@laed.udem (usuario = nombre normalizado) y su token
+// lleva los claims { matricula, perfil, usuario } que pone admin/crear-cuentas.mjs. Nadie puede ponerse esos
+// claims desde el navegador.
+// ─────────────────────────────────────────────────────────────
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function authEmailDomain() { return 'laed.udem'; }   // = LAED_FIREBASE.authEmailDomain
+
+    function signedIn() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.firebase.sign_in_provider == 'password';
+    }
+    function isOwner(mat) {
+      return signedIn()
+        && request.auth.token.matricula == mat
+        && request.auth.token.email.matches('^[a-z0-9.]+@laed[.]udem$')   // si cambias authEmailDomain, cámbialo aquí también
+        && exists(/databases/$(database)/documents/padron/$(mat));
+    }
+    function isAdmin() { return request.auth != null && request.auth.token.admin == true; }
+
+    function txt(d, k, max) {
+      return !(k in d) || (d[k] is string && d[k].size() <= max && !d[k].matches('.*[<>{}\\\\].*'));
+    }
+    function noLinks(d, k) {
+      return !(k in d) || !d[k].lower().matches('.*(https?:|www\\.|@|\\.com\\b|\\.net\\b|\\.ru\\b).*');
+    }
+
+    function validRegistro(d, mat) {
+      let common = ['matricula','perfil','nombre','correo','telefono','ciudad','disciplinas','portafolio','alertas','consentimiento','origen','creado','actualizado','revision'];
+      let egresado = ['generacion','estudio','puesto'];
+      // Solo ExLAED: los datos de alumnos actuales los administra la universidad
+      // en sus registros internos; este sitio no los guarda ni los consulta.
+      return d.matricula == mat
+        && d.perfil == 'egresado' && request.auth.token.perfil == 'egresado'
+        && d.keys().hasOnly(common.concat(egresado)) && d.generacion is int && d.generacion >= 1990 && d.generacion <= request.time.year()
+        && txt(d, 'estudio', 80) && noLinks(d, 'estudio') && txt(d, 'puesto', 80) && noLinks(d, 'puesto')
+        && d.nombre is string && d.nombre.matches("^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ' .-]{2,80}$")
+        && d.correo is string && d.correo.size() <= 120 && d.correo.matches('^[^@\\s]+@[^@\\s]+\\.[A-Za-z]{2,}$')
+        && d.telefono is string && (d.telefono == '' || d.telefono.matches('^\\+?[0-9]{10,15}$'))
+        && txt(d, 'ciudad', 80) && noLinks(d, 'ciudad')
+        && d.disciplinas is list && d.disciplinas.size() <= 5
+        && d.disciplinas.hasOnly(['Modelado 3D','Texturizado y materiales','Iluminación 3D','Animación 3D','Arte conceptual','Animación 2D','Storyboard','Game Art / 3D videojuegos','Unreal Engine','Rigging','Character FX','FX / VFX'])
+        && d.portafolio is string && (d.portafolio == ''
+             || (d.portafolio.size() <= 200 && d.portafolio.matches('^https://[A-Za-z0-9.-]+\\.[A-Za-z]{2,}(/[^\\s<>]*)?$')))
+        && d.alertas is bool
+        && d.consentimiento == true
+        && d.origen == 'web'
+        && d.actualizado == request.time;
+    }
+
+    match /registros/{mat} {
+      allow get: if (isOwner(mat) && request.auth.token.perfil == 'egresado') || isAdmin();
+      allow list: if isAdmin();
+      allow create: if isOwner(mat)
+        && validRegistro(request.resource.data, mat)
+        && request.resource.data.creado == request.time
+        && !('revision' in request.resource.data);
+      // Una actualización por minuto y sin tocar la fecha de alta.
+      allow update: if isOwner(mat)
+        && validRegistro(request.resource.data, mat)
+        && request.resource.data.creado == resource.data.creado
+        // 'revision' la escribe solo la Cloud Function; el usuario no puede cambiarla.
+        && (('revision' in resource.data) ? request.resource.data.revision == resource.data.revision : !('revision' in request.resource.data))
+        && request.time > resource.data.actualizado + duration.value(60, 's');
+      allow delete: if isAdmin();
+    }
+
+    // Vacantes que copia el workflow diario (scripts/sincronizar-firestore.mjs).
+    // Solo lectura para cuentas de la comunidad; nadie escribe desde el navegador.
+    match /vacantes/{id} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
+    match /sistema/bolsa {
+      allow read: if signedIn();
+      allow write: if false;
+    }
+
+    // ── PRÁCTICAS PROFESIONALES ─────────────────────────────
+    // Flujo: alumno crea (pendiente) → profesor revisa → aprueba →
+    // profesor autoriza el envío (enviando) → la Cloud Function
+    // enviarPractica envía y marca "enviada". Ni el alumno ni el
+    // navegador pueden poner "enviada" ni "error_envio".
+    function enPadron() { return exists(/databases/$(database)/documents/padron/$(request.auth.token.matricula)); }
+    function isAlumno() { return signedIn() && request.auth.token.perfil == 'alumno' && enPadron(); }
+    function isProfesor() { return signedIn() && request.auth.token.perfil == 'profesor' && enPadron(); }
+
+    function validPractica(d) {
+      return d.keys().hasOnly(['matricula','nombre','correo','semestre','opcion_id','area','portafolio','motivo','estudio_id','estudio_nombre','convenio','pdf','estado','respuesta','revisor','aprobado_por','envio_autorizado_por','creado','actualizado','historial'])
+        && d.nombre is string && d.nombre.matches("^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ' .-]{2,80}$")
+        && d.correo is string && d.correo.size() <= 120 && d.correo.matches('^[^@\\s]+@udem\\.edu(\\.mx)?$')
+        && d.semestre is int && d.semestre >= 5 && d.semestre <= 10
+        && d.opcion_id is string && d.opcion_id.matches('^[a-z0-9-]{1,40}$')
+        && d.estudio_id is string && d.estudio_id.matches('^[a-z0-9-]{1,60}$')
+        && txt(d, 'estudio_nombre', 100) && txt(d, 'area', 60)
+        && d.convenio is bool
+        && d.portafolio is string && d.portafolio.size() <= 200 && d.portafolio.matches('^https://[A-Za-z0-9.-]+\\.[A-Za-z]{2,}(/[^\\s<>]*)?$')
+        && d.motivo is string && d.motivo.size() >= 80 && d.motivo.size() <= 1500 && !d.motivo.matches('(?s).*(https?:|www\\.|[<>{}]).*')
+        && (d.pdf == null || (d.pdf.keys().hasOnly(['nombre','ruta','tam']) && d.pdf.ruta is string
+              && d.pdf.ruta.matches('^practicas/' + d.matricula + '/[0-9]{10,14}\\.pdf$') && d.pdf.tam is int && d.pdf.tam <= 15 * 1024 * 1024))
+        && d.historial is list && d.historial.size() <= 60;
+    }
+    // El historial solo crece de uno en uno y no se reescribe.
+    function historialOk() {
+      let a = resource.data.historial; let b = request.resource.data.historial;
+      return b.size() == a.size() + 1 && b[0:a.size()] == a
+        && b[a.size()].estado == request.resource.data.estado
+        && b[a.size()].fecha is timestamp && b[a.size()].fecha > request.time - duration.value(5, 'm') && b[a.size()].fecha < request.time + duration.value(5, 'm')
+        && b[a.size()].por is string && b[a.size()].por.size() <= 40
+        && b[a.size()].nota is string && b[a.size()].nota.size() <= 900 && !b[a.size()].nota.matches('.*[<>{}].*');
+    }
+    function cambia(campos) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(campos); }
+    function de(estados, hacia) { return resource.data.estado in estados && request.resource.data.estado == hacia; }
+
+    match /practicas/{id} {
+      allow get, list: if isAdmin() || isProfesor()
+        || (isAlumno() && resource.data.matricula == request.auth.token.matricula);
+
+      allow create: if isAlumno()
+        && validPractica(request.resource.data)
+        && request.resource.data.matricula == request.auth.token.matricula
+        && request.resource.data.estado == 'pendiente'
+        && request.resource.data.respuesta == null && request.resource.data.revisor == null && request.resource.data.aprobado_por == null
+        && !('envio_autorizado_por' in request.resource.data)
+        && request.resource.data.creado == request.time && request.resource.data.actualizado == request.time
+        && request.resource.data.historial.size() == 1 && request.resource.data.historial[0].estado == 'pendiente'
+        && request.resource.data.historial[0].por == request.auth.token.matricula;
+
+      allow update: if request.resource.data.actualizado == request.time && historialOk() && validPractica(request.resource.data) && (
+        // Alumno: retirar, o corregir una solicitud devuelta.
+        (isAlumno() && resource.data.matricula == request.auth.token.matricula && (
+            (de(['pendiente','devuelta'], 'retirada') && cambia(['estado','actualizado','historial']))
+         || (de(['devuelta'], 'pendiente') && cambia(['estado','actualizado','historial','nombre','correo','semestre','opcion_id','area','portafolio','motivo','pdf']))
+        ))
+        // Profesor: revisar, aprobar, devolver, no aprobar, autorizar envío, registrar respuesta.
+        || (isProfesor() && (
+            (de(['pendiente'], 'en_revision') && cambia(['estado','actualizado','historial','revisor']) && request.resource.data.revisor == request.auth.token.matricula)
+         || (de(['en_revision'], 'aprobada') && cambia(['estado','actualizado','historial','aprobado_por']) && request.resource.data.aprobado_por == request.auth.token.matricula)
+         || (de(['en_revision'], 'devuelta') && cambia(['estado','actualizado','historial']))
+         || (de(['en_revision'], 'rechazada') && cambia(['estado','actualizado','historial']))
+         || (de(['aprobada','error_envio'], 'en_revision') && cambia(['estado','actualizado','historial','aprobado_por','envio_autorizado_por']))
+         || (de(['aprobada','error_envio'], 'enviando') && cambia(['estado','actualizado','historial','envio_autorizado_por'])
+              && resource.data.aprobado_por != null && request.resource.data.envio_autorizado_por == request.auth.token.matricula)
+         || (de(['enviada','respuesta'], 'respuesta') && cambia(['estado','actualizado','historial','respuesta'])
+              && request.resource.data.respuesta in ['entrevista','aceptada','no_seleccionada','sin_respuesta'])
+        ))
+      );
+      allow delete: if isAdmin();
+    }
+    // Contactos de prácticas de cada estudio: solo la Cloud Function y la coordinación (consola).
+    match /estudios_privado/{id} {
+      allow read, write: if false;
+    }
+
+    // Todo lo demás (padron, mail, etc.) queda cerrado al navegador.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // claves/{uid}: aviso de "crea tu contraseña" del primer ingreso.
+    // Lo crea admin/crear-cuentas.mjs. La persona solo puede leer el suyo
+    // y pasar pendiente de true a false después de cambiar su contraseña.
+    match /claves/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow update: if request.auth != null && request.auth.uid == uid
+        && resource.data.pendiente == true && request.resource.data.pendiente == false
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['pendiente', 'cambiada'])
+        && request.resource.data.cambiada == request.time;
+      allow create, delete: if false;
+    }
+  }
+}

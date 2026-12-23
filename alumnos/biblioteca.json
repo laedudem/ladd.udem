@@ -1,0 +1,109 @@
+{
+  "_info": "Biblioteca de Comunidad LAED · Alumnos actuales. Para agregar recursos lee alumnos/CONTRIBUIR.md. Fechas en formato AAAA-MM-DD.",
+  "disciplinas": [
+    { "id": "hardware", "nombre": "Hardware y equipo", "descripcion": "Qué computadora necesitas en cada etapa de la carrera." },
+    { "id": "pipeline", "nombre": "Organización de proyectos", "descripcion": "Nomenclatura, carpetas y flujo de trabajo de producción." },
+    { "id": "render", "nombre": "Iluminación y render", "descripcion": "Luces, render offline y en tiempo real, calidad contra tiempo." },
+    { "id": "modelado", "nombre": "Modelado y escultura 3D", "descripcion": "Topología, escultura digital y preparación de assets." },
+    { "id": "texturizado", "nombre": "Texturizado y materiales", "descripcion": "PBR, materiales procedurales y look development." },
+    { "id": "animacion3d", "nombre": "Animación 3D", "descripcion": "Principios, acting, cámara y animación de personajes." },
+    { "id": "rigging", "nombre": "Rigging y animación técnica", "descripcion": "Esqueletos, controles y deformación." },
+    { "id": "fx", "nombre": "Efectos y simulación", "descripcion": "Partículas, destrucción, fluidos, cabello y telas." },
+    { "id": "animacion2d", "nombre": "Animación 2D y storyboard", "descripcion": "Animación tradicional y digital, layout y narrativa visual." },
+    { "id": "concept", "nombre": "Arte conceptual", "descripcion": "Diseño de personajes, escenarios y desarrollo visual." },
+    { "id": "videojuegos", "nombre": "Videojuegos y tiempo real", "descripcion": "Game art, motores, optimización y cinemáticas en tiempo real." }
+  ],
+  "software": [
+    { "id": "unreal", "slug": "unreal-engine", "nombre": "Unreal Engine 5", "logo": "../img/software/tiempo-real--unreal-engine.png", "documentacion": "https://dev.epicgames.com/documentation/en-us/unreal-engine" },
+    { "id": "maya", "slug": "maya", "nombre": "Autodesk Maya", "logo": "../img/software/3d-y-animacion--maya.png", "documentacion": "https://help.autodesk.com/view/MAYAUL/2025/ENU/" },
+    { "id": "houdini", "slug": "houdini", "nombre": "Houdini", "logo": "../img/software/fx-y-simulacion--houdini.png", "documentacion": "https://www.sidefx.com/docs/houdini/" },
+    { "id": "zbrush", "slug": "zbrush", "nombre": "Maxon ZBrush", "logo": "../img/software/escultura-digital--zbrush.png", "documentacion": "https://help.maxon.net/zbr/en-us/" },
+    { "id": "painter", "slug": "substance-painter", "nombre": "Substance 3D Painter", "logo": "../img/software/texturizado--substance-painter.png", "documentacion": "https://experienceleague.adobe.com/en/docs/substance-3d-painter/using/home" },
+    { "id": "designer", "slug": "substance-designer", "nombre": "Substance 3D Designer", "logo": "../img/software/texturizado--substance-designer.png", "documentacion": "https://experienceleague.adobe.com/en/docs/substance-3d-designer/using/home" },
+    { "id": "marvelous", "slug": "marvelous-designer", "nombre": "Marvelous Designer", "logo": "../img/software/fx-y-simulacion--marvelous-designer.png", "documentacion": "https://support.marvelousdesigner.com/" },
+    { "id": "harmony", "slug": "harmony", "nombre": "Toon Boom Harmony", "logo": "../img/software/animacion-2d--harmony.png", "documentacion": "https://docs.toonboom.com/" },
+    { "id": "speedtree", "slug": "speedtree", "nombre": "SpeedTree", "logo": "../img/software/tiempo-real--speedtree.png", "documentacion": "" }
+  ],
+  "recursos": [
+    {
+      "id": "manual-hardware-laed",
+      "tipo": "guia",
+      "titulo": "Manual de Hardware para LAED",
+      "resumen": "Qué componente priorizar según el software que usas y el semestre en el que estás: componentes, fichas por software, ruta por etapas, configuraciones y guía de compra.",
+      "disciplinas": ["hardware"],
+      "software": ["maya", "zbrush", "painter", "designer", "harmony", "unreal", "houdini", "speedtree", "marvelous"],
+      "nivel": "todos",
+      "autor": "LAED · UDEM",
+      "url": "https://laedudem.github.io/HARDWARE-LAED/",
+      "repo": "https://github.com/laedudem/HARDWARE-LAED",
+      "duracion": "",
+      "actualizado": "2026-08-19",
+      "destacado": true,
+      "secciones": [
+        { "titulo": "Componentes esenciales", "ancla": "componentes" },
+        { "titulo": "Recomendaciones por software", "ancla": "software" },
+        { "titulo": "Ruta progresiva por etapas de la carrera", "ancla": "etapas" },
+        { "titulo": "Matriz de prioridades", "ancla": "matriz" },
+        { "titulo": "Configuraciones recomendadas", "ancla": "configuraciones" },
+        { "titulo": "Guía de actualización", "ancla": "actualizacion" },
+        { "titulo": "Recomendaciones para la compra", "ancla": "compra" },
+        { "titulo": "Equipos y ensambles sugeridos", "ancla": "equipos" }
+      ]
+    },
+    {
+      "id": "mrq-cvars",
+      "tipo": "guia",
+      "titulo": "Movie Render Queue: variables de consola (CVars)",
+      "resumen": "Configura Unreal Engine 5 para render de cinemáticas: CVars esenciales, calidad contra tiempo, anti-aliasing, Lumen, Ray Tracing, Path Tracing, presets de producción y errores comunes.",
+      "disciplinas": ["render", "videojuegos"],
+      "software": ["unreal"],
+      "nivel": "intermedio",
+      "autor": "Christian Méndez",
+      "url": "https://laedudem.github.io/UE-console-Variables/",
+      "repo": "https://github.com/laedudem/UE-console-Variables",
+      "duracion": "",
+      "actualizado": "2026-05-10",
+      "destacado": true,
+      "secciones": [
+        { "titulo": "¿Qué es Movie Render Queue?", "ancla": "intro-detail" },
+        { "titulo": "CVars esenciales", "ancla": "cvars-core" },
+        { "titulo": "Calidad contra tiempo de render", "ancla": "quality-tiers" },
+        { "titulo": "Anti-aliasing y sampling", "ancla": "antialiasing" },
+        { "titulo": "Lumen", "ancla": "lumen" },
+        { "titulo": "Ray Tracing", "ancla": "raytracing" },
+        { "titulo": "Path Tracing", "ancla": "pathtracing" },
+        { "titulo": "Presets completos para producción", "ancla": "presets" },
+        { "titulo": "Optimización de tiempos de render", "ancla": "optimization" },
+        { "titulo": "Errores comunes y soluciones", "ancla": "errors" }
+      ]
+    },
+    {
+      "id": "ue5-naming",
+      "tipo": "guia",
+      "titulo": "UE5: nomenclatura y estructura de carpetas",
+      "resumen": "Cómo nombrar cada tipo de asset y organizar las carpetas de un proyecto de Unreal Engine 5 para que sea limpio, escalable y listo para producción.",
+      "disciplinas": ["pipeline", "videojuegos"],
+      "software": ["unreal"],
+      "nivel": "basico",
+      "autor": "LAED · UDEM",
+      "url": "https://laedudem.github.io/Estructura-de-proyecto-Unreal-Engine/",
+      "repo": "https://github.com/laedudem/Estructura-de-proyecto-Unreal-Engine",
+      "duracion": "",
+      "actualizado": "2026-05-10",
+      "destacado": true,
+      "secciones": [
+        { "titulo": "Tipos de nomenclatura", "ancla": "cases" },
+        { "titulo": "El patrón universal de naming", "ancla": "pattern" },
+        { "titulo": "Blueprints", "ancla": "blueprints" },
+        { "titulo": "Meshes y geometría", "ancla": "meshes" },
+        { "titulo": "Materials", "ancla": "materials" },
+        { "titulo": "Textures", "ancla": "textures" },
+        { "titulo": "Animations", "ancla": "animations" },
+        { "titulo": "VFX y audio", "ancla": "vfx" },
+        { "titulo": "Estructura de carpetas", "ancla": "folders" },
+        { "titulo": "Ejemplo guiado: personaje hero", "ancla": "example" },
+        { "titulo": "Reglas de oro", "ancla": "rules" }
+      ]
+    }
+  ]
+}

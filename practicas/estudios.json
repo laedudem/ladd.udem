@@ -1,0 +1,482 @@
+{
+  "_info": "Estudios y empresas para Prácticas Profesionales LAED. Los convenios son los que aparecen en la sección 'Convenios y prácticas profesionales' de la página de admisiones. La coordinación debe llenar 'vigencia' (AAAA-MM-DD) y las 'opciones' de cada convenio; los datos de contacto de cada estudio NO van aquí (este archivo es público): van en Firestore estudios/{id}.contacto_practicas. Revisado: 2026-12-22. Logos: img/practicas/logos/<id>.png|svg (PNG/SVG con fondo transparente, recortado al contenido). Si un estudio no tiene 'logo', se busca solo ese archivo por su id; mientras no exista se muestran sus iniciales.",
+  "revisado": "2026-12-22",
+  "areas": [
+    "Animación 2D",
+    "Animación 3D",
+    "Storyboard",
+    "Modelado y texturizado",
+    "Arte conceptual e ilustración",
+    "Iluminación y render",
+    "VFX y motion graphics",
+    "Videojuegos y tiempo real",
+    "Realidad aumentada y virtual",
+    "Postproducción y audio",
+    "Producción y coordinación",
+    "Contenido y diseño de marca"
+  ],
+  "estudios": [
+    {
+      "id": "liquid-development",
+      "nombre": "Liquid Development (Keywords Studios)",
+      "logo": "../img/practicas/logos/liquid-development.png",
+      "convenio": true,
+      "vigencia": null,
+      "ciudad": "Ciudad de México (trabajo remoto en México)",
+      "tipo": "Estudio de arte para videojuegos",
+      "perfil": "Estudio de arte por outsourcing para videojuegos AAA, parte de Keywords Studios. Publica vacantes remotas para México en arte 3D, entornos, iluminación, VFX y arte técnico en Unreal Engine.",
+      "areas": [
+        "Modelado y texturizado",
+        "Arte conceptual e ilustración",
+        "Iluminación y render",
+        "Videojuegos y tiempo real",
+        "VFX y motion graphics"
+      ],
+      "software": [
+        "Maya",
+        "3ds Max",
+        "ZBrush",
+        "Substance Painter",
+        "Photoshop",
+        "Unreal Engine"
+      ],
+      "sitio": "https://apply.workable.com/liquid-development/",
+      "bolsa": "Liquid Development",
+      "opciones": [
+        {
+          "id": "abierta",
+          "titulo": "Solicitud abierta de prácticas",
+          "area": "",
+          "modalidad": "Remota (México)",
+          "descripcion": "Envía tu interés y portafolio. La coordinación confirma cupo, fechas y área con el estudio.",
+          "abierta": true
+        }
+      ]
+    },
+    {
+      "id": "keywords-studios",
+      "nombre": "Keywords Studios",
+      "logo": "../img/practicas/logos/keywords-studios.png",
+      "convenio": true,
+      "vigencia": null,
+      "ciudad": "Ciudad de México y otras sedes",
+      "tipo": "Servicios para la industria de videojuegos",
+      "perfil": "Grupo internacional de servicios para videojuegos (arte, desarrollo, pruebas y localización) con operación en México. Incluye estudios como Liquid Development y GameSim.",
+      "areas": [
+        "Videojuegos y tiempo real",
+        "Modelado y texturizado",
+        "Producción y coordinación"
+      ],
+      "software": [
+        "Unreal Engine",
+        "Maya",
+        "Substance Painter"
+      ],
+      "sitio": "https://www.keywordsstudios.com",
+      "bolsa": "Keywords Studios",
+      "opciones": [
+        {
+          "id": "abierta",
+          "titulo": "Solicitud abierta de prácticas",
+          "area": "",
+          "modalidad": "Por confirmar",
+          "descripcion": "Envía tu interés y portafolio. La coordinación confirma cupo, fechas y área con el estudio.",
+          "abierta": true
+        }
+      ]
+    },
+    {
+      "id": "exodo",
+      "nombre": "Éxodo Animation Studios",
+      "logo": "../img/practicas/logos/exodo.png",
+      "convenio": true,
+      "vigencia": null,
+      "ciudad": "Guadalajara, Jalisco",
+      "tipo": "Estudio de animación",
+      "perfil": "Estudio de animación de personajes en 3D y 2D fundado en 2006, uno de los más antiguos de México. Produce cinemáticas y tráilers para videojuegos, publicidad y cortometrajes propios.",
+      "areas": [
+        "Animación 3D",
+        "Animación 2D",
+        "Modelado y texturizado",
+        "Arte conceptual e ilustración",
+        "Iluminación y render"
+      ],
+      "software": [],
+      "sitio": "http://www.exodoanimation.com",
+      "bolsa": "Exodo Animation Studios",
+      "opciones": [
+        {
+          "id": "abierta",
+          "titulo": "Solicitud abierta de prácticas",
+          "area": "",
+          "modalidad": "Por confirmar",
+          "descripcion": "Envía tu interés y portafolio. La coordinación confirma cupo, fechas y área con el estudio.",
+          "abierta": true
+        }
+      ]
+    },
+    {
+      "id": "vef",
+      "nombre": "VEF Studio",
+      "logo": "../img/practicas/logos/vef.svg",
+      "convenio": true,
+      "vigencia": null,
+      "ciudad": "Monterrey, Nuevo León",
+      "tipo": "Estudio de animación 3D y experiencias digitales",
+      "perfil": "Estudio regiomontano de animación 3D para campañas de marca, piezas FOOH (fake out of home) y experiencias digitales.",
+      "areas": [
+        "Animación 3D",
+        "VFX y motion graphics",
+        "Contenido y diseño de marca"
+      ],
+      "software": [],
+      "sitio": "https://www.linkedin.com/company/vefstudio",
+      "bolsa": "VEF",
+      "opciones": [
+        {
+          "id": "abierta",
+          "titulo": "Solicitud abierta de prácticas",
+          "area": "",
+          "modalidad": "Por confirmar",
+          "descripcion": "Envía tu interés y portafolio. La coordinación confirma cupo, fechas y área con el estudio.",
+          "abierta": true
+        }
+      ]
+    },
+    {
+      "id": "gasolina",
+      "nombre": "Gasolina Studios",
+      "logo": "../img/practicas/logos/gasolina.png",
+      "convenio": true,
+      "vigencia": null,
+      "ciudad": "Ciudad de México",
+      "tipo": "Desarrollo y producción de propiedad intelectual animada",
+      "perfil": "Compañía mexicana de desarrollo y producción de series animadas originales, como \"Mi hermano el monstruo\", coproducida con Arcana Studio (Canadá).",
+      "areas": [
+        "Animación 2D",
+        "Arte conceptual e ilustración",
+        "Producción y coordinación"
+      ],
+      "software": [],
+      "sitio": "",
+      "bolsa": "Gasolina Studios",
+      "opciones": [
+        {
+          "id": "abierta",
+          "titulo": "Solicitud abierta de prácticas",
+          "area": "",
+          "modalidad": "Por confirmar",
+          "descripcion": "Envía tu interés y portafolio. La coordinación confirma cupo, fechas y área con el estudio.",
+          "abierta": true
+        }
+      ]
+    },
+    {
+      "id": "mr-machin",
+      "nombre": "Mr. Machin",
+      "logo": "../img/practicas/logos/mr-machin.png",
+      "convenio": true,
+      "vigencia": null,
+      "ciudad": "Por confirmar",
+      "tipo": "Estudio de animación",
+      "perfil": "Estudio mexicano de animación 2D conocido por sus propiedades originales para público adulto. Produjo \"Charamuscas\", serie 2D de cut-out y animación a mano para TV4 Guanajuato.",
+      "areas": [
+        "Animación 2D",
+        "Arte conceptual e ilustración"
+      ],
+      "software": [],
+      "sitio": "",
+      "bolsa": "Mr. Machin",
+      "opciones": [
+        {
+          "id": "abierta",
+          "titulo": "Solicitud abierta de prácticas",
+          "area": "",
+          "modalidad": "Por confirmar",
+          "descripcion": "Envía tu interés y portafolio. La coordinación confirma cupo, fechas y área con el estudio.",
+          "abierta": true
+        }
+      ]
+    },
+    {
+      "id": "wabisabi",
+      "nombre": "Wabisabi Games",
+      "logo": "../img/practicas/logos/wabisabi.png",
+      "convenio": true,
+      "vigencia": null,
+      "ciudad": "Ciudad de México",
+      "tipo": "Estudio de videojuegos y realidad aumentada",
+      "perfil": "Estudio de videojuegos fundado en 2018. Desarrolló RKGK / Rakugaki (publicado por Gearbox) y HYPERYuki: Snowboard Syndicate, y crea experiencias de realidad aumentada para marcas.",
+      "areas": [
+        "Videojuegos y tiempo real",
+        "Realidad aumentada y virtual",
+        "Modelado y texturizado",
+        "Animación 3D"
+      ],
+      "software": [],
+      "sitio": "https://www.wabisabi.games/",
+      "bolsa": "Wabisabi Games",
+      "opciones": [
+        {
+          "id": "abierta",
+          "titulo": "Solicitud abierta de prácticas",
+          "area": "",
+          "modalidad": "Por confirmar",
+          "descripcion": "Envía tu interés y portafolio. La coordinación confirma cupo, fechas y área con el estudio.",
+          "abierta": true
+        }
+      ]
+    },
+    {
+      "id": "mokiki",
+      "nombre": "Mokiki Animation Studio",
+      "logo": "../img/practicas/logos/mokiki.png",
+      "convenio": true,
+      "vigencia": null,
+      "ciudad": "Por confirmar",
+      "tipo": "Estudio de animación y juegos",
+      "perfil": "Estudio de animación que también publica juegos independientes. Perfil por completar con la coordinación.",
+      "areas": [
+        "Animación 2D",
+        "Videojuegos y tiempo real"
+      ],
+      "software": [],
+      "sitio": "https://www.linkedin.com/company/mokiki-animation-studios",
+      "bolsa": "Mokiki",
+      "opciones": [
+        {
+          "id": "abierta",
+          "titulo": "Solicitud abierta de prácticas",
+          "area": "",
+          "modalidad": "Por confirmar",
+          "descripcion": "Envía tu interés y portafolio. La coordinación confirma cupo, fechas y área con el estudio.",
+          "abierta": true
+        }
+      ]
+    },
+    {
+      "id": "volumento",
+      "nombre": "Volumento",
+      "logo": "../img/practicas/logos/volumento.png",
+      "convenio": true,
+      "vigencia": null,
+      "ciudad": "Por confirmar",
+      "tipo": "Por confirmar",
+      "perfil": "Empresa con convenio LAED. Perfil por completar con la coordinación.",
+      "areas": [],
+      "software": [],
+      "sitio": "",
+      "bolsa": "Volumento",
+      "opciones": [
+        {
+          "id": "abierta",
+          "titulo": "Solicitud abierta de prácticas",
+          "area": "",
+          "modalidad": "Por confirmar",
+          "descripcion": "Envía tu interés y portafolio. La coordinación confirma cupo, fechas y área con la empresa.",
+          "abierta": true
+        }
+      ]
+    },
+    {
+      "id": "victoria-records",
+      "nombre": "Victoria Records",
+      "logo": "../img/practicas/logos/victoria-records.png",
+      "convenio": true,
+      "vigencia": null,
+      "ciudad": "Monterrey, Nuevo León",
+      "tipo": "Estudio de grabación, sello y productora",
+      "perfil": "Estudio de grabación, sello discográfico y editora en Monterrey, con más de 50 nominaciones al Grammy como estudio. Su fundadora creó también la productora Victoria Films.",
+      "areas": [
+        "Postproducción y audio",
+        "Contenido y diseño de marca",
+        "VFX y motion graphics"
+      ],
+      "software": [],
+      "sitio": "https://victoriarecords.com",
+      "bolsa": "Victoria Records",
+      "opciones": [
+        {
+          "id": "abierta",
+          "titulo": "Solicitud abierta de prácticas",
+          "area": "",
+          "modalidad": "Presencial (Monterrey) por confirmar",
+          "descripcion": "Envía tu interés y portafolio. La coordinación confirma cupo, fechas y área con la empresa.",
+          "abierta": true
+        }
+      ]
+    },
+    {
+      "id": "hey-banco",
+      "nombre": "hey, banco",
+      "logo": "../img/practicas/logos/hey-banco.png",
+      "convenio": true,
+      "vigencia": null,
+      "ciudad": "Monterrey, Nuevo León",
+      "tipo": "Empresa (banca digital)",
+      "perfil": "Banco digital con sede en Monterrey. Las áreas para alumnos de LAED (por ejemplo, contenido, motion o diseño de marca) se confirman con la coordinación.",
+      "areas": [
+        "Contenido y diseño de marca",
+        "VFX y motion graphics"
+      ],
+      "software": [],
+      "sitio": "",
+      "bolsa": "hey banco",
+      "opciones": [
+        {
+          "id": "abierta",
+          "titulo": "Solicitud abierta de prácticas",
+          "area": "",
+          "modalidad": "Por confirmar",
+          "descripcion": "Envía tu interés y portafolio. La coordinación confirma cupo, fechas y área con la empresa.",
+          "abierta": true
+        }
+      ]
+    },
+    {
+      "id": "nuevo-amanecer",
+      "nombre": "Instituto Nuevo Amanecer",
+      "logo": "../img/practicas/logos/nuevo-amanecer.png",
+      "convenio": true,
+      "vigencia": null,
+      "ciudad": "Monterrey, Nuevo León",
+      "tipo": "Institución sin fines de lucro",
+      "perfil": "Institución regiomontana de atención integral a personas con parálisis cerebral. Las prácticas de LAED serían en comunicación y contenido; se confirman con la coordinación.",
+      "areas": [
+        "Contenido y diseño de marca",
+        "Animación 2D"
+      ],
+      "software": [],
+      "sitio": "",
+      "bolsa": "Nuevo Amanecer",
+      "opciones": [
+        {
+          "id": "abierta",
+          "titulo": "Solicitud abierta de prácticas",
+          "area": "",
+          "modalidad": "Por confirmar",
+          "descripcion": "Envía tu interés y portafolio. La coordinación confirma cupo, fechas y área con la institución.",
+          "abierta": true
+        }
+      ]
+    },
+    {
+      "id": "mighty",
+      "nombre": "Mighty Animation",
+      "logo": "",
+      "convenio": false,
+      "vigencia": null,
+      "ciudad": "Guadalajara, Jalisco",
+      "tipo": "Estudio de animación",
+      "perfil": "Estudio de animación fundado en 2012 en Guadalajara. Ha trabajado en series como Archibald's Next Big Thing y Cleopatra in Space; publica vacantes remotas.",
+      "areas": [
+        "Animación 2D",
+        "Storyboard",
+        "Arte conceptual e ilustración"
+      ],
+      "software": [
+        "Harmony",
+        "Storyboard Pro",
+        "Photoshop"
+      ],
+      "sitio": "https://mighty.bamboohr.com/careers",
+      "bolsa": "Mighty Studio",
+      "opciones": [
+        {
+          "id": "abierta",
+          "titulo": "Solicitud de vinculación",
+          "area": "",
+          "modalidad": "Por confirmar",
+          "descripcion": "Sin convenio LAED. El profesor revisa tu solicitud y la coordinación gestiona el contacto antes de enviarla.",
+          "abierta": true
+        }
+      ]
+    },
+    {
+      "id": "taller-del-chucho",
+      "nombre": "Taller del Chucho",
+      "logo": "",
+      "convenio": false,
+      "vigencia": null,
+      "ciudad": "Guadalajara, Jalisco",
+      "tipo": "Estudio de stop motion",
+      "perfil": "Estudio de animación stop motion que participó en el Pinocho de Guillermo del Toro; ahí se elaboran maquetas, puppets y props.",
+      "areas": [
+        "Animación 3D",
+        "Arte conceptual e ilustración",
+        "Producción y coordinación"
+      ],
+      "software": [],
+      "sitio": "",
+      "bolsa": "Taller del Chucho",
+      "opciones": [
+        {
+          "id": "abierta",
+          "titulo": "Solicitud de vinculación",
+          "area": "",
+          "modalidad": "Presencial (Guadalajara) por confirmar",
+          "descripcion": "Sin convenio LAED. El profesor revisa tu solicitud y la coordinación gestiona el contacto antes de enviarla.",
+          "abierta": true
+        }
+      ]
+    },
+    {
+      "id": "cgbot",
+      "nombre": "CGBOT",
+      "logo": "",
+      "convenio": false,
+      "vigencia": null,
+      "ciudad": "Monterrey, Nuevo León",
+      "tipo": "Estudio de arte 3D para videojuegos",
+      "perfil": "Empresa de arte 3D para videojuegos con base en Austin, Texas, y estudio de producción en Monterrey.",
+      "areas": [
+        "Modelado y texturizado",
+        "Videojuegos y tiempo real"
+      ],
+      "software": [
+        "Unreal Engine"
+      ],
+      "sitio": "",
+      "bolsa": "CGBOT",
+      "opciones": [
+        {
+          "id": "abierta",
+          "titulo": "Solicitud de vinculación",
+          "area": "",
+          "modalidad": "Por confirmar",
+          "descripcion": "Sin convenio LAED. El profesor revisa tu solicitud y la coordinación gestiona el contacto antes de enviarla.",
+          "abierta": true
+        }
+      ]
+    },
+    {
+      "id": "kinali",
+      "nombre": "Kinali Works",
+      "logo": "",
+      "convenio": false,
+      "vigencia": null,
+      "ciudad": "Monterrey, Nuevo León",
+      "tipo": "Estudio de videojuegos",
+      "perfil": "Estudio de videojuegos de Monterrey que trabaja con Unreal Engine y publica vacantes remotas.",
+      "areas": [
+        "Videojuegos y tiempo real",
+        "Arte conceptual e ilustración"
+      ],
+      "software": [
+        "Unreal Engine"
+      ],
+      "sitio": "https://kinaliworks.com/careers",
+      "bolsa": "Kinali Works",
+      "opciones": [
+        {
+          "id": "abierta",
+          "titulo": "Solicitud de vinculación",
+          "area": "",
+          "modalidad": "Por confirmar",
+          "descripcion": "Sin convenio LAED. El profesor revisa tu solicitud y la coordinación gestiona el contacto antes de enviarla.",
+          "abierta": true
+        }
+      ]
+    }
+  ]
+}

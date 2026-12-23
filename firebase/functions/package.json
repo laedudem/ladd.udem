@@ -1,0 +1,11 @@
+{
+  "name": "laed-comunidad-functions",
+  "private": true,
+  "description": "Cloud Functions de Comunidad LAED: aviso de registros y envío de prácticas aprobadas por profesor",
+  "main": "index.js",
+  "engines": { "node": "20" },
+  "dependencies": {
+    "firebase-admin": "^12.1.0",
+    "firebase-functions": "^5.0.1"
+  }
+}

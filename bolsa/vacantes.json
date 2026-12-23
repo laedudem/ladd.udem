@@ -1,0 +1,1317 @@
+{
+ "generado": "2026-12-20T18:30:00.000Z",
+ "ventana_dias": 30,
+ "fuentes": [
+  {
+   "nombre": "Hoja comunitaria Animation/VFX/Game Industry Job Postings",
+   "url": "https://docs.google.com/spreadsheets/d/1eR2oAXOuflr8CZeGoz3JTrsgNj3KuefbdXJOmNtjEVM/edit"
+  },
+  {
+   "nombre": "Vacantes verificadas por LAED",
+   "url": "bolsa/vacantes-curadas.json"
+  },
+  {
+   "nombre": "Portales oficiales de estudios",
+   "url": "scripts/fuentes-estudios.mjs"
+  }
+ ],
+ "estudios": [],
+ "por_fuente": {
+  "verificadas": 6,
+  "oficiales": 0,
+  "hoja": 41
+ },
+ "total": 47,
+ "vacantes": [
+  {
+   "id": "h-sledge-content",
+   "estudio": "Sledgehammer Games",
+   "puesto": "Associate Content Artist (Contract)",
+   "disc": [
+    "Game Art / 3D videojuegos"
+   ],
+   "nivel": "Entry Level",
+   "pais": "Canadá",
+   "ciudad": "",
+   "modo": "Remoto internacional",
+   "mx": "r",
+   "mxn": "La hoja indica que debe residir en Canadá y trabajar en horario del Pacífico.",
+   "soft": [
+    "Maya",
+    "Substance Painter",
+    "Photoshop",
+    "Illustrator",
+    "After Effects",
+    "Clip Studio Paint",
+    "Marmoset"
+   ],
+   "req": "Contrato. Debe residir en Canadá.",
+   "exp": "Associate (según la hoja)",
+   "pub": "2026-12-18",
+   "cierre": null,
+   "test": null,
+   "url": "https://xboxgaming.wd1.myworkdayjobs.com/External/job/Work-Remotely---British-ColombiaCanada/Associate-Content-Artist--Contract----Sledgehammer-Games_R028452",
+   "fuente": "Hoja comunitaria Animation/VFX/Game Industry Job Postings",
+   "verif": false
+  },
+  {
+   "id": "h-c3f0b8bd3e6c",
+   "estudio": "Walt Disney Animation Studios",
+   "puesto": "2027 Animation Apprenticeship Program (Vancouver)",
+   "disc": [
+    "Animación 3D"
+   ],
+   "nivel": "Graduate",
+   "pais": "Canadá",
+   "ciudad": "Vancouver, BC",
+   "modo": "Presencial (extranjero)",
+   "mx": "r",
+   "mxn": "La hoja indica que debe ser elegible para trabajar en Canadá.",
+   "soft": [
+    "Maya"
+   ],
+   "req": "Inicia en febrero de 2027. Menos de 5 años en la industria o recién egresado.",
+   "exp": "Recién egresado o menos de 5 años",
+   "pub": "2026-12-17",
+   "cierre": "2027-01-06",
+   "test": null,
+   "url": "https://www.disneycareers.com/en/job/vancouver/2027-animation-apprenticeship-program/391/104687560352",
+   "fuente": "Hoja comunitaria Animation/VFX/Game Industry Job Postings",
+   "verif": false
+  },
+  {
+   "id": "h-5e4df44f1444",
+   "estudio": "Ant Animation Studio",
+   "puesto": "3D Animator",
+   "disc": [
+    "Animación 3D"
+   ],
+   "nivel": "Mid",
+   "pais": "Uzbekistán",
+   "ciudad": "Taskent",
+   "modo": "Remoto internacional",
+   "mx": "g",
+   "mxn": "La hoja indica que está abierta a candidatos de todo el mundo.",
+   "soft": [
+    "Maya",
+    "Blender",
+    "3ds Max",
+    "Unreal",
+    "Unity"
+   ],
+   "req": "Proyectos de juego desde 2027; experiencia exportando FBX para Unreal/Unity.",
+   "exp": "Experiencia profesional previa (Mid)",
+   "pub": "2026-12-17",
+   "cierre": null,
+   "test": null,
+   "url": "https://docs.google.com/forms/d/e/1FAIpQLScHcBQRvHopwuAYZ7cQyQRpy9zMkJCw2ROGuPcz5C5f_173QA/viewform",
+   "fuente": "Hoja comunitaria Animation/VFX/Game Industry Job Postings",
+   "verif": false
+  },
+  {
+   "id": "wdas-app",
+   "estudio": "Walt Disney Animation Studios",
+   "puesto": "2027 Animation Apprenticeship Program",
+   "disc": [
+    "Animación 3D"
+   ],
+   "nivel": "Graduate",
+   "pais": "Estados Unidos",
+   "ciudad": "Burbank, CA",
+   "modo": "Presencial (extranjero)",
+   "mx": "y",
+   "mxn": "No indica si exige autorización de trabajo en EE. UU.",
+   "soft": [
+    "Maya",
+    "Presto"
+   ],
+   "req": "CV y un reel de máximo 2 minutos con ejercicios de acting, pantomima y caminatas con personalidad.",
+   "exp": "Menos de 5 años en la industria o recién egresado",
+   "pub": "2026-12-16",
+   "cierre": "2027-01-06",
+   "test": null,
+   "url": "https://www.disneycareers.com/en/job/burbank/2027-animation-apprenticeship-program/391/104687560592",
+   "fuente": "Disney Careers",
+   "verif": true,
+   "verificado": "2026-12-19"
+  },
+  {
+   "id": "h-2b1d6fa1e3c0",
+   "estudio": "iKartoons Animation",
+   "puesto": "Storyboard Artist",
+   "disc": [
+    "Storyboard"
+   ],
+   "nivel": "Junior",
+   "pais": "No especificado",
+   "ciudad": "",
+   "modo": "Remoto internacional",
+   "mx": "r",
+   "mxn": "La hoja indica que debe residir en Colombia.",
+   "soft": [
+    "Storyboard Pro"
+   ],
+   "req": "Nivel Junior/Mid.",
+   "exp": "Junior (según la hoja)",
+   "pub": "2026-12-16",
+   "cierre": null,
+   "test": null,
+   "url": "https://www.linkedin.com/feed/update/urn:li:activity:7538629825411051520/",
+   "fuente": "Hoja comunitaria Animation/VFX/Game Industry Job Postings",
+   "verif": false
+  },
+  {
+   "id": "h-d3dd9f92fc8d",
+   "estudio": "Carbon Studio",
+   "puesto": "3D Animator",
+   "disc": [
+    "Animación 3D"
+   ],
+   "nivel": "Junior",
+   "pais": "Polonia",
+   "ciudad": "Gliwice",
+   "modo": "Híbrido",
+   "mx": "y",
+   "mxn": "No indica restricción; híbrido en Polonia.",
+   "soft": [
+    "Blender",
+    "Unreal",
+    "Unity"
+   ],
+   "req": "No especificado",
+   "exp": "Junior (según la hoja)",
+   "pub": "2026-12-16",
+   "cierre": null,
+   "test": null,
+   "url": "https://carbonstudio.pl/kariera/",
+   "fuente": "Hoja comunitaria Animation/VFX/Game Industry Job Postings",
+   "verif": false
+  },
+  {
+   "id": "h-17c9d57f6ac8",
+   "estudio": "ArenaNet",
+   "puesto": "Character Artist",
+   "disc": [
+    "Modelado 3D",
+    "Game Art / 3D videojuegos"
+   ],
+   "nivel": "Junior",
+   "pais": "Estados Unidos",
+   "ciudad": "Bellevue, WA",
+   "modo": "Remoto internacional",
+   "mx": "r",
+   "mxn": "La hoja indica que debe residir en EE. UU.",
+   "soft": [
+    "Maya",
+    "ZBrush",
+    "Marvelous Designer",
+    "Substance Painter",
+    "Photoshop"
+   ],
+   "req": "Contrato de 1 año.",
+   "exp": "Junior (según la hoja)",
+   "pub": "2026-12-16",
+   "cierre": "2027-01-04",
+   "test": null,
+   "url": "https://jobs.ashbyhq.com/arenanet/d1aafb19-32b1-4529-aeb0-35da042271d2",
+   "fuente": "Hoja comunitaria Animation/VFX/Game Industry Job Postings",
+   "verif": false
+  },
+  {
+   "id": "h-acadc2f63239",
+   "estudio": "Voldex",
+   "puesto": "3D Generalist",
+   "disc": [
+    "Modelado 3D",
+    "Texturizado y materiales",
+    "Game Art / 3D videojuegos"
+   ],
+   "nivel": "Mid",
+   "pais": "Reino Unido",
+   "ciudad": "Londres",
+   "modo": "Remoto internacional",
+   "mx": "g",
+   "mxn": "La hoja lista México entre los países donde puede residir.",
+   "soft": [
+    "Maya",
+    "Blender",
+    "Substance Painter",
+    "Photoshop",
+    "Marmoset",
+    "ZBrush"
+   ],
+   "req": "No especificado",
+   "exp": "Experiencia profesional previa (Mid)",
+   "pub": "2026-12-16",
+   "cierre": null,
+   "test": null,
+   "url": "https://jobs.ashbyhq.com/voldex/dfe89ccb-1873-4fb5-af16-33fa6eeb12ef",
+   "fuente": "Hoja comunitaria Animation/VFX/Game Industry Job Postings",
+   "verif": false
+  },
+  {
+   "id": "h-e55a8a008a9e",
+   "estudio": "A+C Studios",
+   "puesto": "Storyboard Artist",
+   "disc": [
+    "Storyboard"
+   ],
+   "nivel": "Mid",
+   "pais": "Reino Unido",
+   "ciudad": "Londres",
+   "modo": "Remoto internacional",
+   "mx": "g",
+   "mxn": "La hoja indica que el remoto está abierto a candidatos de todo el mundo.",
+   "soft": [],
+   "req": "Inicia en enero de 2027, 2 a 3 meses.",
+   "exp": "Experiencia profesional previa (Mid)",
+   "pub": "2026-12-16",
+   "cierre": null,
+   "test": null,
+   "url": "https://aplusc.tv/careers/",
+   "fuente": "Hoja comunitaria Animation/VFX/Game Industry Job Postings",
+   "verif": false
+  },
+  {
+   "id": "h-edee7ae7a2ca",
+   "estudio": "Magic Light Pictures",
+   "puesto": "3D Animator",
+   "disc": [
+    "Animación 3D"
+   ],
+   "nivel": "Junior",
+   "pais": "Reino Unido",
+   "ciudad": "Londres",
+   "modo": "Remoto internacional",
+   "mx": "r",
+   "mxn": "La hoja indica que debe residir en Reino Unido.",
+   "soft": [
+    "Blender"
+   ],
+   "req": "Contacto vía LinkedIn.",
+   "exp": "Junior (según la hoja)",
+   "pub": "2026-12-15",
+   "cierre": null,
+   "test": null,
+   "url": "https://www.linkedin.com/feed/update/urn:li:activity:7538175548930502656/",
+   "fuente": "Hoja comunitaria Animation/VFX/Game Industry Job Postings",
+   "verif": false
+  },
+  {
+   "id": "h-e61306cbb9b0",
+   "estudio": "Mighty Studio",
+   "puesto": "Storyboard Artist",
+   "disc": [
+    "Storyboard"
+   ],
+   "nivel": "Mid",
+   "pais": "México",
+   "ciudad": "Guadalajara",
+   "modo": "Remoto México/LATAM",
+   "mx": "g",
+   "mxn": "Estudio en México; exige español e inglés.",
+   "soft": [
+    "Photoshop",
+    "Storyboard Pro"
+   ],
+   "req": "No especificado",
+   "exp": "Experiencia profesional previa (Mid)",
+   "pub": "2026-12-15",
+   "cierre": null,
+   "test": null,
+   "url": "https://mighty.bamboohr.com/careers/53",
+   "fuente": "Hoja comunitaria Animation/VFX/Game Industry Job Postings",
+   "verif": false
+  },
+  {
+   "id": "mpg-con",
+   "estudio": "The Multiplayer Group",
+   "puesto": "Junior Concept Artist",
+   "disc": [
+    "Arte conceptual"
+   ],
+   "nivel": "Junior",
+   "pais": "No especificado",
+   "ciudad": "",
+   "modo": "Remoto internacional",
+   "mx": "y",
+   "mxn": "Remoto; no indica países elegibles.",
+   "soft": [],
+   "req": "Portafolio con conceptos listos para producción, para un proyecto de fantasía realista.",
+   "exp": "Junior",
+   "pub": "2026-12-12",
+   "cierre": null,
+   "test": null,
+   "url": "https://www.wearedevelopers.com/en/jobs/ext/5708805/concept-artist",
+   "fuente": "WeAreDevelopers",
+   "verif": true,
+   "pub_aprox": true,
+   "verificado": "2026-12-19"
+  },
+  {
+   "id": "h-3578aa63d152",
+   "estudio": "Side",
+   "puesto": "3D Artist",
+   "disc": [
+    "Modelado 3D",
+    "Game Art / 3D videojuegos"
+   ],
+   "nivel": "Junior",
+   "pais": "Malasia",
+   "ciudad": "Kuala Lumpur",
+   "modo": "Presencial (extranjero)",
+   "mx": "y",
+   "mxn": "No indica restricción; presencial en Malasia.",
+   "soft": [
+    "Unreal",
+    "Unity",
+    "Maya",
+    "3ds Max",
+    "Blender",
+    "ZBrush",
+    "Substance"
+   ],
+   "req": "No especificado",
+   "exp": "Junior (según la hoja)",
+   "pub": "2026-12-12",
+   "cierre": null,
+   "test": null,
+   "url": "https://apply.workable.com/sideinc/j/9F216313EF/",
+   "fuente": "Hoja comunitaria Animation/VFX/Game Industry Job Postings",
+   "verif": false
+  },
+  {
+   "id": "h-12f79f63ad12",
+   "estudio": "B-Water Animation Studios",
+   "puesto": "Lighting Artist",
+   "disc": [
+    "Iluminación 3D"
+   ],
+   "nivel": "Junior",
+   "pais": "España",
+   "ciudad": "Santa Cruz de Tenerife",
+   "modo": "Presencial (extranjero)",
+   "mx": "y",
+   "mxn": "No indica restricción; presencial en España.",
+   "soft": [
+    "Blender"
+   ],
+   "req": "No especificado",
+   "exp": "Junior (según la hoja)",
+   "pub": "2026-12-11",
+   "cierre": null,
+   "test": null,
+   "url": "https://www.linkedin.com/feed/update/urn:li:activity:7536451756915044353/",
+   "fuente": "Hoja comunitaria Animation/VFX/Game Industry Job Postings",
+   "verif": false
+  },
+  {
+   "id": "h-592c965f9a64",
+   "estudio": "Obsidian Entertainment",
+   "puesto": "Character Animator, 2027 Summer Internship",
+   "disc": [
+    "Animación 3D"
+   ],
+   "nivel": "Internship",
+   "pais": "Estados Unidos",
+   "ciudad": "Irvine, CA",
+   "modo": "Presencial (extranjero)",
+   "mx": "y",
+   "mxn": "No indica restricción; presencial en EE. UU.",
+   "soft": [
+    "Unreal",
+    "Maya"
+   ],
+   "req": "Para verano 2027.",
+   "exp": "Estudiante inscrito",
+   "pub": "2026-12-11",
+   "cierre": "2027-01-29",
+   "test": null,
+   "url": "https://obsidian.applytojob.com/apply/ORpi233XSd/Character-Animator-2027-Summer-Internship",
+   "fuente": "Hoja comunitaria Animation/VFX/Game Industry Job Postings",
+   "verif": false
+  },
+  {
+   "id": "h-d3f5b565f586",
+   "estudio": "Obsidian Entertainment",
+   "puesto": "Character Artist, 2027 Summer Internship",
+   "disc": [
+    "Modelado 3D",
+    "Texturizado y materiales",
+    "Game Art / 3D videojuegos"
+   ],
+   "nivel": "Internship",
+   "pais": "Estados Unidos",
+   "ciudad": "Irvine, CA",
+   "modo": "Presencial (extranjero)",
+   "mx": "y",
+   "mxn": "No indica restricción; presencial en EE. UU.",
+   "soft": [
+    "Maya",
+    "ZBrush",
+    "Substance Painter",
+    "Substance Designer",
+    "Unreal",
+    "Photoshop"
+   ],
+   "req": "Para verano 2027.",
+   "exp": "Estudiante inscrito",
+   "pub": "2026-12-11",
+   "cierre": "2027-01-29",
+   "test": null,
+   "url": "https://obsidian.applytojob.com/apply/2xKG1Gz7jN/Character-Artist-2027-Summer-Internship",
+   "fuente": "Hoja comunitaria Animation/VFX/Game Industry Job Postings",
+   "verif": false
+  },
+  {
+   "id": "h-d20b10f2666d",
+   "estudio": "Obsidian Entertainment",
+   "puesto": "Environment Artist, 2027 Summer Internship",
+   "disc": [
+    "Game Art / 3D videojuegos"
+   ],
+   "nivel": "Internship",
+   "pais": "Estados Unidos",
+   "ciudad": "Irvine, CA",
+   "modo": "Presencial (extranjero)",
+   "mx": "y",
+   "mxn": "No indica restricción; presencial en EE. UU.",
+   "soft": [
+    "Unreal",
+    "Maya",
+    "3ds Max",
+    "Blender",
+    "Substance Painter",
+    "Substance Designer"
+   ],
+   "req": "Para verano 2027.",
+   "exp": "Estudiante inscrito",
+   "pub": "2026-12-11",
+   "cierre": "2027-01-29",
+   "test": null,
+   "url": "https://obsidian.applytojob.com/apply/081SR6UjRE/Environment-Artist-2027-Summer-Internship",
+   "fuente": "Hoja comunitaria Animation/VFX/Game Industry Job Postings",
+   "verif": false
+  },
+  {
+   "id": "h-ffdb3e4399fa",
+   "estudio": "Framestore",
+   "puesto": "Creature FX TD",
+   "disc": [
+    "Character FX Artist (Junior)"
+   ],
+   "nivel": "Junior",
+   "pais": "Reino Unido",
+   "ciudad": "Londres",
+   "modo": "Híbrido",
+   "mx": "r",
+   "mxn": "La hoja indica que debe ser elegible para trabajar en Reino Unido.",
+   "soft": [
+    "Houdini",
+    "Python",
+    "C++",
+    "VEX",
+    "Linux"
+   ],
+   "req": "Nivel Junior/Mid. Inicia en febrero de 2027.",
+   "exp": "Junior (según la hoja)",
+   "pub": "2026-12-11",
+   "cierre": null,
+   "test": null,
+   "url": "https://framestore.recruitee.com/o/creature-fx-td-houdini",
+   "fuente": "Hoja comunitaria Animation/VFX/Game Industry Job Postings",
+   "verif": false
+  },
+  {
+   "id": "h-704a5bc04c98",
+   "estudio": "Bulkhead Interactive",
+   "puesto": "Junior Environment Artist",
+   "disc": [
+    "Game Art / 3D videojuegos"
+   ],
+   "nivel": "Junior",
+   "pais": "Reino Unido",
+   "ciudad": "Derby",
+   "modo": "Presencial (extranjero)",
+   "mx": "y",
+   "mxn": "No indica restricción; presencial en Reino Unido.",
+   "soft": [
+    "Maya",
+    "3ds Max",
+    "Blender",
+    "Unreal"
+   ],
+   "req": "No especificado",
+   "exp": "Junior (según la hoja)",
+   "pub": "2026-12-11",
+   "cierre": null,
+   "test": null,
+   "url": "https://careers.bulkhead.com/jobs/8592404-junior-environment-artist",
+   "fuente": "Hoja comunitaria Animation/VFX/Game Industry Job Postings",
+   "verif": false
+  },
+  {
+   "id": "h-ad720b615d49",
+   "estudio": "314 Arts",
+   "puesto": "Environment Artist",
+   "disc": [
+    "Game Art / 3D videojuegos"
+   ],
+   "nivel": "Mid",
+   "pais": "Alemania",
+   "ciudad": "",
+   "modo": "Remoto internacional",
+   "mx": "g",
+   "mxn": "La hoja indica que está abierta a candidatos de todo el mundo.",
+   "soft": [
+    "Unity"
+   ],
+   "req": "Contrato de 5 meses, inicio inmediato.",
+   "exp": "Experiencia profesional previa (Mid)",
+   "pub": "2026-12-11",
+   "cierre": null,
+   "test": null,
+   "url": "https://www.linkedin.com/feed/update/urn:li:activity:7536746878655447042/",
+   "fuente": "Hoja comunitaria Animation/VFX/Game Industry Job Postings",
+   "verif": false
+  },
+  {
+   "id": "h-48e1e856f556",
+   "estudio": "Vertigo Games",
+   "puesto": "3D Artist",
+   "disc": [
+    "Modelado 3D",
+    "Game Art / 3D videojuegos"
+   ],
+   "nivel": "Junior",
+   "pais": "Turquía",
+   "ciudad": "Estambul",
+   "modo": "Presencial (extranjero)",
+   "mx": "y",
+   "mxn": "No indica restricción; presencial en Turquía.",
+   "soft": [
+    "Maya",
+    "3ds Max",
+    "Blender",
+    "ZBrush",
+    "Substance Painter"
+   ],
+   "req": "No especificado",
+   "exp": "Junior (según la hoja)",
+   "pub": "2026-12-10",
+   "cierre": null,
+   "test": null,
+   "url": "https://apply.workable.com/vertigogames/j/A43E5AD009/",
+   "fuente": "Hoja comunitaria Animation/VFX/Game Industry Job Postings",
+   "verif": false
+  },
+  {
+   "id": "h-70c2769873bf",
+   "estudio": "Blue Zoo Animation",
+   "puesto": "Junior Prop Modeller",
+   "disc": [
+    "Modelado 3D"
+   ],
+   "nivel": "Junior",
+   "pais": "Reino Unido",
+   "ciudad": "Fuera de Londres",
+   "modo": "Remoto internacional",
+   "mx": "r",
+   "mxn": "La hoja indica que debe residir en Reino Unido, fuera de Londres.",
+   "soft": [
+    "Maya",
+    "ZBrush",
+    "Substance Painter",
+    "Substance Designer",
+    "UVLayout"
+   ],
+   "req": "Inicia en enero de 2027.",
+   "exp": "Junior (según la hoja)",
+   "pub": "2026-12-09",
+   "cierre": null,
+   "test": null,
+   "url": "https://careers.blue-zoo.co.uk/vacancies/1393/regional-only--junior-prop-modeller.html",
+   "fuente": "Hoja comunitaria Animation/VFX/Game Industry Job Postings",
+   "verif": false
+  },
+  {
+   "id": "h-8c45c87044a6",
+   "estudio": "EA Studios",
+   "puesto": "Character Artist",
+   "disc": [
+    "Modelado 3D",
+    "Game Art / 3D videojuegos"
+   ],
+   "nivel": "Junior",
+   "pais": "Malasia",
+   "ciudad": "Kuala Lumpur",
+   "modo": "Presencial (extranjero)",
+   "mx": "y",
+   "mxn": "No indica restricción; presencial en Malasia.",
+   "soft": [
+    "Maya",
+    "ZBrush",
+    "Substance Painter",
+    "Photoshop",
+    "Marvelous Designer",
+    "Unreal",
+    "Unity"
+   ],
+   "req": "No especificado",
+   "exp": "Junior (según la hoja)",
+   "pub": "2026-12-09",
+   "cierre": null,
+   "test": null,
+   "url": "https://jobs.ea.com/en_US/careers/JobDetail/Character-Artist/216841",
+   "fuente": "Hoja comunitaria Animation/VFX/Game Industry Job Postings",
+   "verif": false
+  },
+  {
+   "id": "h-4060153c0ca6",
+   "estudio": "BadRez Games",
+   "puesto": "Concept Artist (stage)",
+   "disc": [
+    "Arte conceptual"
+   ],
+   "nivel": "Internship",
+   "pais": "Canadá",
+   "ciudad": "Montreal",
+   "modo": "Presencial (extranjero)",
+   "mx": "r",
+   "mxn": "La hoja indica que exige ciudadanía, residencia permanente o estatus de refugiado en Canadá.",
+   "soft": [
+    "Photoshop"
+   ],
+   "req": "Del 11 de enero al 31 de marzo de 2027.",
+   "exp": "Estudiante inscrito",
+   "pub": "2026-12-08",
+   "cierre": null,
+   "test": null,
+   "url": "https://ca.indeed.com/job/stagiaire-concept-artist-jeu-vid%C3%A9o-a71356b49fd957e9",
+   "fuente": "Hoja comunitaria Animation/VFX/Game Industry Job Postings",
+   "verif": false
+  },
+  {
+   "id": "h-a2e462bf2fb6",
+   "estudio": "Infinity Ward",
+   "puesto": "Technical Animator, 2027 Summer Internship",
+   "disc": [
+    "Rigging Artist",
+    "Animación 3D"
+   ],
+   "nivel": "Internship",
+   "pais": "Estados Unidos",
+   "ciudad": "Woodland Hills, CA",
+   "modo": "Presencial (extranjero)",
+   "mx": "y",
+   "mxn": "No indica restricción de país; presencial en EE. UU.",
+   "soft": [
+    "Unreal",
+    "Unity",
+    "Maya",
+    "3ds Max"
+   ],
+   "req": "Estudiantes que se gradúen entre mayo 2027 y junio 2028. 12 semanas desde mayo o junio 2027.",
+   "exp": "Estudiante inscrito",
+   "pub": "2026-12-04",
+   "cierre": null,
+   "test": null,
+   "url": "https://xboxgaming.wd1.myworkdayjobs.com/External/job/Woodland-Hills/Activision-2027-Summer-Internships---Tech-Animation_R028161",
+   "fuente": "Hoja comunitaria Animation/VFX/Game Industry Job Postings",
+   "verif": false
+  },
+  {
+   "id": "h-c5898014e35b",
+   "estudio": "Cosmic Dino Studio",
+   "puesto": "Lighting/Compositing Artist (The Bluey Movie)",
+   "disc": [
+    "Iluminación 3D"
+   ],
+   "nivel": "Mid",
+   "pais": "Australia",
+   "ciudad": "Brisbane",
+   "modo": "Remoto internacional",
+   "mx": "y",
+   "mxn": "Busca artistas de todo el mundo, pero prefiere residentes en Australia o dispuestos a mudarse.",
+   "soft": [
+    "Maya",
+    "Nuke"
+   ],
+   "req": "Contacto: jobs@cosmicdinostudio.com",
+   "exp": "Experiencia profesional previa (Mid)",
+   "pub": "2026-12-03",
+   "cierre": null,
+   "test": null,
+   "url": "",
+   "fuente": "Hoja comunitaria Animation/VFX/Game Industry Job Postings",
+   "verif": false,
+   "contacto": "jobs@cosmicdinostudio.com"
+  },
+  {
+   "id": "h-11441583b072",
+   "estudio": "Art Photon Studio",
+   "puesto": "3D Concept Artist Intern 2027",
+   "disc": [
+    "Arte conceptual"
+   ],
+   "nivel": "Internship",
+   "pais": "China",
+   "ciudad": "Hangzhou",
+   "modo": "Presencial (extranjero)",
+   "mx": "y",
+   "mxn": "No indica restricción; presencial en China.",
+   "soft": [
+    "Photoshop"
+   ],
+   "req": "Sesión primavera (1 mar a 30 abr 2027) cierra el 28 dic; sesión verano cierra el 1 feb 2027.",
+   "exp": "Estudiante inscrito",
+   "pub": "2026-12-02",
+   "cierre": "2026-12-28",
+   "test": null,
+   "url": "https://artphoton.studio/careers/2027-internship-program",
+   "fuente": "Hoja comunitaria Animation/VFX/Game Industry Job Postings",
+   "verif": false
+  },
+  {
+   "id": "h-ac28928f6bbd",
+   "estudio": "Art Photon Studio",
+   "puesto": "Character Artist Intern 2027",
+   "disc": [
+    "Modelado 3D",
+    "Game Art / 3D videojuegos"
+   ],
+   "nivel": "Internship",
+   "pais": "China",
+   "ciudad": "Hangzhou",
+   "modo": "Presencial (extranjero)",
+   "mx": "y",
+   "mxn": "No indica restricción; presencial en China.",
+   "soft": [
+    "ZBrush",
+    "Maya",
+    "Blender",
+    "Marvelous Designer",
+    "Marmoset",
+    "Unreal"
+   ],
+   "req": "Sesión primavera cierra el 28 dic; sesión verano cierra el 1 feb 2027.",
+   "exp": "Estudiante inscrito",
+   "pub": "2026-12-02",
+   "cierre": "2026-12-28",
+   "test": null,
+   "url": "https://artphoton.studio/careers/2027-internship-program",
+   "fuente": "Hoja comunitaria Animation/VFX/Game Industry Job Postings",
+   "verif": false
+  },
+  {
+   "id": "h-cdc8b393f705",
+   "estudio": "Art Photon Studio",
+   "puesto": "Environment Artist Intern 2027",
+   "disc": [
+    "Game Art / 3D videojuegos"
+   ],
+   "nivel": "Internship",
+   "pais": "China",
+   "ciudad": "Hangzhou",
+   "modo": "Presencial (extranjero)",
+   "mx": "y",
+   "mxn": "No indica restricción; presencial en China.",
+   "soft": [
+    "Unreal",
+    "Maya",
+    "Substance",
+    "Megascans"
+   ],
+   "req": "Sesión primavera cierra el 28 dic; sesión verano cierra el 1 feb 2027.",
+   "exp": "Estudiante inscrito",
+   "pub": "2026-12-02",
+   "cierre": "2026-12-28",
+   "test": null,
+   "url": "https://artphoton.studio/careers/2027-internship-program",
+   "fuente": "Hoja comunitaria Animation/VFX/Game Industry Job Postings",
+   "verif": false
+  },
+  {
+   "id": "h-18c373828f03",
+   "estudio": "Paper Snake",
+   "puesto": "Junior/Mid Animators",
+   "disc": [
+    "Animación 3D"
+   ],
+   "nivel": "Junior",
+   "pais": "Reino Unido",
+   "ciudad": "Cambridge",
+   "modo": "Remoto internacional",
+   "mx": "r",
+   "mxn": "La hoja indica que debe residir en Reino Unido.",
+   "soft": [
+    "Maya",
+    "MotionBuilder",
+    "Unreal"
+   ],
+   "req": "No especificado",
+   "exp": "Junior (según la hoja)",
+   "pub": "2026-12-02",
+   "cierre": null,
+   "test": null,
+   "url": "https://paper-snake.homerun.co/junior-mid-animators/en",
+   "fuente": "Hoja comunitaria Animation/VFX/Game Industry Job Postings",
+   "verif": false
+  },
+  {
+   "id": "h-0bbf5d3fbfdd",
+   "estudio": "Digital Banana Studio",
+   "puesto": "Gameplay Animator 3D",
+   "disc": [
+    "Animación 3D"
+   ],
+   "nivel": "Junior",
+   "pais": "Francia",
+   "ciudad": "París",
+   "modo": "Remoto internacional",
+   "mx": "y",
+   "mxn": "Presencial o remoto; no indica países elegibles.",
+   "soft": [
+    "Maya"
+   ],
+   "req": "Nivel Junior/Mid. Inicio a principios de enero de 2027.",
+   "exp": "Junior (según la hoja)",
+   "pub": "2026-12-02",
+   "cierre": null,
+   "test": null,
+   "url": "https://www.linkedin.com/feed/update/urn:li:activity:7533865507314118656/",
+   "fuente": "Hoja comunitaria Animation/VFX/Game Industry Job Postings",
+   "verif": false
+  },
+  {
+   "id": "h-c6a93ad6939e",
+   "estudio": "EXPANSE",
+   "puesto": "Creature Animator 3D",
+   "disc": [
+    "Animación 3D"
+   ],
+   "nivel": "Junior",
+   "pais": "Noruega",
+   "ciudad": "Oslo",
+   "modo": "Remoto internacional",
+   "mx": "r",
+   "mxn": "La hoja indica que debe residir en la UE.",
+   "soft": [
+    "Maya",
+    "ShotGrid"
+   ],
+   "req": "Junior, Mid o Senior.",
+   "exp": "Junior (según la hoja)",
+   "pub": "2026-12-01",
+   "cierre": null,
+   "test": null,
+   "url": "https://www.linkedin.com/feed/update/urn:li:activity:7533544544223748096/",
+   "fuente": "Hoja comunitaria Animation/VFX/Game Industry Job Postings",
+   "verif": false
+  },
+  {
+   "id": "h-9b365afee564",
+   "estudio": "Scopely",
+   "puesto": "3D Animator (Marvel Strike Force)",
+   "disc": [
+    "Animación 3D"
+   ],
+   "nivel": "Mid",
+   "pais": "México",
+   "ciudad": "Ciudad de México",
+   "modo": "Híbrido",
+   "mx": "g",
+   "mxn": "Puesto en Ciudad de México.",
+   "soft": [
+    "Unity",
+    "Maya"
+   ],
+   "req": "No especificado",
+   "exp": "Experiencia profesional previa (Mid)",
+   "pub": "2026-12-01",
+   "cierre": null,
+   "test": null,
+   "url": "https://job-boards.greenhouse.io/scopely/jobs/5494713008?gh_jid=5494713008",
+   "fuente": "Hoja comunitaria Animation/VFX/Game Industry Job Postings",
+   "verif": false
+  },
+  {
+   "id": "h-8279d37db3b6",
+   "estudio": "Asobo Studio",
+   "puesto": "Character Artist Intern",
+   "disc": [
+    "Modelado 3D",
+    "Texturizado y materiales"
+   ],
+   "nivel": "Internship",
+   "pais": "Francia",
+   "ciudad": "Burdeos",
+   "modo": "Presencial (extranjero)",
+   "mx": "y",
+   "mxn": "No indica restricción; exige francés e inglés fluidos.",
+   "soft": [
+    "ZBrush",
+    "Marvelous Designer",
+    "Substance Painter"
+   ],
+   "req": "Práctica de 6 meses.",
+   "exp": "Estudiante inscrito",
+   "pub": "2026-11-30",
+   "cierre": null,
+   "test": null,
+   "url": "https://jobs.eu.lever.co/asobostudio/01a03eb6-bccb-4da4-bce3-fbf48867788f",
+   "fuente": "Hoja comunitaria Animation/VFX/Game Industry Job Postings",
+   "verif": false
+  },
+  {
+   "id": "h-af358fe685f4",
+   "estudio": "Ubisoft Annecy",
+   "puesto": "Level Artist (stage 6 meses)",
+   "disc": [
+    "Game Art / 3D videojuegos"
+   ],
+   "nivel": "Internship",
+   "pais": "Francia",
+   "ciudad": "Annecy",
+   "modo": "Presencial (extranjero)",
+   "mx": "y",
+   "mxn": "No indica restricción; exige inglés fluido.",
+   "soft": [],
+   "req": "Práctica de 6 meses desde enero de 2027.",
+   "exp": "Estudiante inscrito",
+   "pub": "2026-11-30",
+   "cierre": null,
+   "test": null,
+   "url": "https://jobs.smartrecruiters.com/Ubisoft2/744000163854970-stage-6-mois-level-artist-f-h-nb-aaa-project-janvier-2027",
+   "fuente": "Hoja comunitaria Animation/VFX/Game Industry Job Postings",
+   "verif": false
+  },
+  {
+   "id": "cop-sb",
+   "estudio": "Copernicus Studios",
+   "puesto": "Freelance 2D Storyboard Artist",
+   "disc": [
+    "Storyboard",
+    "Animación 2D"
+   ],
+   "nivel": "No especificado",
+   "pais": "Canadá",
+   "ciudad": "Halifax, NS",
+   "modo": "Remoto internacional",
+   "mx": "y",
+   "mxn": "Remoto por contrato; no indica países elegibles.",
+   "soft": [],
+   "req": "Convertir guiones y notas del director en storyboards con puesta en escena, cámara, acción y timing.",
+   "exp": "Experiencia en comedia y animación primetime",
+   "pub": "2026-11-27",
+   "cierre": null,
+   "test": null,
+   "url": "https://www.entertainmentcareers.net/copernicus-studios/freelance-2d-storyboard-artist/job/536854/",
+   "fuente": "EntertainmentCareers.net",
+   "verif": true,
+   "verificado": "2026-12-19"
+  },
+  {
+   "id": "h-3c32ae168434",
+   "estudio": "Digital Domain",
+   "puesto": "3D Animator",
+   "disc": [
+    "Animación 3D"
+   ],
+   "nivel": "Junior",
+   "pais": "Canadá",
+   "ciudad": "Vancouver, BC",
+   "modo": "Remoto internacional",
+   "mx": "r",
+   "mxn": "La hoja indica que debe residir en Columbia Británica y poder trabajar en Canadá.",
+   "soft": [],
+   "req": "Del 11 de enero al 28 de marzo de 2027.",
+   "exp": "Junior (según la hoja)",
+   "pub": "2026-11-25",
+   "cierre": null,
+   "test": null,
+   "url": "https://www.linkedin.com/feed/update/urn:li:activity:7531060829455310848/",
+   "fuente": "Hoja comunitaria Animation/VFX/Game Industry Job Postings",
+   "verif": false
+  },
+  {
+   "id": "h-1d302a9d0449",
+   "estudio": "Blizzard Entertainment",
+   "puesto": "2027 Summer Internship – Animation",
+   "disc": [
+    "Animación 3D"
+   ],
+   "nivel": "Internship",
+   "pais": "Estados Unidos",
+   "ciudad": "Irvine, CA",
+   "modo": "Presencial (extranjero)",
+   "mx": "y",
+   "mxn": "No indica restricción de país; presencial en EE. UU.",
+   "soft": [
+    "Maya",
+    "3ds Max"
+   ],
+   "req": "Equipo World of Warcraft. Estudiantes que se gradúen entre dic 2027 y jun 2028.",
+   "exp": "Estudiante inscrito",
+   "pub": "2026-11-25",
+   "cierre": null,
+   "test": null,
+   "url": "https://xboxgaming.wd1.myworkdayjobs.com/Blizzard_External_Careers/job/Irvine---Blizzard---Blizzard-Way/Blizzard-2027-Summer-Internships---Animation_R028384",
+   "fuente": "Hoja comunitaria Animation/VFX/Game Industry Job Postings",
+   "verif": false
+  },
+  {
+   "id": "h-23eb5c47b402",
+   "estudio": "Blizzard Entertainment",
+   "puesto": "2027 Summer Internship – Environment Art",
+   "disc": [
+    "Game Art / 3D videojuegos"
+   ],
+   "nivel": "Internship",
+   "pais": "Estados Unidos",
+   "ciudad": "Irvine, CA",
+   "modo": "Presencial (extranjero)",
+   "mx": "y",
+   "mxn": "No indica restricción de país; presencial en EE. UU.",
+   "soft": [
+    "Maya",
+    "3ds Max",
+    "Blender",
+    "Photoshop",
+    "3D Coat"
+   ],
+   "req": "Equipo World of Warcraft. Estudiantes que se gradúen entre dic 2027 y jun 2028.",
+   "exp": "Estudiante inscrito",
+   "pub": "2026-11-25",
+   "cierre": null,
+   "test": null,
+   "url": "https://xboxgaming.wd1.myworkdayjobs.com/Blizzard_External_Careers/job/Irvine---Blizzard---Blizzard-Way/Blizzard-2027-Summer-Internships---Environment-Art_R028381",
+   "fuente": "Hoja comunitaria Animation/VFX/Game Industry Job Postings",
+   "verif": false
+  },
+  {
+   "id": "h-2551298d83a6",
+   "estudio": "Kinali Works",
+   "puesto": "Pixel Artist",
+   "disc": [
+    "Animación 2D",
+    "Game Art / 3D videojuegos"
+   ],
+   "nivel": "Mid",
+   "pais": "México",
+   "ciudad": "Monterrey",
+   "modo": "Remoto México/LATAM",
+   "mx": "g",
+   "mxn": "Estudio en Monterrey, remoto.",
+   "soft": [
+    "Unreal"
+   ],
+   "req": "No especificado",
+   "exp": "Experiencia profesional previa (Mid)",
+   "pub": "2026-11-24",
+   "cierre": null,
+   "test": null,
+   "url": "https://kinaliworks.com/careers",
+   "fuente": "Hoja comunitaria Animation/VFX/Game Industry Job Postings",
+   "verif": false
+  },
+  {
+   "id": "h-83a691605ef5",
+   "estudio": "LabXR",
+   "puesto": "3D Animator Intern",
+   "disc": [
+    "Animación 3D"
+   ],
+   "nivel": "Internship",
+   "pais": "Bélgica",
+   "ciudad": "Lieja",
+   "modo": "Presencial (extranjero)",
+   "mx": "y",
+   "mxn": "No indica restricción; presencial en Bélgica.",
+   "soft": [
+    "Blender",
+    "Maya",
+    "Unity"
+   ],
+   "req": "Desde febrero de 2027, 3 a 6 meses.",
+   "exp": "Estudiante inscrito",
+   "pub": "2026-11-23",
+   "cierre": null,
+   "test": null,
+   "url": "https://www.labxr.hec.uliege.be/careers/3d-animator-intern/",
+   "fuente": "Hoja comunitaria Animation/VFX/Game Industry Job Postings",
+   "verif": false
+  },
+  {
+   "id": "h-41d414993a8f",
+   "estudio": "LabXR",
+   "puesto": "3D Environment Artist Intern",
+   "disc": [
+    "Modelado 3D",
+    "Texturizado y materiales"
+   ],
+   "nivel": "Internship",
+   "pais": "Bélgica",
+   "ciudad": "Lieja",
+   "modo": "Presencial (extranjero)",
+   "mx": "y",
+   "mxn": "No indica restricción; presencial en Bélgica.",
+   "soft": [
+    "Blender",
+    "3ds Max",
+    "Maya",
+    "Substance Painter",
+    "Substance Designer",
+    "Unity"
+   ],
+   "req": "Desde febrero de 2027, 3 a 6 meses.",
+   "exp": "Estudiante inscrito",
+   "pub": "2026-11-23",
+   "cierre": null,
+   "test": null,
+   "url": "https://www.labxr.hec.uliege.be/careers/3d-environment-artist-intern/",
+   "fuente": "Hoja comunitaria Animation/VFX/Game Industry Job Postings",
+   "verif": false
+  },
+  {
+   "id": "h-c7d9cf0cd744",
+   "estudio": "Crystal Dynamics",
+   "puesto": "Cinematic Presentation Animation Intern",
+   "disc": [
+    "Animación 3D",
+    "Unreal Engine Artist (Junior)"
+   ],
+   "nivel": "Internship",
+   "pais": "Estados Unidos",
+   "ciudad": "San Carlos, CA",
+   "modo": "Remoto internacional",
+   "mx": "r",
+   "mxn": "La hoja indica que exige elegibilidad legal para trabajar en EE. UU.",
+   "soft": [
+    "Unreal"
+   ],
+   "req": "Del 1 feb al 23 abr 2027. Para egresados 2026.",
+   "exp": "Estudiante inscrito",
+   "pub": "2026-11-23",
+   "cierre": null,
+   "test": null,
+   "url": "https://job-boards.greenhouse.io/crystaldynamics/jobs/4746883005",
+   "fuente": "Hoja comunitaria Animation/VFX/Game Industry Job Postings",
+   "verif": false
+  },
+  {
+   "id": "h-3e27d0c10952",
+   "estudio": "Blizzard Entertainment",
+   "puesto": "2027 Summer Internship – Character Art",
+   "disc": [
+    "Modelado 3D",
+    "Game Art / 3D videojuegos"
+   ],
+   "nivel": "Internship",
+   "pais": "Estados Unidos",
+   "ciudad": "Irvine, CA",
+   "modo": "Presencial (extranjero)",
+   "mx": "y",
+   "mxn": "No indica restricción de país; presencial en EE. UU.",
+   "soft": [
+    "Maya",
+    "Blender",
+    "ZBrush",
+    "Substance Painter"
+   ],
+   "req": "Equipo Diablo. Estudiantes que se gradúen entre dic 2027 y jun 2028.",
+   "exp": "Estudiante inscrito",
+   "pub": "2026-11-20",
+   "cierre": null,
+   "test": null,
+   "url": "https://xboxgaming.wd1.myworkdayjobs.com/Blizzard_External_Careers/job/Irvine---Blizzard---Blizzard-Way/Blizzard-2027-Summer-Internships---Character-Art_R028375",
+   "fuente": "Hoja comunitaria Animation/VFX/Game Industry Job Postings",
+   "verif": false
+  },
+  {
+   "id": "wdas-light",
+   "estudio": "Walt Disney Animation Studios",
+   "puesto": "Lighting and Materials Intern, Summer 2027",
+   "disc": [
+    "Iluminación 3D",
+    "Texturizado y materiales"
+   ],
+   "nivel": "Internship",
+   "pais": "Estados Unidos",
+   "ciudad": "Burbank, CA",
+   "modo": "Presencial (extranjero)",
+   "mx": "r",
+   "mxn": "Exige autorización de trabajo sin restricciones.",
+   "soft": [
+    "Python",
+    "C++",
+    "Maya",
+    "Houdini",
+    "USD"
+   ],
+   "req": "Perfil técnico: estudiante de computación o afín, programación y herramientas 3D. 7 jun a 27 ago 2027.",
+   "exp": "Estudiante inscrito",
+   "pub": null,
+   "cierre": null,
+   "test": null,
+   "url": "https://www.disneycareers.com/en/job/burbank/walt-disney-animation-studios-lighting-and-materials-intern-summer-2027/391/102557876544",
+   "fuente": "Disney Careers",
+   "verif": true,
+   "verificado": "2026-12-19"
+  },
+  {
+   "id": "liq-char",
+   "estudio": "Liquid Development (Keywords Studios)",
+   "puesto": "Character Artist",
+   "disc": [
+    "Modelado 3D",
+    "Game Art / 3D videojuegos"
+   ],
+   "nivel": "Junior",
+   "pais": "México",
+   "ciudad": "",
+   "modo": "Remoto México/LATAM",
+   "mx": "g",
+   "mxn": "La vacante se publica para México.",
+   "soft": [
+    "Modelado",
+    "Escultura",
+    "Texturizado"
+   ],
+   "req": "Proporciones, diseño visual y color; topología, UVs y mallas optimizadas para juego.",
+   "exp": "Nivel junior",
+   "pub": null,
+   "cierre": null,
+   "test": null,
+   "url": "https://www.keywordsstudios.com/en/careers/browse-careers/APk-character-artist",
+   "fuente": "Keywords Studios",
+   "verif": true,
+   "verificado": "2026-12-19"
+  },
+  {
+   "id": "amb-gen",
+   "estudio": "Amber",
+   "puesto": "3D Artist - Generalist (Project Based)",
+   "disc": [
+    "Modelado 3D",
+    "Game Art / 3D videojuegos"
+   ],
+   "nivel": "No especificado",
+   "pais": "Brasil",
+   "ciudad": "",
+   "modo": "Remoto internacional",
+   "mx": "y",
+   "mxn": "Publicada para Brasil; no indica si acepta México.",
+   "soft": [],
+   "req": "No especificado",
+   "exp": "No especificado",
+   "pub": null,
+   "cierre": null,
+   "test": "Evaluación en línea para candidatos preseleccionados",
+   "url": "https://jobs.jobvite.com/amberstudiocareers/job/omcgufw2",
+   "fuente": "Jobvite (Amber)",
+   "verif": true,
+   "verificado": "2026-12-19"
+  }
+ ]
+}

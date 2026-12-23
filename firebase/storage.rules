@@ -1,0 +1,30 @@
+rules_version = '2';
+// ─────────────────────────────────────────────────────────────
+// LAED · REGLAS DE CLOUD STORAGE
+// practicas/{matricula}/{marca}.pdf  CV o portafolio en PDF de una
+// solicitud de prácticas. Lo sube solo el alumno dueño; lo leen el
+// alumno, los profesores y la coordinación. Nadie lo borra desde el sitio.
+// ─────────────────────────────────────────────────────────────
+service firebase.storage {
+  match /b/{bucket}/o {
+    function signedIn() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.firebase.sign_in_provider == 'password';
+    }
+    match /practicas/{mat}/{archivo} {
+      allow create: if signedIn()
+        && request.auth.token.perfil == 'alumno'
+        && request.auth.token.matricula == mat
+        && archivo.matches('^[0-9]{10,14}\\.pdf$')
+        && request.resource.contentType == 'application/pdf'
+        && request.resource.size > 0 && request.resource.size <= 15 * 1024 * 1024;
+      allow read: if signedIn() && (request.auth.token.matricula == mat
+        || request.auth.token.perfil == 'profesor' || request.auth.token.admin == true);
+      allow update, delete: if false;
+    }
+    match /{all=**} {
+      allow read, write: if false;
+    }
+  }
+}

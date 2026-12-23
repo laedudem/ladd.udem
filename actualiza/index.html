@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- Seguridad: solo se ejecutan scripts de este sitio y de Firebase/Google (App Check).
+     El formulario no se envía a ninguna URL: lo procesa actualiza.js. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://www.google.com https://www.recaptcha.net; connect-src 'self' https://*.googleapis.com https://www.google.com https://www.recaptcha.net; frame-src https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="robots" content="noindex, nofollow">
+<title>Actualiza tus datos · Comunidad LAED UDEM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,700;1,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../laed-comunidad.css">
+<link rel="stylesheet" href="../laed-ui.css">
+<style>
+/* ── ACTUALIZA TUS DATOS ── */
+.wrap{padding:48px var(--gutter) 72px;display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:48px;align-items:start}
+@media(max-width:959px){.wrap{padding-top:32px;padding-bottom:56px;grid-template-columns:1fr;gap:32px}}
+form.f{display:grid;gap:22px;max-width:760px}
+fieldset.g{border:0;border-top:1px solid var(--rule);padding:18px 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 18px}
+@media(max-width:620px){fieldset.g{grid-template-columns:1fr}}
+fieldset.g legend{font-family:'DM Mono',monospace;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);padding-right:10px}
+.full{grid-column:1/-1}
+.fld{display:grid;gap:6px;align-content:start}
+.fld>span{font-family:'DM Mono',monospace;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.fld>span i{font-style:normal;color:var(--accent)}
+.fld input,.fld select{min-height:46px;font:16px 'DM Sans',sans-serif;color:var(--white);background:var(--card);border:1px solid var(--rule);border-radius:var(--radius);padding:0 12px;width:100%}
+.fld input[readonly]{color:var(--muted);background:var(--mid)}
+.fld input:focus,.fld select:focus{border-color:var(--accent);outline:none}
+.fld small{font-size:12.5px;color:var(--muted)}
+.fld .e{font-size:13px;color:var(--bad)}
+.fld .e:empty{display:none}
+.fld.bad input,.fld.bad select{border-color:var(--bad)}
+.chk{display:flex;flex-wrap:wrap;gap:8px}
+.chk label{cursor:pointer;position:relative}
+.chk input{position:absolute;inset:0;width:100%!important;height:100%;min-height:0!important;opacity:0;pointer-events:none}
+.chk span{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border:1px solid var(--rule);border-radius:var(--radius);font-size:14px}
+.chk input:checked+span{background:var(--accent);color:var(--dark);border-color:var(--accent);font-weight:700}
+.chk input:focus-visible+span{outline:2px solid var(--white);outline-offset:2px}
+.tick{display:flex;gap:12px;align-items:flex-start;font-size:15px;cursor:pointer}
+.tick input{width:22px;height:22px;margin-top:2px;accent-color:#FFE033;flex:none}
+.hp{position:absolute!important;left:-10000px!important;width:1px;height:1px;overflow:hidden}
+.solo-alumno,.solo-egresado{display:none}
+body.p-alumno .solo-alumno,body.p-egresado .solo-egresado{display:grid}
+.actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.msg{border-left:3px solid var(--accent);background:var(--card);padding:14px 16px;font-size:15px}
+.msg.err{border-left-color:var(--bad)}
+.msg:empty{display:none}
+aside.side{background:var(--card);border-radius:var(--radius);padding:24px;display:grid;gap:14px;position:sticky;top:88px}
+@media(max-width:960px){aside.side{position:static}}
+aside.side h2{font-family:'DM Mono',monospace;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);font-weight:500}
+aside.side p,aside.side li{font-size:14px;color:var(--white);opacity:.88}
+aside.side ul{padding-left:18px;display:grid;gap:6px}
+.demo-out{font-family:'DM Mono',monospace;font-size:12.5px;white-space:pre-wrap;background:var(--dark);border:1px solid var(--rule);padding:12px;border-radius:var(--radius);overflow-x:auto}
+</style>
+</head>
+<body>
+
+<header class="c-nav">
+  <a class="c-brand" href="../index.html" aria-label="LAED · UDEM, página de admisiones">LAED <span>·</span> UDEM</a>
+  <nav class="c-menu-list" id="c-menu-list" aria-label="Comunidad LAED">
+    <ul class="c-links">
+      <li><a href="../index.html#ecosistema">Comunidad</a></li>
+      <li><a href="../alumnos/index.html">Guías</a></li>
+      <li><a href="../practicas/index.html">Prácticas</a></li>
+      <li><a href="../bolsa/index.html">Bolsa</a></li>
+      <li><a href="../exlaed/index.html">ExLAED</a></li>
+      <li><a href="./index.html" aria-current="page">Mis datos</a></li>
+    </ul>
+  </nav>
+  <div class="c-session"><span class="c-user" id="who"></span><button class="c-out" id="out" type="button">Salir</button><button class="c-menu" type="button" aria-expanded="false" aria-haspopup="dialog" aria-label="Menú: todas las secciones"><i aria-hidden="true"></i><span>Menú</span></button></div>
+</header>
+
+<section class="c-head">
+  <div class="c-eye">Comunidad LAED · Exclusivo ExLAED</div>
+  <h1 class="c-title">Actualiza <span>tus datos</span></h1>
+  <p class="c-sub">Mantén tu información al día para recibir vacantes de tu disciplina, invitaciones a eventos y noticias de la comunidad LAED.</p>
+</section>
+
+<main class="wrap">
+  <form class="f" id="f" novalidate>
+    <fieldset class="g">
+      <legend>Tu cuenta</legend>
+      <label class="fld"><span>Matrícula UDEM</span><input id="matricula" readonly></label>
+      <label class="fld"><span>Perfil</span><input id="perfil" readonly></label>
+    </fieldset>
+
+    <fieldset class="g">
+      <legend>Datos de contacto</legend>
+      <label class="fld full"><span>Nombre completo <i>*</i></span><input id="nombre" name="nombre" autocomplete="name" maxlength="80" required><em class="e"></em></label>
+      <label class="fld"><span>Correo personal <i>*</i></span><input id="correo" name="correo" type="email" autocomplete="email" maxlength="120" required><small>Para avisarte de vacantes. No lo publicamos.</small><em class="e"></em></label>
+      <label class="fld"><span>Teléfono (opcional)</span><input id="telefono" name="telefono" type="tel" autocomplete="tel" inputmode="tel" maxlength="20" placeholder="+52 81 1234 5678"><em class="e"></em></label>
+      <label class="fld"><span>Ciudad y país</span><input id="ciudad" name="ciudad" autocomplete="address-level2" maxlength="80" placeholder="Monterrey, México"><em class="e"></em></label>
+      <label class="fld solo-alumno"><span>Semestre actual <i>*</i></span>
+        <select id="semestre" name="semestre"><option value="">Elige</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select><em class="e"></em></label>
+      <label class="fld solo-egresado"><span>Año de egreso <i>*</i></span><input id="generacion" name="generacion" inputmode="numeric" maxlength="4" placeholder="2024"><em class="e"></em></label>
+    </fieldset>
+
+    <fieldset class="g solo-egresado">
+      <legend>Trayectoria</legend>
+      <label class="fld"><span>Estudio o empresa actual</span><input id="estudio" name="estudio" autocomplete="organization" maxlength="80"><em class="e"></em></label>
+      <label class="fld"><span>Puesto actual</span><input id="puesto" name="puesto" autocomplete="organization-title" maxlength="80"><em class="e"></em></label>
+    </fieldset>
+
+    <fieldset class="g">
+      <legend>Intereses</legend>
+      <div class="fld full"><span>Disciplinas de interés (hasta 5)</span><div class="chk" id="disciplinas"></div><em class="e" id="e-disciplinas"></em></div>
+      <label class="fld full"><span>Portafolio o reel</span><input id="portafolio" name="portafolio" type="url" inputmode="url" maxlength="200" placeholder="https://www.artstation.com/tu-usuario"><small>Solo enlaces https directos (sin acortadores como bit.ly).</small><em class="e"></em></label>
+      <label class="tick full"><input type="checkbox" id="alertas" name="alertas" checked><span>Quiero recibir avisos de vacantes de mis disciplinas.</span></label>
+    </fieldset>
+
+    <!-- Trampa anti-bots: invisible para personas. Si se llena, el envío se descarta. -->
+    <div class="hp" aria-hidden="true"><label>Sitio web<input id="sitio_web" name="sitio_web" tabindex="-1" autocomplete="off"></label></div>
+
+    <fieldset class="g">
+      <legend>Privacidad</legend>
+      <label class="tick full"><input type="checkbox" id="consentimiento" name="consentimiento" required><span>Leí el <a href="https://www.udem.edu.mx/sites/default/files/2025-12/UDM_API_Externos%20%282025%29.pdf" target="_blank" rel="noopener noreferrer">Aviso de Privacidad de la UDEM</a> y autorizo que LAED use estos datos para contactarme sobre oportunidades y actividades de la comunidad. <i style="color:var(--accent);font-style:normal">*</i></span></label>
+      <em class="e full" id="e-consentimiento" style="color:var(--bad);font-size:13px"></em>
+    </fieldset>
+
+    <div class="msg" id="msg" role="status" aria-live="polite"></div>
+    <div class="actions">
+      <button class="c-btn" type="submit" id="enviar">Guardar mis datos</button>
+      <a class="c-btn ghost" href="../index.html#ecosistema">Volver a Comunidad LAED</a>
+    </div>
+  </form>
+
+  <aside class="side">
+    <h2>Cómo cuidamos tus datos</h2>
+    <ul>
+      <li>Solo tú y la coordinación de LAED pueden ver tu registro.</li>
+      <li>Tu sesión se cierra al cerrar la pestaña.</li>
+      <li>Puedes actualizar tus datos cuando quieras, una vez por minuto.</li>
+      <li>LAED nunca te pedirá tu contraseña por correo, WhatsApp ni redes sociales.</li>
+    </ul>
+    <p>Para consultar, corregir o borrar tus datos (derechos ARCO) escribe a <a href="mailto:privacidad@udem.edu">privacidad@udem.edu</a>.</p>
+    <div id="demo-box" hidden>
+      <h2>Modo demostración</h2>
+      <p>El formulario valida todo, pero todavía no está conectado a la base de datos: no se guarda nada ni se envía correo.</p>
+      <div class="demo-out" id="demo-out"></div>
+    </div>
+  </aside>
+</main>
+
+<footer class="c-foot">
+  <span>Comunidad LAED · Licenciatura en Animación y Efectos Digitales · Universidad de Monterrey</span>
+  <a href="../index.html">← Volver a la página de LAED</a>
+</footer>
+
+<script src="../laed-firebase-config.js"></script>
+<script src="../laed-auth.js"></script>
+<script src="../laed-ui.js"></script>
+<script src="./actualiza.js"></script>
+</body>
+</html>

@@ -1,0 +1,167 @@
+{
+ "_info": "Vacantes verificadas a mano por LAED en su fuente original. El script diario las une con la hoja comunitaria. Para agregar una, copia una entrada y cambia los datos; usa verif: true solo si revisaste la fuente original. El campo verificado (AAAA-MM-DD) es la fecha de la última revisión: después de 30 días la vacante deja de mostrarse hasta que alguien la vuelva a revisar.",
+ "vacantes": [
+  {
+   "id": "wdas-app",
+   "estudio": "Walt Disney Animation Studios",
+   "puesto": "2027 Animation Apprenticeship Program",
+   "disc": [
+    "Animación 3D"
+   ],
+   "nivel": "Graduate",
+   "pais": "Estados Unidos",
+   "ciudad": "Burbank, CA",
+   "modo": "Presencial (extranjero)",
+   "mx": "y",
+   "mxn": "No indica si exige autorización de trabajo en EE. UU.",
+   "soft": [
+    "Maya",
+    "Presto"
+   ],
+   "req": "CV y un reel de máximo 2 minutos con ejercicios de acting, pantomima y caminatas con personalidad.",
+   "exp": "Menos de 5 años en la industria o recién egresado",
+   "pub": "2026-12-16",
+   "cierre": "2027-01-06",
+   "test": null,
+   "url": "https://www.disneycareers.com/en/job/burbank/2027-animation-apprenticeship-program/391/104687560592",
+   "fuente": "Disney Careers",
+   "verif": true,
+   "verificado": "2026-12-19"
+  },
+  {
+   "id": "wdas-light",
+   "estudio": "Walt Disney Animation Studios",
+   "puesto": "Lighting and Materials Intern, Summer 2027",
+   "disc": [
+    "Iluminación 3D",
+    "Texturizado y materiales"
+   ],
+   "nivel": "Internship",
+   "pais": "Estados Unidos",
+   "ciudad": "Burbank, CA",
+   "modo": "Presencial (extranjero)",
+   "mx": "r",
+   "mxn": "Exige autorización de trabajo sin restricciones.",
+   "soft": [
+    "Python",
+    "C++",
+    "Maya",
+    "Houdini",
+    "USD"
+   ],
+   "req": "Perfil técnico: estudiante de computación o afín, programación y herramientas 3D. 7 jun a 27 ago 2027.",
+   "exp": "Estudiante inscrito",
+   "pub": null,
+   "cierre": null,
+   "test": null,
+   "url": "https://www.disneycareers.com/en/job/burbank/walt-disney-animation-studios-lighting-and-materials-intern-summer-2027/391/102557876544",
+   "fuente": "Disney Careers",
+   "verif": true,
+   "verificado": "2026-12-19"
+  },
+  {
+   "id": "cop-sb",
+   "estudio": "Copernicus Studios",
+   "puesto": "Freelance 2D Storyboard Artist",
+   "disc": [
+    "Storyboard",
+    "Animación 2D"
+   ],
+   "nivel": "No especificado",
+   "pais": "Canadá",
+   "ciudad": "Halifax, NS",
+   "modo": "Remoto internacional",
+   "mx": "y",
+   "mxn": "Remoto por contrato; no indica países elegibles.",
+   "soft": [],
+   "req": "Convertir guiones y notas del director en storyboards con puesta en escena, cámara, acción y timing.",
+   "exp": "Experiencia en comedia y animación primetime",
+   "pub": "2026-11-27",
+   "cierre": null,
+   "test": null,
+   "url": "https://www.entertainmentcareers.net/copernicus-studios/freelance-2d-storyboard-artist/job/536854/",
+   "fuente": "EntertainmentCareers.net",
+   "verif": true,
+   "verificado": "2026-12-19"
+  },
+  {
+   "id": "mpg-con",
+   "estudio": "The Multiplayer Group",
+   "puesto": "Junior Concept Artist",
+   "disc": [
+    "Arte conceptual"
+   ],
+   "nivel": "Junior",
+   "pais": "No especificado",
+   "ciudad": "",
+   "modo": "Remoto internacional",
+   "mx": "y",
+   "mxn": "Remoto; no indica países elegibles.",
+   "soft": [],
+   "req": "Portafolio con conceptos listos para producción, para un proyecto de fantasía realista.",
+   "exp": "Junior",
+   "pub": "2026-12-12",
+   "cierre": null,
+   "test": null,
+   "url": "https://www.wearedevelopers.com/en/jobs/ext/5708805/concept-artist",
+   "fuente": "WeAreDevelopers",
+   "verif": true,
+   "pub_aprox": true,
+   "verificado": "2026-12-19"
+  },
+  {
+   "id": "liq-char",
+   "estudio": "Liquid Development (Keywords Studios)",
+   "puesto": "Character Artist",
+   "disc": [
+    "Modelado 3D",
+    "Game Art / 3D videojuegos"
+   ],
+   "nivel": "Junior",
+   "pais": "México",
+   "ciudad": "",
+   "modo": "Remoto México/LATAM",
+   "mx": "g",
+   "mxn": "La vacante se publica para México.",
+   "soft": [
+    "Modelado",
+    "Escultura",
+    "Texturizado"
+   ],
+   "req": "Proporciones, diseño visual y color; topología, UVs y mallas optimizadas para juego.",
+   "exp": "Nivel junior",
+   "pub": null,
+   "cierre": null,
+   "test": null,
+   "url": "https://www.keywordsstudios.com/en/careers/browse-careers/APk-character-artist",
+   "fuente": "Keywords Studios",
+   "verif": true,
+   "verificado": "2026-12-19"
+  },
+  {
+   "id": "amb-gen",
+   "estudio": "Amber",
+   "puesto": "3D Artist - Generalist (Project Based)",
+   "disc": [
+    "Modelado 3D",
+    "Game Art / 3D videojuegos"
+   ],
+   "nivel": "No especificado",
+   "pais": "Brasil",
+   "ciudad": "",
+   "modo": "Remoto internacional",
+   "mx": "y",
+   "mxn": "Publicada para Brasil; no indica si acepta México.",
+   "soft": [],
+   "req": "No especificado",
+   "exp": "No especificado",
+   "pub": null,
+   "cierre": null,
+   "test": "Evaluación en línea para candidatos preseleccionados",
+   "url": "https://jobs.jobvite.com/amberstudiocareers/job/omcgufw2",
+   "fuente": "Jobvite (Amber)",
+   "verif": true,
+   "verificado": "2026-12-19"
+  }
+ ]
+}

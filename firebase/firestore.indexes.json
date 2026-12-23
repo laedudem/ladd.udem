@@ -1,0 +1,19 @@
+{
+  "indexes": [
+    {
+      "collectionGroup": "practicas",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "matricula",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "actualizado",
+          "order": "DESCENDING"
+        }
+      ]
+    }
+  ],
+  "fieldOverrides": []
+}

@@ -1,0 +1,62 @@
+# ─────────────────────────────────────────────────────────────
+# LAED · Actualización diaria de la bolsa de trabajo
+# Corre todos los días a las 6:17 a.m. de Monterrey (12:17 UTC)
+# en los servidores de GitHub: no necesita ninguna computadora
+# encendida. También se puede lanzar a mano desde Actions.
+#
+# Fuentes: portales oficiales de estudios (scripts/fuentes-estudios.mjs),
+# la hoja comunitaria y las vacantes verificadas por LAED.
+# Resultado: bolsa/vacantes.json (y Firestore, si está configurado).
+# Si la hoja falla o cambia de formato, no toca nada y el
+# workflow queda en rojo para que alguien lo revise.
+# ─────────────────────────────────────────────────────────────
+name: Actualizar vacantes
+
+on:
+  schedule:
+    - cron: '17 12 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: actualizar-vacantes
+  cancel-in-progress: false
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      HAY_FIREBASE: ${{ secrets.FIREBASE_SERVICE_ACCOUNT != '' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Leer fuentes y generar bolsa/vacantes.json
+        run: node scripts/actualizar-vacantes.mjs
+
+      - name: Guardar cambios
+        run: |
+          if git diff --quiet -- bolsa/vacantes.json; then
+            echo "Sin cambios."
+            exit 0
+          fi
+          git config user.name "laed-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add bolsa/vacantes.json
+          git commit -m "Bolsa: actualización diaria de vacantes ($(date -u +%Y-%m-%d))"
+          git push
+
+      # Opcional: copia en Firestore. Solo corre si existe el secreto.
+      - name: Sincronizar Firestore
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        if: env.HAY_FIREBASE == 'true'
+        run: |
+          npm install --no-save firebase-admin@12
+          node scripts/sincronizar-firestore.mjs

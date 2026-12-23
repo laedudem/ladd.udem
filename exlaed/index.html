@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ExLAED · Red de egresados LAED UDEM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,700;1,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../laed-comunidad.css">
+<link rel="stylesheet" href="../laed-ui.css">
+<style>
+/* ── EXLAED ── */
+.wrap{padding:48px var(--gutter) 72px}
+@media(max-width:959px){.wrap{padding-top:32px;padding-bottom:56px}}
+.hello{font-family:'DM Mono',monospace;font-size:13px;letter-spacing:.1em;color:var(--muted);margin-top:22px}
+.hello b{color:var(--accent);font-weight:500}
+.alumno-note{display:none;margin-top:18px;border-left:3px solid var(--accent);background:var(--card);padding:12px 16px;font-size:15px;max-width:720px}
+.is-alumno .alumno-note{display:block}
+.feature{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:8px;margin-bottom:8px}
+@media(max-width:860px){.feature{grid-template-columns:1fr}}
+.f-main{background:var(--accent);color:var(--dark);border-radius:var(--radius);padding:32px;display:flex;flex-direction:column;justify-content:space-between;gap:24px;text-decoration:none;min-height:240px}
+.f-main .k{font-family:'DM Mono',monospace;font-size:12px;letter-spacing:.18em;text-transform:uppercase}
+.f-main h2{font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:clamp(40px,4.4vw,64px);line-height:.92;letter-spacing:.03em}
+.f-main p{font-size:16px;max-width:460px}
+.f-main .go{font-family:'DM Mono',monospace;font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.f-side{background:var(--card);border-radius:var(--radius);padding:28px;display:grid;gap:14px;align-content:start}
+.f-side h3{font-family:'DM Mono',monospace;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);font-weight:500}
+.f-side a{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px;color:var(--white);text-decoration:none;border-bottom:1px solid var(--rule);font-size:16px}
+.f-side a:hover{color:var(--accent)}
+.f-side a span{font-family:'DM Mono',monospace;font-size:12px;color:var(--muted)}
+.svc{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}
+.svc>*{background:var(--card);border-left:4px solid var(--faint);border-radius:var(--radius);padding:22px 22px 20px;display:grid;gap:8px;align-content:start;color:var(--white);text-decoration:none;transition:border-color .3s}
+.svc a:hover{border-left-color:var(--accent)}
+.svc .n{font-family:'Bebas Neue',sans-serif;font-size:32px;line-height:1;color:var(--faint)}
+.svc a:hover .n{color:var(--accent)}
+.svc h3{font-size:19px;font-weight:700;color:var(--accent);line-height:1.3}
+.svc p{font-size:15px;opacity:.9}
+.soon{font-family:'DM Mono',monospace;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);border:1px solid var(--faint);padding:2px 8px;justify-self:start;border-radius:var(--radius)}
+.sec{font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:clamp(34px,3.8vw,54px);line-height:1;letter-spacing:.04em;margin:64px 0 24px}
+.sec span{color:var(--accent)}
+</style>
+</head>
+<body>
+
+<header class="c-nav">
+  <a class="c-brand" href="../index.html" aria-label="LAED · UDEM, página de admisiones">LAED <span>·</span> UDEM</a>
+  <nav class="c-menu-list" id="c-menu-list" aria-label="Comunidad LAED">
+    <ul class="c-links">
+      <li><a href="../index.html#ecosistema">Comunidad</a></li>
+      <li><a href="../alumnos/index.html">Guías</a></li>
+      <li><a href="../practicas/index.html">Prácticas</a></li>
+      <li><a href="../bolsa/index.html">Bolsa</a></li>
+      <li><a href="./index.html" aria-current="page">ExLAED</a></li>
+      <li><a href="../actualiza/index.html">Mis datos</a></li>
+    </ul>
+  </nav>
+  <div class="c-session"><span class="c-user" id="who"></span><button class="c-out" id="out" type="button">Salir</button><button class="c-menu" type="button" aria-expanded="false" aria-haspopup="dialog" aria-label="Menú: todas las secciones"><i aria-hidden="true"></i><span>Menú</span></button></div>
+</header>
+
+<section class="c-head">
+  <div class="c-eye">Comunidad LAED · Red de egresados</div>
+  <h1 class="c-title">Ex<span>LAED</span></h1>
+  <p class="c-sub">El espacio de quienes ya egresaron de Animación y Efectos Digitales: oportunidades laborales, comunidad y servicios para seguir creciendo después de la UDEM.</p>
+  <p class="hello" id="hello"></p>
+  <p class="alumno-note">Entraste como Alumno actual. ExLAED está pensado para egresados, pero la bolsa de trabajo y las prácticas también son para ti.</p>
+</section>
+
+<main class="wrap">
+  <div class="feature">
+    <a class="f-main" href="../bolsa/index.html">
+      <span class="k">Disponible</span>
+      <div>
+        <h2>Bolsa de trabajo y vacantes</h2>
+        <p>Vacantes de animación, VFX y videojuegos, con filtros por disciplina, nivel y si aceptan candidatos desde México.</p>
+      </div>
+      <span class="go">Ver vacantes →</span>
+    </a>
+    <div class="f-side">
+      <h3>Accesos rápidos</h3>
+      <a href="../bolsa/index.html#mexico">Abiertas a México <span>→</span></a>
+      <a href="../bolsa/index.html#remoto">Remotas internacionales <span>→</span></a>
+      <a href="../bolsa/index.html#prueba">Con prueba técnica <span>→</span></a>
+      <a href="../index.html#egresados">Historias de egresados <span>→</span></a>
+    </div>
+  </div>
+
+  <h2 class="sec">Servicios <span>ExLAED</span></h2>
+  <div class="svc">
+    <div><div class="n">01</div><h3>Directorio de egresados</h3><p>Encuentra a egresados por estudio, disciplina o generación.</p><span class="soon">Próximamente</span></div>
+    <div><div class="n">02</div><h3>Comparte una vacante</h3><p>Publica oportunidades de tu estudio para la comunidad LAED.</p><span class="soon">Próximamente</span></div>
+    <div><div class="n">03</div><h3>Mentorías</h3><p>Revisión de portafolio y reel con egresados en la industria.</p><span class="soon">Próximamente</span></div>
+    <a href="../actualiza/index.html"><div class="n">04</div><h3>Actualiza tus datos</h3><p>Estudio actual, puesto, portafolio y disciplinas de interés para recibir alertas.</p><span class="soon" style="color:var(--accent);border-color:var(--accent)">Disponible</span></a>
+    <div><div class="n">05</div><h3>Eventos y encuentros</h3><p>Charlas, festivales y reuniones de generación.</p><span class="soon">Próximamente</span></div>
+  </div>
+</main>
+
+<footer class="c-foot">
+  <span>ExLAED · Licenciatura en Animación y Efectos Digitales · Universidad de Monterrey</span>
+  <a href="../index.html">← Volver a la página de LAED</a>
+</footer>
+
+<script src="../laed-firebase-config.js"></script>
+<script src="../laed-auth.js"></script>
+<script src="../laed-ui.js"></script>
+<script>
+(function(){
+  LAEDAuth.guard({
+    titulo: 'Bienvenido a <span>ExLAED</span>',
+    texto: 'Ingresa con tu nombre y tu matrícula UDEM para entrar a la red de egresados de LAED.',
+    perfilDefault: 'egresado',
+    onReady: function(s){
+      document.getElementById('who').textContent = 'Matrícula ' + s.matricula + ' · ' + LAEDAuth.perfiles[s.perfil];
+      document.getElementById('hello').innerHTML = 'Sesión iniciada con la matrícula <b></b>';
+      document.querySelector('#hello b').textContent = s.matricula;
+      if (s.perfil === 'alumno') document.body.classList.add('is-alumno');
+    }
+  });
+  document.getElementById('out').addEventListener('click', function(){ LAEDAuth.signOut(); location.reload(); });
+})();
+</script>
+</body>
+</html>

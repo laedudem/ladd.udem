@@ -1,0 +1,10 @@
+# Nunca subir credenciales ni datos personales
+*.csv
+*cuenta-servicio*.json
+*service-account*.json
+*-firebase-adminsdk-*.json
+.env
+.env.*
+node_modules/
+.firebase/
+firebase-debug.log
