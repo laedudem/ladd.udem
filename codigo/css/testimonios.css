@@ -4,7 +4,7 @@
 .test-card:hover{border-left-color:var(--accent);background:#202020}
 .test-quote{font-size:16px;color:var(--white);line-height:1.7;font-style:italic;margin-bottom:12px}
 .test-quote::before{content:"\"";font-family:"Bebas Neue",sans-serif;color:var(--accent);display:block;font-size:36px;line-height:.7;margin-bottom:6px}
-.test-author{font-family:"DM Mono",monospace;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+
 @media (max-width:960px){
   .test-grid{grid-template-columns:1fr}
 }

@@ -40,9 +40,9 @@
     return '<li class="gal-item"><button type="button" class="gal-card" data-i="' + k + '" aria-label="' + esc(T('Ver ', 'View ') + nombre(t) + (tit && aut ? ' · ' + aut : '')) + '">' +
       '<span class="gal-media">' + (src ? '<img src="' + src + '" alt="" loading="lazy" decoding="async">' : '') +
       (t.video ? '<span class="gal-badge" aria-hidden="true">' + T('Video', 'Video') + '</span>' : '') + '</span>' +
-      '<span class="gal-info"><span class="gal-tech">' + esc(disc(t)) + '</span>' +
-      '<span class="gal-name">' + esc(tit || aut) + '</span>' +
-      (tit && aut ? '<span class="gal-autor">' + esc(aut) + '</span>' : '') + '</span></button></li>';
+      '<span class="gal-info etq"><span class="gal-tech etq-tag">' + esc(disc(t)) + '</span>' +
+      '<span class="gal-name etq-nombre">' + esc(tit || aut) + '</span>' +
+      (tit && aut ? '<span class="gal-autor etq-meta">' + esc(aut) + '</span>' : '') + '</span></button></li>';
   }
   function pintar(enfocar) {
     lista = datos.filter(function (t) { return filtro === 'all' || t.categoria === filtro; });

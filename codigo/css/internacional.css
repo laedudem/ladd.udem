@@ -44,8 +44,7 @@
 .gcp-play:hover .gcp-icon{background:var(--accent)}
 .gcp-play:hover .gcp-icon::after{border-left-color:var(--dark)}
 .gcp-card iframe{display:block;width:100%;aspect-ratio:16/9;border:0}
-.gcp-info{display:flex;flex-direction:column;gap:6px;padding:16px 20px 12px;flex:1}
-.gcp-name{font-size:18px;font-weight:700;color:var(--white);line-height:1.3}
+.gcp-info{padding:16px 20px 12px;flex:1}
 .gcp-yt{margin-top:auto;display:inline-flex;align-items:center;gap:6px;min-height:40px;font-family:"DM Mono",monospace;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-decoration:none}
 .gcp-yt:hover{color:var(--accent)}
 @media (max-width:1199px){
