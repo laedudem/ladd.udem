@@ -15,7 +15,8 @@ img/                       Imágenes, una carpeta por sección
   eventos/                 Experiencias internacionales · LightBox, Pixelatl…    → se muestran solas
   testimonios/             Fotos de «Lo que dicen nuestros estudiantes»          → se muestran solas
   software/                Herramientas de la industria: logos + catalogo.json   → se muestran solas
-  festivales/ estudios/ convenios/ galeria/ proyectos/ logos/   (igual que en el repositorio original)
+  galeria/                 Galería de trabajos de alumnos: imágenes + galeria.json      → se muestran solas
+  festivales/ estudios/ convenios/ proyectos/ logos/   (igual que en el repositorio original)
   originales/              Fotos tal como se subieron, de respaldo (el sitio no las usa)
 logos/                     Logos institucionales
 videos/                    Videos de Campo profesional y del llamado final
@@ -35,7 +36,8 @@ Las carpetas marcadas «se muestran solas» tienen un `LEEME.md` que dice exacta
 | Cambiar la foto de un testimonio | Súbela a `img/testimonios/` con el nombre de la persona (ver su `LEEME.md`). |
 | Cambiar una imagen o video que ya existe | Sube el archivo nuevo **con el mismo nombre y en la misma carpeta**; reemplaza al anterior. |
 | Poner el video de un proyecto de tesis | En `index.html`, sección «Proyectos de tesis», pega el enlace dentro de `data-video=""` del proyecto (ver abajo). |
-| Agregar un proyecto de tesis | Copia un bloque `<article class="tc-slide" …>` completo en `index.html` y cambia sus datos. |
+| Agregar un proyecto de tesis | Llena uno de los espacios de `tesis/proyectos.json` (ver «Proyectos de tesis» abajo). |
+| Agregar un trabajo a la Galería | Sube la imagen a `img/galeria/` y regístrala en `img/galeria/galeria.json`. Ver `img/galeria/LEEME.md`. |
 
 **Para subir archivos en GitHub:** abre la carpeta → *Add file* → *Upload files* → arrastra el archivo → *Commit changes*.
 **Para editar un .json:** ábrelo → ícono de lápiz → edita → *Commit changes*. Si falta una coma o una comilla, GitHub lo marca en rojo.
@@ -54,7 +56,21 @@ Ejemplo: `data-video="https://youtu.be/AbCdEfGhIjK" data-portada="" data-breakdo
 
 **Fotos:** JPG o WebP, máximo 1600 px de ancho y unos 300 KB. Las fotos de celular pesan mucho y guardan la ubicación GPS; antes de subirlas pásalas por https://squoosh.app (elige JPG, ancho 1600). Las fotos HEIC de iPhone no se ven en Chrome: conviértelas a JPG.
 
-Agregar elementos nuevos a Festivales, Egresados trabajando en, Convenios, Galería o Historias de éxito sí requiere editar `index.html`; reemplazar una imagen existente, no.
+## Proyectos de tesis
+
+Krisper, Sirenas Atropelladas y Pepe Pincho están escritos en `index.html` (instrucciones de video arriba). Los demás proyectos se agregan en **`tesis/proyectos.json`**, que ya tiene 6 espacios preparados. Un espacio con `"titulo": ""` no se publica; en cuanto le escribes un título, aparece en el carrusel después de los tres anteriores, con la misma tarjeta, reproducción de video y «Conoce más».
+
+```json
+{ "titulo": "Nombre", "tipo": "Teaser de animación 3D", "director": "Nombre del director o integrantes",
+  "descripcion": "", "disciplina": "Producción de animación 3D para Cine/TV", "software": ["Autodesk Maya", "Nuke"],
+  "anio": 2026, "portada": "./img/tesis/nombre.jpg", "video": "https://youtu.be/…", "breakdown": "" }
+```
+
+- Campos vacíos se muestran como «Por publicar». No escribas matrículas.
+- `video` acepta YouTube, Vimeo, Google Drive («Cualquier persona con el enlace») o `./videos/nombre.mp4`. Sin portada ni video, la tarjeta muestra «Video y portada por publicar».
+- Para más de 6 proyectos, copia una línea `{ … }` completa (con su coma).
+
+Agregar elementos nuevos a Festivales, Egresados trabajando en, Convenios o Historias de éxito sí requiere editar `index.html`; reemplazar una imagen existente, no.
 
 ## Comunidad LAED
 

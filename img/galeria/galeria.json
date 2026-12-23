@@ -1,0 +1,40 @@
+{
+  "_info": "Galería de trabajos de alumnos. Un objeto por trabajo en «trabajos», en el orden en que se muestran. Las imágenes van en esta misma carpeta. Instrucciones completas en img/galeria/LEEME.md.",
+  "_campos": {
+    "imagen": "Obligatorio. Nombre del archivo en img/galeria/ (ej. trabajo-17.jpg).",
+    "titulo": "Nombre del proyecto u obra. Déjalo vacío si no tiene.",
+    "autor": "Nombre del alumno o del equipo. Déjalo vacío si no se conoce.",
+    "categoria": "Clave de una de las categorías de abajo (sirve para los filtros).",
+    "disciplina": "Texto que se muestra en la tarjeta. Si se deja vacío se usa el nombre de la categoría.",
+    "anio": "Año (opcional).",
+    "descripcion": "Texto breve para la vista ampliada (opcional).",
+    "video": "Enlace de YouTube o Vimeo, o archivo ./videos/… (opcional).",
+    "enlace": "Página externa del proyecto: portafolio, Steam, ArtStation… (opcional).",
+    "tesis": "Si la obra pertenece a un proyecto de tesis, el título exacto de ese proyecto: la tarjeta lleva a su ficha en «Proyectos de tesis» en lugar de repetirla (opcional)."
+  },
+  "categorias": [
+    { "clave": "concept",     "es": "Concept Art & Ilustración", "en": "Concept Art & Illustration" },
+    { "clave": "personajes",  "es": "Modelado de personajes",    "en": "Character modeling" },
+    { "clave": "escenarios",  "es": "Modelado de escenarios",    "en": "Environment modeling" },
+    { "clave": "cortos2d",    "es": "Cortometrajes 2D",          "en": "2D short films" },
+    { "clave": "gameart",     "es": "Game Art",                  "en": "Game Art" }
+  ],
+  "trabajos": [
+    { "imagen": "trabajo-1.webp",  "titulo": "",                  "autor": "Gonzalo Ramos",             "categoria": "concept",    "disciplina": "Storyboard" },
+    { "imagen": "trabajo-2.jpg",   "titulo": "",                  "autor": "Valeria Villarreal",        "categoria": "personajes", "disciplina": "" },
+    { "imagen": "trabajo-3.jpg",   "titulo": "AURA",              "autor": "Maria Cristina Saavedra",   "categoria": "escenarios", "disciplina": "" },
+    { "imagen": "trabajo-4.jpg",   "titulo": "Afterlight",        "autor": "",                          "categoria": "cortos2d",   "disciplina": "" },
+    { "imagen": "trabajo-5.jpg",   "titulo": "",                  "autor": "Erick Lacavex",             "categoria": "gameart",    "disciplina": "Game Art & 3D Animation" },
+    { "imagen": "trabajo-6.jpg",   "titulo": "",                  "autor": "Deyani Savall",             "categoria": "concept",    "disciplina": "" },
+    { "imagen": "trabajo-7.jpg",   "titulo": "",                  "autor": "Mariana Cordova",           "categoria": "personajes", "disciplina": "" },
+    { "imagen": "trabajo-8.jpg",   "titulo": "",                  "autor": "Ximena Mendez",             "categoria": "escenarios", "disciplina": "" },
+    { "imagen": "trabajo-9.webp",  "titulo": "Beat box king",     "autor": "",                          "categoria": "cortos2d",   "disciplina": "" },
+    { "imagen": "trabajo-10.jpg",  "titulo": "",                  "autor": "Mara Diaz",                 "categoria": "gameart",    "disciplina": "Game Art & 3D Animation" },
+    { "imagen": "trabajo-11.webp", "titulo": "",                  "autor": "Serydia Cortez",            "categoria": "concept",    "disciplina": "" },
+    { "imagen": "trabajo-12.jpg",  "titulo": "",                  "autor": "Ana Valeria Cantú",         "categoria": "personajes", "disciplina": "" },
+    { "imagen": "trabajo-13.webp", "titulo": "",                  "autor": "Abigail Moreno",            "categoria": "personajes", "disciplina": "" },
+    { "imagen": "trabajo-14.webp", "titulo": "Echoes of the tree", "autor": "",                         "categoria": "escenarios", "disciplina": "" },
+    { "imagen": "trabajo-15.webp", "titulo": "Pepe Pincho",       "autor": "",                          "categoria": "gameart",    "disciplina": "", "tesis": "Pepe Pincho" },
+    { "imagen": "trabajo-16.webp", "titulo": "Proyecto Anima",    "autor": "",                          "categoria": "concept",    "disciplina": "Concept Art", "titulo_en": "Anima Project" }
+  ]
+}

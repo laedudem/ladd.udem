@@ -3,7 +3,8 @@
      data-video="…"      enlace de YouTube, Vimeo o Google Drive, o archivo ./videos/tesis/nombre.mp4
      data-portada="…"    imagen de portada, p. ej. ./img/tesis/kisper.jpg (en YouTube se usa su miniatura si se deja vacío)
      data-breakdown="…"  enlace del botón «Conoce más»
-   Si tesis/proyectos.json tiene proyectos, esa lista reemplaza a la del HTML. */
+   Los proyectos de tesis/proyectos.json se agregan DESPUÉS de los del HTML, con la misma tarjeta.
+   Un proyecto del JSON sin «titulo» no se publica: es un espacio preparado para llenarse después. */
 (function () {
   var tc = document.getElementById('tc'); if (!tc) return;
   var track = document.getElementById('tc-track'), dots = document.getElementById('tc-dots'), count = document.getElementById('tc-count');
@@ -12,20 +13,20 @@
   function en() { return document.documentElement.lang === 'en'; }
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function url(u) { return /^(https?:|\.\/|\/)/.test(u || '') ? u : ''; }
-  function slide(p, n, tot) {
-    var v = p.video || {}, yt = /^[\w-]{6,20}$/.test(v.youtube || '') ? v.youtube : '', mp4 = url(v.mp4), img = url(p.imagen), bd = url(p.breakdown);
+  /* Proyecto del JSON → mismo marcado que un <article class="tc-slide"> escrito en el HTML */
+  function slide(p, n) {
+    var v = p.video, vid = typeof v === 'string' ? v : v && (v.youtube || v.vimeo || v.drive || v.mp4) || '';
     var sw = Array.isArray(p.software) ? p.software.join(', ') : (p.software || '');
-    var L = en() ? ['Author', 'Description', 'Discipline', 'Software', 'Year', 'Learn more', 'Play video: ', 'Project details'] : ['Autor', 'Descripción', 'Disciplina', 'Software', 'Año', 'Conoce más', 'Reproducir video: ', 'Detalles del proyecto'];
-    var portada = img ? '<img src="' + esc(img) + '" alt="" loading="lazy">' : '<span class="tes-poster" aria-hidden="true"></span>';
-    var media = (yt || mp4)
-      ? '<button type="button" class="tc-media" data-yt="' + esc(yt) + '" data-mp4="' + esc(mp4) + '" aria-label="' + esc(L[6] + (p.titulo || '')) + '">' + portada + '<span class="tc-play" aria-hidden="true"></span></button>'
-      : '<div class="tc-media">' + portada + '</div>';
-    var fila = function (k, val) { return val ? '<div><dt>' + k + '</dt><dd>' + esc(val) + '</dd></div>' : ''; };
-    return '<article class="tc-slide" role="group" aria-roledescription="' + (en() ? 'slide' : 'diapositiva') + '" aria-label="' + n + ' / ' + tot + '"><div class="tc-card">' + media +
-      '<div class="tc-body">' + (p.disciplina ? '<span class="gcp-tag">' + esc(p.disciplina) + '</span>' : '') + '<h3 class="tc-title">' + esc(p.titulo) + '</h3></div>' +
-      '<div class="tc-det"><button type="button" class="tc-det-btn" aria-expanded="false" aria-controls="tc-det-' + n + '"><span>' + L[7] + '</span><span class="pl-chev" aria-hidden="true"></span></button>' +
-      '<div class="tc-det-panel" id="tc-det-' + n + '" role="region"><div class="tc-det-in"><dl class="tes-ficha">' + fila(L[0], p.autor) + fila(L[1], p.descripcion) + fila(L[2], p.disciplina) + fila(L[3], sw) + fila(L[4], p.anio) + '</dl>' +
-      (bd ? '<a class="tes-more" href="' + esc(bd) + '" target="_blank" rel="noopener noreferrer">' + L[5] + ' <span aria-hidden="true">→</span></a>' : '') + '</div></div></div></div></article>';
+    var vacio = '<span data-i18n="399">Por publicar</span>';
+    var fila = function (k, txt, val) { return '<div><dt data-i18n="' + k + '">' + txt + '</dt><dd>' + (val ? esc(val) : vacio) + '</dd></div>'; };
+    var num = n < 10 ? '0' + n : '' + n;
+    return '<article class="tc-slide tes-vacio" data-titulo="' + esc(p.titulo) + '" data-video="' + esc(vid) + '" data-portada="' + esc(url(p.portada || p.imagen)) + '" data-breakdown="' + esc(url(p.breakdown)) + '" role="group" aria-roledescription="diapositiva">' +
+      '<div class="tc-card"><div class="tc-media"><span class="tes-poster" aria-hidden="true"><span data-i18n="400">Video y portada por publicar</span></span><span class="tc-play" aria-hidden="true"></span></div>' +
+      '<div class="tc-body"><span class="gcp-tag">' + (p.tipo ? '<span>' + esc(p.tipo) + '</span> ' : '') + num + '</span><h3 class="tc-title">' + esc(p.titulo) + '</h3></div>' +
+      '<div class="tc-det"><button type="button" class="tc-det-btn" aria-expanded="false" aria-controls="tc-det-' + n + '"><span data-i18n="404">Detalles del proyecto</span><span class="pl-chev" aria-hidden="true"></span></button>' +
+      '<div class="tc-det-panel" id="tc-det-' + n + '" role="region"><div class="tc-det-in"><dl class="tes-ficha">' +
+      fila(393, 'Director', p.director || p.autor) + fila(394, 'Descripción', p.descripcion) + fila(395, 'Disciplina', p.disciplina) + fila(396, 'Software', sw) + fila(397, 'Año', p.anio) +
+      '</dl><span class="tes-more" aria-disabled="true"><span data-i18n="392">Conoce más</span> <span aria-hidden="true">→</span></span></div></div></div></div></article>';
   }
   /* Convierte un enlace en {yt|vimeo|drive|mp4} */
   function video(u) {
@@ -80,6 +81,7 @@
   }
   function montar() {
     slides = [].slice.call(track.querySelectorAll('.tc-slide'));
+    slides.forEach(function (sl, k) { sl.setAttribute('aria-label', (k + 1) + ' / ' + slides.length); });
     dots.innerHTML = slides.map(function (_, k) {
       return '<button type="button" class="tc-dot" aria-label="' + (en() ? 'Go to project ' : 'Ir al proyecto ') + (k + 1) + '"></button>';
     }).join('');
@@ -124,9 +126,23 @@
   montar();
   if (!window.fetch) return;
   fetch('./tesis/proyectos.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
-    var ps = d && Array.isArray(d.proyectos) ? d.proyectos.filter(function (p) { return p && p.titulo; }) : [];
+    var ps = d && Array.isArray(d.proyectos) ? d.proyectos.filter(function (p) { return p && String(p.titulo || '').trim(); }) : [];
     if (!ps.length) return;
-    track.innerHTML = ps.map(function (p, k) { return slide(p, k + 1, ps.length); }).join('');
-    montar();
+    var base = track.querySelectorAll('.tc-slide').length, tmp = document.createElement('div');
+    tmp.innerHTML = ps.map(function (p, k) { return slide(p, base + k + 1); }).join('');
+    // si la página ya está en inglés, los textos nuevos también
+    if (en() && window.LAED_EN) [].forEach.call(tmp.querySelectorAll('[data-i18n]'), function (el) { el._es = el.innerHTML; var t = window.LAED_EN[el.getAttribute('data-i18n')]; if (t) el.innerHTML = t; });
+    while (tmp.firstChild) track.appendChild(tmp.firstChild);
+    activarHTML();
+    var antes = i; montar(); ir(antes);
   }).catch(function () {});
+  /* Para la galería: muestra la ficha de un proyecto por su título */
+  window.LAEDTesis = {
+    mostrar: function (titulo) {
+      var n = String(titulo || '').trim().toLowerCase(), k = -1;
+      slides.forEach(function (sl, j) { var t = sl.querySelector('.tc-title'); if (k < 0 && t && t.textContent.trim().toLowerCase() === n) k = j; });
+      var secT = document.getElementById('tesis'); if (secT) secT.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+      if (k >= 0) ir(k, true);
+    }
+  };
 })();

@@ -1,15 +1,23 @@
 {
-  "_info": "Proyectos de tesis LAED. Agrega un objeto por proyecto en 'proyectos'. Mientras la lista esté vacía, el sitio muestra 3 espacios de ejemplo sin datos. Campos: titulo, autor, descripcion, disciplina, software (lista), anio, imagen (ruta a la portada, p. ej. ./img/tesis/mi-proyecto.jpg), video ({ \"youtube\": \"ID\" } o { \"mp4\": \"./videos/tesis/mi-proyecto.mp4\" }), breakdown (URL de la página o video del breakdown).",
-  "_ejemplo": {
-    "titulo": "Título del proyecto",
-    "autor": "Nombre del autor o autores",
-    "descripcion": "Descripción breve del proyecto (1–2 líneas).",
-    "disciplina": "Animación 2D | Animación 3D | Videojuegos",
-    "software": ["Maya", "Unreal Engine"],
-    "anio": 2026,
-    "imagen": "./img/tesis/proyecto.jpg",
-    "video": { "youtube": "ID_DEL_VIDEO" },
-    "breakdown": "https://…"
+  "_info": "Proyectos de tesis LAED que se AGREGAN después de Krisper, Sirenas Atropelladas y Pepe Pincho (esos tres están en index.html). Un objeto por proyecto. Un proyecto con «titulo» vacío no se publica: es un espacio preparado. Los campos vacíos se muestran como «Por publicar». Instrucciones en README.md.",
+  "_campos": {
+    "titulo": "Nombre del proyecto. Mientras esté vacío, el proyecto no aparece en el sitio.",
+    "tipo": "Etiqueta sobre el título, p. ej. «Teaser de animación 3D», «Clip musical», «Videojuego vertical slice».",
+    "director": "Director del proyecto o integrantes del equipo (sin matrículas).",
+    "descripcion": "Descripción breve (1–2 líneas).",
+    "disciplina": "p. ej. «Producción de animación 3D para Cine/TV» o «Videojuegos».",
+    "software": "Lista: [\"Autodesk Maya\", \"Unreal Engine\"].",
+    "anio": "Año, p. ej. 2026.",
+    "portada": "Imagen de portada: ./img/tesis/nombre.jpg (16:9, 1600 px). Opcional con YouTube.",
+    "video": "Enlace de YouTube, Vimeo o Google Drive, o archivo ./videos/nombre.mp4.",
+    "breakdown": "Enlace del botón «Conoce más» (opcional)."
   },
-  "proyectos": []
+  "proyectos": [
+    { "titulo": "", "tipo": "", "director": "", "descripcion": "", "disciplina": "", "software": [], "anio": "", "portada": "", "video": "", "breakdown": "" },
+    { "titulo": "", "tipo": "", "director": "", "descripcion": "", "disciplina": "", "software": [], "anio": "", "portada": "", "video": "", "breakdown": "" },
+    { "titulo": "", "tipo": "", "director": "", "descripcion": "", "disciplina": "", "software": [], "anio": "", "portada": "", "video": "", "breakdown": "" },
+    { "titulo": "", "tipo": "", "director": "", "descripcion": "", "disciplina": "", "software": [], "anio": "", "portada": "", "video": "", "breakdown": "" },
+    { "titulo": "", "tipo": "", "director": "", "descripcion": "", "disciplina": "", "software": [], "anio": "", "portada": "", "video": "", "breakdown": "" },
+    { "titulo": "", "tipo": "", "director": "", "descripcion": "", "disciplina": "", "software": [], "anio": "", "portada": "", "video": "", "breakdown": "" }
+  ]
 }
