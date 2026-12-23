@@ -1,210 +1,27 @@
 {
-  "_info": "Catálogo de software de LAED. Lee img/software/LEEME.md. Para agregar un logo NO edites este archivo: sube la imagen con el nombre <categoria>--<software>.png|svg|webp. Este archivo solo guarda nombres, descripciones, categorías y documentación. Cada software puede tener 'modulos' (subcategorías con enlace a documentación oficial): { id, es, en, detalle, url }. 'canales' (opcional): accesos oficiales { id, es, detalle, url, tipo: youtube|video|web }.",
+  "_como_usar": "Lista de programas de la sección «Herramientas de la industria» (y de Guías para alumnos). El sitio muestra los programas en este orden. Para agregar uno: 1) sube su logo a img/software/, 2) copia el bloque de \"_ejemplo\", pégalo dentro de \"software\" donde quieras que aparezca y llena sus datos. Guía completa: img/software/LEEME.md",
+  "_ejemplo": {"slug": "blender", "nombre": "Blender", "categoria": "3d-y-animacion", "logo": "blender.png", "es": "Modelado, animación y render de código abierto", "en": "Open-source modeling, animation and rendering"},
   "categorias": [
-    {
-      "id": "3d-y-animacion",
-      "es": "3D y animación",
-      "en": "3D & animation"
-    },
-    {
-      "id": "escultura-digital",
-      "es": "Escultura digital",
-      "en": "Digital sculpting"
-    },
-    {
-      "id": "texturizado",
-      "es": "Texturizado y materiales",
-      "en": "Texturing & materials"
-    },
-    {
-      "id": "fx-y-simulacion",
-      "es": "FX y simulación",
-      "en": "FX & simulation"
-    },
-    {
-      "id": "tiempo-real",
-      "es": "Tiempo real y entornos",
-      "en": "Real time & environments"
-    },
-    {
-      "id": "animacion-2d",
-      "es": "Animación 2D",
-      "en": "2D animation"
-    },
-    {
-      "id": "look-dev-e-iluminacion",
-      "es": "Look dev e iluminación",
-      "en": "Look dev & lighting"
-    },
-    {
-      "id": "motores-de-render",
-      "es": "Motores de render",
-      "en": "Render engines"
-    },
-    {
-      "id": "composicion",
-      "es": "Composición",
-      "en": "Compositing"
-    },
-    {
-      "id": "motion-graphics",
-      "es": "Motion graphics",
-      "en": "Motion graphics"
-    },
-    {
-      "id": "control-de-versiones",
-      "es": "Control de versiones",
-      "en": "Version control"
-    }
+    {"id": "3d-y-animacion", "es": "3D y animación", "en": "3D & animation"},
+    {"id": "escultura-digital", "es": "Escultura digital", "en": "Digital sculpting"},
+    {"id": "texturizado", "es": "Texturizado y materiales", "en": "Texturing & materials"},
+    {"id": "fx-y-simulacion", "es": "FX y simulación", "en": "FX & simulation"},
+    {"id": "tiempo-real", "es": "Tiempo real y entornos", "en": "Real time & environments"},
+    {"id": "animacion-2d", "es": "Animación 2D", "en": "2D animation"},
+    {"id": "look-dev-e-iluminacion", "es": "Look dev e iluminación", "en": "Look dev & lighting"},
+    {"id": "motores-de-render", "es": "Motores de render", "en": "Render engines"},
+    {"id": "composicion", "es": "Composición", "en": "Compositing"},
+    {"id": "motion-graphics", "es": "Motion graphics", "en": "Motion graphics"},
+    {"id": "control-de-versiones", "es": "Control de versiones", "en": "Version control"}
   ],
   "software": [
-    {
-      "slug": "maya",
-      "nombre": "Autodesk Maya",
-      "categoria": "3d-y-animacion",
-      "modulos": [
-        {
-          "id": "iluminacion",
-          "es": "Iluminación",
-          "en": "Lighting",
-          "detalle": "Luces, sombras y Light Editor",
-          "url": "https://help.autodesk.com/cloudhelp/2023/ENU/Maya-LightingShading/files/GUID-EF0C03FC-2B17-4CA1-BDA5-911DCF9326F5.htm"
-        },
-        {
-          "id": "render-arnold",
-          "es": "Render con Arnold",
-          "en": "Rendering with Arnold",
-          "detalle": "Arnold for Maya User Guide",
-          "url": "https://help.autodesk.com/cloudhelp/ENU/AR-Maya/files/arnold_for_maya_am_Arnold_for_Maya_User_Guide_html.html"
-        },
-        {
-          "id": "luces-arnold",
-          "es": "Luces de Arnold",
-          "en": "Arnold lights",
-          "detalle": "Área, skydome y temperatura de color",
-          "url": "https://help.autodesk.com/cloudhelp/ENU/AR-Maya/files/am-Arnold_for_Maya_User_Guide/arnold_for_maya_am_Lights_html.html"
-        },
-        {
-          "id": "rigging",
-          "es": "Rigging",
-          "en": "Rigging",
-          "detalle": "Rig automático de personajes (Quick Rig)",
-          "url": "https://help.autodesk.com/cloudhelp/2026/ENU/Maya-CharacterAnimation/files/GUID-6CAEA6C2-D4F9-422D-8E0F-522171B47C35.htm"
-        },
-        {
-          "id": "ayuda",
-          "es": "Ayuda completa",
-          "en": "Full help",
-          "detalle": "Modelado, animación, simulación y Bifrost",
-          "url": "https://help.autodesk.com/view/MAYAUL/2026/ENU"
-        }
-      ],
-      "documentacion": "https://help.autodesk.com/view/MAYAUL/2026/ENU"
-    },
-    {
-      "slug": "zbrush",
-      "nombre": "Maxon ZBrush",
-      "categoria": "escultura-digital",
-      "modulos": [
-        {
-          "id": "escultura",
-          "es": "Escultura",
-          "en": "Sculpting",
-          "detalle": "SubTools, Transpose y ruido de superficie",
-          "url": "https://help.maxon.net/zbr/en-us/Content/html/features/main-features/sculpting/sculpting.html"
-        },
-        {
-          "id": "pinceles",
-          "es": "Pinceles de escultura",
-          "en": "Sculpting brushes",
-          "detalle": "Tipos de pincel y su uso",
-          "url": "https://help.maxon.net/zbr/en-us/Content/html/user-guide/3d-modeling/sculpting/sculpting-brushes/sculpting-brushes.html"
-        },
-        {
-          "id": "modelado",
-          "es": "Modelado 3D",
-          "en": "3D modeling",
-          "detalle": "Hard surface, IMM y curvas",
-          "url": "https://help.maxon.net/zbr/en-us/Content/html/user-guide/3d-modeling/3d-modeling.html"
-        }
-      ],
-      "documentacion": "https://help.maxon.net/zbr/en-us/Content/html/zbrush-online-help.html",
-      "canales": [
-        {
-          "id": "youtube",
-          "es": "Canal oficial de ZBrush",
-          "detalle": "Maxon ZBrush: tutoriales y novedades",
-          "url": "https://www.youtube.com/PixologicZBrush",
-          "tipo": "youtube"
-        },
-        {
-          "id": "askzbrush",
-          "es": "#AskZBrush",
-          "detalle": "Catálogo completo de respuestas en video",
-          "url": "https://www.youtube.com/playlist?list=PLMjnnUF3eJFcY6fkm1wyyHcH3t4XUteRI",
-          "tipo": "youtube"
-        },
-        {
-          "id": "zbrushlive",
-          "es": "ZBrushLIVE",
-          "detalle": "Transmisiones en vivo del canal oficial",
-          "url": "https://www.youtube.com/PixologicZBrush/streams",
-          "tipo": "youtube"
-        },
-        {
-          "id": "zbrushlive-web",
-          "es": "ZBrushLIVE · programación",
-          "detalle": "Portal oficial de transmisiones y eventos",
-          "url": "https://pixologic.com/zbrushlive/",
-          "tipo": "web"
-        }
-      ]
-    },
-    {
-      "slug": "substance-painter",
-      "nombre": "Substance 3D Painter",
-      "categoria": "texturizado",
-      "modulos": [
-        {
-          "id": "baking",
-          "es": "Baking",
-          "en": "Baking",
-          "detalle": "Horneado de mapas desde el high poly",
-          "url": "https://helpx.adobe.com/substance-3d-painter/baking.html"
-        },
-        {
-          "id": "mesh-maps",
-          "es": "Mapas de malla",
-          "en": "Mesh maps",
-          "detalle": "Cómo hornear mapas de malla paso a paso",
-          "url": "https://helpx.adobe.com/substance-3d-painter/baking/how-to-bake-mesh-maps.html"
-        },
-        {
-          "id": "exportacion",
-          "es": "Exportación",
-          "en": "Export",
-          "detalle": "Plantillas de salida para cada motor",
-          "url": "https://helpx.adobe.com/substance-3d-painter/getting-started/export.html"
-        },
-        {
-          "id": "guia",
-          "es": "Guía completa",
-          "en": "User guide",
-          "detalle": "Capas, pintura, máscaras y efectos",
-          "url": "https://helpx.adobe.com/substance-3d-painter/home.html"
-        }
-      ],
-      "documentacion": "https://helpx.adobe.com/substance-3d-painter/home.html"
-    },
-    {
-      "slug": "substance-designer",
-      "nombre": "Substance 3D Designer",
-      "categoria": "texturizado"
-    },
     {
       "slug": "houdini",
       "nombre": "Houdini",
       "categoria": "fx-y-simulacion",
+      "logo": "fx-y-simulacion--houdini.png",
+      "es": "VFX, efectos, partículas y simulación",
+      "en": "VFX, effects, particles and simulation",
       "modulos": [
         {
           "id": "pyro",
@@ -282,14 +99,175 @@
       ]
     },
     {
+      "slug": "maya",
+      "nombre": "Autodesk Maya",
+      "categoria": "3d-y-animacion",
+      "logo": "3d-y-animacion--maya.png",
+      "es": "Modelado, rigging, animación, iluminación y render",
+      "en": "Modeling, rigging, animation, lighting and rendering",
+      "modulos": [
+        {
+          "id": "iluminacion",
+          "es": "Iluminación",
+          "en": "Lighting",
+          "detalle": "Luces, sombras y Light Editor",
+          "url": "https://help.autodesk.com/cloudhelp/2023/ENU/Maya-LightingShading/files/GUID-EF0C03FC-2B17-4CA1-BDA5-911DCF9326F5.htm"
+        },
+        {
+          "id": "render-arnold",
+          "es": "Render con Arnold",
+          "en": "Rendering with Arnold",
+          "detalle": "Arnold for Maya User Guide",
+          "url": "https://help.autodesk.com/cloudhelp/ENU/AR-Maya/files/arnold_for_maya_am_Arnold_for_Maya_User_Guide_html.html"
+        },
+        {
+          "id": "luces-arnold",
+          "es": "Luces de Arnold",
+          "en": "Arnold lights",
+          "detalle": "Área, skydome y temperatura de color",
+          "url": "https://help.autodesk.com/cloudhelp/ENU/AR-Maya/files/am-Arnold_for_Maya_User_Guide/arnold_for_maya_am_Lights_html.html"
+        },
+        {
+          "id": "rigging",
+          "es": "Rigging",
+          "en": "Rigging",
+          "detalle": "Rig automático de personajes (Quick Rig)",
+          "url": "https://help.autodesk.com/cloudhelp/2026/ENU/Maya-CharacterAnimation/files/GUID-6CAEA6C2-D4F9-422D-8E0F-522171B47C35.htm"
+        },
+        {
+          "id": "ayuda",
+          "es": "Ayuda completa",
+          "en": "Full help",
+          "detalle": "Modelado, animación, simulación y Bifrost",
+          "url": "https://help.autodesk.com/view/MAYAUL/2026/ENU"
+        }
+      ],
+      "documentacion": "https://help.autodesk.com/view/MAYAUL/2026/ENU"
+    },
+    {
+      "slug": "zbrush",
+      "nombre": "Maxon ZBrush",
+      "categoria": "escultura-digital",
+      "logo": "escultura-digital--zbrush.png",
+      "es": "Escultura digital y detalle de alto nivel",
+      "en": "Digital sculpting and high-end detail",
+      "modulos": [
+        {
+          "id": "escultura",
+          "es": "Escultura",
+          "en": "Sculpting",
+          "detalle": "SubTools, Transpose y ruido de superficie",
+          "url": "https://help.maxon.net/zbr/en-us/Content/html/features/main-features/sculpting/sculpting.html"
+        },
+        {
+          "id": "pinceles",
+          "es": "Pinceles de escultura",
+          "en": "Sculpting brushes",
+          "detalle": "Tipos de pincel y su uso",
+          "url": "https://help.maxon.net/zbr/en-us/Content/html/user-guide/3d-modeling/sculpting/sculpting-brushes/sculpting-brushes.html"
+        },
+        {
+          "id": "modelado",
+          "es": "Modelado 3D",
+          "en": "3D modeling",
+          "detalle": "Hard surface, IMM y curvas",
+          "url": "https://help.maxon.net/zbr/en-us/Content/html/user-guide/3d-modeling/3d-modeling.html"
+        }
+      ],
+      "documentacion": "https://help.maxon.net/zbr/en-us/Content/html/zbrush-online-help.html",
+      "canales": [
+        {
+          "id": "youtube",
+          "es": "Canal oficial de ZBrush",
+          "detalle": "Maxon ZBrush: tutoriales y novedades",
+          "url": "https://www.youtube.com/PixologicZBrush",
+          "tipo": "youtube"
+        },
+        {
+          "id": "askzbrush",
+          "es": "#AskZBrush",
+          "detalle": "Catálogo completo de respuestas en video",
+          "url": "https://www.youtube.com/playlist?list=PLMjnnUF3eJFcY6fkm1wyyHcH3t4XUteRI",
+          "tipo": "youtube"
+        },
+        {
+          "id": "zbrushlive",
+          "es": "ZBrushLIVE",
+          "detalle": "Transmisiones en vivo del canal oficial",
+          "url": "https://www.youtube.com/PixologicZBrush/streams",
+          "tipo": "youtube"
+        },
+        {
+          "id": "zbrushlive-web",
+          "es": "ZBrushLIVE · programación",
+          "detalle": "Portal oficial de transmisiones y eventos",
+          "url": "https://pixologic.com/zbrushlive/",
+          "tipo": "web"
+        }
+      ]
+    },
+    {
+      "slug": "substance-painter",
+      "nombre": "Adobe Substance Painter",
+      "categoria": "texturizado",
+      "logo": "texturizado--substance-painter.png",
+      "es": "Texturizado y pintura de materiales PBR",
+      "en": "PBR texturing and material painting",
+      "modulos": [
+        {
+          "id": "baking",
+          "es": "Baking",
+          "en": "Baking",
+          "detalle": "Horneado de mapas desde el high poly",
+          "url": "https://helpx.adobe.com/substance-3d-painter/baking.html"
+        },
+        {
+          "id": "mesh-maps",
+          "es": "Mapas de malla",
+          "en": "Mesh maps",
+          "detalle": "Cómo hornear mapas de malla paso a paso",
+          "url": "https://helpx.adobe.com/substance-3d-painter/baking/how-to-bake-mesh-maps.html"
+        },
+        {
+          "id": "exportacion",
+          "es": "Exportación",
+          "en": "Export",
+          "detalle": "Plantillas de salida para cada motor",
+          "url": "https://helpx.adobe.com/substance-3d-painter/getting-started/export.html"
+        },
+        {
+          "id": "guia",
+          "es": "Guía completa",
+          "en": "User guide",
+          "detalle": "Capas, pintura, máscaras y efectos",
+          "url": "https://helpx.adobe.com/substance-3d-painter/home.html"
+        }
+      ],
+      "documentacion": "https://helpx.adobe.com/substance-3d-painter/home.html"
+    },
+    {
+      "slug": "substance-designer",
+      "nombre": "Adobe Substance Designer",
+      "categoria": "texturizado",
+      "logo": "texturizado--substance-designer.png",
+      "es": "Creación procedural de materiales",
+      "en": "Procedural material authoring"
+    },
+    {
       "slug": "marvelous-designer",
       "nombre": "Marvelous Designer",
-      "categoria": "fx-y-simulacion"
+      "categoria": "fx-y-simulacion",
+      "logo": "fx-y-simulacion--marvelous-designer.png",
+      "es": "Creación y simulación de prendas y telas",
+      "en": "Garment and cloth creation and simulation"
     },
     {
       "slug": "unreal-engine",
       "nombre": "Unreal Engine 5",
       "categoria": "tiempo-real",
+      "logo": "tiempo-real--unreal-engine.png",
+      "es": "Videojuegos, cinematics y experiencias en tiempo real",
+      "en": "Games, cinematics and real-time experiences",
       "modulos": [
         {
           "id": "rendering",
@@ -337,23 +315,12 @@
       "documentacion": "https://dev.epicgames.com/documentation/en-us/unreal-engine"
     },
     {
-      "slug": "speedtree",
-      "nombre": "SpeedTree",
-      "categoria": "tiempo-real",
-      "canales": [
-        {
-          "id": "youtube",
-          "es": "Canal oficial de SpeedTree",
-          "detalle": "Tutoriales y transmisiones del modelador",
-          "url": "https://www.youtube.com/@SpeedTreeMiddleware",
-          "tipo": "youtube"
-        }
-      ]
-    },
-    {
       "slug": "harmony",
-      "nombre": "Toon Boom Harmony",
+      "nombre": "ToonBoom Harmony",
       "categoria": "animacion-2d",
+      "logo": "animacion-2d--harmony.png",
+      "es": "Animación 2D y creación de sprites",
+      "en": "2D animation and sprite creation",
       "modulos": [
         {
           "id": "cut-out",
@@ -380,9 +347,27 @@
       "documentacion": "https://docs.toonboom.com/help/harmony-24/premium/about/about.html"
     },
     {
+      "slug": "speedtree",
+      "nombre": "SpeedTree",
+      "categoria": "tiempo-real",
+      "logo": "tiempo-real--speedtree.png",
+      "es": "Vegetación y entornos naturales en tiempo real",
+      "en": "Real-time vegetation and natural environments",
+      "canales": [
+        {
+          "id": "youtube",
+          "es": "Canal oficial de SpeedTree",
+          "detalle": "Tutoriales y transmisiones del modelador",
+          "url": "https://www.youtube.com/@SpeedTreeMiddleware",
+          "tipo": "youtube"
+        }
+      ]
+    },
+    {
       "slug": "katana",
       "nombre": "Katana",
       "categoria": "look-dev-e-iluminacion",
+      "logo": "",
       "es": "Look development e iluminación de escenas complejas",
       "en": "Look development and lighting for complex scenes",
       "documentacion": "https://learn.foundry.com/katana/docs",
@@ -428,6 +413,7 @@
       "slug": "arnold",
       "nombre": "Arnold",
       "categoria": "motores-de-render",
+      "logo": "",
       "es": "Motor de render para cine y VFX",
       "en": "Production renderer for film and VFX",
       "documentacion": "https://help.autodesk.com/view/ARNOL/ENU/",
@@ -480,6 +466,7 @@
       "slug": "renderman",
       "nombre": "RenderMan",
       "categoria": "motores-de-render",
+      "logo": "",
       "es": "Motor de render de Pixar para animación y VFX",
       "en": "Pixar's renderer for animation and VFX",
       "documentacion": "https://rmanwiki.pixar.com/",
@@ -525,6 +512,7 @@
       "slug": "nuke",
       "nombre": "Nuke",
       "categoria": "composicion",
+      "logo": "",
       "es": "Composición digital por nodos para VFX",
       "en": "Node-based compositing for VFX",
       "documentacion": "https://learn.foundry.com/nuke/",
@@ -563,6 +551,7 @@
       "slug": "after-effects",
       "nombre": "Adobe After Effects",
       "categoria": "motion-graphics",
+      "logo": "",
       "es": "Motion graphics y composición por capas",
       "en": "Motion graphics and layer-based compositing",
       "documentacion": "https://helpx.adobe.com/after-effects/user-guide.html",
@@ -594,6 +583,7 @@
       "slug": "perforce",
       "nombre": "Perforce",
       "categoria": "control-de-versiones",
+      "logo": "",
       "es": "Control de versiones para equipos de producción",
       "en": "Version control for production teams",
       "documentacion": "https://www.perforce.com/perforce/doc.current/manuals/p4guide/index.html",

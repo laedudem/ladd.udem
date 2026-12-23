@@ -16,7 +16,7 @@
 (function () {
   'use strict';
   var yo = document.currentScript && document.currentScript.src || '';
-  var RAIZ = yo.replace(/laed-ui\.js(\?.*)?$/, '');
+  var RAIZ = yo.replace(/(codigo\/js\/)?laed-ui\.js(\?.*)?$/, '');
   var enInicio = !!document.getElementById('hero');
   var aqui = location.pathname.replace(/index\.html$/, '');   // p. ej. /ladd.udem/practicas/
 

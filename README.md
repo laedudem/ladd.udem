@@ -1,48 +1,48 @@
 # PROMO-LADV
 
 Sitio de admisiones de la Licenciatura en Animación y Efectos Digitales (LAED) · UDEM.
-Se publica con GitHub Pages desde la rama `main`: https://laedudem.github.io/ladd.udem/
+Se publica solo con GitHub Pages desde la rama `main`: https://laedudem.github.io/ladd.udem/
+Cada cambio que subas aparece en el sitio en 1 o 2 minutos.
 
-## Estructura
+## Carpetas
 
 ```
-index.html                 Estructura de la página (solo HTML)
-css/                       Estilos, un archivo por sección, en el orden en que se cargan
-  base.css                 Variables, tipografía y elementos generales
-  componentes.css          Piezas compartidas (botones, títulos, retículas)
-  nav.css … legales.css    Una hoja por sección de la página
-js/                        Comportamiento, un archivo por sección
-data/
-  traducciones-en.js       Textos en inglés (clave = data-i18n del HTML)
-  medios.json              Fotos de visitas, eventos y destacados: a qué espacio va cada una y si ya se publica
+index.html                 La página
+LaedWeb.mp4 / .webm        Video del encabezado
+img/                       Imágenes, una carpeta por sección
+  destacados/              Plan de estudios · imagen destacada de cada etapa     → se muestran solas
+  visitas/                 Experiencias internacionales · visitas a estudios     → se muestran solas
+  eventos/                 Experiencias internacionales · LightBox, Pixelatl…    → se muestran solas
+  testimonios/             Fotos de «Lo que dicen nuestros estudiantes»          → se muestran solas
+  software/                Herramientas de la industria: logos + catalogo.json   → se muestran solas
+  festivales/ estudios/ convenios/ galeria/ proyectos/ logos/   (igual que en el repositorio original)
+  originales/              Fotos tal como se subieron, de respaldo (el sitio no las usa)
+logos/                     Logos institucionales
+videos/                    Videos de Campo profesional y del llamado final
 tesis/proyectos.json       Proyectos de tesis del carrusel
-img/ · videos/ · logos/    Imágenes y videos (sin cambios de rutas)
-laed-ui.js · laed-ui.css   Menú lateral y botón «Volver al inicio» (compartidos con Comunidad LAED)
-laed-software.js           Catálogo de herramientas con logos automáticos (img/software/LEEME.md)
+codigo/                    Estilos y programación. No hace falta tocarlo para actualizar contenido
 ```
 
-El orden de las hojas en `index.html` importa: cada sección puede ajustar piezas de `componentes.css`.
+Las carpetas marcadas «se muestran solas» tienen un `LEEME.md` que dice exactamente qué nombre ponerle a cada archivo.
 
-## Tareas frecuentes
+## Cómo actualizar
 
-**Videos**
-- Encabezado: `LaedWeb.mp4` / `LaedWeb.webm`. Llamado final: `videos/cta-final.*`.
-- Campo profesional: cada tarjeta lee `videos/Campo-<área>.mp4` y `.webm`. Recomendado: MP4 H.264, vertical 3:4 o 4:5, sin audio, máx. ~2 MB. Si falta un archivo, la tarjeta muestra un fondo de respaldo.
-- Festivales: el video de fondo está preparado pero apagado. Sube `videos/festivales.mp4` (y `.webm`) y cambia `data-video="off"` por `data-video="on"` en la sección.
+| Quiero… | Qué hago |
+| --- | --- |
+| Agregar una foto de visita o evento | Súbela a `img/visitas/` o `img/eventos/` con el nombre del espacio libre (ej. `pixelatl-04.jpg`). Ver el `LEEME.md` de la carpeta. |
+| Poner la imagen destacada de una etapa | Súbela a `img/destacados/` como `fundamentos.jpg`, `estudio.jpg` o `avanzados.jpg`. |
+| Agregar un programa a Herramientas | Sube su logo a `img/software/` y regístralo en `img/software/catalogo.json`. Ver `img/software/LEEME.md`. |
+| Cambiar la foto de un testimonio | Súbela a `img/testimonios/` con el nombre de la persona (ver su `LEEME.md`). |
+| Cambiar una imagen o video que ya existe | Sube el archivo nuevo **con el mismo nombre y en la misma carpeta**; reemplaza al anterior. |
+| Agregar un proyecto de tesis | Agrega un bloque en `tesis/proyectos.json` (el campo `_info` explica cada dato). |
 
-**Fotos de visitas, eventos y destacados del plan**
-1. Sube la foto en versión web: JPG o WebP de máx. 1600 px y ~300 KB, sin datos de ubicación GPS.
-2. En `data/medios.json`, en la entrada de esa foto, escribe el `espacio` (lista en `espacios`), una `descripcion` breve y cambia `"publicar": true`.
-3. Hasta entonces el espacio muestra «Fotografía por publicar».
+**Para subir archivos en GitHub:** abre la carpeta → *Add file* → *Upload files* → arrastra el archivo → *Commit changes*.
+**Para editar un .json:** ábrelo → ícono de lápiz → edita → *Commit changes*. Si falta una coma o una comilla, GitHub lo marca en rojo.
 
-**Testimonios**: sube `img/testimonios/<nombre>.jpg` (ver `img/testimonios/LEEME.md`); la foto aparece sola.
+**Fotos:** JPG o WebP, máximo 1600 px de ancho y unos 300 KB. Las fotos de celular pesan mucho y guardan la ubicación GPS; antes de subirlas pásalas por https://squoosh.app (elige JPG, ancho 1600). Las fotos HEIC de iPhone no se ven en Chrome: conviértelas a JPG.
 
-**Proyectos de tesis**: agrega un objeto en `tesis/proyectos.json` (el campo `_info` describe cada dato).
-
-**Textos en inglés**: todo texto con `data-i18n="N"` tiene su traducción en `data/traducciones-en.js` con la clave `"N"`.
-
-**Plan de estudios**: fuente, mapa curricular oficial UDEM (Mapa_Curricular_LAED.pdf). Solo materias propias de LAED, sin tronco común.
+Agregar elementos nuevos a Festivales, Egresados trabajando en, Convenios, Galería o Historias de éxito sí requiere editar `index.html`; reemplazar una imagen existente, no.
 
 ## Comunidad LAED
 
-Las secciones con acceso (Bolsa, ExLAED, Prácticas, Guías, Actualiza tus datos) están apagadas: `COMUNIDAD_ACTIVA = false` en `laed-ui.js` muestra sus accesos como «Próximamente». Su código está en la rama `comunidad-laed`.
+Bolsa, ExLAED, Prácticas, Guías y Actualiza tus datos están apagadas (`COMUNIDAD_ACTIVA = false` en `codigo/js/laed-ui.js`); el sitio las muestra como «Próximamente». Su código está en la rama `comunidad-laed`.
