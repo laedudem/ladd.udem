@@ -1,34 +1,64 @@
 # Herramientas de la industria · logos y datos
 
-La sección **Herramientas de la industria** se arma completa con dos cosas de esta carpeta:
+Todo lo de la sección **Herramientas de la industria** vive en esta carpeta:
 
-1. **Los logos**: archivos de imagen en `img/software/`.
-2. **Los datos**: `catalogo.json`, la lista de programas (nombre, categoría, logo y descripción en español e inglés). El sitio los muestra **en el mismo orden** que tienen en este archivo.
+- **Logos:** `img/software/` (esta carpeta).
+- **Datos:** `img/software/catalogo.json`: nombre, categoría, logo y descripción en español e inglés de cada programa. El sitio los muestra **en el mismo orden** que tienen en este archivo.
 
 No hace falta tocar `index.html` ni ningún archivo de `codigo/`.
 
-> Antes la lista estaba repartida: 9 programas escritos dentro del HTML y 6 más en este catálogo, y los logos se asociaban por un nombre especial que generaba otro archivo automático (`logos.json`). Ahora todo sale de `catalogo.json`.
-
-## Agregar un programa
-
-**1. Sube el logo** a esta carpeta (*Add file → Upload files*).
+## Formato de los logos
 
 | | |
 | --- | --- |
-| Formato | PNG con fondo transparente (o SVG o WebP) |
-| Tamaño | Cuadrado, 256 × 256 px (mínimo 96 × 96). En el sitio se ve a 44 × 44 px |
+| Formato | SVG, o PNG con fondo transparente (también WebP) |
+| Tamaño | Cuadrado, 256 × 256 px recomendado (mínimo 96 × 96). En el sitio se ve en una caja de 44 × 44 px |
+| Proporción | Se ajusta sin deformarse: un logo horizontal se ve completo y centrado. Deja poco margen alrededor |
 | Peso | Máximo 100 KB |
 | Color | Pensado para fondo oscuro: logo claro o a color, nunca negro |
-| Nombre | Minúsculas, sin acentos ni espacios, palabras separadas con `-`. Ej.: `blender.png`, `davinci-resolve.png` |
+| Nombre | El **slug** del programa + extensión, en minúsculas y sin espacios: `katana.png`, `after-effects.svg` |
 
-**2. Regístralo en `catalogo.json`** (ícono de lápiz). Copia el bloque de `"_ejemplo"` que está al inicio del archivo y pégalo dentro de `"software"`, en la posición donde quieres que aparezca:
+## Poner el logo de un programa que ya está en la lista
+
+Sube el archivo con el nombre de la tabla y aparece solo en 1 o 2 minutos; no hay que editar nada más.
+
+| Programa | Archivo de logo |
+| --- | --- |
+| Katana | `katana.png` (o `.svg` / `.webp`) |
+| Arnold | `arnold.png` |
+| RenderMan | `renderman.png` |
+| Nuke | `nuke.png` |
+| Adobe After Effects | `after-effects.png` |
+| Perforce | `perforce.png` |
+
+Los 9 que ya tienen logo usan el archivo que indica su campo `"logo"` en `catalogo.json`:
+
+| Programa | Archivo actual |
+| --- | --- |
+| Houdini | `fx-y-simulacion--houdini.png` |
+| Autodesk Maya | `3d-y-animacion--maya.png` |
+| Maxon ZBrush | `escultura-digital--zbrush.png` |
+| Adobe Substance Painter | `texturizado--substance-painter.png` |
+| Adobe Substance Designer | `texturizado--substance-designer.png` |
+| Marvelous Designer | `fx-y-simulacion--marvelous-designer.png` |
+| Unreal Engine 5 | `tiempo-real--unreal-engine.png` |
+| ToonBoom Harmony | `animacion-2d--harmony.png` |
+| SpeedTree | `tiempo-real--speedtree.png` |
+
+Para **cambiar** uno de esos, sube el archivo nuevo con el mismo nombre y reemplaza al anterior.
+
+## Agregar un programa nuevo
+
+**1. Sube su logo** a esta carpeta con el nombre `<slug>.png`, por ejemplo `blender.png`.
+
+**2. Regístralo en `catalogo.json`** (ícono de lápiz en GitHub). Copia el bloque `"_ejemplo"` del inicio del archivo y pégalo dentro de `"software"`, en el lugar donde quieres que aparezca:
 
 ```json
     {
       "slug": "blender",
       "nombre": "Blender",
       "categoria": "3d-y-animacion",
-      "logo": "blender.png",
+      "logo": "",
       "es": "Modelado, animación y render de código abierto",
       "en": "Open-source modeling, animation and rendering"
     },
@@ -36,18 +66,14 @@ No hace falta tocar `index.html` ni ningún archivo de `codigo/`.
 
 | Campo | Qué es |
 | --- | --- |
-| `slug` | Identificador único, mismo estilo que el nombre de archivo (`blender`) |
-| `nombre` | Como se escribe en el sitio (`Blender`) |
-| `categoria` | Una de las categorías de la lista `"categorias"` (abajo) |
-| `logo` | Nombre exacto del archivo que subiste, con su extensión. Vacío (`""`) = se muestra un monograma con las iniciales |
+| `slug` | Identificador único en minúsculas y con guiones. Es también el nombre del logo (`blender` → `blender.png`) |
+| `nombre` | Como se escribe en el sitio |
+| `categoria` | Una de la tabla de abajo |
+| `logo` | Déjalo vacío (`""`) si el logo se llama como el slug. Solo escribe un nombre si el archivo se llama distinto |
 | `es` / `en` | Descripción breve en español e inglés |
 
-Cuida las comas: cada bloque `{ … }` termina en `,` excepto el último de la lista.
-En 1 o 2 minutos el programa aparece en el sitio. Si el nombre del logo está mal escrito o el archivo aún no se sube, se ve el monograma en su lugar.
-
-## Cambiar un logo existente
-
-Sube el archivo nuevo **con el mismo nombre** que indica su campo `logo` (por ejemplo `fx-y-simulacion--houdini.png`) y reemplaza al anterior. Los programas que hoy no tienen logo (Katana, Arnold, RenderMan, Nuke, After Effects y Perforce) solo necesitan que subas el archivo y escribas su nombre en `"logo"`.
+Cuida las comas: cada bloque `{ … }` termina en `,` excepto el último. GitHub marca en rojo si falta alguna.
+Si el logo aún no se sube, se muestra un monograma con las iniciales (por ejemplo **BL**) y se reemplaza solo cuando subas el archivo.
 
 ## Categorías
 
@@ -67,4 +93,4 @@ Sube el archivo nuevo **con el mismo nombre** que indica su campo `logo` (por ej
 
 Para una categoría nueva, agrega una línea en `"categorias"` con su `id`, `es` y `en`.
 
-Los campos `documentacion`, `modulos` y `canales` de algunos programas los usa la sección Guías para alumnos (Comunidad LAED); puedes dejarlos como están.
+Los campos `documentacion`, `modulos` y `canales` de algunos programas los usa Guías para alumnos (Comunidad LAED); déjalos como están.

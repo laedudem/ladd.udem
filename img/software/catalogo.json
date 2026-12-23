@@ -1,6 +1,6 @@
 {
-  "_como_usar": "Lista de programas de la sección «Herramientas de la industria» (y de Guías para alumnos). El sitio muestra los programas en este orden. Para agregar uno: 1) sube su logo a img/software/, 2) copia el bloque de \"_ejemplo\", pégalo dentro de \"software\" donde quieras que aparezca y llena sus datos. Guía completa: img/software/LEEME.md",
-  "_ejemplo": {"slug": "blender", "nombre": "Blender", "categoria": "3d-y-animacion", "logo": "blender.png", "es": "Modelado, animación y render de código abierto", "en": "Open-source modeling, animation and rendering"},
+  "_como_usar": "Lista de programas de la sección «Herramientas de la industria» (y de Guías para alumnos). El sitio muestra los programas en este orden. Para agregar uno: 1) sube su logo a img/software/, 2) copia el bloque de \"_ejemplo\", pégalo dentro de \"software\" donde quieras que aparezca y llena sus datos. Si el logo se llama como el slug (blender.png), deja \"logo\" vacío. Guía completa: img/software/LEEME.md",
+  "_ejemplo": {"slug": "blender", "nombre": "Blender", "categoria": "3d-y-animacion", "logo": "", "es": "Modelado, animación y render de código abierto", "en": "Open-source modeling, animation and rendering"},
   "categorias": [
     {"id": "3d-y-animacion", "es": "3D y animación", "en": "3D & animation"},
     {"id": "escultura-digital", "es": "Escultura digital", "en": "Digital sculpting"},

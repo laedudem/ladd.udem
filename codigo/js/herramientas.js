@@ -1,6 +1,6 @@
 /* LAED · Herramientas de la industria: la lista completa se arma con img/software/catalogo.json
-   (nombre, categoría, logo y descripción en español e inglés). Para agregar un programa no hace
-   falta tocar este archivo ni el HTML: ver img/software/LEEME.md */
+   (nombre, categoría, logo y descripción en español e inglés). El logo se toma del campo "logo"
+   o, si está vacío, de img/software/<slug>.svg|png|webp. Guía: img/software/LEEME.md */
 (function () {
   if (!window.LAEDSoftware) return;
   var lista = document.getElementById('tool-list'); if (!lista) return;
@@ -17,6 +17,18 @@
         '<div class="tool-name">' + esc(s.nombre) + '<span class="tool-cat">' + esc(cat(s.categoria)) + '</span></div>' +
         '<div class="tool-desc">' + esc((en() ? s.en : s.es) || cat(s.categoria)) + '</div></div></div>';
     }).join('');
+    // Sin "logo" en catalogo.json: busca img/software/<slug>.svg, .png o .webp y, si existe, reemplaza el monograma
+    D.software.forEach(function (s) {
+      if (s.logo) return;
+      var caja = lista.querySelector('[data-sw="' + s.slug + '"] .tool-icon-box'); if (!caja) return;
+      var ext = ['svg', 'png', 'webp'], k = 0;
+      (function probar() {
+        if (k >= ext.length) return;
+        var img = new Image(), ruta = LAEDSoftware.raiz + 'img/software/' + s.slug + '.' + ext[k++];
+        img.onload = function () { s.logo = ruta; img.alt = s.nombre; caja.innerHTML = ''; caja.appendChild(img); };
+        img.onerror = probar; img.src = ruta;
+      })();
+    });
     // Logo que no carga (nombre mal escrito o archivo faltante): se muestra el monograma
     [].forEach.call(lista.querySelectorAll('.tool-icon-box img'), function (img) {
       img.addEventListener('error', function () {
