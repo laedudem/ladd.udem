@@ -1,5 +1,5 @@
 {
-  "_info": "Proyectos de tesis LAED que se AGREGAN después de Krisper, Sirenas Atropelladas y Pepe Pincho (esos tres están en index.html). Un objeto por proyecto. Un proyecto con «titulo» vacío no se publica: es un espacio preparado. Los campos vacíos se muestran como «Por publicar». Instrucciones en README.md.",
+  "_info": "Proyectos de tesis LAED que se AGREGAN después de los 9 proyectos escritos en index.html (Krisper, Sirenas Atropelladas, Pepe Pincho, You know my name, Escape of the tortured Artist, Echoes of the Tree, A Hellish Show, Proyecto Ánima e Imaginarium). Un objeto por proyecto. Un proyecto con «titulo» vacío no se publica: es un espacio preparado. Los campos vacíos se muestran como «Por publicar». Instrucciones en README.md.",
   "_campos": {
     "titulo": "Nombre del proyecto. Mientras esté vacío, el proyecto no aparece en el sitio.",
     "tipo": "Etiqueta sobre el título, p. ej. «Teaser de animación 3D», «Clip musical», «Videojuego vertical slice».",
@@ -13,11 +13,11 @@
     "breakdown": "Enlace del botón «Conoce más» (opcional)."
   },
   "proyectos": [
-    { "titulo": "You know my name", "tipo": "Teaser de animación 3D", "director": "Anna Alcalá", "descripcion": "", "disciplina": "Produccion de Cinematica en tiempo real", "software": ["Unreal Engine", "Autodesk Maya", "Zbrush"], "anio": "2023", "portada": "", "video": "", "breakdown": "" },
-    { "titulo": "Escape of the tortured Artist", "tipo": "Teaser de animación 3D para videojuegos", "director": "Mara Diaz", "descripcion": "", "disciplina": "Produccion de Cinematica en tiempo real", "software": ["Unreal Engine", "Autodesk Maya", "Zbrush", "Substance Painter", "Substance Designer", "Marvelous", "Fibermesh"], "anio": "2025", "portada": "", "video": "", "breakdown": "" },
-    { "titulo": "Echoes of the Tree", "tipo": "Teaser de animación 3D", "director": "Lizbeth Gonzalez", "descripcion": "", "disciplina": "Producción de animación 3D para Cine/TV", "software": ["Autodesk Maya", "Houdini", "Zbrush", "Substance Painter", "Substance Designer", "SpeedTree", "Marvelous"], "anio": "2025", "portada": "", "video": "", "breakdown": "" },
-    { "titulo": "A Hellish Show", "tipo": "Teaser de animación 3D", "director": "Abigail Moreno", "descripcion": "", "disciplina": "Producción de animación 3D para Cine/TV", "software": ["Autodesk Maya", "Zbrush", "Substance Painter", "Substance Designer", "Marvelous"], "anio": "2025", "portada": "", "video": "", "breakdown": "" },
-    { "titulo": "Proyecto Ánima", "tipo": "Teaser de animación 3D", "director": "Lucia Ramirez", "descripcion": "", "disciplina": "Produccion de Cinematica en tiempo real", "software": ["Unreal Engine", "Autodesk Maya", "Houdini", "Zbrush", "Substance Painter", "Substance Designer", "Marvelous"], "anio": "2024", "portada": "", "video": "", "breakdown": "" },
-    { "titulo": "Imaginarium", "tipo": "Teaser de animación 3D", "director": "Emilio Castillo", "descripcion": "", "disciplina": "Producción de animación 3D para Cine/TV", "software": ["Autodesk Maya", "Houdini", "Zbrush", "Substance Painter", "Substance Designer", "Marvelous"], "anio": "", "portada": "", "video": "", "breakdown": "" }
+    { "titulo": "", "tipo": "", "director": "", "descripcion": "", "disciplina": "", "software": [], "anio": "", "portada": "", "video": "", "breakdown": "" },
+    { "titulo": "", "tipo": "", "director": "", "descripcion": "", "disciplina": "", "software": [], "anio": "", "portada": "", "video": "", "breakdown": "" },
+    { "titulo": "", "tipo": "", "director": "", "descripcion": "", "disciplina": "", "software": [], "anio": "", "portada": "", "video": "", "breakdown": "" },
+    { "titulo": "", "tipo": "", "director": "", "descripcion": "", "disciplina": "", "software": [], "anio": "", "portada": "", "video": "", "breakdown": "" },
+    { "titulo": "", "tipo": "", "director": "", "descripcion": "", "disciplina": "", "software": [], "anio": "", "portada": "", "video": "", "breakdown": "" },
+    { "titulo": "", "tipo": "", "director": "", "descripcion": "", "disciplina": "", "software": [], "anio": "", "portada": "", "video": "", "breakdown": "" }
   ]
 }

@@ -58,17 +58,11 @@ Ejemplo: `data-video="https://youtu.be/AbCdEfGhIjK" data-portada="" data-breakdo
 
 ## Proyectos de tesis
 
-Krisper, Sirenas Atropelladas y Pepe Pincho están escritos en `index.html` (instrucciones de video arriba). Los demás proyectos se agregan en **`tesis/proyectos.json`**, que ya tiene 6 espacios preparados. Un espacio con `"titulo": ""` no se publica; en cuanto le escribes un título, aparece en el carrusel después de los tres anteriores, con la misma tarjeta, reproducción de video y «Conoce más».
+Los 9 proyectos están escritos en `index.html`, sección «Proyectos de tesis»: Krisper, Sirenas Atropelladas, Pepe Pincho, You know my name, Escape of the tortured Artist, Echoes of the Tree, A Hellish Show, Proyecto Ánima e Imaginarium. Cada uno es un bloque `<article class="tc-slide" …>` con su video en `videos/` y su portada en `img/tesis/` (para los últimos seis, la portada es un cuadro de su propio video; súbela de nuevo con el mismo nombre para cambiarla).
 
-```json
-{ "titulo": "Nombre", "tipo": "Teaser de animación 3D", "director": "Nombre del director o integrantes",
-  "descripcion": "", "disciplina": "Producción de animación 3D para Cine/TV", "software": ["Autodesk Maya", "Nuke"],
-  "anio": 2026, "portada": "./img/tesis/nombre.jpg", "video": "https://youtu.be/…", "breakdown": "" }
-```
+**Agregar un proyecto:** copia un bloque `<article class="tc-slide" …>` … `</article>` completo, pégalo después del último y cambia video, portada, etiqueta, título y ficha. Los campos sin dato se dejan como `<dd data-i18n="399">Por publicar</dd>`. El contador y los puntos se actualizan solos.
 
-- Campos vacíos se muestran como «Por publicar». No escribas matrículas.
-- `video` acepta YouTube, Vimeo, Google Drive («Cualquier persona con el enlace») o `./videos/nombre.mp4`. Sin portada ni video, la tarjeta muestra «Video y portada por publicar».
-- Para más de 6 proyectos, copia una línea `{ … }` completa (con su coma).
+También puedes agregar proyectos sin tocar el HTML en `tesis/proyectos.json` (6 espacios vacíos): un espacio con `"titulo"` aparece después de los del HTML; un título que ya está en el HTML no se repite.
 
 Agregar elementos nuevos a Festivales, Egresados trabajando en, Convenios o Historias de éxito sí requiere editar `index.html`; reemplazar una imagen existente, no.
 

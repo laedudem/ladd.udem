@@ -126,7 +126,9 @@
   montar();
   if (!window.fetch) return;
   fetch('./tesis/proyectos.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
-    var ps = d && Array.isArray(d.proyectos) ? d.proyectos.filter(function (p) { return p && String(p.titulo || '').trim(); }) : [];
+    // títulos que ya están en el HTML: no se repiten
+    var ya = [].map.call(track.querySelectorAll('.tc-title'), function (t) { return t.textContent.trim().toLowerCase(); });
+    var ps = d && Array.isArray(d.proyectos) ? d.proyectos.filter(function (p) { var t = String(p && p.titulo || '').trim().toLowerCase(); return t && ya.indexOf(t) < 0; }) : [];
     if (!ps.length) return;
     var base = track.querySelectorAll('.tc-slide').length, tmp = document.createElement('div');
     tmp.innerHTML = ps.map(function (p, k) { return slide(p, base + k + 1); }).join('');
