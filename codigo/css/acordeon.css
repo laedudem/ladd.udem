@@ -49,3 +49,46 @@
   .egr-grid, .gcp-grid{display:grid;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:84%;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;margin-left:calc(-1 * var(--gutter));margin-right:calc(-1 * var(--gutter));padding:2px var(--gutter) 12px;scroll-padding-left:var(--gutter);scrollbar-width:thin;scrollbar-color:var(--faint) transparent}
   .egr-grid > *, .gcp-grid > *{scroll-snap-align:start}
 }
+
+/* ══ Ajustes transversales (se cargan después de las hojas de cada sección) ══ */
+/* Párrafos informativos justificados, con división silábica para evitar ríos.
+   Se excluyen etiquetas, títulos, botones, listas de rasgos (campo-items, perfiles),
+   datos breves (fichas de tesis) y textos centrados por diseño (cierre final). */
+.hero-sub, .pl-intro, .pl-desc, .op-intro, .sec-lead, .tes-intro, .gal-modal-desc,
+.plx-lead, .plx-hito, .plx-colab, .gcp-text, .eco-lead, .eco-intro, .eco-feature p,
+.test-quote, .faq-a-inner, .cv-sub, .legal-body p{
+  text-align:justify;text-justify:inter-word;-webkit-hyphens:auto;hyphens:auto;
+  hyphenate-limit-chars:6 3 2}
+/* Descripción de las líneas de especialización: justificada solo cuando la tarjeta es ancha
+   (PC y móvil a una columna); en tablet las tres tarjetas son angostas y se deja alineada a la izquierda.
+   Las descripciones breves de tarjetas en columnas (Experiencias internacionales, 8 razones) se
+   mantienen alineadas a la izquierda: justificadas abrían huecos grandes entre palabras. */
+@media (min-width:1200px), (max-width:639px){
+  .tray-desc{text-align:justify;text-justify:inter-word;-webkit-hyphens:auto;hyphens:auto;hyphenate-limit-chars:6 3 2}
+}
+
+/* ── Ajustes de tablet / iPad (600–1199 px): problemas que no aparecen en móvil ni en PC ── */
+/* Líneas de especialización: en tablet vertical las tres tarjetas quedaban angostas (títulos en dos renglones);
+   se apilan a todo el ancho, igual que en móvil. */
+@media (min-width:600px) and (max-width:1023px){
+  .tray-cards{grid-template-columns:minmax(0,1fr)}
+}
+/* Herramientas: la categoría pasa siempre a su propio renglón para que todas las filas se lean igual */
+@media (min-width:600px) and (max-width:1023px){
+  .tool-name .tool-cat{flex-basis:100%}
+}
+/* Festivales y estudios: en tablet 4 columnas hacían los logos más grandes que en PC */
+@media (min-width:600px) and (max-width:1023px){
+  #festivales-grid, #estudios-grid{grid-template-columns:repeat(6,minmax(0,1fr))}
+}
+/* Historias de éxito: tres columnas angostas en iPad vertical comprimían foto y datos */
+@media (min-width:600px) and (max-width:1023px){
+  .egr-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+/* Experiencias internacionales y 8 razones: en iPad horizontal las columnas quedaban de 160–250 px */
+@media (min-width:960px) and (max-width:1199px){
+  .intl-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (min-width:960px) and (max-width:1279px){
+  .diff-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}

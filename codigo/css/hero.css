@@ -98,3 +98,13 @@ h1.htitle{margin-bottom:clamp(88px,22vh,200px)}
 .tray-cards > .tray-nota{margin:4px 0 0;font-family:"DM Mono",monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:rgba(240,237,230,.8)}
 /* Sin altura mínima de pantalla completa: el encabezado mide lo que su contenido y la franja de indicadores entra en la primera vista */
 #hero{min-height:0;align-content:start}
+
+/* Espacio entre el título y la frase de apertura: el triple del valor anterior en cada pantalla
+   (antes clamp(88px,22vh,200px) · clamp(80px,14vh,160px) · clamp(72px,16vh,120px)). */
+h1.htitle{margin-bottom:clamp(264px,66vh,600px)}
+@media (max-width:959px){
+  h1.htitle{margin-bottom:clamp(240px,42vh,480px)}
+}
+@media (max-width:599px){
+  h1.htitle{margin-bottom:clamp(216px,48vh,360px)}
+}

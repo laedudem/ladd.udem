@@ -21,3 +21,24 @@
 .diff-grid, .campo-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
 .campo-card.sin-video{background:radial-gradient(120% 70% at 75% 10%,rgba(255,224,51,.16),transparent 60%),linear-gradient(165deg,#2a2a2a 0%,#141414 70%)}
 .campo-card.sin-video .campo-video{display:none}
+
+/* Homologado con la versión móvil: tarjetas apaisadas, título y lista con el mismo tamaño
+   y el texto alineado a la misma altura en todas las tarjetas de una fila.
+   Móvil (<600): 1 columna 16:10 · Tablet y PC mediano (600–1439): 2 columnas 16:10 · PC (≥1440): 4 columnas 4:3 */
+.campo-card{aspect-ratio:16/10}
+.campo-content{padding:24px 22px}
+.campo-title{font-size:20px;line-height:1.25;margin-bottom:8px}
+.campo-items{font-size:14.5px;line-height:1.7}
+@media (min-width:600px){
+  .campo-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .campo-items{min-height:calc(1.7em * 3)}
+}
+@media (min-width:1440px){
+  .campo-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .campo-card{aspect-ratio:4/3}
+  .campo-items{min-height:calc(1.7em * 4)}
+}
+@media (max-width:599px){
+  .campo-grid{grid-template-columns:minmax(0,1fr)}
+  .campo-content{padding:24px 18px}
+}

@@ -33,3 +33,19 @@
   .test-quote{grid-area:cita;margin:0;font-size:15px;line-height:1.65}
   .test-quote::before{font-size:32px;margin-bottom:4px}
 }
+
+/* Comillas de apertura integradas al inicio del primer renglón */
+.test-quote::before{content:"\201C";display:inline;font-family:"Bebas Neue",sans-serif;font-style:normal;color:var(--accent);font-size:1.9em;line-height:0;vertical-align:-.32em;margin:0 .1em 0 0}
+@media (max-width:599px){
+  .test-quote::before{font-size:1.9em;margin:0 .1em 0 0}
+}
+/* iPad horizontal y PC chico (dos columnas angostas): misma composición que en móvil,
+   foto y autor arriba y la cita a todo el ancho de la tarjeta, sin columnas de texto estrechas */
+@media (min-width:960px) and (max-width:1279px){
+  .test-card{grid-template-columns:72px minmax(0,1fr);grid-template-areas:"foto autor" "cita cita";gap:18px 16px;padding:24px;align-items:center}
+  .test-body{display:contents}
+  .test-photo{grid-area:foto;width:72px;height:72px}
+  .test-ini{font-size:30px}
+  .test-author{grid-area:autor}
+  .test-quote{grid-area:cita;margin:0}
+}
