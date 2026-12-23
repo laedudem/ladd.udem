@@ -53,7 +53,11 @@
       b.type = 'button'; b.className = 'tc-media';
       b.dataset.yt = v.yt || ''; b.dataset.vimeo = v.vimeo || ''; b.dataset.drive = v.drive || ''; b.dataset.mp4 = v.mp4 || '';
       b.setAttribute('aria-label', (en() ? 'Play video: ' : 'Reproducir video: ') + (t ? t.textContent.trim() : ''));
-      b.innerHTML = (port ? '<img src="' + esc(port) + '" alt="" loading="lazy">' : media.innerHTML.replace(/<span class="tc-play"[^>]*><\/span>/, '')) + '<span class="tc-play" aria-hidden="true"></span>';
+      // Portada: imagen indicada, miniatura de YouTube o, para archivos MP4, el primer cuadro del propio video
+      var cara = port ? '<img src="' + esc(port) + '" alt="" loading="lazy">'
+        : v.mp4 ? '<video src="' + esc(v.mp4) + '#t=0.5" preload="metadata" muted playsinline tabindex="-1" aria-hidden="true"></video>'
+        : media.innerHTML.replace(/<span class="tc-play"[^>]*><\/span>/, '');
+      b.innerHTML = cara + '<span class="tc-play" aria-hidden="true"></span>';
       media.replaceWith(b);
       sl.classList.remove('tes-vacio');
     });
