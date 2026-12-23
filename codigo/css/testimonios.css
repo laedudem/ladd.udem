@@ -23,11 +23,13 @@
   .test-card{grid-template-columns:112px minmax(0,1fr);gap:20px;padding:22px 24px}
   .test-photo{width:112px;height:112px}
 }
+/* Móvil: encabezado con foto + etiqueta y nombre; la cita ocupa todo el ancho debajo, alineada al mismo borde */
 @media (max-width:599px){
-  .test-card{grid-template-columns:88px minmax(0,1fr);gap:16px;padding:20px;align-items:start}
-  .test-photo{width:88px;height:88px}
-  .test-ini{font-size:34px}
-}
-@media (max-width:359px){
-  .test-card{grid-template-columns:minmax(0,1fr)}
+  .test-card{grid-template-columns:64px minmax(0,1fr);grid-template-areas:"foto autor" "cita cita";gap:16px 14px;padding:20px;align-items:center}
+  .test-body{display:contents}
+  .test-photo{grid-area:foto;width:64px;height:64px}
+  .test-ini{font-size:28px}
+  .test-author{grid-area:autor}
+  .test-quote{grid-area:cita;margin:0;font-size:15px;line-height:1.65}
+  .test-quote::before{font-size:32px;margin-bottom:4px}
 }
