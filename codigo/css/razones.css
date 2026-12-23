@@ -5,7 +5,7 @@
 .diff-title{font-weight:700;font-size:19px;color:var(--accent);line-height:1.25;margin:0}
 .diff-card{position:relative;display:flex;flex-direction:column;gap:8px;padding:20px 22px;background:var(--card);border-top:0;border-left:4px solid var(--faint);border-radius:var(--radius);transition:border-color .3s,background .3s}
 .diff-card:hover, .diff-card:focus-within{border-left-color:var(--accent);background:#222}
-.diff-card .eco-n{font-family:"Bebas Neue",sans-serif;font-size:32px;line-height:1;color:var(--faint);transition:color .3s}
+.diff-card .eco-n{font-family:"Bebas Neue",sans-serif;font-size:32px;line-height:1;color:#767676;transition:color .3s}
 .diff-card:hover .eco-n, .diff-card:focus-within .eco-n{color:var(--accent)}
 .diff-desc{font-size:14.5px;line-height:1.55;color:var(--white);opacity:.9;margin:0}
 .diff-go{margin-top:auto;padding-top:8px;font-family:"DM Mono",monospace;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);text-decoration:none;transition:color .2s}

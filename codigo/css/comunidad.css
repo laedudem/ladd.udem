@@ -10,7 +10,7 @@
 .eco-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:var(--gap)}
 .eco-card{background:var(--card);border-left:4px solid var(--faint);border-radius:var(--radius);padding:20px 22px;display:flex;flex-direction:column;gap:8px;color:var(--white);text-decoration:none;transition:border-color .3s,background .3s}
 a.eco-card:hover{border-left-color:var(--accent);background:#222}
-.eco-card .eco-n{font-family:"Bebas Neue",sans-serif;font-size:32px;line-height:1;color:var(--faint);transition:color .3s}
+.eco-card .eco-n{font-family:"Bebas Neue",sans-serif;font-size:32px;line-height:1;color:#767676;transition:color .3s}
 a.eco-card:hover .eco-n{color:var(--accent)}
 .eco-card h3{font-size:19px;font-weight:700;color:var(--accent);line-height:1.25}
 .eco-card p{font-size:14.5px;line-height:1.55;opacity:.9}

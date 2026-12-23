@@ -80,3 +80,4 @@ h1.htitle{white-space:nowrap;line-height:1;margin-bottom:384px;font-size:calc((1
 .hero-tagline, .hero-sub{width:100%;max-width:none}
 #hero{padding:0}
 .tray-nota{font-family:"DM Mono",monospace;font-size:15px;letter-spacing:.12em;text-transform:uppercase;color:var(--white);margin-top:8px}
+.hero-left,.hero-right{min-width:0}

@@ -36,3 +36,6 @@ footer{background:var(--mid);border-top:1px solid var(--rule);display:flex;flex-
 .rs-btn:hover, .rs-btn:focus-visible{color:var(--dark);background:var(--accent);border-color:var(--accent)}
 .rs-btn:focus-visible{outline:2px solid var(--white);outline-offset:3px}
 .footer-section > p.footer-dir{font-size:14px;color:var(--muted);line-height:1.8;margin:0}
+.footer-section span.laed-prox{font-size:14px;color:var(--muted);display:inline-flex;align-items:center;gap:6px;min-height:40px;line-height:1.4}
+/* El botón «subir» no tapa los enlaces legales al final de la página */
+.footer-bottom{padding-bottom:96px}
