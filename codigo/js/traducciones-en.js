@@ -359,7 +359,7 @@ window.LAED_EN = {
   "390": "Thesis <span>projects</span>",
   "391": "Each project includes its video, technical sheet and breakdown.",
   "392": "Learn more",
-  "393": "Author",
+  "393": "Director",
   "394": "Description",
   "395": "Discipline",
   "396": "Software",

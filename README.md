@@ -34,10 +34,23 @@ Las carpetas marcadas «se muestran solas» tienen un `LEEME.md` que dice exacta
 | Agregar un programa a Herramientas | Sube su logo a `img/software/` y regístralo en `img/software/catalogo.json`. Ver `img/software/LEEME.md`. |
 | Cambiar la foto de un testimonio | Súbela a `img/testimonios/` con el nombre de la persona (ver su `LEEME.md`). |
 | Cambiar una imagen o video que ya existe | Sube el archivo nuevo **con el mismo nombre y en la misma carpeta**; reemplaza al anterior. |
-| Agregar un proyecto de tesis | Agrega un bloque en `tesis/proyectos.json` (el campo `_info` explica cada dato). |
+| Poner el video de un proyecto de tesis | En `index.html`, sección «Proyectos de tesis», pega el enlace dentro de `data-video=""` del proyecto (ver abajo). |
+| Agregar un proyecto de tesis | Copia un bloque `<article class="tc-slide" …>` completo en `index.html` y cambia sus datos. |
 
 **Para subir archivos en GitHub:** abre la carpeta → *Add file* → *Upload files* → arrastra el archivo → *Commit changes*.
 **Para editar un .json:** ábrelo → ícono de lápiz → edita → *Commit changes*. Si falta una coma o una comilla, GitHub lo marca en rojo.
+
+**Video de tesis:** cada proyecto empieza así en `index.html` (busca el título, p. ej. `Kisper`, y sube unas líneas):
+
+```html
+<article class="tc-slide tes-vacio" data-video="" data-portada="" data-breakdown="" …>
+```
+
+- `data-video`: enlace de **YouTube** (`https://www.youtube.com/watch?v=…` o `https://youtu.be/…`), **Vimeo** (`https://vimeo.com/…`), **Google Drive** (compartido como «Cualquier persona con el enlace») o un archivo subido al repositorio (`./videos/tesis/kisper.mp4`).
+- `data-portada` (opcional): imagen de portada, p. ej. `./img/tesis/kisper.jpg` (16:9, 1600 px). Con YouTube, si se deja vacío, se usa la miniatura del video.
+- `data-breakdown` (opcional): enlace al que lleva «Conoce más».
+
+Ejemplo: `data-video="https://youtu.be/AbCdEfGhIjK" data-portada="" data-breakdown=""`. Al tocar la portada el video se reproduce dentro de la tarjeta y se detiene al pasar a otro proyecto.
 
 **Fotos:** JPG o WebP, máximo 1600 px de ancho y unos 300 KB. Las fotos de celular pesan mucho y guardan la ubicación GPS; antes de subirlas pásalas por https://squoosh.app (elige JPG, ancho 1600). Las fotos HEIC de iPhone no se ven en Chrome: conviértelas a JPG.
 

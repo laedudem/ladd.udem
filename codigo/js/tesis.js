@@ -1,5 +1,9 @@
 /* LAED · Proyectos de tesis: carrusel con flechas, puntos, deslizamiento y teclado.
-   Los proyectos se leen de tesis/proyectos.json; si la lista está vacía se muestran los espacios del HTML. */
+   Cada proyecto del HTML acepta tres datos opcionales en su <article class="tc-slide">:
+     data-video="…"      enlace de YouTube, Vimeo o Google Drive, o archivo ./videos/tesis/nombre.mp4
+     data-portada="…"    imagen de portada, p. ej. ./img/tesis/kisper.jpg (en YouTube se usa su miniatura si se deja vacío)
+     data-breakdown="…"  enlace del botón «Conoce más»
+   Si tesis/proyectos.json tiene proyectos, esa lista reemplaza a la del HTML. */
 (function () {
   var tc = document.getElementById('tc'); if (!tc) return;
   var track = document.getElementById('tc-track'), dots = document.getElementById('tc-dots'), count = document.getElementById('tc-count');
@@ -22,6 +26,37 @@
       '<div class="tc-det"><button type="button" class="tc-det-btn" aria-expanded="false" aria-controls="tc-det-' + n + '"><span>' + L[7] + '</span><span class="pl-chev" aria-hidden="true"></span></button>' +
       '<div class="tc-det-panel" id="tc-det-' + n + '" role="region"><div class="tc-det-in"><dl class="tes-ficha">' + fila(L[0], p.autor) + fila(L[1], p.descripcion) + fila(L[2], p.disciplina) + fila(L[3], sw) + fila(L[4], p.anio) + '</dl>' +
       (bd ? '<a class="tes-more" href="' + esc(bd) + '" target="_blank" rel="noopener noreferrer">' + L[5] + ' <span aria-hidden="true">→</span></a>' : '') + '</div></div></div></div></article>';
+  }
+  /* Convierte un enlace en {yt|vimeo|drive|mp4} */
+  function video(u) {
+    u = String(u || '').trim(); if (!u) return null;
+    var m = u.match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([\w-]{6,20})/);
+    if (m) return { yt: m[1] };
+    if (/^[\w-]{11}$/.test(u)) return { yt: u };
+    m = u.match(/vimeo\.com\/(?:video\/)?(\d+)(?:\/([\w]+))?/); if (m) return { vimeo: m[1] + (m[2] ? '?h=' + m[2] : '') };
+    m = u.match(/drive\.google\.com\/(?:file\/d\/|open\?id=)([\w-]+)/); if (m) return { drive: m[1] };
+    if (/\.(mp4|webm|mov)(\?.*)?$/i.test(u) && url(u)) return { mp4: u };
+    return null;
+  }
+  /* Proyectos escritos en el HTML: si tienen data-video, la portada se vuelve botón de reproducir */
+  function activarHTML() {
+    [].forEach.call(track.querySelectorAll('.tc-slide'), function (sl) {
+      var v = video(sl.getAttribute('data-video')), media = sl.querySelector('.tc-media');
+      var bd = url(sl.getAttribute('data-breakdown') || ''), mas = sl.querySelector('span.tes-more');
+      if (bd && mas) {
+        var a = document.createElement('a'); a.className = 'tes-more'; a.href = bd; a.target = '_blank'; a.rel = 'noopener noreferrer';
+        a.innerHTML = mas.innerHTML; mas.replaceWith(a);
+      }
+      if (!v || !media || media.tagName === 'BUTTON') return;
+      var port = url(sl.getAttribute('data-portada') || '') || (v.yt ? 'https://i.ytimg.com/vi/' + v.yt + '/hqdefault.jpg' : '');
+      var t = sl.querySelector('.tc-title'), b = document.createElement('button');
+      b.type = 'button'; b.className = 'tc-media';
+      b.dataset.yt = v.yt || ''; b.dataset.vimeo = v.vimeo || ''; b.dataset.drive = v.drive || ''; b.dataset.mp4 = v.mp4 || '';
+      b.setAttribute('aria-label', (en() ? 'Play video: ' : 'Reproducir video: ') + (t ? t.textContent.trim() : ''));
+      b.innerHTML = (port ? '<img src="' + esc(port) + '" alt="" loading="lazy">' : media.innerHTML.replace(/<span class="tc-play"[^>]*><\/span>/, '')) + '<span class="tc-play" aria-hidden="true"></span>';
+      media.replaceWith(b);
+      sl.classList.remove('tes-vacio');
+    });
   }
   function detener(sl) {   // al salir de un proyecto: cierra detalles y detiene el video
     var b = sl.querySelector('.tc-det-btn'); if (b) { b.setAttribute('aria-expanded', 'false'); sl.classList.remove('det-abierto'); }
@@ -74,11 +109,14 @@
     var m = e.target.closest('button.tc-media'); if (!m) return;
     var el;
     if (m.dataset.yt) { el = document.createElement('iframe'); el.src = 'https://www.youtube-nocookie.com/embed/' + m.dataset.yt + '?autoplay=1&rel=0'; el.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; el.allowFullscreen = true; el.title = m.getAttribute('aria-label'); }
+    else if (m.dataset.vimeo) { el = document.createElement('iframe'); el.src = 'https://player.vimeo.com/video/' + m.dataset.vimeo + (m.dataset.vimeo.indexOf('?') < 0 ? '?' : '&') + 'autoplay=1'; el.allow = 'autoplay; fullscreen; picture-in-picture'; el.allowFullscreen = true; el.title = m.getAttribute('aria-label'); }
+    else if (m.dataset.drive) { el = document.createElement('iframe'); el.src = 'https://drive.google.com/file/d/' + m.dataset.drive + '/preview'; el.allow = 'autoplay; fullscreen'; el.allowFullscreen = true; el.title = m.getAttribute('aria-label'); }
     else if (m.dataset.mp4) { el = document.createElement('video'); el.src = m.dataset.mp4; el.controls = true; el.autoplay = true; el.playsInline = true; }
     if (!el) return;
     var w = document.createElement('div'); w.className = 'tc-media tc-media-vivo'; w.appendChild(el); w._orig = m;
     m.replaceWith(w);
   });
+  activarHTML();
   montar();
   if (!window.fetch) return;
   fetch('./tesis/proyectos.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
