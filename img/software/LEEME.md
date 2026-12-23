@@ -26,6 +26,7 @@ Cada programa usa el archivo que indica su campo `"logo"` en `catalogo.json`:
 | --- | --- |
 | Houdini | `houdini.png` |
 | Autodesk Maya | `maya.png` |
+| Blender | `blender.png` |
 | Maxon ZBrush | `zbrush.png` |
 | Adobe Substance Painter | `painter.png` |
 | Adobe Substance Designer | `designer.png` |
@@ -41,7 +42,7 @@ Cada programa usa el archivo que indica su campo `"logo"` en `catalogo.json`:
 | Perforce | `perforce.png` |
 
 Para **cambiar** un logo, sube el archivo nuevo con el mismo nombre y reemplaza al anterior.
-Sin usar en la sección: `blender.png` (Blender aún no está en la lista), `ST_Square_Green-1.png` (otra versión de SpeedTree) y los archivos antiguos `categoria--programa.png`.
+Sin usar en la sección: `ST_Square_Green-1.png` (otra versión de SpeedTree) y los archivos antiguos `categoria--programa.png`.
 
 ## Agregar un programa nuevo
 

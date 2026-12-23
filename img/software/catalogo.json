@@ -145,6 +145,14 @@
       "documentacion": "https://help.autodesk.com/view/MAYAUL/2026/ENU"
     },
     {
+      "slug": "blender",
+      "nombre": "Blender",
+      "categoria": "3d-y-animacion",
+      "logo": "blender.png",
+      "es": "Modelado, animación y render de código abierto",
+      "en": "Open-source modeling, animation and rendering"
+    },
+    {
       "slug": "zbrush",
       "nombre": "Maxon ZBrush",
       "categoria": "escultura-digital",
