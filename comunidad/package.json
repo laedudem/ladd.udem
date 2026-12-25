@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "",
   "scripts": {
-    "test": "firebase emulators:exec --only firestore --project demo-laed \"node --test test/\""
+    "test": "firebase emulators:exec --only firestore --project demo-laed \"node --test test/reglas.test.mjs\""
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "^5.0.2",

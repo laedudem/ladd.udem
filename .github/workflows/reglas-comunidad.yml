@@ -17,4 +17,4 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 25 }
       - run: npm ci
-      - run: npx firebase emulators:exec --only firestore --project demo-laed "node --test test/"
+      - run: npx firebase emulators:exec --only firestore --project demo-laed "node --test test/reglas.test.mjs"

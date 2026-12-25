@@ -1,7 +1,7 @@
 // Pruebas de las reglas de Firestore · Comunidad LAED · Fase 2
 // Cada prueba es una celda de la matriz de permisos: lo permitido debe pasar
 // y lo denegado debe fallar.
-// Correr:  npx firebase emulators:exec --only firestore "node --test test/"
+// Correr:  npx firebase emulators:exec --only firestore "node --test test/reglas.test.mjs"
 import { test, before, after, beforeEach } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
