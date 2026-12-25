@@ -48,21 +48,19 @@
 }
 
 /* ══ Ajustes transversales (se cargan después de las hojas de cada sección) ══ */
-/* Párrafos informativos justificados, con división silábica para evitar ríos.
-   Se excluyen etiquetas, títulos, botones, listas de rasgos (campo-items, perfiles),
-   datos breves (fichas de tesis) y textos centrados por diseño (cierre final). */
+/* Tipografía: ninguna palabra se divide con guion ni se corta al pasar al siguiente renglón,
+   en ningún componente (párrafos, tarjetas, títulos, pies de imagen, etiquetas). */
+html{-webkit-hyphens:none;hyphens:none;word-break:normal;overflow-wrap:normal}
+/* Párrafos informativos: alineados a la izquierda y sin división silábica. «text-wrap:pretty» reparte
+   las palabras entre renglones para que el borde derecho quede parejo y no quede una palabra sola al final.
+   (Sin guiones, el justificado abría huecos grandes entre palabras, sobre todo en móvil.)
+   Etiquetas, títulos, botones y textos centrados por diseño (cierre final) conservan su alineación. */
 .hero-sub, .pl-intro, .pl-desc, .op-intro, .sec-lead, .tes-intro, .gal-modal-desc,
 .plx-lead, .plx-hito, .plx-colab, .gcp-text, .eco-lead, .eco-intro, .eco-feature p,
 .test-quote, .faq-a-inner, .cv-sub, .legal-body p{
-  text-align:justify;text-justify:inter-word;-webkit-hyphens:auto;hyphens:auto;
-  hyphenate-limit-chars:6 3 2}
-/* Descripción de las líneas de especialización: justificada solo cuando la tarjeta es ancha
-   (PC y móvil a una columna); en tablet las tres tarjetas son angostas y se deja alineada a la izquierda.
-   Las descripciones breves de tarjetas en columnas (Experiencias internacionales, 8 razones) se
-   mantienen alineadas a la izquierda: justificadas abrían huecos grandes entre palabras. */
-@media (min-width:1200px), (max-width:639px){
-  .tray-desc{text-align:justify;text-justify:inter-word;-webkit-hyphens:auto;hyphens:auto;hyphenate-limit-chars:6 3 2}
-}
+  text-align:left;text-wrap:pretty}
+/* Descripción de las líneas de especialización: mismo criterio que los párrafos informativos */
+.tray-desc{text-align:left;text-wrap:pretty}
 
 /* ── Ajustes de tablet / iPad (600–1199 px): problemas que no aparecen en móvil ni en PC ── */
 /* Líneas de especialización: en tablet vertical las tres tarjetas quedaban angostas (títulos en dos renglones);
@@ -88,4 +86,25 @@
 }
 @media (min-width:960px) and (max-width:1279px){
   .diff-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+/* ── Ajustes tipográficos en pantallas muy angostas (≤ 399 px) ── */
+/* Optativas: «Videojuegos» no cabía junto al número de materias y se encimaba con él;
+   el número pasa debajo del nombre, como en el resto de los encabezados de acordeón. */
+@media (max-width:399px){
+  .op-h{grid-template-columns:minmax(0,1fr) 24px;row-gap:4px}
+  .op-h .op-tag{grid-column:1;grid-row:1}
+  .op-h .op-c{grid-column:1;grid-row:2}
+  .op-h .pl-chev{grid-column:2;grid-row:1 / span 2}
+}
+/* Barra superior en teléfonos de 360 px: el botón «Menú» quedaba cortado por el borde */
+@media (max-width:379px){
+  nav{gap:8px}
+  .nav-right{gap:6px}
+  .nav-access{padding:7px 8px;letter-spacing:.05em}
+}
+/* Competencias en iPad vertical (cinco tarjetas por fila): en inglés «communication» no cabía completa;
+   se reduce el margen interior lateral de la tarjeta, no la letra. */
+@media (min-width:760px) and (max-width:1023px){
+  .comp-item{padding-left:10px;padding-right:10px}
 }
