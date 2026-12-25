@@ -32,7 +32,7 @@
       ['tools', 'Herramientas y campus', 'Tools & campus']] },
     { id: 'proyectos', es: 'Proyectos y experiencias', en: 'Projects & experiences', des: 'Lo que crean los alumnos y lo que viven fuera del aula', den: 'What students create and experience beyond the classroom', items: [
       ['galeria', 'Galería de alumnos', 'Student gallery'],
-      ['tesis', 'Proyectos de tesis', 'Thesis projects'],
+      ['tesis', 'Proyectos de evaluación final', 'Capstone projects'],
       ['parallax', 'PARALLAX · Festival internacional', 'PARALLAX · International festival'],
       ['internacional', 'Experiencias internacionales', 'International experiences']] },
     { id: 'logros', es: 'Logros y egresados', en: 'Achievements & alumni', des: 'Festivales, dónde trabajan los egresados y lo que opinan los alumnos', den: 'Festivals, where alumni work and what students say', items: [

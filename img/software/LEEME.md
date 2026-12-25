@@ -40,6 +40,7 @@ Cada programa usa el archivo que indica su campo `"logo"` en `catalogo.json`:
 | Nuke | `nuke.png` |
 | Adobe After Effects | `After Effects.png` |
 | Perforce | `perforce.png` |
+| Gaea | `gaea.png` · **pendiente de subir**: mientras no exista, la tarjeta muestra el monograma |
 
 Para **cambiar** un logo, sube el archivo nuevo con el mismo nombre y reemplaza al anterior.
 Sin usar en la sección: `ST_Square_Green-1.png` (otra versión de SpeedTree) y los archivos antiguos `categoria--programa.png`.

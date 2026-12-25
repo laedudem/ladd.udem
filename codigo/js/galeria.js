@@ -4,7 +4,7 @@
    - filtros por categoría (solo aparecen si hay al menos 2 categorías con 2 o más trabajos)
    - paginación numerada: 12 por página en escritorio, 9 en iPad y 8 en móvil
    - vista ampliada con anterior/siguiente, teclado (← → Esc) y regreso del foco
-   - si la obra es de un proyecto de tesis, enlaza a su ficha en lugar de repetirla
+   - si la obra es de un proyecto de evaluación final, enlaza a su ficha en lugar de repetirla
    - orden aleatorio: en cada visita o recarga se genera una semilla nueva (crypto.getRandomValues) y con ella
      se barajan todos los trabajos (Fisher–Yates); ese orden se conserva mientras la página siga abierta */
 (function () {
@@ -118,7 +118,7 @@
     var d = (en() && t.descripcion_en) || t.descripcion || ''; mDesc.textContent = d; mDesc.hidden = !d;
     var acc = '';
     if (videoSrc(t.video)) acc += '<button type="button" class="gal-accion gal-accion-video">' + T('Reproducir video', 'Play video') + ' <span aria-hidden="true">▶</span></button>';
-    if (t.tesis) acc += '<button type="button" class="gal-accion gal-accion-tesis">' + T('Ver proyecto de tesis', 'View thesis project') + ' <span aria-hidden="true">→</span></button>';
+    if (t.tesis) acc += '<button type="button" class="gal-accion gal-accion-tesis">' + T('Ver proyecto de evaluación final', 'View capstone project') + ' <span aria-hidden="true">→</span></button>';
     if (url(t.enlace)) acc += '<a class="gal-accion" href="' + esc(t.enlace) + '" target="_blank" rel="noopener noreferrer">' + T('Conoce más', 'Learn more') + ' <span aria-hidden="true">↗</span></a>';
     mAcc.innerHTML = acc; mAcc.hidden = !acc;
     mCont.textContent = (actual + 1) + ' / ' + lista.length;
