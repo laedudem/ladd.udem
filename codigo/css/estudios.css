@@ -1,10 +1,16 @@
 /* LAED · Egresados trabajando en: franja compacta bajo los indicadores del encabezado.
-   Una sola línea de logos con desplazamiento lento y continuo (codigo/js/estudios.js); se pausa con el mouse,
-   el foco o un toque, y queda fija y deslizable cuando el dispositivo pide reducir el movimiento. */
+   Una sola línea de logos con desplazamiento lento y continuo (codigo/js/estudios.js) en todos los dispositivos;
+   se pausa solo con el botón Pausar, y queda fija y deslizable cuando el dispositivo pide reducir el movimiento. */
 #estudios-section{padding-top:36px;padding-bottom:36px;border-bottom:1px solid var(--rule)}
 .est-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;margin-bottom:24px}
 #estudios-section .sec-eye{margin-bottom:8px}
 #estudios-section h2.sec-title{font-size:clamp(28px,2.6vw,38px);margin-bottom:0}
+.est-acciones{display:flex;align-items:center;gap:8px 20px;flex-wrap:wrap}
+.est-pausa{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border:1px solid var(--faint);border-radius:var(--radius);background:transparent;color:var(--muted);font-family:"DM Mono",monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;transition:border-color .2s,color .2s}
+.est-pausa[hidden]{display:none}
+.est-pausa:hover{border-color:var(--accent);color:var(--accent)}
+.est-pausa:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.est-pausa-ico{font-size:10px;letter-spacing:0}
 .est-more{display:inline-flex;align-items:center;gap:8px;min-height:44px;color:var(--accent);font-family:"DM Mono",monospace;font-size:12px;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;white-space:nowrap}
 .est-more:hover{text-decoration:underline;text-underline-offset:4px}
 .est-more:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -12,8 +18,8 @@
 #estudios-section #estudios-grid{display:flex;flex-wrap:nowrap;width:max-content;gap:0;padding:0}
 #estudios-section #estudios-grid>*{flex:0 0 auto}
 #estudios-section .est-card{width:150px;height:72px;margin-right:40px;aspect-ratio:auto}
-.est-anim{animation:est-desliza 70s linear infinite}
-.est-marquee:hover .est-anim, .est-marquee:focus-within .est-anim, .est-marquee.est-pausa .est-anim{animation-play-state:paused}
+.est-anim{animation:est-desliza 70s linear infinite;will-change:transform}
+.est-marquee.est-pausa .est-anim{animation-play-state:paused}
 @keyframes est-desliza{to{transform:translateX(-50%)}}
 .est-quieto{overflow-x:auto;scrollbar-width:none;-webkit-mask-image:none;mask-image:none;padding:0 var(--gutter)}
 .est-quieto::-webkit-scrollbar{display:none}

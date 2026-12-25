@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Licenciatura en Animación y Efectos Digitales · UDEM</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="icon" href="data:,">
 <link rel="stylesheet" href="./codigo/css/laed-ui.css">
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,700;1,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./codigo/css/base.css">
@@ -111,7 +112,10 @@
       <div class="sec-eye" data-i18n="38">Presencia Internacional</div>
       <h2 class="sec-title" data-i18n="39">Egresados <span>trabajando en</span></h2>
     </div>
-    <a class="est-more" href="#egresados"><span data-i18n="453">Conoce sus trayectorias</span> <span aria-hidden="true">↓</span></a>
+    <div class="est-acciones">
+      <button type="button" class="est-pausa" id="est-pausa" hidden><span class="est-pausa-ico" aria-hidden="true">❚❚</span> <span class="est-pausa-txt">Pausar</span></button>
+      <a class="est-more" href="#egresados"><span data-i18n="453">Conoce sus trayectorias</span> <span aria-hidden="true">↓</span></a>
+    </div>
   </div>
   <div class="est-marquee">
   <div id="estudios-grid">
@@ -224,9 +228,9 @@
   <h2 class="sec-title" data-i18n="43">Historias de <span>éxito real</span></h2>
   <div class="egr-grid">
     <div class="egr-card">
-      <div class="egr-project-img"><img data-en-alt="Projects by Mariana Urbina" src="./img/proyectos/mariana proyecto.jpeg" alt="Proyectos de Mariana Urbina"></div>
+      <div class="egr-project-img"><img loading="lazy" decoding="async" data-en-alt="Projects by Mariana Urbina" src="./img/proyectos/mariana proyecto.jpeg" alt="Proyectos de Mariana Urbina"></div>
       <div class="egr-bottom">
-        <div class="egr-photo"><img src="./img/Mariana urbina.jpg" alt="Mariana Urbina Cantú"></div>
+        <div class="egr-photo"><img loading="lazy" decoding="async" src="./img/Mariana urbina.jpg" alt="Mariana Urbina Cantú"></div>
         <div class="egr-info etq">
           <div class="egr-name etq-nombre">Mariana Urbina Cantú</div>
           <div class="egr-role etq-tag">VFX Lighting Artist</div>
@@ -235,9 +239,9 @@
       </div>
     </div>
     <div class="egr-card">
-      <div class="egr-project-img"><img data-en-alt="Projects by Erin Morales" src="./img/proyectos/erin-proyecto.jpg" alt="Proyectos de Erin Morales"></div>
+      <div class="egr-project-img"><img loading="lazy" decoding="async" data-en-alt="Projects by Erin Morales" src="./img/proyectos/erin-proyecto.jpg" alt="Proyectos de Erin Morales"></div>
       <div class="egr-bottom">
-        <div class="egr-photo"><img src="./img/erin.jpg" alt="Erin Morales Muñoz"></div>
+        <div class="egr-photo"><img loading="lazy" decoding="async" src="./img/erin.jpg" alt="Erin Morales Muñoz"></div>
         <div class="egr-info etq">
           <div class="egr-name etq-nombre">Erin Morales Muñoz</div>
           <div class="egr-role etq-tag">Senior Character FX Artist</div>
@@ -246,9 +250,9 @@
       </div>
     </div>
     <div class="egr-card">
-      <div class="egr-project-img"><img data-en-alt="Projects by Ana Salazar" src="./img/proyectos/ana-proyecto.webp" alt="Proyectos de Ana Salazar"></div>
+      <div class="egr-project-img"><img loading="lazy" decoding="async" data-en-alt="Projects by Ana Salazar" src="./img/proyectos/ana-proyecto.webp" alt="Proyectos de Ana Salazar"></div>
       <div class="egr-bottom">
-        <div class="egr-photo"><img src="./img/ana.jpg" alt="Ana Salazar"></div>
+        <div class="egr-photo"><img loading="lazy" decoding="async" src="./img/ana.jpg" alt="Ana Salazar"></div>
         <div class="egr-info etq">
           <div class="egr-name etq-nombre">Ana Salazar</div>
           <div class="egr-role etq-tag">Character Effects Artist</div>
@@ -257,9 +261,9 @@
       </div>
     </div>
     <div class="egr-card">
-      <div class="egr-project-img"><img data-en-alt="Projects by Gabriela Quintanilla" src="./img/proyectos/erin-proyecto.jpg" alt="Proyectos de Gabriela Quintanilla"></div>
+      <div class="egr-project-img"><img loading="lazy" decoding="async" data-en-alt="Projects by Gabriela Quintanilla" src="./img/proyectos/erin-proyecto.jpg" alt="Proyectos de Gabriela Quintanilla"></div>
       <div class="egr-bottom">
-        <div class="egr-photo"><img src="./img/gabi.jpg" alt="Gabriela Quintanilla"></div>
+        <div class="egr-photo"><img loading="lazy" decoding="async" src="./img/gabi.jpg" alt="Gabriela Quintanilla"></div>
         <div class="egr-info etq">
           <div class="egr-name etq-nombre">Gabriela Quintanilla</div>
           <div class="egr-role etq-tag">Character Effects Artist</div>
@@ -268,9 +272,9 @@
       </div>
     </div>
     <div class="egr-card">
-      <div class="egr-project-img"><img data-en-alt="Projects by Alan Morales" src="./img/proyectos/alan-proyecto.jpg" alt="Proyectos de Alan Morales"></div>
+      <div class="egr-project-img"><img loading="lazy" decoding="async" data-en-alt="Projects by Alan Morales" src="./img/proyectos/alan-proyecto.jpg" alt="Proyectos de Alan Morales"></div>
       <div class="egr-bottom">
-        <div class="egr-photo"><img src="./img/alan.jpg" alt="Alan Morales"></div>
+        <div class="egr-photo"><img loading="lazy" decoding="async" src="./img/alan.jpg" alt="Alan Morales"></div>
         <div class="egr-info etq">
           <div class="egr-name etq-nombre">Alan Morales</div>
           <div class="egr-role etq-tag">Character Animator</div>
@@ -279,9 +283,9 @@
       </div>
     </div>
     <div class="egr-card">
-      <div class="egr-project-img"><img data-en-alt="Projects by Andrea Cortés" src="./img/proyectos/andrea-proyecto.jpg" alt="Proyectos de Andrea Cortés"></div>
+      <div class="egr-project-img"><img loading="lazy" decoding="async" data-en-alt="Projects by Andrea Cortés" src="./img/proyectos/andrea-proyecto.jpg" alt="Proyectos de Andrea Cortés"></div>
       <div class="egr-bottom">
-        <div class="egr-photo"><img src="./img/andrea.jpg" alt="Andrea Cortés"></div>
+        <div class="egr-photo"><img loading="lazy" decoding="async" src="./img/andrea.jpg" alt="Andrea Cortés"></div>
         <div class="egr-info etq">
           <div class="egr-name etq-nombre">Andrea Cortés</div>
           <div class="egr-role etq-tag">Modeling Artist</div>
@@ -290,9 +294,9 @@
       </div>
     </div>
     <div class="egr-card">
-      <div class="egr-project-img"><img data-en-alt="Projects by Michelle Arreola" src="./img/proyectos/michelle-proyecto.jpg" alt="Proyectos de Michelle Arreola"></div>
+      <div class="egr-project-img"><img loading="lazy" decoding="async" data-en-alt="Projects by Michelle Arreola" src="./img/proyectos/michelle-proyecto.jpg" alt="Proyectos de Michelle Arreola"></div>
       <div class="egr-bottom">
-        <div class="egr-photo"><img src="./img/michelle.jpg" alt="Michelle Arreola"></div>
+        <div class="egr-photo"><img loading="lazy" decoding="async" src="./img/michelle.jpg" alt="Michelle Arreola"></div>
         <div class="egr-info etq">
           <div class="egr-name etq-nombre">Michelle Arreola</div>
           <div class="egr-role etq-tag">Modeling Artist</div>
@@ -301,9 +305,9 @@
       </div>
     </div>
     <div class="egr-card">
-      <div class="egr-project-img"><img data-en-alt="Projects by Angie Fuentes" src="./img/proyectos/angie-proyecto.webp" alt="Proyectos de Angie Fuentes"></div>
+      <div class="egr-project-img"><img loading="lazy" decoding="async" data-en-alt="Projects by Angie Fuentes" src="./img/proyectos/angie-proyecto.webp" alt="Proyectos de Angie Fuentes"></div>
       <div class="egr-bottom">
-        <div class="egr-photo"><img src="./img/angie.jpg" alt="Angie Fuentes"></div>
+        <div class="egr-photo"><img loading="lazy" decoding="async" src="./img/angie.jpg" alt="Angie Fuentes"></div>
         <div class="egr-info etq">
           <div class="egr-name etq-nombre">Angie Fuentes</div>
           <div class="egr-role etq-tag">Character Effects Artist</div>
@@ -312,9 +316,9 @@
       </div>
     </div>
     <div class="egr-card">
-      <div class="egr-project-img"><img data-en-alt="Projects by Pedro Barrera" src="./img/proyectos/pedro-proyecto.jpg" alt="Proyectos de Pedro Barrera"></div>
+      <div class="egr-project-img"><img loading="lazy" decoding="async" data-en-alt="Projects by Pedro Barrera" src="./img/proyectos/pedro-proyecto.jpg" alt="Proyectos de Pedro Barrera"></div>
       <div class="egr-bottom">
-        <div class="egr-photo"><img src="./img/pedro.jpg" alt="Pedro Barrera"></div>
+        <div class="egr-photo"><img loading="lazy" decoding="async" src="./img/pedro.jpg" alt="Pedro Barrera"></div>
         <div class="egr-info etq">
           <div class="egr-name etq-nombre">Pedro Barrera</div>
           <div class="egr-role etq-tag">Animator</div>
@@ -410,7 +414,7 @@
         <div class="pl-panel" id="pl-panel-avanzados" role="region" aria-labelledby="pl-btn-avanzados">
           <div class="pl-panel-in">
             <div class="pl-top">
-              <figure class="hl-fig" tabindex="0" data-src="./img/destacados/avanzados.jpg"><span class="hl-ph" aria-hidden="true"><span data-i18n="405">Imagen de proyecto destacado por publicar</span></span><figcaption class="hl-cap etq etq-sobre"><b class="etq-nombre" data-i18n="406">Krisper</b><span class="etq-tag" data-i18n="407">Proyecto de Evaluación Final</span></figcaption></figure>
+              <figure class="hl-fig" tabindex="0" data-src="./img/destacados/avanzados.png"><span class="hl-ph" aria-hidden="true"><span data-i18n="405">Imagen de proyecto destacado por publicar</span></span><figcaption class="hl-cap etq etq-sobre"><b class="etq-nombre" data-i18n="406">Krisper</b><span class="etq-tag" data-i18n="407">Proyecto de Evaluación Final</span></figcaption></figure>
               <p class="pl-desc" data-i18n="403">Es la etapa de producción profesional. Trabajas en equipo con roles definidos, como en un estudio: planeación, calendario, presupuesto y seguimiento de tareas, con entregas por etapas hasta terminar tu cortometraje 3D. Integras elementos digitales en material filmado con efectos visuales y composición para video, profundizas en tu línea con optativas y realizas prácticas profesionales intensivas. Cierras con tu proyecto de evaluación final (un cortometraje, un teaser de animación, una cinemática en tiempo real, un vertical slice de videojuego, un comercial para una marca o un demo reel de especialidad que demuestra dominio avanzado de tu disciplina) y con un portafolio cuyos breakdowns muestran tu proceso y tu rol en cada pieza.</p>
             </div>
             <div class="pl-sems" role="list">
@@ -777,7 +781,7 @@
           <figure class="mc-slide" data-src="./img/visitas/visita-03.jpg"><span class="mc-ph"><b data-i18n="412">Otros estudios</b><span data-i18n="411">Fotografía por publicar</span></span></figure>
           <figure class="mc-slide" data-src="./img/visitas/visita-04.jpg"><span class="mc-ph"><b data-i18n="412">Otros estudios</b><span data-i18n="411">Fotografía por publicar</span></span></figure>
           <figure class="mc-slide" data-src="./img/visitas/visita-05.jpg"><span class="mc-ph"><b data-i18n="412">Otros estudios</b><span data-i18n="411">Fotografía por publicar</span></span></figure>
-          <figure class="mc-slide" data-src="./img/visitas/visita-06.jpg"><span class="mc-ph"><b data-i18n="412">Otros estudios</b><span data-i18n="411">Fotografía por publicar</span></span></figure>
+          <figure class="mc-slide" data-src="./img/visitas/visita-06.png"><span class="mc-ph"><b data-i18n="412">Otros estudios</b><span data-i18n="411">Fotografía por publicar</span></span></figure>
           <figure class="mc-slide" data-src="./img/visitas/visita-07.jpg"><span class="mc-ph"><b data-i18n="412">Otros estudios</b><span data-i18n="411">Fotografía por publicar</span></span></figure>
           <figure class="mc-slide" data-src="./img/visitas/visita-08.jpg"><span class="mc-ph"><b data-i18n="412">Otros estudios</b><span data-i18n="411">Fotografía por publicar</span></span></figure>
           <figure class="mc-slide" data-src="./img/visitas/visita-09.jpg"><span class="mc-ph"><b data-i18n="412">Otros estudios</b><span data-i18n="411">Fotografía por publicar</span></span></figure>
