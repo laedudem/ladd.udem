@@ -1,0 +1,26 @@
+{
+  "_info": "Proyectos destacados de LAED. Un objeto por proyecto dentro de «proyectos». Cada categoría muestra sus proyectos en el orden de este archivo; si aún no tiene, muestra los espacios «Proyecto por publicar» que indique «espacios». Instrucciones completas en img/proyectos-destacados/LEEME.md.",
+  "_campos": {
+    "categoria": "Obligatorio. Clave de una categoría de abajo: 2d, 3d o videojuegos.",
+    "titulo": "Obligatorio. Título del proyecto. Sin título, el proyecto no se publica.",
+    "titulo_en": "Título en inglés (opcional; si se deja vacío se usa el título).",
+    "equipo": "Dirección o equipo, tal como debe aparecer (ej. «Dirección: Nombre Apellido»).",
+    "anio": "Año (opcional).",
+    "portada": "Imagen de la tarjeta, en esta carpeta (ej. corto-01.jpg). Proporción 16:9, 1600 px de ancho.",
+    "video": "Enlace de YouTube o Vimeo, o archivo ./img/proyectos-destacados/nombre.mp4 (opcional).",
+    "sinopsis": "Texto breve para la vista ampliada (opcional).",
+    "sinopsis_en": "Sinopsis en inglés (opcional).",
+    "software": "Programas usados, separados por comas (opcional).",
+    "selecciones": "Lista de festivales, selecciones o premios, uno por elemento (opcional).",
+    "enlace": "Página externa del proyecto: Steam, itch.io, Vimeo, portafolio… (opcional).",
+    "evaluacion": "Si el proyecto también está en «Proyectos de evaluación final», su título exacto: la tarjeta lleva a esa ficha en lugar de repetirla (opcional).",
+    "principal": "true para mostrarlo como tarjeta grande al inicio de su categoría (opcional; si ninguno lo tiene, el primero es el principal)."
+  },
+  "_ejemplo": {"categoria": "2d", "titulo": "", "titulo_en": "", "equipo": "", "anio": "", "portada": "", "video": "", "sinopsis": "", "sinopsis_en": "", "software": "", "selecciones": [], "enlace": "", "evaluacion": "", "principal": false},
+  "categorias": [
+    {"clave": "2d", "es": "Cortometrajes 2D", "en": "2D short films", "espacios": 3},
+    {"clave": "3d", "es": "Cortometrajes 3D", "en": "3D short films", "espacios": 3},
+    {"clave": "videojuegos", "es": "Videojuegos", "en": "Games", "espacios": 3}
+  ],
+  "proyectos": []
+}

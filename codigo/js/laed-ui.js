@@ -26,20 +26,21 @@
     { id: 'carrera', es: 'La carrera', en: 'The program', des: 'Qué estudias, cómo aprendes y en qué trabajarás', den: 'What you study, how you learn and where you will work', items: [
       ['hero', 'Inicio', 'Home'],
       ['trayectorias', 'Trayectorias', 'Specializations'],
+      ['estudios-section', 'Dónde trabajan los egresados', 'Where alumni work'],
       ['campo', 'Campo profesional', 'Career fields'],
+      ['egresados', 'Historias de éxito', 'Success stories'],
       ['plan', 'Plan de estudios', 'Curriculum'],
       ['optativas', 'Optativas profesionales', 'Professional electives'],
       ['tools', 'Herramientas y campus', 'Tools & campus']] },
     { id: 'proyectos', es: 'Proyectos y experiencias', en: 'Projects & experiences', des: 'Lo que crean los alumnos y lo que viven fuera del aula', den: 'What students create and experience beyond the classroom', items: [
+      ['destacados', 'Proyectos destacados', 'Featured projects'],
       ['galeria', 'Galería de alumnos', 'Student gallery'],
       ['tesis', 'Proyectos de evaluación final', 'Capstone projects'],
       ['parallax', 'PARALLAX · Festival internacional', 'PARALLAX · International festival'],
       ['internacional', 'Experiencias internacionales', 'International experiences']] },
-    { id: 'logros', es: 'Logros y egresados', en: 'Achievements & alumni', des: 'Festivales, dónde trabajan los egresados y lo que opinan los alumnos', den: 'Festivals, where alumni work and what students say', items: [
+    { id: 'logros', es: 'Logros y egresados', en: 'Achievements & alumni', des: 'Festivales, convenios y lo que opinan los alumnos', den: 'Festivals, agreements and what students say', items: [
       ['festivales', 'Festivales', 'Festivals'],
-      ['estudios-section', 'Dónde trabajan los egresados', 'Where alumni work'],
       ['convenios', 'Convenios y prácticas', 'Agreements & internships'],
-      ['egresados', 'Historias de éxito', 'Success stories'],
       ['testimonios', 'Testimonios', 'Testimonials']] },
     { id: 'admision', es: 'Admisión', en: 'Admissions', des: '¿Es para ti? Perfiles, dudas frecuentes y solicitud', den: 'Is it for you? Profiles, FAQ and how to apply', items: [
       ['perfiles', 'Perfil de ingreso', 'Admission profile'],

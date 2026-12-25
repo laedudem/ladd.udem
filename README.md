@@ -16,6 +16,7 @@ img/                       Imágenes, una carpeta por sección
   testimonios/             Fotos de «Lo que dicen nuestros estudiantes»          → se muestran solas
   software/                Herramientas de la industria: logos + catalogo.json   → se muestran solas
   galeria/                 Galería de trabajos de alumnos: imágenes + galeria.json      → se muestran solas
+  proyectos-destacados/    Proyectos destacados (2D, 3D, Videojuegos): portadas + proyectos.json → se muestran solos
   festivales/ estudios/ convenios/ proyectos/ logos/   (igual que en el repositorio original)
   originales/              Fotos tal como se subieron, de respaldo (el sitio no las usa)
 logos/                     Logos institucionales
@@ -38,6 +39,7 @@ Las carpetas marcadas «se muestran solas» tienen un `LEEME.md` que dice exacta
 | Poner el video de un proyecto de tesis | En `index.html`, sección «Proyectos de tesis», pega el enlace dentro de `data-video=""` del proyecto (ver abajo). |
 | Agregar un proyecto de tesis | Llena uno de los espacios de `tesis/proyectos.json` (ver «Proyectos de tesis» abajo). |
 | Agregar un trabajo a la Galería | Sube la imagen a `img/galeria/` y regístrala en `img/galeria/galeria.json`. Ver `img/galeria/LEEME.md`. |
+| Agregar un proyecto a Proyectos destacados | Sube la portada a `img/proyectos-destacados/` y regístrala en `proyectos.json` de esa carpeta. Ver `img/proyectos-destacados/LEEME.md`. |
 
 **Para subir archivos en GitHub:** abre la carpeta → *Add file* → *Upload files* → arrastra el archivo → *Commit changes*.
 **Para editar un .json:** ábrelo → ícono de lápiz → edita → *Commit changes*. Si falta una coma o una comilla, GitHub lo marca en rojo.
