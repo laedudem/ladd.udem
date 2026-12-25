@@ -55,6 +55,7 @@ En el sitio se muestran copias recortadas que conservan solo la animación, sin 
 ## Cómo se ve
 
 - Cuadrícula de 4 columnas en escritorio, 3 en iPad y 2 en móvil.
+- Orden aleatorio: cada vez que alguien entra o recarga la página, los trabajos se barajan con una semilla nueva. El orden de `galeria.json` y de los archivos no influye. Mientras la página siga abierta el orden no cambia, aunque se use un filtro, se cambie de página, de idioma o el tamaño de la ventana.
 - Disciplina, título y autor aparecen en una barra translúcida sobre la parte inferior de la imagen: al pasar el mouse, al llegar con el teclado o, en pantallas táctiles, al primer toque (el segundo toque abre la vista ampliada).
 - 12 trabajos por página en escritorio, 9 en iPad y 8 en móvil; con más de una página aparecen los números de página.
 - Al tocar una tarjeta se abre la vista ampliada: imagen grande, datos, flechas para pasar al anterior o siguiente (también con ← → del teclado) y Esc para cerrar.

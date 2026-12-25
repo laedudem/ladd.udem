@@ -4,7 +4,9 @@
    - filtros por categoría (solo aparecen si hay al menos 2 categorías con 2 o más trabajos)
    - paginación numerada: 12 por página en escritorio, 9 en iPad y 8 en móvil
    - vista ampliada con anterior/siguiente, teclado (← → Esc) y regreso del foco
-   - si la obra es de un proyecto de tesis, enlaza a su ficha en lugar de repetirla */
+   - si la obra es de un proyecto de tesis, enlaza a su ficha en lugar de repetirla
+   - orden aleatorio: en cada visita o recarga se genera una semilla nueva (crypto.getRandomValues) y con ella
+     se barajan todos los trabajos (Fisher–Yates); ese orden se conserva mientras la página siga abierta */
 (function () {
   var sec = document.getElementById('galeria'); if (!sec || !window.fetch) return;
   var grid = document.getElementById('gal-grid'), filtrosEl = document.getElementById('gal-filters');
@@ -21,6 +23,26 @@
   function catNombre(k) { var c = cats[k]; return c ? (en() ? c.en || c.es : c.es) : ''; }
   function titulo(t) { return (en() && t.titulo_en) || t.titulo || ''; }
   function disc(t) { return (en() && t.disciplina_en) || t.disciplina || catNombre(t.categoria); }
+  // Semilla de esta carga de página y generador determinista (mulberry32) a partir de ella
+  function nuevaSemilla() {
+    if (window.crypto && crypto.getRandomValues) { var a = new Uint32Array(1); crypto.getRandomValues(a); return a[0]; }
+    return Math.floor(Math.random() * 4294967296) >>> 0;
+  }
+  function generador(semilla) {
+    var s = semilla >>> 0;
+    return function () {
+      s = (s + 0x6D2B79F5) >>> 0; var t = s;
+      t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  // Fisher–Yates sobre una copia: cada trabajo aparece exactamente una vez y sus datos no se tocan
+  function barajar(arr, semilla) {
+    var r = generador(semilla), a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(r() * (i + 1)), x = a[i]; a[i] = a[j]; a[j] = x; }
+    return a;
+  }
+  var SEMILLA = nuevaSemilla();
   function porPagina() { var w = window.innerWidth; return w < 600 ? 8 : w < 1024 ? 9 : 12; }
   function nombre(t) { return titulo(t) || t.autor || T('Trabajo de alumno', 'Student work'); }
 
@@ -181,7 +203,8 @@
   fetch(DIR + 'galeria.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
     if (!d || !Array.isArray(d.trabajos)) return;
     (d.categorias || []).forEach(function (c) { if (c && c.clave) cats[c.clave] = c; });
-    datos = d.trabajos.filter(function (t) { return t && img(t); });
+    datos = barajar(d.trabajos.filter(function (t) { return t && img(t); }), SEMILLA);
+    sec.setAttribute('data-semilla', SEMILLA);
     pintarFiltros(); pintar();
   }).catch(function () { estado.textContent = T('No se pudo cargar la galería.', 'The gallery could not be loaded.'); });
 })();

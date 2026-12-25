@@ -1,5 +1,5 @@
 {
-  "_info": "Galería de trabajos de alumnos. Un objeto por trabajo en «trabajos», en el orden en que se muestran. Las imágenes van en esta misma carpeta. Instrucciones completas en img/galeria/LEEME.md.",
+  "_info": "Galería de trabajos de alumnos. Un objeto por trabajo en «trabajos»; el sitio los muestra en orden aleatorio, distinto en cada visita. Las imágenes van en esta misma carpeta. Instrucciones completas en img/galeria/LEEME.md.",
   "_campos": {
     "imagen": "Obligatorio. Nombre del archivo en img/galeria/ (ej. trabajo-17.jpg).",
     "titulo": "Nombre del proyecto u obra. Déjalo vacío si no tiene.",
