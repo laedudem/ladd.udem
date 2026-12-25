@@ -35,6 +35,20 @@
     { "imagen": "trabajo-13.webp", "titulo": "",                  "autor": "Abigail Moreno",            "categoria": "personajes", "disciplina": "" },
     { "imagen": "trabajo-14.webp", "titulo": "Echoes of the tree", "autor": "",                         "categoria": "escenarios", "disciplina": "" },
     { "imagen": "trabajo-15.webp", "titulo": "Pepe Pincho",       "autor": "",                          "categoria": "gameart",    "disciplina": "", "tesis": "Pepe Pincho" },
-    { "imagen": "trabajo-16.webp", "titulo": "Proyecto Anima",    "autor": "",                          "categoria": "concept",    "disciplina": "Concept Art", "titulo_en": "Anima Project" }
+    { "imagen": "trabajo-16.webp", "titulo": "Proyecto Anima",    "autor": "",                          "categoria": "concept",    "disciplina": "Concept Art", "titulo_en": "Anima Project" },
+    { "imagen": "trabajo-17.webp", "titulo": "", "autor": "", "categoria": "", "disciplina": "" },
+    { "imagen": "trabajo-18.webp", "titulo": "", "autor": "", "categoria": "", "disciplina": "" },
+    { "imagen": "trabajo-19.webp", "titulo": "", "autor": "", "categoria": "", "disciplina": "" },
+    { "imagen": "trabajo-20.webp", "titulo": "", "autor": "", "categoria": "", "disciplina": "", "video": "./img/galeria/trabajo-20.mp4" },
+    { "imagen": "trabajo-21.webp", "titulo": "", "autor": "", "categoria": "", "disciplina": "" },
+    { "imagen": "trabajo-22.webp", "titulo": "", "autor": "", "categoria": "", "disciplina": "" },
+    { "imagen": "trabajo-23.webp", "titulo": "", "autor": "", "categoria": "", "disciplina": "" },
+    { "imagen": "trabajo-24.webp", "titulo": "", "autor": "", "categoria": "", "disciplina": "", "video": "./img/galeria/trabajo-24.mp4" },
+    { "imagen": "trabajo-25.webp", "titulo": "", "autor": "", "categoria": "", "disciplina": "", "video": "./img/galeria/trabajo-25.mp4" },
+    { "imagen": "trabajo-26.webp", "titulo": "", "autor": "", "categoria": "", "disciplina": "" },
+    { "imagen": "trabajo-27.webp", "titulo": "", "autor": "", "categoria": "", "disciplina": "", "video": "./img/galeria/trabajo-27.mp4" },
+    { "imagen": "trabajo-28.webp", "titulo": "", "autor": "", "categoria": "", "disciplina": "" },
+    { "imagen": "trabajo-29.webp", "titulo": "", "autor": "", "categoria": "", "disciplina": "" },
+    { "imagen": "trabajo-30.webp", "titulo": "", "autor": "", "categoria": "", "disciplina": "", "video": "./img/galeria/trabajo-30.mp4" }
   ]
 }

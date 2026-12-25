@@ -36,13 +36,15 @@
 
   /* ── Tarjetas ── */
   function tarjeta(t, k) {
-    var src = img(t), tit = titulo(t), aut = t.autor || '';
+    var src = img(t), tit = titulo(t), aut = t.autor || '', dc = disc(t);
+    // Barra con disciplina, título y autor: solo si hay algún dato (los trabajos nuevos se completan en galeria.json)
+    var info = (dc || tit || aut) ? '<span class="gal-info etq">' + (dc ? '<span class="gal-tech etq-tag">' + esc(dc) + '</span>' : '') +
+      ((tit || aut) ? '<span class="gal-name etq-nombre">' + esc(tit || aut) + '</span>' : '') +
+      (tit && aut ? '<span class="gal-autor etq-meta">' + esc(aut) + '</span>' : '') + '</span>' : '';
     return '<li class="gal-item"><button type="button" class="gal-card" data-i="' + k + '" aria-label="' + esc(T('Ver ', 'View ') + nombre(t) + (tit && aut ? ' · ' + aut : '')) + '">' +
       '<span class="gal-media">' + (src ? '<img src="' + src + '" alt="" loading="lazy" decoding="async">' : '') +
       (t.video ? '<span class="gal-badge" aria-hidden="true">' + T('Video', 'Video') + '</span>' : '') + '</span>' +
-      '<span class="gal-info etq"><span class="gal-tech etq-tag">' + esc(disc(t)) + '</span>' +
-      '<span class="gal-name etq-nombre">' + esc(tit || aut) + '</span>' +
-      (tit && aut ? '<span class="gal-autor etq-meta">' + esc(aut) + '</span>' : '') + '</span></button></li>';
+      info + '</button></li>';
   }
   function pintar(enfocar) {
     lista = datos.filter(function (t) { return filtro === 'all' || t.categoria === filtro; });
@@ -85,8 +87,11 @@
     var t = lista[actual], src = img(t), tit = titulo(t), aut = t.autor || '';
     quitarVideo();
     mImg.src = src; mImg.alt = nombre(t) + (tit && aut ? ' · ' + aut : '');
-    mTag.textContent = disc(t) + (t.anio ? ' · ' + t.anio : '');
-    mTit.textContent = tit || aut;
+    mTag.textContent = [disc(t), t.anio].filter(Boolean).join(' · '); mTag.hidden = !mTag.textContent;
+    mTit.textContent = tit || aut; mTit.hidden = !mTit.textContent;
+    // Sin título, el diálogo se nombra con el texto genérico para lectores de pantalla
+    if (mTit.hidden) { modal.removeAttribute('aria-labelledby'); modal.setAttribute('aria-label', nombre(t)); }
+    else { modal.removeAttribute('aria-label'); modal.setAttribute('aria-labelledby', 'gal-modal-name'); }
     mAut.textContent = tit && aut ? aut : ''; mAut.hidden = !(tit && aut);
     var d = (en() && t.descripcion_en) || t.descripcion || ''; mDesc.textContent = d; mDesc.hidden = !d;
     var acc = '';
@@ -150,7 +155,18 @@
     var top = sec.querySelector('.gal-filters:not([hidden])') || grid;
     if (top.getBoundingClientRect().top < 0) top.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
   });
-  grid.addEventListener('click', function (e) { var b = e.target.closest('.gal-card'); if (b) abrir(+b.getAttribute('data-i'), b); });
+  // Pantallas táctiles: el primer toque muestra la barra con los datos; el segundo abre la vista ampliada.
+  // Con mouse o teclado (Enter, Espacio) se abre directo.
+  var tactil = window.matchMedia ? matchMedia('(hover: none)') : { matches: false };
+  function ocultarBarras(excepto) { [].forEach.call(grid.querySelectorAll('.gal-card.mostrar'), function (x) { if (x !== excepto) x.classList.remove('mostrar'); }); }
+  grid.addEventListener('click', function (e) {
+    var b = e.target.closest('.gal-card'); if (!b) return;
+    if (tactil.matches && e.detail !== 0 && b.querySelector('.gal-info') && !b.classList.contains('mostrar')) {
+      ocultarBarras(b); b.classList.add('mostrar'); return;
+    }
+    ocultarBarras(); abrir(+b.getAttribute('data-i'), b);
+  });
+  document.addEventListener('click', function (e) { if (!e.target.closest('.gal-card')) ocultarBarras(); });
 
   var pp0 = porPagina(), tr;
   window.addEventListener('resize', function () {
