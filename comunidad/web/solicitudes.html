@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Solicitudes · Comunidad LAED (pruebas)</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500&display=swap">
+<link rel="stylesheet" href="./comunidad.css">
+</head>
+<body>
+<header class="c-top">
+  <a class="c-marca" href="./">Comunidad <span>LAED</span></a>
+  <span class="c-prueba">Entorno de prueba</span>
+</header>
+<main class="c-main ancho">
+  <p class="c-eye">Administración</p>
+  <h1>Solicitudes <span>de acceso</span></h1>
+  <p class="c-lead">Solicitudes que no coincidieron con el padrón. Las que sí coinciden reciben su invitación automáticamente y no aparecen aquí. Cada decisión queda registrada en la bitácora.</p>
+  <p class="c-aviso" id="a-estado" role="status" aria-live="polite">Cargando…</p>
+  <div class="c-fila c-barra" id="barra" hidden>
+    <button class="c-btn sec" type="button" id="recargar">Actualizar lista</button>
+    <span class="c-ayuda" id="conteo"></span>
+  </div>
+  <ul class="s-lista" id="lista"></ul>
+</main>
+<template id="tpl">
+  <li class="s-item">
+    <div class="s-cab"><span class="s-nombre"></span><span class="s-estado"></span></div>
+    <div class="s-meta"></div>
+    <p class="s-msg"></p>
+    <div class="s-acciones">
+      <div class="c-campo c-m0"><label>Nota interna (opcional, solo la ve la administración)</label><input maxlength="500" class="s-nota"></div>
+      <div class="c-fila">
+        <label class="sr-only">Rol al aprobar</label>
+        <select class="s-rol c-auto"><option value="alumno">Alumno</option><option value="exlaed">ExLAED</option><option value="profesor">Profesor</option></select>
+        <button class="c-btn" type="button" data-accion="aprobar">Aprobar</button>
+        <button class="c-btn sec" type="button" data-accion="rechazar">Rechazar</button>
+        <button class="c-btn peligro" type="button" data-accion="bloquear">Bloquear</button>
+      </div>
+    </div>
+  </li>
+</template>
+<script type="module" src="./solicitudes.js"></script>
+</body>
+</html>

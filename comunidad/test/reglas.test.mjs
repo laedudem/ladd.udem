@@ -178,3 +178,25 @@ test('principal: no modifica su propia ficha', () =>
 test('bitácora: nadie la edita', () => assertFails(db('principal').doc('auditoria/viejo').update({ detalle: 'cambio' })));
 test('bitácora: nadie la borra', () => assertFails(db('principal').doc('auditoria/viejo').delete()));
 test('bitácora: los miembros no la leen', () => assertFails(db('alumno').doc('auditoria/viejo').get()));
+
+// ── Fase 3: lo que hacen exactamente las páginas de acceso y de Solicitudes ──
+test('fase 3 · página de acceso: crea la solicitud con mensaje, como lo hace acceso.js', () =>
+  assertSucceeds(db().doc('solicitudes/' + sha('pagina@example.com')).set(solicitud('pagina@example.com', { mensaje: 'Soy de la generación 2019.' }))));
+test('fase 3 · página de acceso: rechaza un mensaje con enlace', () =>
+  assertFails(db().doc('solicitudes/' + sha('enlace@example.com')).set(solicitud('enlace@example.com', { mensaje: 'Mi portafolio: www.ejemplo.com' }))));
+test('fase 3 · página de acceso: rechaza estado distinto de «nueva» y campos extra', () =>
+  assertFails(db().doc('solicitudes/' + sha('extra@example.com')).set(solicitud('extra@example.com', { rolAsignado: 'profesor' }))));
+test('fase 3 · módulo de Solicitudes: la administración lista las pendientes con «estado in»', () =>
+  assertSucceeds(db('auxiliar').collection('solicitudes').where('estado', 'in', ['pendiente', 'en_revision', 'info_solicitada']).get()));
+test('fase 3 · módulo de Solicitudes: un alumno no puede listarlas', () =>
+  assertFails(db('alumno').collection('solicitudes').where('estado', 'in', ['pendiente', 'en_revision', 'info_solicitada']).get()));
+test('fase 3 · módulo de Solicitudes: rechaza con nota interna y detalle en la bitácora, como solicitudes.js', async () => {
+  const d = db('principal'), id = 'acc_' + Math.random().toString(36).slice(2, 26), b = d.batch();
+  b.set(d.doc('auditoria/' + id), { accion: 'rechazar_solicitud', actor: 'principal', objetivo: 'solicitudes/' + sha('x@example.com'), detalle: '', fecha: TS() });
+  b.update(d.doc('solicitudes/' + sha('x@example.com')), { estado: 'rechazada', revisadoPor: 'principal', revisado: TS(), ultimaAccion: id, notaInterna: 'No es de LAED.' });
+  await assertSucceeds(b.commit());
+});
+test('fase 3 · inicio de sesión: con el correo sin verificar no se lee la propia ficha', () =>
+  assertFails(env.authenticatedContext('alumno', { email_verified: false, firebase: { sign_in_provider: 'password' } }).firestore().doc('miembros/alumno').get()));
+test('fase 3 · inicio de sesión: con el correo verificado sí se lee la propia ficha', () =>
+  assertSucceeds(db('alumno').doc('miembros/alumno').get()));

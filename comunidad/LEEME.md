@@ -1,10 +1,99 @@
-# Comunidad LAED · Fase 2 (borrador)
+# Comunidad LAED · Fase 3: registro y autorización (entorno de prueba)
 
-Reglas de Firestore y sus pruebas para el diseño sin costo (plan gratuito de Firebase).
-Nada de esta carpeta se publica en el sitio ni se conecta a un proyecto real.
+Todo lo de esta carpeta funciona solo con el proyecto de Firebase **de pruebas** `comunidad-laed-pruebas`.
+No toca el sitio de admisiones ni se publica en GitHub Pages. Comunidad sigue apagada en el sitio (`COMUNIDAD_ACTIVA = false`).
 
-- `firestore.rules`: reglas propuestas.
-- `test/reglas.test.mjs`: 55 pruebas (una por celda de la matriz de permisos).
-- Las pruebas corren en GitHub Actions con el emulador local (`.github/workflows/reglas-comunidad.yml`).
+## Qué hay
 
-Para correrlas en una computadora con Node 22 y Java 25: `npm ci && npm test`.
+| Carpeta o archivo | Qué es |
+| --- | --- |
+| `firestore.rules` | Reglas de Firestore aprobadas en la Fase 2 (cerradas por defecto; bitácora obligatoria). |
+| `web/` | Páginas de prueba: **Acceso** (`index.html`: iniciar sesión, solicitar acceso, olvidé mi contraseña) y **Solicitudes** (`solicitudes.html`: módulo mínimo para la administración). |
+| `procesador/` | Procesador en Google Apps Script con tu cuenta institucional. Hace lo que en el plan gratuito no puede hacer Firebase: compara solicitudes con el padrón, crea cuentas, manda invitaciones, aplica bajas y cambios de rol, y envía Prácticas. Guía: `procesador/LEEME.md`. |
+| `test/reglas.test.mjs` | 63 pruebas de las reglas en el emulador (55 de la Fase 2 + 8 de lo que hacen las páginas). |
+| `test/procesador.test.mjs` | 19 pruebas del procesador con Firestore y Authentication simulados (coincide, no coincide, repetida, bloqueada, ExLAED, bajas, Prácticas…). |
+| `firebase.json`, `.firebaserc` | Configuración para publicar las reglas y las páginas de prueba en el proyecto de pruebas. |
+
+## Cómo funciona
+
+1. La persona llena **Solicitar acceso**. La página guarda la solicitud y siempre responde lo mismo, en el mismo tiempo, esté o no en el padrón. Solo se acepta una solicitud por correo.
+2. Cada 5 minutos, el **procesador** la compara con el padrón:
+   - **coincide** (clave, correo y tipo): crea la cuenta con una contraseña aleatoria que nadie conoce y Firebase le manda un enlace de un solo uso para **crear su contraseña** (15 caracteres o más);
+   - **no coincide**: pasa al **módulo de Solicitudes**, donde la administración aprueba, rechaza o bloquea. Cada decisión queda en la bitácora.
+3. Cuando la persona crea su contraseña, el procesador marca su correo como verificado y activa su ficha. Desde ahí puede iniciar sesión.
+4. La matrícula **nunca** es contraseña. El script antiguo `crear-cuentas.mjs` (con `--sin-cambio` y el restablecimiento a la matrícula) no se usa en este diseño y no se trajo a esta rama.
+
+## Pasos de configuración (los haces tú, una sola vez)
+
+### A. Consola de Firebase · proyecto `comunidad-laed-pruebas`
+
+1. **Authentication → Configuración → Actualizar** a *Firebase Authentication with Identity Platform*. Es sin costo hasta 3,000 usuarios activos al día y habilita lo que sigue.
+2. **Authentication → Método de acceso:** solo *Correo electrónico/contraseña* activo. *Vínculo por correo electrónico (acceso sin contraseña)* apagado.
+3. **Authentication → Configuración → Acciones de usuario:** desmarca **Habilitar creación (registro)** y **Habilitar eliminación**. Así solo el procesador crea cuentas.
+4. **Authentication → Configuración → Política de contraseñas:** longitud mínima **15**, sin requisitos de mayúsculas, números ni símbolos, y modo **Requerir** (obligatorio).
+5. **Authentication → Configuración → Protección contra la enumeración de correos:** activada.
+6. **Authentication → Plantillas → Restablecimiento de contraseña:** nombre del remitente *Comunidad LAED* y el texto de la sección «Texto del correo» de abajo.
+7. **Configuración del proyecto → General → Tus apps → Agregar app → Web** (apodo *Comunidad pruebas*). Copia `apiKey`, `appId` y `messagingSenderId` y mándamelos: no son secretos y van en `web/config.js`.
+8. **Usuarios y permisos (IAM):** tu cuenta institucional debe ser **Propietario** del proyecto. El procesador usa esa cuenta, sin llaves guardadas.
+
+### B. Publicar las reglas y las páginas de prueba (Cloud Shell, sin instalar nada)
+
+Abre <https://shell.cloud.google.com> con tu cuenta institucional y pega:
+
+```bash
+git clone -b comunidad-fase3 https://github.com/laedudem/ladd.udem.git && cd ladd.udem/comunidad
+npx -y firebase-tools@latest login --no-localhost
+npx -y firebase-tools@latest deploy --only firestore:rules,hosting --project comunidad-laed-pruebas
+```
+
+Las páginas quedan en `https://comunidad-laed-pruebas.web.app` (solo pruebas; no se indexan en buscadores).
+
+### C. Procesador
+
+Sigue `procesador/LEEME.md`: crear el proyecto de Apps Script, pegar los 3 archivos, llenar las propiedades, ejecutar `probarConexion`, `crearPrincipal` e `instalarActivador`.
+
+### D. App Check (al final de la fase)
+
+1. Crea una clave de **reCAPTCHA v3** (sin costo) en <https://www.google.com/recaptcha/admin> para el dominio `comunidad-laed-pruebas.web.app`.
+2. **App Check → Apps → tu app web → reCAPTCHA v3**: pega la clave secreta.
+3. Mándame la clave de sitio (pública) para ponerla en `web/config.js`.
+4. Revisa en **App Check → APIs** que las peticiones lleguen verificadas y luego activa **Aplicar** en Firestore y Authentication.
+
+## Texto del correo de restablecimiento (plantilla de Firebase)
+
+Asunto: `Crea tu contraseña de Comunidad LAED`
+
+```
+Hola:
+
+Recibimos una solicitud para crear o cambiar la contraseña de tu cuenta de Comunidad LAED (%EMAIL%).
+
+Usa este enlace para hacerlo. Funciona una sola vez y caduca en una hora:
+%LINK%
+
+Tu contraseña debe tener al menos 15 caracteres. Puede ser una frase fácil de recordar.
+Si el enlace caducó, entra a la página de acceso y usa «Olvidé mi contraseña».
+
+Si no pediste esto, ignora este correo. LAED nunca te pedirá tu contraseña por correo, mensaje o teléfono.
+
+Comunidad LAED · Universidad de Monterrey
+```
+
+## Prueba de aceptación de la Fase 3
+
+Con cuentas de prueba (correos tuyos o de alguien de confianza), en `https://comunidad-laed-pruebas.web.app`:
+
+| Caso | Qué hacer | Resultado esperado |
+| --- | --- | --- |
+| Coincide | Registra a la persona en la hoja del padrón, carga el padrón y pide acceso con esos mismos datos | Mensaje neutral; en menos de 5 min llega el correo; crea su contraseña; a los 5 min entra |
+| No coincide | Pide acceso con una clave que no está en el padrón | El mismo mensaje neutral; no llega correo; aparece en Solicitudes |
+| Repetida | Vuelve a pedir acceso con el mismo correo | El mismo mensaje neutral; no se crea otra solicitud |
+| Bloqueada | Bloquea una solicitud en el módulo y vuelve a pedir acceso con ese correo | El mismo mensaje neutral; no llega correo |
+| Olvidé mi contraseña | Pídelo con un correo que existe y con otro que no | El mismo mensaje en los dos casos; solo llega correo al que existe |
+
+En ningún caso la página dice si la persona está o no en el padrón.
+
+## Pruebas automáticas
+
+- `npm run test:procesador`: corre en cualquier computadora con Node 22.
+- `npm run test:reglas`: necesita Java 25 (emulador). En GitHub Actions corren las dos con cada cambio (`.github/workflows/reglas-comunidad.yml`).

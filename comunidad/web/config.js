@@ -1,0 +1,15 @@
+// Comunidad LAED · configuración del proyecto de Firebase de PRUEBAS.
+// Estos valores identifican al proyecto; no son secretos (Firebase los publica en cada página que lo usa).
+// La seguridad la dan las reglas de Firestore, el registro abierto desactivado y App Check.
+// Cópialos de la consola: Configuración del proyecto > General > Tus apps > App web > Configuración del SDK.
+export const FIREBASE = {
+  apiKey: '',
+  authDomain: 'comunidad-laed-pruebas.firebaseapp.com',
+  projectId: 'comunidad-laed-pruebas',
+  appId: '',
+  messagingSenderId: ''
+};
+// Clave de sitio de reCAPTCHA v3 para App Check (pública). Vacía = App Check apagado en el navegador.
+export const RECAPTCHA_V3 = '';
+// Versión del SDK de Firebase que se carga desde gstatic.
+export const SDK = 'https://www.gstatic.com/firebasejs/12.19.0';
