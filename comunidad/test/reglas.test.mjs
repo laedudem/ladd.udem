@@ -1,0 +1,180 @@
+// Pruebas de las reglas de Firestore · Comunidad LAED · Fase 2
+// Cada prueba es una celda de la matriz de permisos: lo permitido debe pasar
+// y lo denegado debe fallar.
+// Correr:  npx firebase emulators:exec --only firestore "node --test test/"
+import { test, before, after, beforeEach } from 'node:test';
+import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { initializeTestEnvironment, assertSucceeds, assertFails } from '@firebase/rules-unit-testing';
+import firebase from 'firebase/compat/app';
+import 'firebase/compat/firestore';
+
+const TS = () => firebase.firestore.FieldValue.serverTimestamp();
+const sha = (s) => createHash('sha256').update(s.toLowerCase()).digest('hex');
+const ANIO = new Date().getFullYear();
+let env;
+
+// ── Personas de prueba (datos ficticios) ─────────────────────────
+const M = {
+  alumno:     { clave: '100001', rol: 'alumno',   estado: 'activa' },
+  alumno2:    { clave: '100002', rol: 'alumno',   estado: 'activa' },
+  suspendido: { clave: '100003', rol: 'alumno',   estado: 'suspendida' },
+  exlaed:     { clave: '200001', rol: 'exlaed',   estado: 'activa' },
+  exlaed2:    { clave: '200002', rol: 'exlaed',   estado: 'activa' },
+  profesor:   { clave: 'P30001', rol: 'profesor', estado: 'activa' },
+  auxiliar:   { clave: 'P30002', rol: 'profesor', estado: 'activa', admin: 'auxiliar' },
+  principal:  { clave: 'P30003', rol: 'profesor', estado: 'activa', admin: 'principal' },
+};
+const PADRON = {
+  '200001': { clave: '200001', nombre: 'Ana Prueba', rol: 'exlaed', correo: 'ana@example.com', generacion: 2019, estado: 'activo', origen: 'carga' },
+  '200002': { clave: '200002', nombre: 'Luis Prueba', rol: 'exlaed', correo: 'luis@example.com', generacion: 2020, estado: 'activo', origen: 'carga' },
+  '100001': { clave: '100001', nombre: 'Eva Prueba', rol: 'alumno', correo: 'eva.prueba@udem.edu', estado: 'activo', origen: 'carga' },
+};
+
+const db = (uid) => uid
+  ? env.authenticatedContext(uid, { email_verified: true, firebase: { sign_in_provider: 'password' } }).firestore()
+  : env.unauthenticatedContext().firestore();
+
+// Escribe un cambio administrado junto con su registro de bitácora, en un solo lote.
+async function conBitacora(uid, accion, objetivo, cambio) {
+  const d = db(uid);
+  const id = 'acc_' + Math.random().toString(36).slice(2, 14);
+  const b = d.batch();
+  b.set(d.doc('auditoria/' + id), { accion, actor: uid, objetivo, fecha: TS() });
+  cambio(d, b, id);
+  return b.commit();
+}
+
+before(async () => {
+  env = await initializeTestEnvironment({
+    projectId: 'demo-laed',
+    firestore: { rules: readFileSync(new URL('../firestore.rules', import.meta.url), 'utf8'), host: '127.0.0.1', port: 8080 },
+  });
+});
+after(async () => { await env.cleanup(); });
+beforeEach(async () => {
+  await env.clearFirestore();
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    const d = ctx.firestore();
+    for (const [uid, m] of Object.entries(M)) await d.doc('miembros/' + uid).set(m);
+    for (const [k, p] of Object.entries(PADRON)) await d.doc('padron/' + k).set(p);
+    await d.doc('recursos/guia1').set({ titulo: 'Guía de render', resumen: '', tipo: 'guia', audiencia: ['alumno', 'exlaed'], estado: 'publicado', enlace: 'https://drive.google.com/x', autor: 'profesor' });
+    await d.doc('recursos/doc1').set({ titulo: 'Rúbrica', resumen: '', tipo: 'docente', audiencia: ['profesor'], estado: 'publicado', enlace: 'https://drive.google.com/y', autor: 'profesor' });
+    await d.doc('directorio/exlaed2').set({ nombre: 'Luis Prueba', generacion: 2020, trayectoria: [], disciplinas: [], visible: true });
+    await d.doc('directorio/oculto').set({ nombre: 'Otro', generacion: 2018, trayectoria: [], disciplinas: [], visible: false });
+    await d.doc('contactos/exlaed2').set({ correo: 'luis@example.com', telefono: '', alertas: false, consentimiento: true });
+    await d.doc('solicitudes/' + sha('x@example.com')).set({ nombre: 'Equis', clave: '999999', correo: 'x@example.com', tipo: 'exlaed', estado: 'pendiente' });
+    await d.doc('auditoria/viejo').set({ accion: 'reactivar', actor: 'principal', objetivo: 'alumno' });
+  });
+});
+
+const solicitud = (correo, extra = {}) => ({ nombre: 'Persona Externa', clave: '123456', correo, tipo: 'exlaed', estado: 'nueva', creado: TS(), ...extra });
+
+// ── Visitante sin sesión ─────────────────────────────────────────
+test('visitante: crea una solicitud válida', () =>
+  assertSucceeds(db().doc('solicitudes/' + sha('nueva@example.com')).set(solicitud('nueva@example.com'))));
+test('visitante: no crea solicitud con id que no corresponde al correo', () =>
+  assertFails(db().doc('solicitudes/abc').set(solicitud('nueva@example.com'))));
+test('visitante: no crea solicitud ya aprobada', () =>
+  assertFails(db().doc('solicitudes/' + sha('n2@example.com')).set(solicitud('n2@example.com', { estado: 'aprobada' }))));
+test('visitante: no repite solicitud del mismo correo', () =>
+  assertFails(db().doc('solicitudes/' + sha('x@example.com')).set(solicitud('x@example.com'))));
+test('visitante: no lee solicitudes', () => assertFails(db().doc('solicitudes/' + sha('x@example.com')).get()));
+test('visitante: no lee recursos', () => assertFails(db().doc('recursos/guia1').get()));
+test('visitante: no lee directorio', () => assertFails(db().doc('directorio/exlaed2').get()));
+test('visitante: no lee padrón', () => assertFails(db().doc('padron/200001').get()));
+
+// ── Alumno ───────────────────────────────────────────────────────
+test('alumno: lee su ficha', () => assertSucceeds(db('alumno').doc('miembros/alumno').get()));
+test('alumno: no lee la ficha de otro', () => assertFails(db('alumno').doc('miembros/alumno2').get()));
+test('alumno: no cambia su propio rol', () =>
+  assertFails(db('alumno').doc('miembros/alumno').update({ rol: 'profesor' })));
+test('alumno: lee guía publicada para alumnos', () => assertSucceeds(db('alumno').doc('recursos/guia1').get()));
+test('alumno: no lee material docente', () => assertFails(db('alumno').doc('recursos/doc1').get()));
+test('alumno: lee directorio visible', () => assertSucceeds(db('alumno').doc('directorio/exlaed2').get()));
+test('alumno: no lee perfil oculto del directorio', () => assertFails(db('alumno').doc('directorio/oculto').get()));
+test('alumno: no lee datos de contacto', () => assertFails(db('alumno').doc('contactos/exlaed2').get()));
+test('alumno: no escribe en el directorio', () =>
+  assertFails(db('alumno').doc('directorio/alumno').set({ nombre: 'Eva Prueba', generacion: 2020, trayectoria: [], disciplinas: [], visible: true, actualizado: TS() })));
+test('alumno: envía proyecto a revisión', () =>
+  assertSucceeds(db('alumno').doc('proyectos/p1').set({ titulo: 'Corto final', descripcion: 'Animación 2D', disciplina: 'Animación 2D', enlace: 'https://vimeo.com/1', autor: 'alumno', estado: 'en_revision', creado: TS(), actualizado: TS() })));
+test('alumno: no publica su proyecto sin revisión', () =>
+  assertFails(db('alumno').doc('proyectos/p2').set({ titulo: 'Corto final', descripcion: '', disciplina: 'Animación 2D', enlace: 'https://vimeo.com/1', autor: 'alumno', estado: 'publicado', creado: TS(), actualizado: TS() })));
+
+// ── Cuenta suspendida ───────────────────────────────────────────
+test('suspendido: ya no lee recursos', () => assertFails(db('suspendido').doc('recursos/guia1').get()));
+test('suspendido: ya no lee directorio', () => assertFails(db('suspendido').doc('directorio/exlaed2').get()));
+
+// ── ExLAED ───────────────────────────────────────────────────────
+const perfil = (extra = {}) => ({ nombre: 'Ana Prueba', generacion: 2019, visible: true, disciplinas: ['Animación 3D'], actualizado: TS(),
+  trayectoria: [{ puesto: 'Animadora 3D', estudio: 'Estudio Ejemplo', desde: 2020 }], ...extra });
+test('exlaed: publica su trayectoria', () => assertSucceeds(db('exlaed').doc('directorio/exlaed').set(perfil())));
+test('exlaed: no publica un correo en su trayectoria', () =>
+  assertFails(db('exlaed').doc('directorio/exlaed').set(perfil({ trayectoria: [{ puesto: 'Escríbeme a ana@example.com', estudio: 'X', desde: 2020 }] }))));
+test('exlaed: no publica un teléfono en su trayectoria', () =>
+  assertFails(db('exlaed').doc('directorio/exlaed').set(perfil({ trayectoria: [{ puesto: 'Animadora', estudio: 'Tel 8112345678', desde: 2020 }] }))));
+test('exlaed: no usa un nombre distinto al del padrón', () =>
+  assertFails(db('exlaed').doc('directorio/exlaed').set(perfil({ nombre: 'Otra Persona' }))));
+test('exlaed: no escribe el perfil de otra persona', () => assertFails(db('exlaed').doc('directorio/exlaed2').set(perfil())));
+test('exlaed: guarda sus datos de contacto', () =>
+  assertSucceeds(db('exlaed').doc('contactos/exlaed').set({ correo: 'ana@example.com', telefono: '', alertas: true, consentimiento: true, actualizado: TS() })));
+test('exlaed: no lee datos de contacto de otra persona', () => assertFails(db('exlaed').doc('contactos/exlaed2').get()));
+
+// ── Profesor ─────────────────────────────────────────────────────
+const recurso = (extra = {}) => ({ titulo: 'Plantilla de rig', resumen: '', tipo: 'plantilla', audiencia: ['alumno'], estado: 'en_revision',
+  enlace: 'https://drive.google.com/z', autor: 'profesor', creado: TS(), actualizado: TS(), ...extra });
+test('profesor: lee material docente', () => assertSucceeds(db('profesor').doc('recursos/doc1').get()));
+test('profesor: publica material docente directo', () =>
+  assertSucceeds(db('profesor').doc('recursos/r1').set(recurso({ tipo: 'docente', audiencia: ['profesor'], estado: 'publicado' }))));
+test('profesor: propone guía para alumnos (en revisión)', () => assertSucceeds(db('profesor').doc('recursos/r2').set(recurso())));
+test('profesor: no publica directo una guía para alumnos', () =>
+  assertFails(db('profesor').doc('recursos/r3').set(recurso({ estado: 'publicado' }))));
+test('profesor: publica aviso para alumnos', () =>
+  assertSucceeds(db('profesor').doc('avisos/a1').set({ titulo: 'Entrega', cuerpo: 'Viernes', audiencia: ['alumno'], publicado: true, autor: 'profesor', creado: TS(), actualizado: TS() })));
+test('profesor: no publica aviso para ExLAED', () =>
+  assertFails(db('profesor').doc('avisos/a2').set({ titulo: 'Entrega', cuerpo: 'Viernes', audiencia: ['exlaed'], publicado: true, autor: 'profesor', creado: TS(), actualizado: TS() })));
+test('profesor: no lee solicitudes de acceso', () => assertFails(db('profesor').doc('solicitudes/' + sha('x@example.com')).get()));
+
+// ── Administrador auxiliar ──────────────────────────────────────
+const revisar = (uid, estado, extra = {}) => (d, b, id) =>
+  b.update(d.doc('solicitudes/' + sha('x@example.com')), { estado, revisadoPor: uid, revisado: TS(), ultimaAccion: id, ...extra });
+test('auxiliar: lee solicitudes', () => assertSucceeds(db('auxiliar').doc('solicitudes/' + sha('x@example.com')).get()));
+test('auxiliar: aprueba con bitácora', () =>
+  assertSucceeds(conBitacora('auxiliar', 'aprobar_solicitud', 'x', revisar('auxiliar', 'aprobada', { rolAsignado: 'exlaed' }))));
+test('auxiliar: no aprueba sin bitácora', () =>
+  assertFails(db('auxiliar').doc('solicitudes/' + sha('x@example.com')).update({ estado: 'aprobada', rolAsignado: 'exlaed', revisadoPor: 'auxiliar', revisado: TS(), ultimaAccion: 'acc_inexistente' })));
+test('auxiliar: no aprueba sin asignar rol', () =>
+  assertFails(conBitacora('auxiliar', 'aprobar_solicitud', 'x', revisar('auxiliar', 'aprobada'))));
+const fichaAdmin = (uid, cambios) => (d, b, id) =>
+  b.update(d.doc('miembros/' + cambios.uid), { ...cambios.datos, actualizado: TS(), actualizadoPor: uid, ultimaAccion: id });
+test('auxiliar: suspende a un alumno con bitácora', () =>
+  assertSucceeds(conBitacora('auxiliar', 'suspender', 'alumno', fichaAdmin('auxiliar', { uid: 'alumno', datos: { estado: 'suspendida' } }))));
+test('auxiliar: no nombra administradores', () =>
+  assertFails(conBitacora('auxiliar', 'cambiar_admin', 'profesor', fichaAdmin('auxiliar', { uid: 'profesor', datos: { admin: 'auxiliar' } }))));
+test('auxiliar: no suspende al administrador principal', () =>
+  assertFails(conBitacora('auxiliar', 'suspender', 'principal', fichaAdmin('auxiliar', { uid: 'principal', datos: { estado: 'suspendida' } }))));
+test('auxiliar: no lee el padrón', () => assertFails(db('auxiliar').doc('padron/200001').get()));
+test('auxiliar: no lee datos de contacto', () => assertFails(db('auxiliar').doc('contactos/exlaed2').get()));
+test('auxiliar: no registra una acción a nombre de otro', () =>
+  assertFails(db('auxiliar').doc('auditoria/falso').set({ accion: 'suspender', actor: 'principal', objetivo: 'alumno', fecha: TS() })));
+
+// ── Administrador principal ─────────────────────────────────────
+test('principal: lee el padrón', () => assertSucceeds(db('principal').doc('padron/200001').get()));
+test('principal: lee datos de contacto', () => assertSucceeds(db('principal').doc('contactos/exlaed2').get()));
+test('principal: carga una persona al padrón con bitácora', () =>
+  assertSucceeds(conBitacora('principal', 'cargar_padron', '100009', (d, b, id) =>
+    b.set(d.doc('padron/100009'), { clave: '100009', nombre: 'Nuevo Alumno', rol: 'alumno', correo: 'nuevo.alumno@udem.edu', estado: 'activo', origen: 'carga', actualizado: TS(), ultimaAccion: id }))));
+test('principal: no carga alumno con correo no institucional', () =>
+  assertFails(conBitacora('principal', 'cargar_padron', '100010', (d, b, id) =>
+    b.set(d.doc('padron/100010'), { clave: '100010', nombre: 'Otro Alumno', rol: 'alumno', correo: 'otro@gmail.com', estado: 'activo', origen: 'carga', actualizado: TS(), ultimaAccion: id }))));
+test('principal: nombra un administrador auxiliar', () =>
+  assertSucceeds(conBitacora('principal', 'cambiar_admin', 'profesor', fichaAdmin('principal', { uid: 'profesor', datos: { admin: 'auxiliar' } }))));
+test('principal: no nombra otro administrador principal desde el sitio', () =>
+  assertFails(conBitacora('principal', 'cambiar_admin', 'profesor', fichaAdmin('principal', { uid: 'profesor', datos: { admin: 'principal' } }))));
+test('principal: no modifica su propia ficha', () =>
+  assertFails(conBitacora('principal', 'cambiar_rol', 'principal', fichaAdmin('principal', { uid: 'principal', datos: { rol: 'alumno' } }))));
+
+// ── Bitácora ─────────────────────────────────────────────────────
+test('bitácora: nadie la edita', () => assertFails(db('principal').doc('auditoria/viejo').update({ detalle: 'cambio' })));
+test('bitácora: nadie la borra', () => assertFails(db('principal').doc('auditoria/viejo').delete()));
+test('bitácora: los miembros no la leen', () => assertFails(db('alumno').doc('auditoria/viejo').get()));

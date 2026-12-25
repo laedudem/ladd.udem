@@ -1,0 +1,390 @@
+rules_version = '2';
+
+// ─────────────────────────────────────────────────────────────────────
+// COMUNIDAD LAED · REGLAS DE FIRESTORE · BORRADOR FASE 2
+//
+// Plan Spark (sin costo): no hay Cloud Functions ni Storage. Por eso:
+//  · El rol y el estado de cada persona viven en miembros/{uid} y las
+//    reglas los leen en cada petición (no en claims del token). Una
+//    suspensión aplica en la siguiente lectura.
+//  · Toda acción administrativa debe escribir, en el mismo lote, su
+//    registro en auditoria/{id}. Las reglas lo exigen (existsAfter).
+//  · Las cuentas las crea un "procesador" con el Admin SDK (no pasa por
+//    estas reglas). El registro público de cuentas está desactivado.
+//
+// Colecciones
+//   miembros/{uid}      Ficha: clave, rol, estado, admin. Solo el procesador la crea.
+//   padron/{clave}      Padrón oficial. Solo el administrador principal.
+//   solicitudes/{id}    «Solicitar acceso». Cualquiera crea; nadie de fuera lee.
+//   auditoria/{id}      Bitácora. Solo se agrega; nadie la edita ni la borra.
+//   directorio/{uid}    Trayectoria pública (para miembros) de cada ExLAED que lo elige.
+//   contactos/{uid}     Datos de contacto. Solo la persona y el administrador principal.
+//   recursos/{id}       Biblioteca, guías, tutoriales y material docente.
+//   proyectos/{id}      Proyectos de alumnos, con revisión.
+//   avisos/{id}         Comunicados por audiencia.
+//   vacantes/{id}       Bolsa de trabajo (la escribe el workflow diario).
+//   practicas/{id}      Prácticas profesionales (reglas actuales, adaptadas).
+// ─────────────────────────────────────────────────────────────────────
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ── Identidad ──────────────────────────────────────────────
+    function ruta(c, id) { return /databases/$(database)/documents/$(c)/$(id); }
+    function sesion() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.firebase.sign_in_provider == 'password';
+    }
+    function esYo(uid) { return sesion() && request.auth.uid == uid; }
+    function yo() { return get(ruta('miembros', request.auth.uid)).data; }
+    function activo() {
+      return sesion() && exists(ruta('miembros', request.auth.uid)) && yo().estado == 'activa';
+    }
+    function esRol(roles) { return activo() && yo().rol in roles; }
+    function nivelAdmin() { return yo().get('admin', null); }
+    function esAdmin() { return activo() && nivelAdmin() in ['principal', 'auxiliar']; }
+    function esPrincipal() { return activo() && nivelAdmin() == 'principal'; }
+
+    // ── Utilidades de validación ───────────────────────────────
+    function cambia(campos) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(campos); }
+    function texto(v, min, max) {
+      return v is string && v.size() >= min && v.size() <= max && !v.matches('(?s).*[<>{}\\\\].*');
+    }
+    // Sin enlaces, correos ni números de teléfono: para textos que verán otros miembros.
+    function sinContacto(v) {
+      return !v.lower().matches('(?s).*(https?:|www\\.|@|[0-9]{7,}|\\.com\\b|\\.net\\b|\\.mx\\b).*');
+    }
+    function nombreValido(v) { return v is string && v.matches("^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ' .-]{2,80}$"); }
+    function correoValido(v) { return v is string && v.size() <= 120 && v.matches('^[^@\\s]+@[^@\\s]+\\.[A-Za-z]{2,}$'); }
+    function correoUdem(v) { return correoValido(v) && v.lower().matches('^[^@]+@udem\\.edu(\\.mx)?$'); }
+    function urlHttps(v) { return v is string && v.size() <= 300 && v.matches('^https://[A-Za-z0-9.-]+\\.[A-Za-z]{2,}(/[^\\s<>]*)?$'); }
+    function roles() { return ['alumno', 'exlaed', 'profesor']; }
+    function disciplinas() {
+      return ['Modelado 3D', 'Texturizado y materiales', 'Iluminación 3D', 'Animación 3D', 'Arte conceptual',
+              'Animación 2D', 'Storyboard', 'Game Art / 3D videojuegos', 'Unreal Engine', 'Rigging', 'Character FX', 'FX / VFX'];
+    }
+
+    // ── Bitácora obligatoria ───────────────────────────────────
+    // Quien cambia un documento administrado escribe en el mismo lote
+    // auditoria/{ultimaAccion}, con su uid y una de las acciones permitidas.
+    function conBitacora(acciones) {
+      let id = request.resource.data.ultimaAccion;
+      return id is string && id.size() >= 10 && id.size() <= 64
+        && !exists(ruta('auditoria', id))
+        && existsAfter(ruta('auditoria', id))
+        && getAfter(ruta('auditoria', id)).data.actor == request.auth.uid
+        && getAfter(ruta('auditoria', id)).data.accion in acciones;
+    }
+
+    match /auditoria/{id} {
+      allow create: if esAdmin()
+        && request.resource.data.keys().hasOnly(['accion', 'actor', 'objetivo', 'detalle', 'fecha'])
+        && request.resource.data.actor == request.auth.uid
+        && request.resource.data.fecha == request.time
+        && request.resource.data.accion in [
+             'aprobar_solicitud', 'rechazar_solicitud', 'pedir_informacion', 'bloquear_solicitud', 'revisar_solicitud',
+             'suspender', 'bloquear', 'reactivar', 'dar_baja', 'cambiar_rol', 'cambiar_admin',
+             'cargar_padron', 'publicar_recurso', 'editar_recurso', 'archivar_recurso',
+             'publicar_aviso', 'editar_aviso', 'moderar_proyecto', 'consultar_contactos']
+        && texto(request.resource.data.objetivo, 1, 128)
+        && (!('detalle' in request.resource.data) || texto(request.resource.data.detalle, 0, 500));
+      allow get, list: if esAdmin();
+      allow update, delete: if false;
+    }
+
+    // ── Miembros ───────────────────────────────────────────────
+    match /miembros/{uid} {
+      allow get: if esYo(uid) || esAdmin();
+      allow list: if esAdmin();
+      allow create, delete: if false;              // solo el procesador (Admin SDK)
+      allow update: if esAdmin()
+        && uid != request.auth.uid                 // nadie cambia su propia ficha
+        && cambia(['estado', 'rol', 'admin', 'ultimaAccion', 'actualizado', 'actualizadoPor'])
+        && request.resource.data.estado in ['invitada', 'activa', 'suspendida', 'bloqueada', 'baja']
+        && request.resource.data.rol in roles()
+        && request.resource.data.actualizado == request.time
+        && request.resource.data.actualizadoPor == request.auth.uid
+        && conBitacora(['suspender', 'bloquear', 'reactivar', 'dar_baja', 'cambiar_rol', 'cambiar_admin'])
+        && (
+          // Principal: puede nombrar o quitar auxiliares; el principal solo se asigna desde la consola.
+          (esPrincipal()
+            && request.resource.data.get('admin', null) in [null, 'auxiliar']
+            && resource.data.get('admin', null) != 'principal')
+          // Auxiliar: no toca permisos de administración ni a otros administradores.
+          || (nivelAdmin() == 'auxiliar'
+            && request.resource.data.get('admin', null) == resource.data.get('admin', null)
+            && resource.data.get('admin', null) == null)
+        );
+    }
+
+    // ── Padrón ─────────────────────────────────────────────────
+    function validPadron(d, clave) {
+      return d.keys().hasOnly(['clave', 'nombre', 'rol', 'correo', 'generacion', 'estado', 'origen', 'uid', 'actualizado', 'ultimaAccion'])
+        && d.clave == clave && clave.matches('^[A-Za-z0-9]{4,12}$')
+        && nombreValido(d.nombre)
+        && d.rol in roles()
+        // Alumnos y profesores: correo institucional. ExLAED: correo personal.
+        && (d.rol == 'exlaed' ? correoValido(d.correo) : correoUdem(d.correo))
+        && (d.rol != 'exlaed' || (d.generacion is int && d.generacion >= 1990 && d.generacion <= request.time.year()))
+        && d.estado in ['activo', 'baja']
+        && d.origen in ['carga', 'alta_manual']
+        && d.actualizado == request.time;
+    }
+    match /padron/{clave} {
+      allow get, list: if esPrincipal();
+      allow create: if esPrincipal() && validPadron(request.resource.data, clave)
+        && !('uid' in request.resource.data)
+        && conBitacora(['cargar_padron']);
+      allow update: if esPrincipal() && validPadron(request.resource.data, clave)
+        && request.resource.data.get('uid', null) == resource.data.get('uid', null)   // el uid lo pone el procesador
+        && conBitacora(['cargar_padron', 'dar_baja']);
+      allow delete: if false;
+    }
+
+    // ── Solicitudes de acceso ──────────────────────────────────
+    // Cualquiera puede crear una; nadie de fuera puede leerlas. El id es el
+    // SHA-256 del correo en minúsculas: una solicitud por correo. Si ya existe,
+    // la escritura falla y la página muestra el mismo mensaje neutral.
+    function validSolicitud(d, id) {
+      return d.keys().hasOnly(['nombre', 'clave', 'correo', 'tipo', 'mensaje', 'estado', 'creado'])
+        && nombreValido(d.nombre)
+        && d.clave is string && d.clave.matches('^[A-Za-z0-9]{4,12}$')
+        && correoValido(d.correo)
+        && id == hashing.sha256(d.correo.lower()).toHexString().lower()
+        && d.tipo in roles()
+        && (!('mensaje' in d) || (texto(d.mensaje, 0, 500) && sinContacto(d.mensaje)))
+        && d.estado == 'nueva'
+        && d.creado == request.time;
+    }
+    match /solicitudes/{id} {
+      allow create: if validSolicitud(request.resource.data, id);
+      allow get, list: if esAdmin();
+      // El procesador pasa 'nueva' a 'pendiente' o 'invitacion_enviada'. El administrador decide.
+      allow update: if esAdmin()
+        && resource.data.estado in ['pendiente', 'en_revision', 'info_solicitada']
+        && request.resource.data.estado in ['en_revision', 'info_solicitada', 'aprobada', 'rechazada', 'bloqueada']
+        && cambia(['estado', 'rolAsignado', 'notaInterna', 'revisadoPor', 'revisado', 'ultimaAccion'])
+        && request.resource.data.revisadoPor == request.auth.uid
+        && request.resource.data.revisado == request.time
+        && (request.resource.data.estado != 'aprobada' || request.resource.data.rolAsignado in roles())
+        && (!('notaInterna' in request.resource.data) || texto(request.resource.data.notaInterna, 0, 500))
+        && conBitacora(['revisar_solicitud', 'pedir_informacion', 'aprobar_solicitud', 'rechazar_solicitud', 'bloquear_solicitud']);
+      allow delete: if esPrincipal();
+    }
+
+    // ── Directorio de egresados ────────────────────────────────
+    // Solo trayectoria. Nunca datos de contacto: las reglas rechazan enlaces,
+    // correos y números largos en todos los textos. El nombre y la generación
+    // deben ser los del padrón.
+    function puestoValido(p) {
+      return p.keys().hasOnly(['puesto', 'estudio', 'desde', 'hasta'])
+        && texto(p.puesto, 2, 80) && sinContacto(p.puesto)
+        && texto(p.estudio, 2, 80) && sinContacto(p.estudio)
+        && p.desde is int && p.desde >= 1990 && p.desde <= request.time.year()
+        && (!('hasta' in p) || (p.hasta is int && p.hasta >= p.desde && p.hasta <= request.time.year()));
+    }
+    function validDirectorio(d) {
+      let t = d.trayectoria;
+      let p = get(ruta('padron', yo().clave)).data;
+      return d.keys().hasOnly(['nombre', 'generacion', 'trayectoria', 'disciplinas', 'visible', 'actualizado'])
+        && d.nombre == p.nombre && d.generacion == p.generacion
+        && d.visible is bool
+        && d.disciplinas is list && d.disciplinas.size() <= 5 && d.disciplinas.hasOnly(disciplinas())
+        && t is list && t.size() <= 5
+        && (t.size() < 1 || puestoValido(t[0])) && (t.size() < 2 || puestoValido(t[1]))
+        && (t.size() < 3 || puestoValido(t[2])) && (t.size() < 4 || puestoValido(t[3]))
+        && (t.size() < 5 || puestoValido(t[4]))
+        && d.actualizado == request.time;
+    }
+    match /directorio/{uid} {
+      allow get: if (activo() && (resource.data.visible == true || request.auth.uid == uid)) || esAdmin();
+      allow list: if (activo() && resource.data.visible == true) || esAdmin();
+      allow create, update: if esRol(['exlaed']) && request.auth.uid == uid && validDirectorio(request.resource.data);
+      allow delete: if (esRol(['exlaed']) && request.auth.uid == uid) || esPrincipal();
+    }
+
+    // ── Datos de contacto (solo la persona y el administrador principal) ──
+    match /contactos/{uid} {
+      allow get: if esYo(uid) || esPrincipal();
+      allow list: if esPrincipal();
+      allow create, update: if esRol(['exlaed']) && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['correo', 'telefono', 'ciudad', 'portafolio', 'alertas', 'consentimiento', 'actualizado'])
+        && correoValido(request.resource.data.correo)
+        && request.resource.data.telefono is string && (request.resource.data.telefono == '' || request.resource.data.telefono.matches('^\\+?[0-9]{10,15}$'))
+        && (!('ciudad' in request.resource.data) || texto(request.resource.data.ciudad, 0, 80))
+        && (!('portafolio' in request.resource.data) || request.resource.data.portafolio == '' || urlHttps(request.resource.data.portafolio))
+        && request.resource.data.alertas is bool
+        && request.resource.data.consentimiento == true
+        && request.resource.data.actualizado == request.time;
+      allow delete: if esYo(uid) || esPrincipal();
+    }
+
+    // ── Recursos (biblioteca, guías, tutoriales, material docente) ──
+    // Los archivos viven fuera de Firebase (sin Storage en el plan sin costo):
+    // el campo 'enlace' apunta a una carpeta institucional con acceso restringido.
+    function validRecurso(d) {
+      return d.keys().hasOnly(['titulo', 'resumen', 'tipo', 'disciplina', 'software', 'semestre', 'audiencia', 'estado',
+                               'enlace', 'autor', 'creado', 'actualizado', 'ultimaAccion'])
+        && texto(d.titulo, 3, 120) && texto(d.resumen, 0, 600)
+        && d.tipo in ['guia', 'tutorial', 'plantilla', 'documento', 'video', 'enlace', 'docente']
+        && (!('disciplina' in d) || d.disciplina in disciplinas())
+        && (!('software' in d) || texto(d.software, 0, 60))
+        && (!('semestre' in d) || (d.semestre is int && d.semestre >= 1 && d.semestre <= 10))
+        && d.audiencia is list && d.audiencia.size() >= 1 && d.audiencia.hasOnly(roles())
+        && d.estado in ['borrador', 'en_revision', 'publicado', 'archivado']
+        && urlHttps(d.enlace)
+        && d.actualizado == request.time;
+    }
+    match /recursos/{id} {
+      allow get, list: if (activo() && resource.data.estado == 'publicado' && yo().rol in resource.data.audiencia)
+        || (activo() && resource.data.autor == request.auth.uid)
+        || esAdmin();
+      allow create: if (esRol(['profesor']) && validRecurso(request.resource.data)
+          && request.resource.data.autor == request.auth.uid && request.resource.data.creado == request.time
+          // Material solo para profesores: se publica directo. Lo que ven alumnos o ExLAED pasa por revisión.
+          && (request.resource.data.audiencia == ['profesor']
+                ? request.resource.data.estado in ['borrador', 'publicado']
+                : request.resource.data.estado in ['borrador', 'en_revision']))
+        || (esAdmin() && validRecurso(request.resource.data) && request.resource.data.creado == request.time
+          && conBitacora(['publicar_recurso']));
+      allow update: if (esRol(['profesor']) && resource.data.autor == request.auth.uid
+          && validRecurso(request.resource.data) && cambia(['titulo', 'resumen', 'tipo', 'disciplina', 'software', 'semestre', 'audiencia', 'estado', 'enlace', 'actualizado'])
+          && (request.resource.data.audiencia == ['profesor']
+                ? request.resource.data.estado in ['borrador', 'publicado', 'archivado']
+                : request.resource.data.estado in ['borrador', 'en_revision', 'archivado']))
+        || (esAdmin() && validRecurso(request.resource.data)
+          && request.resource.data.autor == resource.data.autor && request.resource.data.creado == resource.data.creado
+          && conBitacora(['publicar_recurso', 'editar_recurso', 'archivar_recurso']));
+      allow delete: if esPrincipal();
+    }
+
+    // ── Proyectos de alumnos ───────────────────────────────────
+    function validProyecto(d) {
+      return d.keys().hasOnly(['titulo', 'descripcion', 'disciplina', 'enlace', 'autor', 'estado', 'creado', 'actualizado', 'revisadoPor'])
+        && texto(d.titulo, 3, 120) && texto(d.descripcion, 0, 800) && sinContacto(d.descripcion)
+        && d.disciplina in disciplinas()
+        && urlHttps(d.enlace)
+        && d.estado in ['en_revision', 'publicado', 'devuelto', 'archivado']
+        && d.actualizado == request.time;
+    }
+    match /proyectos/{id} {
+      allow get, list: if (activo() && resource.data.estado == 'publicado')
+        || (activo() && resource.data.autor == request.auth.uid)
+        || esRol(['profesor']) || esAdmin();
+      allow create: if esRol(['alumno']) && validProyecto(request.resource.data)
+        && request.resource.data.autor == request.auth.uid
+        && request.resource.data.estado == 'en_revision' && request.resource.data.creado == request.time
+        && !('revisadoPor' in request.resource.data);
+      allow update: if
+        // Alumno: corrige lo suyo y lo vuelve a mandar a revisión.
+        (esRol(['alumno']) && resource.data.autor == request.auth.uid && validProyecto(request.resource.data)
+          && cambia(['titulo', 'descripcion', 'disciplina', 'enlace', 'estado', 'actualizado'])
+          && request.resource.data.estado in ['en_revision', 'archivado'])
+        // Profesor o administrador: modera (publica, devuelve, archiva).
+        || ((esRol(['profesor']) || esAdmin()) && validProyecto(request.resource.data)
+          && cambia(['estado', 'actualizado', 'revisadoPor'])
+          && request.resource.data.revisadoPor == request.auth.uid);
+      allow delete: if esPrincipal() || (esRol(['alumno']) && resource.data.autor == request.auth.uid);
+    }
+
+    // ── Comunicados ────────────────────────────────────────────
+    function validAviso(d) {
+      return d.keys().hasOnly(['titulo', 'cuerpo', 'audiencia', 'publicado', 'autor', 'creado', 'actualizado', 'ultimaAccion'])
+        && texto(d.titulo, 3, 120) && texto(d.cuerpo, 1, 4000)
+        && d.audiencia is list && d.audiencia.size() >= 1 && d.audiencia.hasOnly(roles())
+        && d.publicado is bool && d.actualizado == request.time;
+    }
+    match /avisos/{id} {
+      allow get, list: if (activo() && resource.data.publicado == true && yo().rol in resource.data.audiencia) || esAdmin()
+        || (activo() && resource.data.autor == request.auth.uid);
+      allow create: if (esAdmin() && validAviso(request.resource.data) && request.resource.data.autor == request.auth.uid
+          && request.resource.data.creado == request.time && conBitacora(['publicar_aviso']))
+        || (esRol(['profesor']) && validAviso(request.resource.data) && request.resource.data.audiencia == ['alumno']
+          && request.resource.data.autor == request.auth.uid && request.resource.data.creado == request.time);
+      allow update: if (esAdmin() && validAviso(request.resource.data) && request.resource.data.autor == resource.data.autor
+          && conBitacora(['publicar_aviso', 'editar_aviso']))
+        || (esRol(['profesor']) && resource.data.autor == request.auth.uid && validAviso(request.resource.data)
+          && request.resource.data.audiencia == ['alumno'] && cambia(['titulo', 'cuerpo', 'publicado', 'actualizado']));
+      allow delete: if esAdmin();
+    }
+
+    // ── Bolsa de trabajo (la escribe el workflow diario con el Admin SDK) ──
+    match /vacantes/{id} {
+      allow read: if activo();
+      allow write: if false;
+    }
+    match /sistema/bolsa {
+      allow read: if activo();
+      allow write: if false;
+    }
+
+    // ── Prácticas profesionales ────────────────────────────────
+    // Mismo flujo que la versión actual; solo cambia de dónde sale la
+    // identidad: ya no de claims del token, sino de miembros/{uid}.clave.
+    function miClave() { return yo().clave; }
+    function validPractica(d) {
+      return d.keys().hasOnly(['matricula', 'nombre', 'correo', 'semestre', 'opcion_id', 'area', 'portafolio', 'motivo', 'estudio_id',
+                               'estudio_nombre', 'convenio', 'estado', 'respuesta', 'revisor', 'aprobado_por', 'envio_autorizado_por',
+                               'creado', 'actualizado', 'historial'])
+        && nombreValido(d.nombre)
+        && correoUdem(d.correo)
+        && d.semestre is int && d.semestre >= 5 && d.semestre <= 10
+        && d.opcion_id is string && d.opcion_id.matches('^[a-z0-9-]{1,40}$')
+        && d.estudio_id is string && d.estudio_id.matches('^[a-z0-9-]{1,60}$')
+        && (!('estudio_nombre' in d) || texto(d.estudio_nombre, 0, 100)) && (!('area' in d) || texto(d.area, 0, 60))
+        && d.convenio is bool
+        && urlHttps(d.portafolio)
+        && d.motivo is string && d.motivo.size() >= 80 && d.motivo.size() <= 1500 && !d.motivo.matches('(?s).*(https?:|www\\.|[<>{}]).*')
+        && d.historial is list && d.historial.size() <= 60;
+    }
+    function historialOk() {
+      let a = resource.data.historial; let b = request.resource.data.historial;
+      return b.size() == a.size() + 1 && b[0:a.size()] == a
+        && b[a.size()].estado == request.resource.data.estado
+        && b[a.size()].fecha is timestamp
+        && b[a.size()].fecha > request.time - duration.value(5, 'm') && b[a.size()].fecha < request.time + duration.value(5, 'm')
+        && b[a.size()].por == miClave()
+        && texto(b[a.size()].nota, 0, 900);
+    }
+    function de(estados, hacia) { return resource.data.estado in estados && request.resource.data.estado == hacia; }
+    match /practicas/{id} {
+      allow get, list: if esAdmin() || esRol(['profesor'])
+        || (esRol(['alumno']) && resource.data.matricula == miClave());
+      allow create: if esRol(['alumno'])
+        && validPractica(request.resource.data)
+        && request.resource.data.matricula == miClave()
+        && request.resource.data.estado == 'pendiente'
+        && request.resource.data.respuesta == null && request.resource.data.revisor == null && request.resource.data.aprobado_por == null
+        && !('envio_autorizado_por' in request.resource.data)
+        && request.resource.data.creado == request.time && request.resource.data.actualizado == request.time
+        && request.resource.data.historial.size() == 1 && request.resource.data.historial[0].estado == 'pendiente'
+        && request.resource.data.historial[0].por == miClave();
+      allow update: if request.resource.data.actualizado == request.time && historialOk() && validPractica(request.resource.data) && (
+        (esRol(['alumno']) && resource.data.matricula == miClave() && (
+            (de(['pendiente', 'devuelta'], 'retirada') && cambia(['estado', 'actualizado', 'historial']))
+         || (de(['devuelta'], 'pendiente') && cambia(['estado', 'actualizado', 'historial', 'nombre', 'correo', 'semestre', 'opcion_id', 'area', 'portafolio', 'motivo']))
+        ))
+        || (esRol(['profesor']) && (
+            (de(['pendiente'], 'en_revision') && cambia(['estado', 'actualizado', 'historial', 'revisor']) && request.resource.data.revisor == miClave())
+         || (de(['en_revision'], 'aprobada') && cambia(['estado', 'actualizado', 'historial', 'aprobado_por']) && request.resource.data.aprobado_por == miClave())
+         || (de(['en_revision'], 'devuelta') && cambia(['estado', 'actualizado', 'historial']))
+         || (de(['en_revision'], 'rechazada') && cambia(['estado', 'actualizado', 'historial']))
+         || (de(['aprobada', 'error_envio'], 'en_revision') && cambia(['estado', 'actualizado', 'historial', 'aprobado_por', 'envio_autorizado_por']))
+         || (de(['aprobada', 'error_envio'], 'enviando') && cambia(['estado', 'actualizado', 'historial', 'envio_autorizado_por'])
+              && resource.data.aprobado_por != null && request.resource.data.envio_autorizado_por == miClave())
+         || (de(['enviada', 'respuesta'], 'respuesta') && cambia(['estado', 'actualizado', 'historial', 'respuesta'])
+              && request.resource.data.respuesta in ['entrevista', 'aceptada', 'no_seleccionada', 'sin_respuesta'])
+        ))
+      );
+      allow delete: if esPrincipal();
+    }
+    match /estudios_privado/{id} {
+      allow read, write: if false;
+    }
+
+    // Todo lo demás queda cerrado.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
