@@ -50,6 +50,8 @@ Los trabajos 17 a 30 están publicados con `titulo`, `autor`, `categoria` y `dis
 
 Los trabajos 20, 24, 25, 27 y 30 son videos: su `imagen` (`trabajo-20.webp`, etc.) es un fotograma del propio video que sirve de portada.
 
+En el sitio se muestran copias recortadas que conservan solo la animación, sin la pantalla de título ni los logos o créditos del final: `trabajo-20-sitio.mp4`, `trabajo-24-sitio.mp4`, `trabajo-25-sitio.mp4` y `trabajo-27-sitio.mp4`. Los MP4 originales siguen en la carpeta sin cambios. El 30 no tenía títulos ni créditos y se usa tal cual.
+
 ## Cómo se ve
 
 - Cuadrícula de 4 columnas en escritorio, 3 en iPad y 2 en móvil.
