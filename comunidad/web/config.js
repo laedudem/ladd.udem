@@ -3,11 +3,11 @@
 // La seguridad la dan las reglas de Firestore, el registro abierto desactivado y App Check.
 // Cópialos de la consola: Configuración del proyecto > General > Tus apps > App web > Configuración del SDK.
 export const FIREBASE = {
-  apiKey: '',
+  apiKey: 'AIzaSyAecqwNhmV8OKjUCNuwZsuTGqyd1GS_gaE',
   authDomain: 'comunidad-laed-pruebas.firebaseapp.com',
   projectId: 'comunidad-laed-pruebas',
-  appId: '',
-  messagingSenderId: ''
+  appId: '1:1098612509572:web:f4f382e9cd2c622c1d2bd1',
+  messagingSenderId: '1098612509572'
 };
 // Clave de sitio de reCAPTCHA v3 para App Check (pública). Vacía = App Check apagado en el navegador.
 export const RECAPTCHA_V3 = '';
