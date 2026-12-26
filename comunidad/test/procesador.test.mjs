@@ -299,3 +299,73 @@ test('validación de filas del padrón: mismos criterios que las reglas', () => 
   assert.equal(v({ clave: '200001', nombre: 'Ana', rol: 'exlaed', correo: 'ana@gmail.com' }).ok, false);
   assert.equal(v({ clave: '1', nombre: 'X', rol: 'otro', correo: 'x' }).errores.length >= 3, true);
 });
+
+/* ── Historial de aprobaciones ────────────────────────────── */
+const aprobacion = (uid) => en('aprobaciones/apr_' + uid);
+
+test('historial: una solicitud que coincide deja su registro automático en el mismo paso que la cuenta', () => {
+  solicitud('h1', { nombre: 'Eva Prueba', clave: '100001', correo: 'eva.prueba@udem.edu', tipo: 'alumno' });
+  ciclo();
+  const uid = en('padron/100001').uid, r = aprobacion(uid);
+  assert.ok(r, 'existe el registro');
+  assert.deepEqual({ nombre: r.nombre, correo: r.correo, rol: r.rol, clave: r.clave, origen: r.origen, aprobadoPor: r.aprobadoPor, solicitud: r.solicitud },
+    { nombre: 'Eva Prueba', correo: 'eva.prueba@udem.edu', rol: 'alumno', clave: '100001', origen: 'padron_solicitud', aprobadoPor: 'procesador', solicitud: 'h1' });
+  assert.match(r.aprobadoPorNombre, /padrón/);
+  assert.ok(r.aprobado instanceof Date && r.registrado instanceof Date);
+});
+
+test('historial: una solicitud aprobada en el módulo guarda quién la aprobó, con su nombre, y cuándo', () => {
+  padron('P90001', { nombre: 'Christian Coordinador', rol: 'profesor', correo: 'coord@udem.edu', uid: 'adm1' });
+  db.set('miembros/adm1', { clave: 'P90001', rol: 'profesor', estado: 'activa', admin: 'principal' });
+  const cuando = new Date('2027-01-09T18:30:00Z');
+  db.set('solicitudes/h2', { nombre: 'Luis Nuevo', clave: '300009', correo: 'luis@example.com', tipo: 'exlaed', estado: 'aprobada',
+    rolAsignado: 'exlaed', revisadoPor: 'adm1', revisado: cuando });
+  ciclo();
+  const uid = en('padron/300009').uid, r = aprobacion(uid);
+  assert.equal(r.origen, 'solicitud_aprobada');
+  assert.equal(r.aprobadoPor, 'adm1');
+  assert.equal(r.aprobadoPorNombre, 'Christian Coordinador');
+  assert.equal(r.aprobado.getTime(), cuando.getTime());
+  assert.equal(r.rol, 'exlaed');
+});
+
+test('historial: el registro no cambia después; los cambios de rol y de estado quedan en la bitácora de la cuenta', () => {
+  solicitud('h3', { nombre: 'Eva Prueba', clave: '100001', correo: 'eva.prueba@udem.edu', tipo: 'alumno' });
+  ciclo();
+  const uid = en('padron/100001').uid, antes = JSON.stringify(aprobacion(uid));
+  db.set('padron/100001', { ...en('padron/100001'), rol: 'exlaed', correo: 'eva.personal@example.com', generacion: 2027, actualizado: new Date(reloj + 1000) });
+  ciclo();
+  db.set('padron/100001', { ...en('padron/100001'), estado: 'baja', actualizado: new Date(reloj + 1000) });
+  ciclo();
+  assert.equal(JSON.stringify(aprobacion(uid)), antes, 'el registro original queda igual');
+  const traza = bitacora().filter((b) => b.objetivo === 'miembros/' + uid).map((b) => b.accion);
+  assert.ok(traza.includes('cambiar_rol') && traza.includes('dar_baja') && traza.includes('suspender'));
+  assert.equal(en('miembros/' + uid).estado, 'baja');
+});
+
+test('historial: reenviar el enlace a alguien con cuenta no crea un segundo registro', () => {
+  solicitud('h4', { nombre: 'Ana Prueba', clave: '200001', correo: 'ana@example.com', tipo: 'exlaed' });
+  ciclo();
+  solicitud('h4b', { nombre: 'Ana Prueba', clave: '200001', correo: 'ana@example.com', tipo: 'exlaed' });
+  ciclo();
+  assert.equal([...db.keys()].filter((k) => k.startsWith('aprobaciones/')).length, 1);
+});
+
+test('historial: reconstruirAprobaciones crea los registros que faltan, una sola vez, sin tocar las cuentas', () => {
+  // Cuentas aprobadas antes de que existiera el historial.
+  padron('P90001', { nombre: 'Christian Coordinador', rol: 'profesor', correo: 'coord@udem.edu', uid: 'adm1' });
+  db.set('miembros/adm1', { clave: 'P90001', rol: 'profesor', estado: 'activa', admin: 'principal', creado: new Date('2026-12-26T13:20:00Z') });
+  padron('200001', { nombre: 'Ana Prueba', rol: 'exlaed', correo: 'ana@example.com', generacion: 2019, uid: 'u9' });
+  db.set('miembros/u9', { clave: '200001', rol: 'exlaed', estado: 'activa', creado: new Date('2026-12-26T14:00:00Z') });
+  db.set('solicitudes/x9', { nombre: 'Ana Prueba', clave: '200001', correo: 'ana@example.com', tipo: 'exlaed', estado: 'invitacion_enviada',
+    procesado: new Date('2026-12-26T13:59:00Z') });
+  const fichas = JSON.stringify([en('miembros/adm1'), en('miembros/u9')]);
+  vm.runInContext('reconstruirAprobaciones()', ctx);
+  vm.runInContext('reconstruirAprobaciones()', ctx);
+  assert.equal([...db.keys()].filter((k) => k.startsWith('aprobaciones/')).length, 2);
+  assert.equal(aprobacion('adm1').origen, 'alta_principal');
+  assert.equal(aprobacion('u9').origen, 'padron_solicitud');
+  assert.equal(aprobacion('u9').aprobado.toISOString(), '2026-12-26T13:59:00.000Z');
+  assert.equal(aprobacion('u9').reconstruido, true);
+  assert.equal(JSON.stringify([en('miembros/adm1'), en('miembros/u9')]), fichas, 'las fichas no cambian');
+});

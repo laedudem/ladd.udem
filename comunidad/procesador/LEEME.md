@@ -50,6 +50,12 @@ Crea una hoja de cálculo **privada** en tu Drive institucional, compartida solo
 
 Primero ejecuta **`revisarPadron`**: muestra cuántas filas son válidas, por rol, y los errores, sin escribir nada. Si todo está bien, ejecuta **`cargarPadron`**. La hoja nunca se sube al repositorio.
 
+## Historial de aprobaciones
+
+Cada vez que el procesador crea una cuenta, guarda en el mismo paso su registro en `aprobaciones/` con quién fue aprobado, cómo, cuándo y por quién. Ese registro no se vuelve a escribir: el estado actual se lee de la ficha y los cambios quedan en la bitácora.
+
+Para las cuentas que ya existían antes de esta versión, ejecuta una vez **`reconstruirAprobaciones`**. Toma los datos de la ficha, el padrón y la solicitud, marca los registros como «reconstruido» y no cambia ninguna cuenta. Si la vuelves a ejecutar, no duplica nada.
+
 ## Qué hace cada ciclo
 
 1. Solicitudes nuevas: si coinciden con el padrón, cuenta + invitación; si no, pasan a revisión.

@@ -13,9 +13,16 @@
 <body>
 <header class="c-top">
   <a class="c-marca" href="./">Comunidad <span>LAED</span></a>
+  <nav class="c-nav" aria-label="Administración">
+    <a href="./">Inicio</a>
+    <a href="./solicitudes.html" aria-current="page" data-solo-admin hidden>Solicitudes</a>
+    <a href="./historial.html" data-solo-admin hidden>Historial</a>
+    <button class="c-salir" type="button" data-salir data-solo-admin hidden aria-label="Cerrar sesión"><span class="c-largo">Cerrar sesión</span><span class="c-corto" aria-hidden="true">Salir</span></button>
+  </nav>
   <span class="c-prueba">Entorno de prueba</span>
 </header>
 <main class="c-main ancho">
+  <a class="c-volver" href="./">← Volver al inicio</a>
   <p class="c-eye">Administración</p>
   <h1>Solicitudes <span>de acceso</span></h1>
   <p class="c-lead">Solicitudes que no coincidieron con el padrón. Las que sí coinciden reciben su invitación automáticamente y no aparecen aquí. Cada decisión queda registrada en la bitácora.</p>

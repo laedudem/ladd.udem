@@ -15,6 +15,7 @@
  *   crearPrincipal()    crea la cuenta del administrador principal (una sola vez)
  *   revisarPadron()     vista previa de la hoja del padrón: conteos y errores, sin escribir
  *   cargarPadron()      carga la hoja del padrón en Firestore
+ *   reconstruirAprobaciones()  crea el historial de las cuentas aprobadas antes de que existiera
  */
 
 var MARGEN_MS = 2 * 60 * 1000;   // traslape entre ciclos para no perder cambios
@@ -51,11 +52,20 @@ function fichaDeClave_(clave) {
   return r.length ? r[0] : null;
 }
 
+/** Nombre de una persona de la administración tal como está en el padrón (para el historial). */
+function nombreDeAdmin_(uid) {
+  var ficha = uid ? fsObtener('miembros/' + uid) : null;
+  var pd = ficha ? fsObtener('padron/' + normClave(ficha.clave)) : null;
+  return pd && pd.nombre ? pd.nombre : 'Administración (cuenta ' + String(uid || '').slice(0, 6) + '…)';
+}
+
 /**
  * Crea (o reutiliza) la cuenta de una persona del padrón, su ficha «invitada» y manda el enlace.
+ * En el mismo paso deja su registro en aprobaciones/ (historial de solo lectura).
+ * aprobacion: { origen, aprobadoPor, aprobadoPorNombre, aprobado, solicitud } (ver registroAprobacion).
  * Devuelve 'invitada', 'reenviada', 'limite' (se agotó el cupo del día) o 'conflicto'.
  */
-function invitar_(padron, objetivo) {
+function invitar_(padron, objetivo, aprobacion) {
   var ficha = fichaDeClave_(padron.clave);
   if (ficha) {
     if (['suspendida', 'bloqueada', 'baja'].indexOf(ficha.estado) >= 0) return 'conflicto';
@@ -74,6 +84,7 @@ function invitar_(padron, objetivo) {
   fsLote([
     { ruta: 'miembros/' + uid, datos: { clave: normClave(padron.clave), rol: padron.rol, estado: 'invitada', creado: TS, actualizado: TS }, crear: true },
     { ruta: 'padron/' + normClave(padron.clave), datos: { uid: uid }, unir: true },
+    { ruta: 'aprobaciones/apr_' + uid, datos: registroAprobacion(padron, uid, aprobacion, TS), crear: true },
     bitacora_('crear_cuenta', objetivo || ('padron/' + normClave(padron.clave)), 'Cuenta creada como ' + padron.rol + '; invitación enviada.')
   ]);
   return enviarEnlaceContrasena(padron.correo) ? 'invitada' : 'limite';
@@ -93,7 +104,7 @@ function solicitudesNuevas_() {
     var ficha = padron ? fichaDeClave_(padron.clave) : null;
     var d = decidirSolicitud(s, padron, ficha), ruta = 'solicitudes/' + s.__id, estado = d.estado, nota = d.motivo;
     if (d.accion === 'invitar' || d.accion === 'reenviar') {
-      var r = invitar_(padron, ruta);
+      var r = invitar_(padron, ruta, { origen: 'padron_solicitud', solicitud: s.__id });
       if (r === 'limite') return;
       if (r === 'conflicto') { estado = 'pendiente'; nota = 'Coincide con el padrón, pero ya existe una cuenta con ese correo o la cuenta no está activa.'; }
     }
@@ -124,7 +135,8 @@ function solicitudesAprobadas_() {
       fsLote([{ ruta: 'padron/' + nuevo.clave, datos: nuevo, crear: true }, bitacora_('cargar_padron', 'padron/' + nuevo.clave, 'Alta manual desde una solicitud aprobada.')]);
       padron = Object.assign({}, d.padronNuevo);
     }
-    var r = invitar_(padron, ruta);
+    var r = invitar_(padron, ruta, { origen: 'solicitud_aprobada', aprobadoPor: s.revisadoPor,
+      aprobadoPorNombre: nombreDeAdmin_(s.revisadoPor), aprobado: s.revisado instanceof Date ? s.revisado : null, solicitud: s.__id });
     if (r === 'limite') return;
     var estado = r === 'conflicto' ? 'en_revision' : 'invitacion_enviada';
     var nota = r === 'conflicto' ? 'Ya existe una cuenta con ese correo de otra clave, o la cuenta no está activa.' : 'Invitación enviada.';
@@ -142,7 +154,7 @@ function padronActualizado_(desde) {
     if (pd.uid) { n += sincronizar_(pd.uid, pd); return; }
     // Invitaciones escalonadas del padrón: solo si INVITAR_PADRON = si. Si no, la persona entra por «Solicitar acceso».
     if (c.invitarPadron && pd.estado === 'activo' && cupoDisponible_()) {
-      var r = invitar_(pd, 'padron/' + pd.__id); if (r === 'invitada') inv++;
+      var r = invitar_(pd, 'padron/' + pd.__id, { origen: 'invitacion_padron' }); if (r === 'invitada') inv++;
     }
   });
   return n + ' cambios, ' + inv + ' invitaciones';
@@ -287,6 +299,7 @@ function crearPrincipal() {
   fsLote([
     { ruta: 'miembros/' + uid, datos: { clave: dato.clave, rol: 'profesor', estado: 'invitada', admin: 'principal', creado: TS, actualizado: TS }, crear: true },
     { ruta: 'padron/' + dato.clave, datos: { uid: uid }, unir: true },
+    { ruta: 'aprobaciones/apr_' + uid, datos: registroAprobacion(dato, uid, { origen: 'alta_principal' }, TS), crear: true },
     bitacora_('cambiar_admin', 'miembros/' + uid, 'Administrador principal creado desde el procesador.')
   ]);
   enviarEnlaceContrasena(dato.correo);
@@ -329,4 +342,38 @@ function cargarPadron() {
   cambios.push(bitacora_('cargar_padron', 'padron', nuevos + ' nuevos, ' + actualizados + ' actualizados desde la hoja.'));
   fsLote(cambios);
   console.log('Padrón cargado: ' + nuevos + ' nuevos, ' + actualizados + ' actualizados. Los cambios de rol, correo o baja se aplican en el siguiente ciclo.');
+}
+
+/**
+ * Crea el registro del historial de las cuentas que se aprobaron antes de que existiera aprobaciones/.
+ * Lo reconstruye con lo que ya guardaba el sistema (ficha, padrón, solicitud y su revisión) y lo marca
+ * como «reconstruido». No cambia ninguna cuenta ni toca los registros que ya existen. Se puede volver
+ * a ejecutar sin duplicar nada.
+ */
+function reconstruirAprobaciones() {
+  var fichas = fsConsultar('miembros', [], 1000), hechas = 0, omitidas = 0;
+  var solicitudes = fsConsultar('solicitudes', [['estado', 'in', ['invitacion_enviada', 'aprobada']]], 1000);
+  fichas.forEach(function (f) {
+    if (fsObtener('aprobaciones/apr_' + f.__id)) { omitidas++; return; }
+    var pd = fsObtener('padron/' + normClave(f.clave));
+    if (!pd) { console.log('Sin registro en el padrón para la cuenta ' + f.__id.slice(0, 6) + '…; se omite.'); omitidas++; return; }
+    var s = solicitudes.filter(function (x) { return normClave(x.clave) === normClave(pd.clave) && normCorreo(x.correo) === normCorreo(pd.correo); })[0];
+    var ctx = { reconstruido: true, solicitud: s ? s.__id : null };
+    if (s && s.revisadoPor) {
+      ctx.origen = 'solicitud_aprobada'; ctx.aprobadoPor = s.revisadoPor; ctx.aprobadoPorNombre = nombreDeAdmin_(s.revisadoPor);
+      ctx.aprobado = s.revisado instanceof Date ? s.revisado : null;
+    } else if (s) {
+      ctx.origen = 'padron_solicitud'; ctx.aprobado = s.procesado instanceof Date ? s.procesado : null;
+    } else {
+      ctx.origen = f.admin === 'principal' ? 'alta_principal' : 'invitacion_padron';
+    }
+    if (!ctx.aprobado) ctx.aprobado = f.creado instanceof Date ? f.creado : null;
+    var persona = { nombre: pd.nombre, correo: pd.correo, rol: f.rol, clave: pd.clave };
+    fsLote([
+      { ruta: 'aprobaciones/apr_' + f.__id, datos: registroAprobacion(persona, f.__id, ctx, TS), crear: true },
+      bitacora_('reconstruir_historial', 'miembros/' + f.__id, 'Registro del historial reconstruido (' + ctx.origen + ').')
+    ]);
+    hechas++;
+  });
+  console.log('Historial: ' + hechas + ' registros reconstruidos, ' + omitidas + ' ya existían o se omitieron.');
 }

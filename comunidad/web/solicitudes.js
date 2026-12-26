@@ -3,7 +3,8 @@
 // aprobar solas (estado «pendiente», «en_revision» o «info_solicitada») y permite aprobar, rechazar o bloquear.
 // Cada decisión se escribe en un solo lote junto con su registro en auditoria/{id}: las reglas lo exigen.
 // Al aprobar, el procesador crea la cuenta y manda la invitación en su siguiente ciclo (máximo 5 minutos).
-import { configurado, auth, db, A, F, miFicha, aviso } from './comun.js';
+import { db, F, aviso } from './comun.js';
+import { protegerAdmin } from './admin.js';
 
 const $ = (id) => document.getElementById(id);
 const ESTADOS = ['pendiente', 'en_revision', 'info_solicitada'];
@@ -15,16 +16,9 @@ const ACCIONES = {
 };
 let yo = null;
 
-if (!configurado) aviso($('a-estado'), 'Falta configurar Firebase en web/config.js.', 'error');
-else A.onAuthStateChanged(auth, async (user) => {
-  const ficha = await miFicha(user);
-  if (!user || !ficha || ficha.estado !== 'activa' || !['principal', 'auxiliar'].includes(ficha.admin)) {
-    yo = null; $('lista').replaceChildren(); $('barra').hidden = true;
-    aviso($('a-estado'), 'Esta sección es solo para la administración. Inicia sesión con una cuenta de administración en la página de acceso.', 'error');
-    return;
-  }
-  yo = user; $('barra').hidden = false; cargar();
-});
+protegerAdmin($('a-estado'),
+  (user) => { yo = user; $('barra').hidden = false; cargar(); },
+  () => { yo = null; $('lista').replaceChildren(); $('barra').hidden = true; });
 $('recargar').addEventListener('click', () => cargar());
 
 function fecha(ts) {

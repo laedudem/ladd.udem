@@ -65,6 +65,7 @@ beforeEach(async () => {
     await d.doc('contactos/exlaed2').set({ correo: 'luis@example.com', telefono: '', alertas: false, consentimiento: true });
     await d.doc('solicitudes/' + sha('x@example.com')).set({ nombre: 'Equis', clave: '999999', correo: 'x@example.com', tipo: 'exlaed', estado: 'pendiente' });
     await d.doc('auditoria/viejo').set({ accion: 'reactivar', actor: 'principal', objetivo: 'alumno' });
+    await d.doc('aprobaciones/apr_exlaed').set({ uid: 'exlaed', nombre: 'Ana Prueba', correo: 'ana@example.com', rol: 'exlaed', clave: '200001', origen: 'padron_solicitud', aprobadoPor: 'procesador', aprobadoPorNombre: 'Automática: coincidió con el padrón', aprobado: new Date('2026-12-26T14:00:00Z'), solicitud: null, registrado: new Date('2026-12-26T14:00:00Z') });
   });
 });
 
@@ -200,3 +201,25 @@ test('fase 3 · inicio de sesión: con el correo sin verificar no se lee la prop
   assertFails(env.authenticatedContext('alumno', { email_verified: false, firebase: { sign_in_provider: 'password' } }).firestore().doc('miembros/alumno').get()));
 test('fase 3 · inicio de sesión: con el correo verificado sí se lee la propia ficha', () =>
   assertSucceeds(db('alumno').doc('miembros/alumno').get()));
+
+// ── Fase 3: historial de aprobaciones (solo lectura, lo escribe el procesador) ──
+const registro = { uid: 'alumno', nombre: 'Eva Prueba', correo: 'eva.prueba@udem.edu', rol: 'alumno', clave: '100001', origen: 'solicitud_aprobada',
+  aprobadoPor: 'principal', aprobadoPorNombre: 'Christian', solicitud: null };
+test('historial · la administración principal lo consulta, ordenado por fecha, como historial.js', () =>
+  assertSucceeds(db('principal').collection('aprobaciones').orderBy('aprobado', 'desc').limit(500).get()));
+test('historial · la administración auxiliar lo consulta', () => assertSucceeds(db('auxiliar').doc('aprobaciones/apr_exlaed').get()));
+test('historial · un profesor no lo consulta', () => assertFails(db('profesor').collection('aprobaciones').get()));
+test('historial · la persona aprobada no lo consulta', () => assertFails(db('exlaed').doc('aprobaciones/apr_exlaed').get()));
+test('historial · un visitante no lo consulta', () => assertFails(db().doc('aprobaciones/apr_exlaed').get()));
+test('historial · nadie crea registros desde las páginas, ni la administración principal', () =>
+  assertFails(db('principal').doc('aprobaciones/apr_alumno').set({ ...registro, aprobado: TS(), registrado: TS() })));
+test('historial · nadie edita un registro, ni la administración principal', () =>
+  assertFails(db('principal').doc('aprobaciones/apr_exlaed').update({ aprobadoPorNombre: 'Otra persona' })));
+test('historial · nadie borra un registro, ni la administración principal', () =>
+  assertFails(db('principal').doc('aprobaciones/apr_exlaed').delete()));
+test('historial · la administración lee el estado actual de las cuentas y su bitácora, como historial.js', async () => {
+  await assertSucceeds(db('auxiliar').collection('miembros').limit(1000).get());
+  await assertSucceeds(db('auxiliar').collection('auditoria').where('objetivo', 'in', ['miembros/exlaed', 'padron/200001']).get());
+});
+test('historial · un miembro no lee la bitácora de su propia cuenta', () =>
+  assertFails(db('exlaed').collection('auditoria').where('objetivo', 'in', ['miembros/exlaed']).get()));

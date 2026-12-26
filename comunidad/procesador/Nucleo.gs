@@ -189,9 +189,41 @@ function contrasenaAleatoria(bytes) {
   return s;
 }
 
+/**
+ * Historial de aprobaciones: el registro fijo que queda cuando una persona recibe su cuenta.
+ * Guarda quién fue aprobado, cómo, cuándo y por quién, tal como era en ese momento. El estado
+ * actual se consulta en miembros/{uid} y los cambios posteriores en auditoria, así que este
+ * registro nunca se reescribe.
+ *   persona: { nombre, correo, rol, clave }  (del padrón)
+ *   ctx:     { origen, aprobadoPor, aprobadoPorNombre, aprobado, solicitud, reconstruido }
+ */
+var ORIGENES_APROBACION = ['padron_solicitud', 'solicitud_aprobada', 'invitacion_padron', 'alta_principal'];
+function registroAprobacion(persona, uid, ctx, ahora) {
+  ctx = ctx || {};
+  var origen = ORIGENES_APROBACION.indexOf(ctx.origen) >= 0 ? ctx.origen : 'invitacion_padron';
+  var automatico = !ctx.aprobadoPor || ctx.aprobadoPor === 'procesador';
+  var r = {
+    uid: String(uid), nombre: String(persona.nombre || '').trim(), correo: normCorreo(persona.correo),
+    rol: String(persona.rol || ''), clave: normClave(persona.clave), origen: origen,
+    aprobadoPor: automatico ? 'procesador' : String(ctx.aprobadoPor),
+    aprobadoPorNombre: String(ctx.aprobadoPorNombre || (automatico ? {
+      padron_solicitud: 'Automática: coincidió con el padrón',
+      invitacion_padron: 'Automática: invitación del padrón',
+      alta_principal: 'Alta inicial desde el procesador',
+      solicitud_aprobada: 'Administración'
+    }[origen] : 'Administración')).slice(0, 120),
+    aprobado: ctx.aprobado instanceof Date ? ctx.aprobado : ahora,
+    solicitud: ctx.solicitud ? String(ctx.solicitud) : null,
+    registrado: ahora
+  };
+  if (ctx.reconstruido) r.reconstruido = true;
+  return r;
+}
+
 if (typeof module !== 'undefined') {
   module.exports = { coincidePadron: coincidePadron, decidirSolicitud: decidirSolicitud, decidirAprobada: decidirAprobada,
     decidirSincronizacion: decidirSincronizacion, creoContrasena: creoContrasena, validarFilaPadron: validarFilaPadron,
     esProfesorActivo: esProfesorActivo, revisarEnvioPractica: revisarEnvioPractica, portafolioSeguro: portafolioSeguro,
-    seguro: seguro, limpio: limpio, contrasenaAleatoria: contrasenaAleatoria, normCorreo: normCorreo, normClave: normClave };
+    seguro: seguro, limpio: limpio, contrasenaAleatoria: contrasenaAleatoria, normCorreo: normCorreo, normClave: normClave,
+    registroAprobacion: registroAprobacion };
 }

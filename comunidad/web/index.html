@@ -13,6 +13,12 @@
 <body>
 <header class="c-top">
   <a class="c-marca" href="./">Comunidad <span>LAED</span></a>
+  <nav class="c-nav" aria-label="Administración" data-solo-admin hidden>
+    <a href="./" aria-current="page">Inicio</a>
+    <a href="./solicitudes.html" data-solo-admin hidden>Solicitudes</a>
+    <a href="./historial.html" data-solo-admin hidden>Historial</a>
+    <button class="c-salir" type="button" data-salir data-solo-admin hidden aria-label="Cerrar sesión"><span class="c-largo">Cerrar sesión</span><span class="c-corto" aria-hidden="true">Salir</span></button>
+  </nav>
   <span class="c-prueba">Entorno de prueba</span>
 </header>
 <main class="c-main">
@@ -39,6 +45,7 @@
       <p class="c-aviso" data-tipo="ok" id="a-sesion"></p>
       <div class="c-fila c-mt">
         <a class="c-btn sec" id="ir-solicitudes" href="./solicitudes.html" hidden>Revisar solicitudes</a>
+        <a class="c-btn sec" id="ir-historial" href="./historial.html" hidden>Historial de aprobaciones</a>
         <button class="c-btn sec" type="button" id="salir">Cerrar sesión</button>
       </div>
     </div>

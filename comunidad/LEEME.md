@@ -8,10 +8,10 @@ No toca el sitio de admisiones ni se publica en GitHub Pages. Comunidad sigue ap
 | Carpeta o archivo | Qué es |
 | --- | --- |
 | `firestore.rules` | Reglas de Firestore aprobadas en la Fase 2 (cerradas por defecto; bitácora obligatoria). |
-| `web/` | Páginas de prueba: **Acceso** (`index.html`: iniciar sesión, solicitar acceso, olvidé mi contraseña) y **Solicitudes** (`solicitudes.html`: módulo mínimo para la administración). |
+| `web/` | Páginas de prueba: **Acceso** (`index.html`: iniciar sesión, solicitar acceso, olvidé mi contraseña), **Solicitudes** (`solicitudes.html`) e **Historial de aprobaciones** (`historial.html`). Las dos últimas son solo para la administración y comparten el menú Inicio · Solicitudes · Historial · Cerrar sesión (`admin.js`). |
 | `procesador/` | Procesador en Google Apps Script con tu cuenta institucional. Hace lo que en el plan gratuito no puede hacer Firebase: compara solicitudes con el padrón, crea cuentas, manda invitaciones, aplica bajas y cambios de rol, y envía Prácticas. Guía: `procesador/LEEME.md`. |
-| `test/reglas.test.mjs` | 63 pruebas de las reglas en el emulador (55 de la Fase 2 + 8 de lo que hacen las páginas). |
-| `test/procesador.test.mjs` | 19 pruebas del procesador con Firestore y Authentication simulados (coincide, no coincide, repetida, bloqueada, ExLAED, bajas, Prácticas…). |
+| `test/reglas.test.mjs` | 73 pruebas de las reglas en el emulador (55 de la Fase 2, 8 de lo que hacen las páginas y 10 del historial). |
+| `test/procesador.test.mjs` | 24 pruebas del procesador con Firestore y Authentication simulados (coincide, no coincide, repetida, bloqueada, ExLAED, bajas, Prácticas, historial…). |
 | `firebase.json`, `.firebaserc` | Configuración para publicar las reglas y las páginas de prueba en el proyecto de pruebas. |
 
 ## Cómo funciona
@@ -21,7 +21,8 @@ No toca el sitio de admisiones ni se publica en GitHub Pages. Comunidad sigue ap
    - **coincide** (clave, correo y tipo): crea la cuenta con una contraseña aleatoria que nadie conoce y Firebase le manda un enlace de un solo uso para **crear su contraseña** (15 caracteres o más);
    - **no coincide**: pasa al **módulo de Solicitudes**, donde la administración aprueba, rechaza o bloquea. Cada decisión queda en la bitácora.
 3. Cuando la persona crea su contraseña, el procesador marca su correo como verificado y activa su ficha. Desde ahí puede iniciar sesión.
-4. La matrícula **nunca** es contraseña. El script antiguo `crear-cuentas.mjs` (con `--sin-cambio` y el restablecimiento a la matrícula) no se usa en este diseño y no se trajo a esta rama.
+4. En el mismo paso en que crea cada cuenta, el procesador deja su registro en el **historial de aprobaciones** (`aprobaciones/`): nombre, correo, clave, rol asignado, cómo se aprobó, cuándo y quién lo autorizó. Las reglas no dejan crear, cambiar ni borrar esos registros desde ninguna página, ni siquiera a la administración principal. El estado actual se lee de la ficha y cada cambio posterior (rol, correo, suspensión, baja) queda en la bitácora, que tampoco se puede editar.
+5. La matrícula **nunca** es contraseña. El script antiguo `crear-cuentas.mjs` (con `--sin-cambio` y el restablecimiento a la matrícula) no se usa en este diseño y no se trajo a esta rama.
 
 ## Pasos de configuración (los haces tú, una sola vez)
 
@@ -92,6 +93,15 @@ Con cuentas de prueba (correos tuyos o de alguien de confianza), en `https://com
 | Olvidé mi contraseña | Pídelo con un correo que existe y con otro que no | El mismo mensaje en los dos casos; solo llega correo al que existe |
 
 En ningún caso la página dice si la persona está o no en el padrón.
+
+## Cómo consulta el historial la administración
+
+1. Inicia sesión en `https://comunidad-laed-pruebas.web.app` con una cuenta de administración.
+2. En el menú de arriba, entra a **Historial** (o al botón «Historial de aprobaciones»).
+3. Cada tarjeta muestra la persona, su correo, su clave e id de cuenta, el rol asignado (y el actual si cambió), la fecha y hora de aprobación, quién la autorizó, cómo se aprobó y el **estado actual** de la cuenta.
+4. Busca por nombre, correo o clave, o filtra por rol y estado. **Ver trazabilidad** abre todos los movimientos de esa cuenta con fecha, acción y quién los hizo.
+
+Las cuentas creadas antes del historial se agregan una sola vez con la función `reconstruirAprobaciones` del procesador; quedan marcadas como «registro reconstruido».
 
 ## Pruebas automáticas
 

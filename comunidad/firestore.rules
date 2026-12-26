@@ -172,6 +172,15 @@ service cloud.firestore {
       allow delete: if esPrincipal();
     }
 
+    // ── Historial de aprobaciones ─────────────────────────────
+    // Lo escribe solo el procesador (con permisos de servidor) en el mismo paso en que crea la cuenta.
+    // Desde las páginas nadie lo crea, cambia ni borra, ni siquiera la administración principal.
+    // El estado actual se lee de miembros/{uid} y los cambios posteriores, de auditoria.
+    match /aprobaciones/{id} {
+      allow get, list: if esAdmin();
+      allow create, update, delete: if false;
+    }
+
     // ── Directorio de egresados ────────────────────────────────
     // Solo trayectoria. Nunca datos de contacto: las reglas rechazan enlaces,
     // correos y números largos en todos los textos. El nombre y la generación

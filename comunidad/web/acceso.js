@@ -5,6 +5,7 @@
 //   y aunque ya haya enviado una solicitud antes (la regla rechaza la segunda y la página no lo dice).
 // - Olvidé mi contraseña: correo de Firebase para restablecer; mismo mensaje y mismo tiempo en todos los casos.
 import { configurado, auth, db, A, F, conTiempoFijo, conLimite, sha256, valida, miFicha, aviso } from './comun.js';
+import { mostrarMenu, esAdmin } from './admin.js';
 
 const $ = (id) => document.getElementById(id);
 const NEUTRO_SOLICITUD = 'Recibimos tu solicitud. Si tus datos corresponden a la comunidad LAED, en los próximos minutos te llegará un correo con las instrucciones para crear tu contraseña. Si no llega, revisa tu carpeta de correo no deseado. Si la coordinación necesita revisar tu solicitud, puede tardar algunos días.';
@@ -74,6 +75,9 @@ if (auth) A.onAuthStateChanged(auth, async (user) => {
     $('a-sesion').textContent = `Sesión iniciada como ${user.email}${rol ? ' · ' + rol : ''}${ficha.admin ? ' · Administración ' + ficha.admin : ''}.`;
     $('ir-solicitudes').hidden = !['principal', 'auxiliar'].includes(ficha.admin);
   }
+  const admin = dentro && esAdmin(ficha);
+  $('ir-historial').hidden = !admin;
+  mostrarMenu(admin);
 });
 $('salir').addEventListener('click', () => A.signOut(auth));
 
