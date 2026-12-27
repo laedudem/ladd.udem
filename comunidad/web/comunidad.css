@@ -70,6 +70,7 @@ input[aria-invalid="true"],select[aria-invalid="true"],textarea[aria-invalid="tr
 .c-corto{display:none}
 @media (max-width:760px){.c-largo{display:none}.c-corto{display:inline}}
 /* Historial de aprobaciones */
+.h-filtros[hidden]{display:none}
 .h-filtros{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) auto;gap:12px;align-items:end;margin:4px 0 8px}
 .h-conteo{margin:8px 0 16px}
 .h-datos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 24px;margin:0}
