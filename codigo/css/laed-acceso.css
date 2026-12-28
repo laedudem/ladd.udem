@@ -1,0 +1,31 @@
+/* LAED · Pantalla de acceso (laed-auth.js). La cargan todas las páginas con acceso; usa las variables de color de cada página. */
+/* Pantalla de acceso con matrícula */
+html.laed-locked body>*:not(.laed-gate){filter:blur(6px);pointer-events:none;user-select:none}
+html.laed-locked{overflow:hidden}
+.laed-gate{position:fixed;inset:0;z-index:2000;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(13,13,13,.86);backdrop-filter:blur(6px);overflow-y:auto}
+.laed-gate-box{width:100%;max-width:440px;background:var(--card);border:1px solid var(--rule);border-top:3px solid var(--accent);border-radius:var(--radius);padding:36px 32px 28px;display:grid;gap:14px}
+.laed-gate-back{display:inline-flex;align-items:center;min-height:44px;font-family:'DM Mono',monospace;font-size:12px;letter-spacing:.08em;color:var(--muted);text-decoration:none}
+.laed-gate-back:hover{color:var(--accent)}
+.laed-gate-eye{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);margin-top:6px}
+.laed-gate-title{font-family:'Bebas Neue',sans-serif;font-size:44px;line-height:.95;letter-spacing:.03em;font-weight:400}
+.laed-gate-title span{color:var(--accent)}
+.laed-gate-text{color:var(--muted);font-size:15px}
+.laed-gate-seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;border:0;padding:0;margin:0}
+.laed-gate-seg legend{font-family:'DM Mono',monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.laed-gate-seg label{cursor:pointer}
+.laed-gate-seg.uno{grid-template-columns:1fr}
+.laed-gate-seg input{position:absolute;opacity:0;pointer-events:none}
+.laed-gate-seg span{display:flex;flex-direction:column;justify-content:center;min-height:62px;padding:8px 12px;border:1px solid var(--rule);border-radius:var(--radius);color:var(--white)}
+.laed-gate-seg b{font-family:'DM Mono',monospace;font-size:13px;letter-spacing:.08em;text-transform:uppercase}
+.laed-gate-seg small{font-size:12.5px;color:var(--muted)}
+.laed-gate-seg input:checked+span{background:var(--accent);border-color:var(--accent);color:var(--dark)}
+.laed-gate-seg input:checked+span small{color:var(--dark);opacity:.75}
+.laed-gate-seg input:focus-visible+span{outline:2px solid var(--white);outline-offset:2px}
+.laed-gate-field{display:grid;gap:6px;font-family:'DM Mono',monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.laed-gate-field input{min-height:46px;font:16px 'DM Sans',sans-serif;letter-spacing:0;text-transform:none;color:var(--white);background:var(--dark);border:1px solid var(--rule);border-radius:var(--radius);padding:0 14px}
+.laed-gate-field input:focus{border-color:var(--accent);outline:none}
+.laed-gate-err{color:var(--bad);font-size:14px;min-height:1em}
+.laed-gate-err:empty{display:none}
+.laed-gate-btn{min-height:48px;background:var(--accent);color:var(--dark);border:none;border-radius:var(--radius);font-family:'DM Mono',monospace;font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;cursor:pointer}
+.laed-gate-btn:disabled{opacity:.6;cursor:wait}
+.laed-gate-help{font-size:12.5px;color:var(--muted);border-top:1px solid var(--rule);padding-top:10px}
