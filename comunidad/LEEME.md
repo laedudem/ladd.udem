@@ -55,9 +55,11 @@ Sigue `procesador/LEEME.md`: crear el proyecto de Apps Script, pegar los 3 archi
 
 ### D. App Check (al final de la fase)
 
-1. Crea una clave de **reCAPTCHA v3** (sin costo) en <https://www.google.com/recaptcha/admin> para el dominio `comunidad-laed-pruebas.web.app`.
-2. **App Check → Apps → tu app web → reCAPTCHA v3**: pega la clave secreta.
-3. Mándame la clave de sitio (pública) para ponerla en `web/config.js`.
+reCAPTCHA clásico (v3) ya no se acepta; se usa **reCAPTCHA Enterprise** (Google Cloud Fraud Defense), sin costo hasta 10,000 evaluaciones al mes y sin cuenta de facturación.
+
+1. En <https://console.cloud.google.com/security/recaptcha>, con el proyecto `comunidad-laed-pruebas`, activa la API si te lo pide y crea una clave **Web** con los dominios `comunidad-laed-pruebas.web.app` y `comunidad-laed-pruebas.firebaseapp.com`. Deja **sin marcar** «Usar desafío de casilla de verificación» (App Check necesita claves por puntuación).
+2. **App Check → Apps → tu app web → reCAPTCHA Enterprise**: pega la clave.
+3. Mándame la clave (es pública) para ponerla en `web/config.js`.
 4. Revisa en **App Check → APIs** que las peticiones lleguen verificadas y luego activa **Aplicar** en Firestore y Authentication.
 
 ## Texto del correo de restablecimiento (plantilla de Firebase)

@@ -1,5 +1,5 @@
 // Comunidad LAED · inicialización compartida de Firebase y utilidades de las páginas de prueba.
-import { FIREBASE, RECAPTCHA_V3, SDK } from './config.js';
+import { FIREBASE, RECAPTCHA_ENTERPRISE, SDK } from './config.js';
 
 const { initializeApp } = await import(`${SDK}/firebase-app.js`);
 const A = await import(`${SDK}/firebase-auth.js`);
@@ -8,9 +8,11 @@ const F = await import(`${SDK}/firebase-firestore.js`);
 export const configurado = Boolean(FIREBASE.apiKey && FIREBASE.appId);
 export const app = configurado ? initializeApp(FIREBASE) : null;
 
-if (app && RECAPTCHA_V3) {
-  const { initializeAppCheck, ReCaptchaV3Provider } = await import(`${SDK}/firebase-app-check.js`);
-  initializeAppCheck(app, { provider: new ReCaptchaV3Provider(RECAPTCHA_V3), isTokenAutoRefreshEnabled: true });
+// App Check con reCAPTCHA Enterprise (Fraud Defense): clave web basada en puntuación, sin casilla.
+// reCAPTCHA clásico (v3) ya no se acepta en proyectos nuevos.
+if (app && RECAPTCHA_ENTERPRISE) {
+  const { initializeAppCheck, ReCaptchaEnterpriseProvider } = await import(`${SDK}/firebase-app-check.js`);
+  initializeAppCheck(app, { provider: new ReCaptchaEnterpriseProvider(RECAPTCHA_ENTERPRISE), isTokenAutoRefreshEnabled: true });
 }
 
 export const auth = app ? A.getAuth(app) : null;
