@@ -318,6 +318,16 @@ service cloud.firestore {
     }
 
     // ── Bolsa de trabajo (la escribe el workflow diario con el Admin SDK) ──
+    // ── Catálogos de consulta (Fase 5) ─────────────────────────
+    // Un documento por catálogo (por ejemplo «referencias»: el listado completo de Referencias de VFX).
+    // Así cada visita cuesta una sola lectura. Lo carga el procesador desde una carpeta privada de Drive;
+    // desde las páginas nadie lo escribe. Solo lo leen los miembros activos de los roles de su audiencia.
+    match /catalogos/{id} {
+      allow get: if (activo() && yo().rol in resource.data.audiencia) || esAdmin();
+      allow list: if esAdmin();
+      allow write: if false;
+    }
+
     match /vacantes/{id} {
       allow read: if activo();
       allow write: if false;

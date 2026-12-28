@@ -65,6 +65,8 @@ beforeEach(async () => {
     await d.doc('contactos/exlaed2').set({ correo: 'luis@example.com', telefono: '', alertas: false, consentimiento: true });
     await d.doc('solicitudes/' + sha('x@example.com')).set({ nombre: 'Equis', clave: '999999', correo: 'x@example.com', tipo: 'exlaed', estado: 'pendiente' });
     await d.doc('auditoria/viejo').set({ accion: 'reactivar', actor: 'principal', objetivo: 'alumno' });
+    await d.doc('catalogos/referencias').set({ audiencia: ['alumno', 'exlaed', 'profesor'], version: 1, datos: '{}' });
+    await d.doc('catalogos/solo-profes').set({ audiencia: ['profesor'], version: 1, datos: '{}' });
     await d.doc('aprobaciones/apr_exlaed').set({ uid: 'exlaed', nombre: 'Ana Prueba', correo: 'ana@example.com', rol: 'exlaed', clave: '200001', origen: 'padron_solicitud', aprobadoPor: 'procesador', aprobadoPorNombre: 'Automática: coincidió con el padrón', aprobado: new Date('2026-12-26T14:00:00Z'), solicitud: null, registrado: new Date('2026-12-26T14:00:00Z') });
   });
 });
@@ -223,3 +225,19 @@ test('historial · la administración lee el estado actual de las cuentas y su b
 });
 test('historial · un miembro no lee la bitácora de su propia cuenta', () =>
   assertFails(db('exlaed').collection('auditoria').where('objetivo', 'in', ['miembros/exlaed']).get()));
+
+// ── Fase 5: catálogos de consulta (Referencias de VFX y otros) ──
+test('catálogos · un alumno activo lee el catálogo de su audiencia', () => assertSucceeds(db('alumno').doc('catalogos/referencias').get()));
+test('catálogos · un ExLAED activo lee el catálogo de su audiencia', () => assertSucceeds(db('exlaed').doc('catalogos/referencias').get()));
+test('catálogos · un alumno no lee un catálogo solo para profesores', () => assertFails(db('alumno').doc('catalogos/solo-profes').get()));
+test('catálogos · un visitante sin sesión no lo lee', () => assertFails(db().doc('catalogos/referencias').get()));
+test('catálogos · nadie los lista salvo la administración', async () => {
+  await assertFails(db('alumno').collection('catalogos').get());
+  await assertSucceeds(db('auxiliar').collection('catalogos').get());
+});
+test('catálogos · nadie los escribe desde las páginas, ni la administración principal', async () => {
+  await assertFails(db('principal').doc('catalogos/referencias').update({ version: 2 }));
+  await assertFails(db('principal').doc('catalogos/nuevo').set({ audiencia: ['alumno'], version: 1, datos: '{}' }));
+  await assertFails(db('principal').doc('catalogos/referencias').delete());
+});
+test('catálogos · una cuenta suspendida no lo lee', () => assertFails(db('suspendido').doc('catalogos/referencias').get()));
