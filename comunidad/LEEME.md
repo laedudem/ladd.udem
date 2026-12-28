@@ -11,7 +11,7 @@ No toca el sitio de admisiones ni se publica en GitHub Pages. Comunidad sigue ap
 | `web/` | Páginas de prueba: **Acceso** (`index.html`: iniciar sesión, solicitar acceso, olvidé mi contraseña), **Solicitudes** (`solicitudes.html`) e **Historial de aprobaciones** (`historial.html`). Las dos últimas son solo para la administración y comparten el menú Inicio · Solicitudes · Historial · Cerrar sesión (`admin.js`). |
 | `procesador/` | Procesador en Google Apps Script con tu cuenta institucional. Hace lo que en el plan gratuito no puede hacer Firebase: compara solicitudes con el padrón, crea cuentas, manda invitaciones, aplica bajas y cambios de rol, y envía Prácticas. Guía: `procesador/LEEME.md`. |
 | `test/reglas.test.mjs` | 73 pruebas de las reglas en el emulador (55 de la Fase 2, 8 de lo que hacen las páginas y 10 del historial). |
-| `test/procesador.test.mjs` | 24 pruebas del procesador con Firestore y Authentication simulados (coincide, no coincide, repetida, bloqueada, ExLAED, bajas, Prácticas, historial…). |
+| `test/procesador.test.mjs` | 34 pruebas del procesador con Firestore y Authentication simulados (coincide, no coincide, repetida, bloqueada, ExLAED, bajas, Prácticas, historial y avisos de la Fase 4…). |
 | `firebase.json`, `.firebaserc` | Configuración para publicar las reglas y las páginas de prueba en el proyecto de pruebas. |
 
 ## Cómo funciona

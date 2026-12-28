@@ -8,6 +8,8 @@
  *   4. Fichas actualizadas     → suspender, bloquear o reactivar la cuenta y cerrar sus sesiones.
  *   5. Cuentas invitadas       → al crear su contraseña: correo verificado y ficha «activa».
  *   6. Prácticas               → aviso de solicitudes nuevas y envío al estudio de las autorizadas.
+ *   7. Avisos (Fase 4)         → correos a la administración: solicitudes por decidir (sueltas o en
+ *                                resumen por hora si llega una ráfaga), resumen diario y alertas.
  *
  * Funciones para ejecutar a mano desde el editor (menú Ejecutar):
  *   probarConexion()    comprueba permisos y acceso al proyecto, sin escribir nada
@@ -16,9 +18,12 @@
  *   revisarPadron()     vista previa de la hoja del padrón: conteos y errores, sin escribir
  *   cargarPadron()      carga la hoja del padrón en Firestore
  *   reconstruirAprobaciones()  crea el historial de las cuentas aprobadas antes de que existiera
+ *   probarAvisos()      manda a la administración los cuatro tipos de aviso marcados [PRUEBA]
  */
 
 var MARGEN_MS = 2 * 60 * 1000;   // traslape entre ciclos para no perder cambios
+var AVISOS_CICLO_ = [];          // solicitudes que en este ciclo quedaron esperando una decisión
+var ERRORES_CICLO_ = [];         // tareas que fallaron en este ciclo
 
 function procesar() {
   var lock = LockService.getScriptLock();
@@ -27,6 +32,7 @@ function procesar() {
   var inicio = new Date();
   var desde = new Date(parseInt(p.getProperty('ULTIMO_CICLO') || '0', 10) - MARGEN_MS);
   var resumen = [];
+  AVISOS_CICLO_ = []; ERRORES_CICLO_ = [];
   try {
     resumen.push(tarea_('solicitudes nuevas', solicitudesNuevas_));
     resumen.push(tarea_('solicitudes aprobadas', solicitudesAprobadas_));
@@ -34,6 +40,7 @@ function procesar() {
     resumen.push(tarea_('fichas', function () { return fichasActualizadas_(desde); }));
     resumen.push(tarea_('invitadas', cuentasInvitadas_));
     resumen.push(tarea_('prácticas', function () { return practicas_(desde); }));
+    resumen.push(tarea_('avisos', function () { return avisos_(desde, inicio); }));
     p.setProperty('ULTIMO_CICLO', String(inicio.getTime()));
   } finally {
     lock.releaseLock();
@@ -43,7 +50,10 @@ function procesar() {
 
 function tarea_(nombre, fn) {
   try { return nombre + ': ' + fn(); }
-  catch (e) { console.error('Falló «' + nombre + '»: ' + e.message); return nombre + ': error'; }
+  catch (e) {
+    ERRORES_CICLO_.push({ tarea: nombre, error: String(e && e.message || e) });
+    console.error('Falló «' + nombre + '»: ' + e.message); return nombre + ': error';
+  }
 }
 
 /* ── Utilidades de cuentas ─────────────────────────────────── */
@@ -112,7 +122,8 @@ function solicitudesNuevas_() {
       { ruta: ruta, datos: { estado: estado, notaInterna: nota, procesado: TS }, unir: true },
       bitacora_(estado === 'pendiente' ? 'revisar_solicitud' : 'aprobar_solicitud', ruta, nota)
     ]);
-    if (estado === 'pendiente') n.pend++; else n.inv++;
+    if (estado === 'pendiente') { n.pend++; AVISOS_CICLO_.push({ nombre: s.nombre, tipo: s.tipo, fecha: s.creado, motivo: 'pendiente' }); }
+    else n.inv++;
   });
   return n.inv + ' invitadas, ' + n.pend + ' a revisión';
 }
@@ -128,6 +139,7 @@ function solicitudesAprobadas_() {
     var d = decidirAprobada(s, padron, ficha);
     if (d.accion === 'revision') {
       fsLote([{ ruta: ruta, datos: { estado: 'en_revision', notaInterna: d.motivo, procesado: TS }, unir: true }, bitacora_('revisar_solicitud', ruta, d.motivo)]);
+      AVISOS_CICLO_.push({ nombre: s.nombre, tipo: s.tipo, fecha: s.creado, motivo: 'revision' });
       return;
     }
     if (d.padronNuevo) {
@@ -141,6 +153,7 @@ function solicitudesAprobadas_() {
     var estado = r === 'conflicto' ? 'en_revision' : 'invitacion_enviada';
     var nota = r === 'conflicto' ? 'Ya existe una cuenta con ese correo de otra clave, o la cuenta no está activa.' : 'Invitación enviada.';
     fsLote([{ ruta: ruta, datos: { estado: estado, notaInterna: nota, procesado: TS }, unir: true }, bitacora_('aprobar_solicitud', ruta, nota)]);
+    if (estado === 'en_revision') AVISOS_CICLO_.push({ nombre: s.nombre, tipo: s.tipo, fecha: s.creado, motivo: 'revision' });
     n++;
   });
   return n + ' procesadas';
@@ -376,4 +389,114 @@ function reconstruirAprobaciones() {
     hechas++;
   });
   console.log('Historial: ' + hechas + ' registros reconstruidos, ' + omitidas + ' ya existían o se omitieron.');
+}
+
+/* ── 7. Avisos a la administración (Fase 4) ───────────────────
+ * Todo el estado vive en las propiedades del script (no en Firestore):
+ *   AVISOS_ENVIADOS      momentos de los avisos sueltos de la última hora
+ *   AVISOS_COLA          solicitudes juntadas durante una ráfaga · RAFAGA_INICIO cuándo empezó
+ *   RESUMEN_DIARIO_ULTIMO día del último resumen diario
+ *   FALLOS_SEGUIDOS / ALERTA_FALLOS_ULTIMA · ALERTA_CUPO_DIA · ALERTAS_ADMIN_VISTAS
+ * Cada propiedad se guarda solo después de mandar su correo: si el envío falla, se reintenta.
+ */
+function leerJson_(p, k, def) { try { return JSON.parse(p.getProperty(k) || '') || def; } catch (e) { return def; } }
+function enviarAviso_(c, m) { MailApp.sendEmail({ to: c.adminCorreo, name: 'Comunidad LAED', subject: m.subject, body: m.body }); }
+function localAhora_(d) {
+  var t = Utilities.formatDate(d, 'America/Monterrey', "yyyy-MM-dd'T'HH").split('T');
+  return { dia: t[0], hora: parseInt(t[1], 10) };
+}
+
+function avisos_(desde, ahora) {
+  var c = cfg_();
+  if (!c.avisos) return 'desactivados';
+  var p = PropertiesService.getScriptProperties(), t = ahora.getTime(), n = { sol: 0, rafaga: 0, diario: 0, alertas: 0 };
+
+  // a) Fallos repetidos del procesador (3 ciclos seguidos; se repite como máximo una vez al día).
+  var errores = ERRORES_CICLO_.filter(function (e) { return e.tarea !== 'avisos'; });
+  if (errores.length) {
+    var veces = parseInt(p.getProperty('FALLOS_SEGUIDOS') || '0', 10) + 1;
+    p.setProperty('FALLOS_SEGUIDOS', String(veces));
+    if (veces >= 3 && t - parseInt(p.getProperty('ALERTA_FALLOS_ULTIMA') || '0', 10) >= 24 * HORA_MS) {
+      enviarAviso_(c, correoAlerta('fallos', { veces: veces, tareas: errores.map(function (e) { return e.tarea; }).join(', '),
+        error: errores[errores.length - 1].error }, c.panel));
+      p.setProperty('ALERTA_FALLOS_ULTIMA', String(t)); n.alertas++;
+    }
+  } else {
+    p.setProperty('FALLOS_SEGUIDOS', '0'); p.setProperty('ALERTA_FALLOS_ULTIMA', '0');
+  }
+
+  // b) Solicitudes por decidir: sueltas, o juntas en un resumen por hora durante una ráfaga.
+  var hechos = leerJson_(p, 'AVISOS_ENVIADOS', []).filter(function (x) { return t - x < HORA_MS; });
+  var cola = leerJson_(p, 'AVISOS_COLA', []), inicio = parseInt(p.getProperty('RAFAGA_INICIO') || '0', 10);
+  var plan = planearAvisos(AVISOS_CICLO_, hechos.length, c.avisosPorHora, cola.length > 0);
+  plan.sueltos.forEach(function (item) {
+    enviarAviso_(c, correoSolicitud(item, c.panel)); hechos.push(t); n.sol++;
+    p.setProperty('AVISOS_ENVIADOS', JSON.stringify(hechos));
+  });
+  if (plan.alResumen.length) {
+    cola = cola.concat(plan.alResumen).slice(-500);
+    if (!inicio) inicio = t;
+    p.setProperty('AVISOS_COLA', JSON.stringify(cola)); p.setProperty('RAFAGA_INICIO', String(inicio));
+  }
+  if (tocaResumenRafaga(cola, inicio, t)) {
+    enviarAviso_(c, correoRafaga(cola, c.panel)); n.rafaga++;
+    p.setProperty('AVISOS_COLA', '[]'); p.setProperty('RAFAGA_INICIO', '0');
+  }
+  p.setProperty('AVISOS_ENVIADOS', JSON.stringify(hechos));
+
+  // c) Cambios en los permisos de administración (cada uno se avisa una sola vez).
+  var vistos = leerJson_(p, 'ALERTAS_ADMIN_VISTAS', []);
+  fsConsultar('auditoria', [['fecha', '>', desde]], 300).forEach(function (a) {
+    if (a.accion !== 'cambiar_admin' || vistos.indexOf(a.__id) >= 0) return;
+    var cuenta = String(a.objetivo || '').split('/').pop();
+    enviarAviso_(c, correoAlerta('admin', { cuenta: cuenta, detalle: a.detalle, fecha: a.fecha }, c.panel)); n.alertas++;
+    vistos.push(a.__id); p.setProperty('ALERTAS_ADMIN_VISTAS', JSON.stringify(vistos.slice(-200)));
+  });
+
+  // d) Cupo diario de invitaciones agotado (una vez al día).
+  var local = localAhora_(ahora);
+  if (!cupoDisponible_() && p.getProperty('ALERTA_CUPO_DIA') !== local.dia) {
+    enviarAviso_(c, correoAlerta('cupo', { cupo: c.invitacionesDia }, c.panel)); n.alertas++;
+    p.setProperty('ALERTA_CUPO_DIA', local.dia);
+  }
+
+  // e) Resumen diario de pendientes (solo si hay algo pendiente).
+  if (tocaResumenDiario(p.getProperty('RESUMEN_DIARIO_ULTIMO'), local.dia, local.hora, c.resumenHora)) {
+    var conteo = conteoPendientes_(ahora), total = conteo.pendiente + conteo.en_revision + conteo.info_solicitada;
+    if (total) { enviarAviso_(c, correoDiario(conteo, c.panel)); n.diario++; }
+    p.setProperty('RESUMEN_DIARIO_ULTIMO', local.dia);
+  }
+  return n.sol + ' sueltos, ' + n.rafaga + ' resumen de ráfaga, ' + n.diario + ' diario, ' + n.alertas + ' alertas' +
+    (cola.length && !tocaResumenRafaga(cola, inicio, t) ? ' (' + cola.length + ' en espera del resumen)' : '');
+}
+
+function conteoPendientes_(ahora) {
+  var c = { pendiente: 0, en_revision: 0, info_solicitada: 0, invitadasSinActivar: 0, masAntiguaDias: 0 }, antigua = null;
+  fsConsultar('solicitudes', [['estado', 'in', ['pendiente', 'en_revision', 'info_solicitada']]], 1000).forEach(function (s) {
+    c[s.estado]++;
+    if (s.creado instanceof Date && (!antigua || s.creado < antigua)) antigua = s.creado;
+  });
+  if (antigua) c.masAntiguaDias = Math.floor((ahora.getTime() - antigua.getTime()) / (24 * HORA_MS));
+  c.invitadasSinActivar = fsConsultar('miembros', [['estado', '==', 'invitada']], 1000).length;
+  return c;
+}
+
+/**
+ * Manda a la administración los cuatro tipos de aviso, marcados [PRUEBA], sin tocar el estado real:
+ *   1. una solicitud por revisar (ficticia)
+ *   2. el resumen de una ráfaga simulada de 8 solicitudes (que llegan en un solo correo)
+ *   3. el resumen diario, con los conteos reales de hoy
+ *   4. una alerta de cambio de administración (ficticia)
+ */
+function probarAvisos() {
+  var c = cfg_(), ahora = new Date();
+  var nombres = ['Ana Prueba', 'Beto Prueba', 'Carla Prueba', 'Dani Prueba', 'Elena Prueba', 'Fer Prueba', 'Gabi Prueba', 'Hugo Prueba'];
+  var rafaga = nombres.map(function (nom, i) { return { nombre: nom, tipo: ['alumno', 'exlaed', 'profesor'][i % 3], fecha: new Date(ahora.getTime() - (8 - i) * 60000), motivo: 'pendiente' }; });
+  var plan = planearAvisos(rafaga, 0, c.avisosPorHora, false);
+  enviarAviso_(c, correoSolicitud({ nombre: 'Persona de prueba', tipo: 'exlaed', fecha: ahora, motivo: 'pendiente' }, c.panel, true));
+  enviarAviso_(c, correoRafaga(plan.alResumen.length ? plan.alResumen : rafaga, c.panel, true));
+  enviarAviso_(c, correoDiario(conteoPendientes_(ahora), c.panel, true));
+  enviarAviso_(c, correoAlerta('admin', { cuenta: 'pruebaXYZ123', detalle: 'Alta del administrador principal (simulada).', fecha: ahora }, c.panel, true));
+  console.log('Ráfaga simulada de ' + rafaga.length + ' solicitudes: ' + plan.sueltos.length + ' correos sueltos y ' + (plan.alResumen.length ? 1 : 0) + ' resumen.');
+  console.log('Listo: se enviaron 4 avisos de prueba a ' + c.adminCorreo + '. Revisa tu bandeja (y Spam).');
 }

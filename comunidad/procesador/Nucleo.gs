@@ -220,10 +220,124 @@ function registroAprobacion(persona, uid, ctx, ahora) {
   return r;
 }
 
+/* ── Fase 4 · Avisos a la administración ──────────────────────
+ * Lógica pura de los correos de aviso. Ningún correo lleva datos del padrón (ni si alguien está o no,
+ * ni claves, ni correos de personas): solo lo indispensable para que la administración entre al panel.
+ * Todo texto escrito por una persona pasa por seguro(), que desactiva enlaces.
+ */
+var TIPOS_PERSONA = { alumno: 'Alumno', exlaed: 'ExLAED', profesor: 'Profesor' };
+var HORA_MS = 60 * 60 * 1000;
+
+/**
+ * Decide qué avisos de solicitud salen sueltos y cuáles van al resumen de ráfaga.
+ * Si con las nuevas se pasaría del límite por hora, todas las nuevas van al resumen (una ráfaga
+ * no se reparte entre correos sueltos y resumen). Si ya hay una ráfaga en curso, también.
+ */
+function planearAvisos(nuevas, enviadosUltimaHora, limitePorHora, rafagaEnCurso) {
+  nuevas = nuevas || [];
+  if (!nuevas.length) return { sueltos: [], alResumen: [] };
+  if (rafagaEnCurso || enviadosUltimaHora + nuevas.length > limitePorHora) return { sueltos: [], alResumen: nuevas.slice() };
+  return { sueltos: nuevas.slice(), alResumen: [] };
+}
+
+/** El resumen de ráfaga sale una hora después de que empezó a juntarse. */
+function tocaResumenRafaga(cola, inicioMs, ahoraMs) {
+  return Boolean(cola && cola.length && inicioMs && ahoraMs - inicioMs >= HORA_MS);
+}
+
+/** El resumen diario sale una vez al día, a partir de la hora indicada (hora local). */
+function tocaResumenDiario(ultimoDia, hoy, horaActual, horaResumen) {
+  return ultimoDia !== hoy && horaActual >= horaResumen;
+}
+
+function asunto_(prueba, texto) { return (prueba ? '[PRUEBA] ' : '') + 'Comunidad LAED · ' + texto; }
+function pie_(panel, prueba) {
+  return ['', '—', prueba ? 'Este es un aviso de prueba: no corresponde a ninguna solicitud real.' : '',
+    'Revisa y decide en el panel: ' + panel,
+    'Este correo lo envía el procesador de Comunidad LAED. No contiene datos del padrón.'].filter(function (l, i) { return i !== 2 || l; }).join('\n');
+}
+function fechaTexto_(d) {
+  var f = d instanceof Date ? d : new Date(d);
+  if (!d || isNaN(f)) return '';
+  if (typeof Utilities !== 'undefined') return Utilities.formatDate(f, 'America/Monterrey', 'dd/MM/yyyy HH:mm') + ' (hora de Monterrey)';
+  return f.toISOString().slice(0, 16).replace('T', ' ') + ' UTC';
+}
+
+/** Aviso de una solicitud que necesita decisión. item: { nombre, tipo, fecha, motivo: 'revision'|'pendiente' } */
+function correoSolicitud(item, panel, prueba) {
+  var tipo = TIPOS_PERSONA[item.tipo] || 'Sin tipo';
+  return {
+    subject: asunto_(prueba, 'solicitud de acceso por revisar'),
+    body: ['Hay una solicitud de acceso que necesita tu decisión.', '',
+      'Nombre: ' + seguro(item.nombre), 'Tipo que indicó: ' + tipo,
+      'Recibida: ' + fechaTexto_(item.fecha),
+      item.motivo === 'revision' ? 'Motivo: la aprobaste, pero hay que revisarla antes de crear la cuenta.' : 'Motivo: no se pudo aprobar automáticamente.'
+    ].join('\n') + pie_(panel, prueba)
+  };
+}
+
+/** Un solo correo con todas las solicitudes que llegaron durante una ráfaga. */
+function correoRafaga(items, panel, prueba) {
+  var porTipo = {};
+  items.forEach(function (i) { var t = TIPOS_PERSONA[i.tipo] || 'Sin tipo'; porTipo[t] = (porTipo[t] || 0) + 1; });
+  var tipos = Object.keys(porTipo).sort().map(function (t) { return t + ': ' + porTipo[t]; }).join(' · ');
+  var lineas = items.slice(0, 30).map(function (i) { return '- ' + seguro(i.nombre) + ' (' + (TIPOS_PERSONA[i.tipo] || 'sin tipo') + '), ' + fechaTexto_(i.fecha); });
+  if (items.length > 30) lineas.push('- … y ' + (items.length - 30) + ' más en el panel.');
+  return {
+    subject: asunto_(prueba, items.length + ' solicitudes nuevas en la última hora'),
+    body: ['Llegaron ' + items.length + ' solicitudes que necesitan tu decisión en poco tiempo. Para no llenar tu bandeja, van juntas en este resumen.',
+      '', 'Por tipo: ' + tipos, '', lineas.join('\n'), '',
+      'Si no esperabas tantas, puede ser un intento automatizado: revisa antes de aprobar.'].join('\n') + pie_(panel, prueba)
+  };
+}
+
+/** Resumen diario. c: { pendiente, en_revision, info_solicitada, invitadasSinActivar, masAntiguaDias } */
+function correoDiario(c, panel, prueba) {
+  var total = (c.pendiente || 0) + (c.en_revision || 0) + (c.info_solicitada || 0);
+  return {
+    subject: asunto_(prueba, total + ' solicitudes pendientes'),
+    body: ['Resumen diario de Comunidad LAED.', '',
+      'Solicitudes por decidir: ' + total,
+      '  · Pendientes: ' + (c.pendiente || 0),
+      '  · En revisión: ' + (c.en_revision || 0),
+      '  · Esperando más información: ' + (c.info_solicitada || 0),
+      total ? 'La más antigua lleva ' + (c.masAntiguaDias || 0) + ' día(s) esperando.' : '',
+      '', 'Cuentas invitadas que aún no crean su contraseña: ' + (c.invitadasSinActivar || 0)
+    ].filter(function (l, i, a) { return l !== '' || (a[i - 1] !== '' && i > 0); }).join('\n') + pie_(panel, prueba)
+  };
+}
+
+/** Alertas. tipo: 'admin' | 'fallos' | 'cupo'. */
+function correoAlerta(tipo, datos, panel, prueba) {
+  datos = datos || {};
+  if (tipo === 'admin') return {
+    subject: asunto_(prueba, 'ALERTA: cambio en los permisos de administración'),
+    body: ['Se registró un cambio en los permisos de administración.', '',
+      'Cuenta: ' + seguro(String(datos.cuenta || '').slice(0, 8)) + '…',
+      'Detalle: ' + seguro(datos.detalle),
+      'Fecha: ' + fechaTexto_(datos.fecha), '',
+      'Si no lo hiciste tú ni lo autorizaste, revisa la cuenta de inmediato y cambia tu contraseña.'].join('\n') + pie_(panel, prueba)
+  };
+  if (tipo === 'fallos') return {
+    subject: asunto_(prueba, 'ALERTA: el procesador falló ' + (datos.veces || 0) + ' ciclos seguidos'),
+    body: ['El procesador no pudo completar sus tareas en ' + (datos.veces || 0) + ' ciclos seguidos (cada ciclo es de 5 minutos).', '',
+      'Tareas con error: ' + seguro(datos.tareas), 'Último error: ' + seguro(datos.error), '',
+      'Mientras siga fallando, las solicitudes pueden no procesarse. Revisa «Ejecuciones» en Apps Script.',
+      'Si el problema sigue, este aviso se repite una vez al día.'].join('\n') + pie_(panel, prueba)
+  };
+  return {
+    subject: asunto_(prueba, 'ALERTA: se agotó el cupo diario de invitaciones'),
+    body: ['Hoy se enviaron las ' + (datos.cupo || 0) + ' invitaciones permitidas por día.', '',
+      'Las solicitudes que falten se procesan solas mañana. Si es una ráfaga inesperada, revisa el panel.'].join('\n') + pie_(panel, prueba)
+  };
+}
+
 if (typeof module !== 'undefined') {
   module.exports = { coincidePadron: coincidePadron, decidirSolicitud: decidirSolicitud, decidirAprobada: decidirAprobada,
     decidirSincronizacion: decidirSincronizacion, creoContrasena: creoContrasena, validarFilaPadron: validarFilaPadron,
     esProfesorActivo: esProfesorActivo, revisarEnvioPractica: revisarEnvioPractica, portafolioSeguro: portafolioSeguro,
     seguro: seguro, limpio: limpio, contrasenaAleatoria: contrasenaAleatoria, normCorreo: normCorreo, normClave: normClave,
-    registroAprobacion: registroAprobacion };
+    registroAprobacion: registroAprobacion,
+    planearAvisos: planearAvisos, tocaResumenRafaga: tocaResumenRafaga, tocaResumenDiario: tocaResumenDiario,
+    correoSolicitud: correoSolicitud, correoRafaga: correoRafaga, correoDiario: correoDiario, correoAlerta: correoAlerta };
 }

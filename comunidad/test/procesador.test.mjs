@@ -1,4 +1,4 @@
-// Pruebas del procesador · Comunidad LAED · Fase 3
+// Pruebas del procesador · Comunidad LAED · Fases 3 y 4
 // Carga Nucleo.gs y Procesador.gs tal como corren en Apps Script, pero con Firestore, Authentication,
 // el correo y las propiedades del script simulados en memoria. Así se comprueba el flujo completo
 // sin proyecto real ni credenciales.
@@ -24,7 +24,8 @@ function nuevoContexto() {
   const S = {
     TS,
     cfg_: () => ({ proyecto: 'demo', adminCorreo: 'coordinacion@udem.edu', invitarPadron: props.get('INVITAR_PADRON') === 'si',
-      invitacionesDia: Number(props.get('INVITACIONES_DIA') || 100), hojaPadron: '' }),
+      invitacionesDia: Number(props.get('INVITACIONES_DIA') || 100), hojaPadron: '',
+      avisos: props.get('AVISOS') === 'si', avisosPorHora: 5, resumenHora: 8, panel: 'https://demo.web.app/solicitudes' }),
     fsObtener: (ruta) => (db.has(ruta) ? Object.assign(copia(db.get(ruta)), { __id: ruta.split('/').pop(), __ruta: ruta }) : null),
     fsConsultar: (col, filtros = [], limite = 500) => [...db.entries()]
       .filter(([r]) => r.split('/').length === 2 && r.startsWith(col + '/'))
@@ -66,7 +67,8 @@ function nuevoContexto() {
     PropertiesService: { getScriptProperties: () => ({ getProperty: (k) => props.get(k) ?? null, setProperty: (k, v) => props.set(k, v) }) },
     LockService: { getScriptLock: () => ({ tryLock: () => true, releaseLock: () => {} }) },
     MailApp: { sendEmail: (m) => correos.push(m) },
-    Utilities: { formatDate: () => 'x', getUuid: () => Math.random().toString(36) },
+    Utilities: { formatDate: (d, tz, f) => f === "yyyy-MM-dd'T'HH" ? new Date(d).toISOString().slice(0, 13)
+      : f === 'dd/MM/yyyy HH:mm' ? new Date(d).toISOString().slice(0, 16) : 'x', getUuid: () => Math.random().toString(36) },
     Session: { getEffectiveUser: () => ({ getEmail: () => 'coordinacion@udem.edu' }) },
     console: { log() {}, error: (m) => { throw new Error(m); } },
     Date, JSON, Math, Object, String, Number, Array, parseInt, RegExp, Error
@@ -368,4 +370,135 @@ test('historial: reconstruirAprobaciones crea los registros que faltan, una sola
   assert.equal(aprobacion('u9').aprobado.toISOString(), '2026-12-26T13:59:00.000Z');
   assert.equal(aprobacion('u9').reconstruido, true);
   assert.equal(JSON.stringify([en('miembros/adm1'), en('miembros/u9')]), fichas, 'las fichas no cambian');
+});
+
+/* ── Fase 4 · Avisos a la administración ───────────────────── */
+const avisos = () => correos.filter((c) => /^(\[PRUEBA\] )?Comunidad LAED · /.test(c.subject));
+// Corre solo la tarea de avisos, como al final de un ciclo en el que quedaron «nuevas» solicitudes por decidir.
+const avisosA = (ahora, desde = new Date(0), nuevas = []) => { ctx.AVISOS_CICLO_ = nuevas; return vm.runInContext('avisos_', ctx)(desde, ahora); };
+// En las pruebas que corren ciclos completos, el resumen diario de hoy ya «salió» para no mezclarlo.
+const activarAvisos = () => { props.set('AVISOS', 'si'); props.set('RESUMEN_DIARIO_ULTIMO', new Date().toISOString().slice(0, 10)); };
+const sinDatosDelPadron = (m) => {
+  const t = m.subject + '\n' + m.body;
+  for (const dato of ['999999', 'nadie@example.com', '100001', 'eva.prueba@udem.edu', 'ana@example.com', 'otra@gmail.com']) assert.ok(!t.includes(dato), 'no incluye ' + dato);
+  assert.ok(!/padr[oó]n (activo|baja)|coincid(e|ió) con/i.test(m.body.replace('No contiene datos del padrón', '')), 'no dice si está en el padrón');
+};
+
+test('avisos: una solicitud por decidir manda un correo a la administración, sin datos del padrón ni del solicitante', () => {
+  activarAvisos();
+  solicitud('a1', { nombre: 'Nadie', clave: '999999', correo: 'nadie@example.com', tipo: 'exlaed' });
+  ciclo();
+  const m = avisos();
+  assert.equal(m.length, 1);
+  assert.equal(m[0].to, 'coordinacion@udem.edu');
+  assert.match(m[0].subject, /solicitud de acceso por revisar/);
+  assert.match(m[0].body, /Nombre: Nadie/);
+  assert.match(m[0].body, /https:\/\/demo\.web\.app\/solicitudes/);
+  sinDatosDelPadron(m[0]);
+});
+
+test('avisos: desactivados con AVISOS distinto de «si» (no cambia nada de la Fase 3)', () => {
+  solicitud('a2', { nombre: 'Nadie', clave: '999999', correo: 'nadie@example.com', tipo: 'exlaed' });
+  ciclo();
+  assert.equal(avisos().length, 0);
+});
+
+test('avisos: los enlaces escritos por el solicitante llegan desactivados', () => {
+  activarAvisos();
+  solicitud('a3', { nombre: 'Visita https://malo.example', clave: '999999', correo: 'nadie@example.com', tipo: 'exlaed' });
+  ciclo();
+  const body = avisos()[0].body;
+  assert.ok(!body.includes('https://malo.example') && body.includes('hxxps://malo[.]example'));
+  assert.equal((body.match(/https:\/\//g) || []).length, 1, 'el único enlace es el del panel');
+});
+
+test('avisos: una ráfaga de 8 solicitudes llega en un solo resumen, una hora después, y no se repite', () => {
+  activarAvisos();
+  for (let i = 0; i < 8; i++) solicitud('r' + i, { nombre: 'Rafaga ' + i, clave: '99000' + i, correo: 'r' + i + '@example.com', tipo: 'exlaed' });
+  ciclo();
+  assert.equal(avisos().length, 0, 'ningún correo suelto');
+  assert.equal(JSON.parse(props.get('AVISOS_COLA')).length, 8);
+  const inicio = Number(props.get('RAFAGA_INICIO'));
+  avisosA(new Date(inicio + 30 * 60000));
+  assert.equal(avisos().length, 0, 'aún no pasa la hora');
+  avisosA(new Date(inicio + 61 * 60000));
+  assert.equal(avisos().length, 1);
+  assert.match(avisos()[0].subject, /8 solicitudes nuevas en la última hora/);
+  assert.match(avisos()[0].body, /Por tipo: ExLAED: 8/);
+  sinDatosDelPadron(avisos()[0]);
+  avisosA(new Date(inicio + 130 * 60000));
+  assert.equal(avisos().length, 1, 'la cola quedó vacía');
+});
+
+test('avisos: con goteo, después de 5 avisos sueltos en la hora el resto se junta en el resumen', () => {
+  props.set('AVISOS', 'si');
+  const t0 = Date.now();
+  for (let i = 0; i < 7; i++) {
+    avisosA(new Date(t0 + i * 5 * 60000), new Date(0), [{ nombre: 'Gota ' + i, tipo: 'alumno', fecha: new Date(t0), motivo: 'pendiente' }]);
+  }
+  assert.equal(avisos().length, 5);
+  assert.equal(JSON.parse(props.get('AVISOS_COLA')).length, 2);
+});
+
+test('avisos: un cambio de administración manda una alerta una sola vez', () => {
+  props.set('AVISOS', 'si');
+  db.set('auditoria/x1', { accion: 'cambiar_admin', actor: 'procesador', objetivo: 'miembros/abcdef123456', detalle: 'Alta del administrador principal.', fecha: new Date(reloj) });
+  db.set('auditoria/x2', { accion: 'reactivar', actor: 'procesador', objetivo: 'miembros/zzz', detalle: 'otra cosa', fecha: new Date(reloj) });
+  avisosA(new Date(), new Date(reloj - 60000));
+  avisosA(new Date(), new Date(reloj - 60000));
+  assert.equal(avisos().length, 1);
+  assert.match(avisos()[0].subject, /ALERTA: cambio en los permisos de administración/);
+  assert.match(avisos()[0].body, /abcdef12…/);
+});
+
+test('avisos: tres ciclos seguidos con error mandan una alerta; no se repite el mismo día y se reinicia al recuperarse', () => {
+  props.set('AVISOS', 'si');
+  const t0 = Date.now();
+  const falla = (i) => { ctx.ERRORES_CICLO_ = [{ tarea: 'padrón', error: 'HTTP 503' }]; avisosA(new Date(t0 + i * 300000)); };
+  falla(0); falla(1);
+  assert.equal(avisos().length, 0);
+  falla(2);
+  assert.equal(avisos().length, 1);
+  assert.match(avisos()[0].subject, /falló 3 ciclos seguidos/);
+  assert.match(avisos()[0].body, /padrón/);
+  falla(3); falla(4);
+  assert.equal(avisos().length, 1, 'no se repite en el mismo día');
+  ctx.ERRORES_CICLO_ = []; avisosA(new Date(t0 + 5 * 300000));
+  assert.equal(props.get('FALLOS_SEGUIDOS'), '0');
+});
+
+test('avisos: el resumen diario sale una vez al día desde la hora indicada y solo si hay pendientes', () => {
+  props.set('AVISOS', 'si');
+  db.set('solicitudes/p1', { estado: 'pendiente', nombre: 'X', tipo: 'alumno', creado: new Date('2027-01-07T10:00:00Z') });
+  db.set('solicitudes/p2', { estado: 'en_revision', nombre: 'Y', tipo: 'exlaed', creado: new Date('2027-01-09T10:00:00Z') });
+  avisosA(new Date('2027-01-10T07:30:00Z'));
+  assert.equal(avisos().length, 0, 'antes de la hora');
+  avisosA(new Date('2027-01-10T08:05:00Z'));
+  assert.equal(avisos().length, 1);
+  assert.match(avisos()[0].subject, /2 solicitudes pendientes/);
+  assert.match(avisos()[0].body, /La más antigua lleva 2 día/);
+  avisosA(new Date('2027-01-10T15:00:00Z'));
+  assert.equal(avisos().length, 1, 'una vez al día');
+  db.delete('solicitudes/p1'); db.delete('solicitudes/p2');
+  avisosA(new Date('2027-01-11T08:05:00Z'));
+  assert.equal(avisos().length, 1, 'sin pendientes no hay resumen');
+});
+
+test('avisos: al agotarse el cupo de invitaciones llega una alerta al día', () => {
+  props.set('AVISOS', 'si'); props.set('INVITACIONES_DIA', '1'); props.set('ENVIOS_x', '1');
+  avisosA(new Date('2027-01-10T12:00:00Z')); avisosA(new Date('2027-01-10T13:00:00Z'));
+  assert.equal(avisos().length, 1);
+  assert.match(avisos()[0].subject, /cupo diario de invitaciones/);
+});
+
+test('avisos: probarAvisos manda los cuatro tipos marcados [PRUEBA] sin tocar el estado', () => {
+  vm.runInContext('probarAvisos()', ctx);
+  const m = avisos();
+  assert.equal(m.length, 4);
+  assert.ok(m.every((x) => x.subject.startsWith('[PRUEBA] ')));
+  assert.match(m[0].subject, /solicitud de acceso por revisar/);
+  assert.match(m[1].subject, /8 solicitudes nuevas/);
+  assert.match(m[2].subject, /pendientes/);
+  assert.match(m[3].subject, /ALERTA/);
+  assert.ok(!props.has('AVISOS_COLA') && !props.has('RESUMEN_DIARIO_ULTIMO'));
 });

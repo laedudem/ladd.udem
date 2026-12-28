@@ -16,7 +16,12 @@ function cfg_() {
     adminCorreo: p.getProperty('ADMIN_CORREO') || Session.getEffectiveUser().getEmail(),
     invitarPadron: (p.getProperty('INVITAR_PADRON') || 'no') === 'si',
     invitacionesDia: Math.min(140, parseInt(p.getProperty('INVITACIONES_DIA') || '100', 10) || 100),
-    hojaPadron: p.getProperty('PADRON_HOJA_ID') || ''
+    hojaPadron: p.getProperty('PADRON_HOJA_ID') || '',
+    // Fase 4 · avisos a la administración
+    avisos: (p.getProperty('AVISOS') || 'si') !== 'no',
+    avisosPorHora: Math.max(1, parseInt(p.getProperty('AVISOS_POR_HORA') || '5', 10) || 5),
+    resumenHora: (function (h) { return isNaN(h) ? 8 : Math.min(23, Math.max(0, h)); })(parseInt(p.getProperty('RESUMEN_HORA') || '8', 10)),
+    panel: p.getProperty('PANEL_URL') || ('https://' + proyecto + '.web.app/solicitudes')
   };
 }
 

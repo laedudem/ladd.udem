@@ -50,6 +50,21 @@ Crea una hoja de cálculo **privada** en tu Drive institucional, compartida solo
 
 Primero ejecuta **`revisarPadron`**: muestra cuántas filas son válidas, por rol, y los errores, sin escribir nada. Si todo está bien, ejecuta **`cargarPadron`**. La hoja nunca se sube al repositorio.
 
+## Avisos a la administración (Fase 4)
+
+Al final de cada ciclo, el procesador te escribe desde tu cuenta institucional (texto plano, sin datos del padrón; el único enlace es el del panel):
+
+| Aviso | Cuándo |
+| --- | --- |
+| Solicitud por revisar | Cada solicitud que no se pudo aprobar sola o que quedó en revisión. |
+| Resumen de ráfaga | Si en una hora llegarían más de 5 avisos, las solicitudes se juntan y llegan en un solo correo una hora después. |
+| Resumen diario | Una vez al día, desde las 8:00 (hora de Monterrey), solo si hay solicitudes pendientes. |
+| Alertas | Cambio en los permisos de administración; 3 ciclos seguidos con error (máximo una vez al día); cupo diario de invitaciones agotado. |
+
+Para probarlo sin tocar nada real, ejecuta **`probarAvisos`**: manda los cuatro tipos marcados `[PRUEBA]`, con una ráfaga simulada de 8 solicitudes en un solo resumen.
+
+Propiedades opcionales (si no existen, se usan los valores entre paréntesis): `AVISOS` (`si`; `no` los apaga), `AVISOS_POR_HORA` (`5`), `RESUMEN_HORA` (`8`), `PANEL_URL` (la página de Solicitudes del proyecto).
+
 ## Historial de aprobaciones
 
 Cada vez que el procesador crea una cuenta, guarda en el mismo paso su registro en `aprobaciones/` con quién fue aprobado, cómo, cuándo y por quién. Ese registro no se vuelve a escribir: el estado actual se lee de la ficha y los cambios quedan en la bitácora.
