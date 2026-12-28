@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Licenciatura en Animación y Efectos Digitales · UDEM</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="icon" href="data:,">
 <link rel="stylesheet" href="./codigo/css/laed-ui.css">
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,700;1,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./codigo/css/base.css">
@@ -22,6 +23,7 @@
 <link rel="stylesheet" href="./codigo/css/plan.css">
 <link rel="stylesheet" href="./codigo/css/optativas.css">
 <link rel="stylesheet" href="./codigo/css/herramientas.css">
+<link rel="stylesheet" href="./codigo/css/destacados.css">
 <link rel="stylesheet" href="./codigo/css/galeria.css">
 <link rel="stylesheet" href="./codigo/css/tesis.css">
 <link rel="stylesheet" href="./codigo/css/parallax.css">
@@ -43,8 +45,8 @@
   <ul class="nav-links" id="nav-links">
     <li><a href="#trayectorias" data-i18n="0">Trayectorias</a></li>
     <li><a href="#campo" data-i18n="1">Campo laboral</a></li>
-    <li><a href="#galeria" data-i18n="3">Galería</a></li>
     <li><a href="#egresados" data-i18n="2">Egresados</a></li>
+    <li><a href="#galeria" data-i18n="3">Galería</a></li>
     <li><a href="#ecosistema" data-i18n="261">Comunidad LAED</a></li>
     <li><a href="#faq">FAQ</a></li>
   </ul>
@@ -77,15 +79,15 @@
     <div class="tray-cards" id="trayectorias">
       <div class="tray-card">
         <h3 class="tray-hh"><button type="button" class="tray-h" aria-expanded="false" aria-controls="tray-panel-2d" id="tray-btn-2d"><span class="tray-num" data-i18n="8">Animación 2D</span><span class="pl-chev" aria-hidden="true"></span></button></h3>
-        <div class="pl-panel tray-panel" id="tray-panel-2d" role="region" aria-labelledby="tray-btn-2d"><div class="pl-panel-in"><div class="tray-desc" data-i18n="9">Visual Development, diseño de personajes y escenarios, storyboard, producción de cortometrajes y narrativa visual.</div></div></div>
+        <div class="pl-panel tray-panel" id="tray-panel-2d" role="region" aria-labelledby="tray-btn-2d"><div class="pl-panel-in"><div class="tray-desc" data-i18n="9">Visual development, diseño de personajes y escenarios, storyboard, animación 2D de personajes y producción de cortometrajes.</div></div></div>
       </div>
       <div class="tray-card">
         <h3 class="tray-hh"><button type="button" class="tray-h" aria-expanded="false" aria-controls="tray-panel-3d" id="tray-btn-3d"><span class="tray-num" data-i18n="10">Animación 3D</span><span class="pl-chev" aria-hidden="true"></span></button></h3>
-        <div class="pl-panel tray-panel" id="tray-panel-3d" role="region" aria-labelledby="tray-btn-3d"><div class="pl-panel-in"><div class="tray-desc" data-i18n="11">Modelado, texturizado, rigging, animación, iluminación, composición, efectos y simulación para cine y VFX.</div></div></div>
+        <div class="pl-panel tray-panel" id="tray-panel-3d" role="region" aria-labelledby="tray-btn-3d"><div class="pl-panel-in"><div class="tray-desc" data-i18n="11">El pipeline 3D de cine y VFX: modelado, texturizado, rigging, animación, efectos y simulación, iluminación, render y composición.</div></div></div>
       </div>
       <div class="tray-card">
         <h3 class="tray-hh"><button type="button" class="tray-h" aria-expanded="false" aria-controls="tray-panel-videojuegos" id="tray-btn-videojuegos"><span class="tray-num" data-i18n="12">Videojuegos</span><span class="pl-chev" aria-hidden="true"></span></button></h3>
-        <div class="pl-panel tray-panel" id="tray-panel-videojuegos" role="region" aria-labelledby="tray-btn-videojuegos"><div class="pl-panel-in"><div class="tray-desc" data-i18n="13">Game design, narrativa, mecánicas, game art, experiencias interactivas y desarrollo en motores de tiempo real.</div></div></div>
+        <div class="pl-panel tray-panel" id="tray-panel-videojuegos" role="region" aria-labelledby="tray-btn-videojuegos"><div class="pl-panel-in"><div class="tray-desc" data-i18n="13">Game design, narrativa, mecánicas, game art y creación de assets, y desarrollo de experiencias interactivas en motores de tiempo real.</div></div></div>
       </div>
       <p class="tray-nota" data-i18n="14">Eliges tu especialidad en 6.° semestre y la aplicas en 7.° y 8.°</p>
     </div>
@@ -102,6 +104,43 @@
     <div class="stat-lbl">Unreal Academic Partner 2026</div>
   </a>
 </div>
+
+<!-- ── Egresados trabajando en ── -->
+<section id="estudios-section">
+  <div class="est-head">
+    <div>
+      <div class="sec-eye" data-i18n="38">Presencia Internacional</div>
+      <h2 class="sec-title" data-i18n="39">Egresados <span>trabajando en</span></h2>
+    </div>
+    <div class="est-acciones">
+      <button type="button" class="est-pausa" id="est-pausa" hidden><span class="est-pausa-ico" aria-hidden="true">❚❚</span> <span class="est-pausa-txt">Pausar</span></button>
+      <a class="est-more" href="#egresados"><span data-i18n="453">Conoce sus trayectorias</span> <span aria-hidden="true">↓</span></a>
+    </div>
+  </div>
+  <div class="est-marquee">
+  <div id="estudios-grid">
+    <div class="est-card"><img data-en-alt="Studio 1" src="./img/estudios/00.png" alt="Estudio 1" loading="lazy"></div>
+    <div class="est-card"><img data-en-alt="Studio 2" src="./img/estudios/01.png" alt="Estudio 2" loading="lazy"></div>
+    <div class="est-card"><img data-en-alt="Studio 3" src="./img/estudios/02.png" alt="Estudio 3" loading="lazy"></div>
+    <div class="est-card"><img data-en-alt="Studio 4" src="./img/estudios/03.png" alt="Estudio 4" loading="lazy"></div>
+    <div class="est-card"><img data-en-alt="Studio 5" src="./img/estudios/04.png" alt="Estudio 5" loading="lazy"></div>
+    <div class="est-card"><img data-en-alt="Studio 6" src="./img/estudios/05.png" alt="Estudio 6" loading="lazy"></div>
+    <div class="est-card"><img data-en-alt="Studio 7" src="./img/estudios/06.png" alt="Estudio 7" loading="lazy"></div>
+    <div class="est-card"><img data-en-alt="Studio 8" src="./img/estudios/07.png" alt="Estudio 8" loading="lazy"></div>
+    <div class="est-card"><img data-en-alt="Studio 9" src="./img/estudios/08.png" alt="Estudio 9" loading="lazy"></div>
+    <div class="est-card"><img data-en-alt="Studio 10" src="./img/estudios/09.png" alt="Estudio 10" loading="lazy"></div>
+    <div class="est-card"><img data-en-alt="Studio 11" src="./img/estudios/10.png" alt="Estudio 11" loading="lazy"></div>
+    <div class="est-card"><img data-en-alt="Studio 12" src="./img/estudios/11.png" alt="Estudio 12" loading="lazy"></div>
+    <div class="est-card"><img data-en-alt="Studio 13" src="./img/estudios/12.png" alt="Estudio 13" loading="lazy"></div>
+    <div class="est-card"><img data-en-alt="Studio 14" src="./img/estudios/13.png" alt="Estudio 14" loading="lazy"></div>
+    <div class="est-card"><img data-en-alt="Studio 15" src="./img/estudios/14.png" alt="Estudio 15" loading="lazy"></div>
+    <div class="est-card"><img data-en-alt="Studio 16" src="./img/estudios/15.png" alt="Estudio 16" loading="lazy"></div>
+    <div class="est-card"><img data-en-alt="Studio 17" src="./img/estudios/16.png" alt="Estudio 17" loading="lazy"></div>
+    <div class="est-card"><img data-en-alt="Studio 18" src="./img/estudios/17.png" alt="Estudio 18" loading="lazy"></div>
+    <div class="est-card"><img data-en-alt="Studio 19" src="./img/estudios/18.png" alt="Estudio 19" loading="lazy"></div>
+  </div>
+  </div>
+</section>
 
 <!-- ── Campo profesional ── -->
 <section id="campo">
@@ -183,6 +222,113 @@
   </div>
 </section>
 
+<!-- ── Historias de éxito ── -->
+<section id="egresados">
+  <div class="sec-eye" data-i18n="42">Dónde trabajan</div>
+  <h2 class="sec-title" data-i18n="43">Historias de <span>éxito real</span></h2>
+  <div class="egr-grid">
+    <div class="egr-card">
+      <div class="egr-project-img"><img loading="lazy" decoding="async" data-en-alt="Projects by Mariana Urbina" src="./img/proyectos/mariana proyecto.jpeg" alt="Proyectos de Mariana Urbina"></div>
+      <div class="egr-bottom">
+        <div class="egr-photo"><img loading="lazy" decoding="async" src="./img/Mariana urbina.jpg" alt="Mariana Urbina Cantú"></div>
+        <div class="egr-info etq">
+          <div class="egr-name etq-nombre">Mariana Urbina Cantú</div>
+          <div class="egr-role etq-tag">VFX Lighting Artist</div>
+          <div class="egr-studio etq-meta">MPC / Technicolor Creative Studios</div>
+        </div>
+      </div>
+    </div>
+    <div class="egr-card">
+      <div class="egr-project-img"><img loading="lazy" decoding="async" data-en-alt="Projects by Erin Morales" src="./img/proyectos/erin-proyecto.jpg" alt="Proyectos de Erin Morales"></div>
+      <div class="egr-bottom">
+        <div class="egr-photo"><img loading="lazy" decoding="async" src="./img/erin.jpg" alt="Erin Morales Muñoz"></div>
+        <div class="egr-info etq">
+          <div class="egr-name etq-nombre">Erin Morales Muñoz</div>
+          <div class="egr-role etq-tag">Senior Character FX Artist</div>
+          <div class="egr-studio etq-meta">Sony Pictures Imageworks</div>
+        </div>
+      </div>
+    </div>
+    <div class="egr-card">
+      <div class="egr-project-img"><img loading="lazy" decoding="async" data-en-alt="Projects by Ana Salazar" src="./img/proyectos/ana-proyecto.webp" alt="Proyectos de Ana Salazar"></div>
+      <div class="egr-bottom">
+        <div class="egr-photo"><img loading="lazy" decoding="async" src="./img/ana.jpg" alt="Ana Salazar"></div>
+        <div class="egr-info etq">
+          <div class="egr-name etq-nombre">Ana Salazar</div>
+          <div class="egr-role etq-tag">Character Effects Artist</div>
+          <div class="egr-studio etq-meta">Walt Disney Animation Studios</div>
+        </div>
+      </div>
+    </div>
+    <div class="egr-card">
+      <div class="egr-project-img"><img loading="lazy" decoding="async" data-en-alt="Projects by Gabriela Quintanilla" src="./img/proyectos/erin-proyecto.jpg" alt="Proyectos de Gabriela Quintanilla"></div>
+      <div class="egr-bottom">
+        <div class="egr-photo"><img loading="lazy" decoding="async" src="./img/gabi.jpg" alt="Gabriela Quintanilla"></div>
+        <div class="egr-info etq">
+          <div class="egr-name etq-nombre">Gabriela Quintanilla</div>
+          <div class="egr-role etq-tag">Character Effects Artist</div>
+          <div class="egr-studio etq-meta">Sony Pictures Imageworks</div>
+        </div>
+      </div>
+    </div>
+    <div class="egr-card">
+      <div class="egr-project-img"><img loading="lazy" decoding="async" data-en-alt="Projects by Alan Morales" src="./img/proyectos/alan-proyecto.jpg" alt="Proyectos de Alan Morales"></div>
+      <div class="egr-bottom">
+        <div class="egr-photo"><img loading="lazy" decoding="async" src="./img/alan.jpg" alt="Alan Morales"></div>
+        <div class="egr-info etq">
+          <div class="egr-name etq-nombre">Alan Morales</div>
+          <div class="egr-role etq-tag">Character Animator</div>
+          <div class="egr-studio etq-meta">Ubisoft</div>
+        </div>
+      </div>
+    </div>
+    <div class="egr-card">
+      <div class="egr-project-img"><img loading="lazy" decoding="async" data-en-alt="Projects by Andrea Cortés" src="./img/proyectos/andrea-proyecto.jpg" alt="Proyectos de Andrea Cortés"></div>
+      <div class="egr-bottom">
+        <div class="egr-photo"><img loading="lazy" decoding="async" src="./img/andrea.jpg" alt="Andrea Cortés"></div>
+        <div class="egr-info etq">
+          <div class="egr-name etq-nombre">Andrea Cortés</div>
+          <div class="egr-role etq-tag">Modeling Artist</div>
+          <div class="egr-studio etq-meta">Sony Pictures Imageworks</div>
+        </div>
+      </div>
+    </div>
+    <div class="egr-card">
+      <div class="egr-project-img"><img loading="lazy" decoding="async" data-en-alt="Projects by Michelle Arreola" src="./img/proyectos/michelle-proyecto.jpg" alt="Proyectos de Michelle Arreola"></div>
+      <div class="egr-bottom">
+        <div class="egr-photo"><img loading="lazy" decoding="async" src="./img/michelle.jpg" alt="Michelle Arreola"></div>
+        <div class="egr-info etq">
+          <div class="egr-name etq-nombre">Michelle Arreola</div>
+          <div class="egr-role etq-tag">Modeling Artist</div>
+          <div class="egr-studio etq-meta">Reel FX</div>
+        </div>
+      </div>
+    </div>
+    <div class="egr-card">
+      <div class="egr-project-img"><img loading="lazy" decoding="async" data-en-alt="Projects by Angie Fuentes" src="./img/proyectos/angie-proyecto.webp" alt="Proyectos de Angie Fuentes"></div>
+      <div class="egr-bottom">
+        <div class="egr-photo"><img loading="lazy" decoding="async" src="./img/angie.jpg" alt="Angie Fuentes"></div>
+        <div class="egr-info etq">
+          <div class="egr-name etq-nombre">Angie Fuentes</div>
+          <div class="egr-role etq-tag">Character Effects Artist</div>
+          <div class="egr-studio etq-meta">Sony Pictures Imageworks</div>
+        </div>
+      </div>
+    </div>
+    <div class="egr-card">
+      <div class="egr-project-img"><img loading="lazy" decoding="async" data-en-alt="Projects by Pedro Barrera" src="./img/proyectos/pedro-proyecto.jpg" alt="Proyectos de Pedro Barrera"></div>
+      <div class="egr-bottom">
+        <div class="egr-photo"><img loading="lazy" decoding="async" src="./img/pedro.jpg" alt="Pedro Barrera"></div>
+        <div class="egr-info etq">
+          <div class="egr-name etq-nombre">Pedro Barrera</div>
+          <div class="egr-role etq-tag">Animator</div>
+          <div class="egr-studio etq-meta">Ubisoft</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- ── Plan de estudios ── -->
 <section id="plan">
   <div class="sec-eye" data-i18n="361">Plan de estudios</div>
@@ -205,7 +351,7 @@
           <div class="pl-panel-in">
             <div class="pl-top">
               <figure class="hl-fig" tabindex="0" data-src="./img/destacados/fundamentos.jpg"><span class="hl-ph" aria-hidden="true"><span data-i18n="405">Imagen de proyecto destacado por publicar</span></span><figcaption class="hl-cap etq etq-sobre"><b class="etq-nombre">Andrea de Hoyos</b><span class="etq-tag">Estudio Experimental</span></figcaption></figure>
-              <p class="pl-desc" data-i18n="401">Construye una base sólida en los procesos de producción de animación, efectos visuales y videojuegos. Desarrollarás principios de animación, modelado 3D, texturizado, iluminación, render y composición con herramientas de la industria, y conocerás cada etapa del pipeline digital para después profundizar en proyectos y disciplinas especializadas.</p>
+              <p class="pl-desc" data-i18n="401">Es la etapa de desarrollo y preproducción, donde empieza cualquier proyecto de estudio. Aprendes a contar con imágenes: guion, lenguaje cinematográfico, storyboard y narrativa visual para planear cada toma antes de producirla. Trabajas el dibujo de observación, la forma, el volumen y la composición, y los aplicas en concept art, diseño de personajes y escenarios y visual development: exploración de estilos, referencias, color e identidad visual de un proyecto. Conoces los principios de la animación, la actuación para animación y tus primeras herramientas digitales 2D y 3D, e inicias un cortometraje 2D siguiendo las etapas de trabajo de un estudio.</p>
             </div>
             <div class="pl-sems" role="list">
               <div class="pl-sem" role="listitem">
@@ -237,7 +383,7 @@
           <div class="pl-panel-in">
             <div class="pl-top">
               <figure class="hl-fig" tabindex="0" data-src="./img/destacados/estudio.jpg"><span class="hl-ph" aria-hidden="true"><span data-i18n="405">Imagen de proyecto destacado por publicar</span></span><figcaption class="hl-cap etq etq-sobre"><b class="etq-nombre">Michelle Diaz</b><span class="etq-tag">Iluminación 3D y Composición Digital</span></figcaption></figure>
-              <p class="pl-desc" data-i18n="402">Llevarás tus conocimientos a proyectos de mayor complejidad. Profundizarás en técnicas de animación, efectos visuales y arte para videojuegos con flujos de trabajo de la industria, con énfasis en la exploración técnica y creativa, la resolución de problemas y la calidad de producción, mientras defines tus intereses profesionales.</p>
+              <p class="pl-desc" data-i18n="402">Es la etapa de producción: aplicas los fundamentos dentro de un pipeline organizado por departamentos, como el de un estudio de animación, VFX o videojuegos. Creas personajes y escenarios 3D y recorres cada etapa: modelado, materiales y texturizado (look development), rigging, animación 3D de personajes, efectos visuales, simulación de cabello y ropa (CFX), iluminación y composición digital. Sumas diseño de producción, dirección de arte y diseño sonoro para postproducción. Terminas tu cortometraje 2D, inicias el 3D y, en sexto semestre, eliges tu línea (Animación 2D, Animación 3D o Videojuegos) con tu primera optativa.</p>
             </div>
             <div class="pl-sems" role="list">
               <div class="pl-sem" role="listitem">
@@ -268,8 +414,8 @@
         <div class="pl-panel" id="pl-panel-avanzados" role="region" aria-labelledby="pl-btn-avanzados">
           <div class="pl-panel-in">
             <div class="pl-top">
-              <figure class="hl-fig" tabindex="0" data-src="./img/destacados/avanzados.jpg"><span class="hl-ph" aria-hidden="true"><span data-i18n="405">Imagen de proyecto destacado por publicar</span></span><figcaption class="hl-cap etq etq-sobre"><b class="etq-nombre" data-i18n="406">Krisper</b><span class="etq-tag" data-i18n="407">Proyecto de Evaluación Final</span></figcaption></figure>
-              <p class="pl-desc" data-i18n="403">Desarrollarás proyectos con estándares de producción profesional en animación, efectos visuales o videojuegos, según tu línea de trabajo. Fortalecerás el trabajo colaborativo y la presentación de resultados de alta calidad para egresar con un portafolio o demo reel sólido que te prepare para incorporarte a la industria creativa.</p>
+              <figure class="hl-fig" tabindex="0" data-src="./img/destacados/avanzados.png"><span class="hl-ph" aria-hidden="true"><span data-i18n="405">Imagen de proyecto destacado por publicar</span></span><figcaption class="hl-cap etq etq-sobre"><b class="etq-nombre" data-i18n="406">Krisper</b><span class="etq-tag" data-i18n="407">Proyecto de Evaluación Final</span></figcaption></figure>
+              <p class="pl-desc" data-i18n="403">Es la etapa de producción profesional. Trabajas en equipo con roles definidos, como en un estudio: planeación, calendario, presupuesto y seguimiento de tareas, con entregas por etapas hasta terminar tu cortometraje 3D. Integras elementos digitales en material filmado con efectos visuales y composición para video, profundizas en tu línea con optativas y realizas prácticas profesionales intensivas. Cierras con tu proyecto de evaluación final (un cortometraje, un teaser de animación, una cinemática en tiempo real, un vertical slice de videojuego, un comercial para una marca o un demo reel de especialidad que demuestra dominio avanzado de tu disciplina) y con un portafolio cuyos breakdowns muestran tu proceso y tu rol en cada pieza.</p>
             </div>
             <div class="pl-sems" role="list">
               <div class="pl-sem" role="listitem">
@@ -295,7 +441,7 @@
 <section id="optativas">
   <div class="sec-eye" data-i18n="374">Especialización</div>
   <h2 class="sec-title" data-i18n="375">Optativas <span>profesionales</span></h2>
-  <p class="op-intro" data-i18n="376">Materias optativas para profundizar en tu área, organizadas por línea.</p>
+  <p class="op-intro" data-i18n="376">A partir de sexto semestre, las optativas te permiten profundizar en una disciplina de tu línea y definir el tipo de piezas que llevarás a tu portafolio.</p>
   <div class="op-grid">
     <article class="op-card">
       <h3 class="op-hh"><button type="button" class="op-h" aria-expanded="false" aria-controls="op-panel-2d" id="op-btn-2d"><span class="op-tag">2D</span><span class="op-c">5 <span data-i18n="372">materias</span></span><span class="pl-chev" aria-hidden="true"></span></button></h3>
@@ -339,7 +485,7 @@
   <div class="tools-col">
     <div class="sec-eye" data-i18n="60">Tecnología y producción</div>
     <h2 class="sec-title" data-i18n="61">Herramientas <span>de la industria</span></h2>
-    <p class="sec-lead" data-i18n="62">Las herramientas se aprenden dentro de procesos de creación y producción de cortometrajes, videojuegos y proyectos de clientes, no como software aislado. Exactamente como en la industria.</p>
+    <p class="sec-lead" data-i18n="62">Cada herramienta se aprende en la etapa del pipeline donde se usa en un estudio y dentro de proyectos de producción: cortometrajes, videojuegos y proyectos para clientes. No se enseña como software aislado.</p>
     <div class="tool-list" id="tool-list"></div>
   </div>
   <div class="tools-col infra-col" id="campus">
@@ -359,6 +505,15 @@
   </div>
 </section>
 
+<!-- ── Proyectos destacados (contenido en img/proyectos-destacados/proyectos.json) ── -->
+<section id="destacados">
+  <div class="sec-eye" data-i18n="450">Selección LAED</div>
+  <h2 class="sec-title" data-i18n="451">Proyectos <span>destacados</span></h2>
+  <p class="sec-lead pd-lead" data-i18n="452">Una selección de los mejores cortometrajes y videojuegos realizados por alumnos de LAED.</p>
+  <div class="pd-tabs" id="pd-tabs" role="tablist" aria-label="Categorías de proyectos" data-en-aria-label="Project categories"></div>
+  <div class="pd-panel" id="pd-panel" role="tabpanel" tabindex="0"><ul class="pd-grid" id="pd-grid"></ul></div>
+</section>
+
 <!-- ── Galería de alumnos ── -->
 <section id="galeria">
   <div class="sec-eye" data-i18n="125">Creatividad en acción</div>
@@ -372,12 +527,12 @@
   </div>
 </section>
 
-<!-- ── Proyectos de tesis ── -->
+<!-- ── Proyectos de evaluación final (id «tesis» por compatibilidad) ── -->
 <section id="tesis">
   <div class="sec-eye" data-i18n="389">Proyectos de alumnos</div>
-  <h2 class="sec-title" data-i18n="390">Proyectos <span>de tesis</span></h2>
-  <p class="tes-intro" data-i18n="391">Cada proyecto incluye su video, ficha técnica y breakdown.</p>
-  <div class="tc" id="tc" role="region" aria-roledescription="carrusel" aria-label="Proyectos de tesis" data-en-aria-label="Thesis projects">
+  <h2 class="sec-title" data-i18n="390">Proyectos <span>de evaluación final</span></h2>
+  <p class="tes-intro" data-i18n="391">Los proyectos con los que los alumnos cierran la carrera, dirigidos por ellos mismos. Cada uno incluye su video, ficha técnica y breakdown.</p>
+  <div class="tc" id="tc" role="region" aria-roledescription="carrusel" aria-label="Proyectos de evaluación final" data-en-aria-label="Capstone projects">
     <div class="tc-stage">
       <button type="button" class="tc-arrow tc-prev" aria-label="Proyecto anterior" data-en-aria-label="Previous project"><span aria-hidden="true"></span></button>
       <div class="tc-viewport">
@@ -389,14 +544,14 @@
                 <span class="tc-play" aria-hidden="true"></span>
               </div>
               <div class="tc-body">
-                <span class="gcp-tag"><span>Teaser de animación 3d</span> 01</span>
+                <span class="gcp-tag"><span>Teaser de animación 3D</span> 01</span>
                 <h3 class="tc-title">Krisper</h3>
               </div>
               <div class="tc-det">
                 <button type="button" class="tc-det-btn" aria-expanded="false" aria-controls="tc-det-1"><span data-i18n="404">Detalles del proyecto</span><span class="pl-chev" aria-hidden="true"></span></button>
                 <div class="tc-det-panel" id="tc-det-1" role="region">
                   <div class="tc-det-in">
-                    <dl class="tes-ficha"><div><dt data-i18n="393">Director</dt><dd>Julieta Hernandez</dd></div><div><dt data-i18n="394">Descripción</dt><dd data-i18n="399">Por publicar</dd></div><div><dt data-i18n="395">Disciplina</dt><dd>Producción de animación 3D para Cine/TV</dd></div><div><dt data-i18n="396">Software</dt><dd>Autodesk Maya, Zbrush, Substance Painter, Substance Designer</dd></div><div><dt data-i18n="397">Año</dt><dd>2026</dd></div></dl>
+                    <dl class="tes-ficha"><div><dt data-i18n="393">Director</dt><dd>Julieta Hernandez</dd></div><div><dt data-i18n="394">Descripción</dt><dd data-i18n="399">Por publicar</dd></div><div><dt data-i18n="395">Disciplina</dt><dd>Producción de animación 3D para Cine/TV</dd></div><div><dt data-i18n="396">Software</dt><dd>Autodesk Maya, ZBrush, Substance Painter, Substance Designer</dd></div><div><dt data-i18n="397">Año</dt><dd>2026</dd></div></dl>
                     <span class="tes-more" aria-disabled="true"><span data-i18n="392">Conoce más</span> <span aria-hidden="true">→</span></span>
                   </div>
                 </div>
@@ -417,7 +572,7 @@
                 <button type="button" class="tc-det-btn" aria-expanded="false" aria-controls="tc-det-2"><span data-i18n="404">Detalles del proyecto</span><span class="pl-chev" aria-hidden="true"></span></button>
                 <div class="tc-det-panel" id="tc-det-2" role="region">
                   <div class="tc-det-in">
-                    <dl class="tes-ficha"><div><dt data-i18n="393">Director</dt><dd>Angela Aguirre</dd></div><div><dt data-i18n="394">Descripción</dt><dd data-i18n="399">Por publicar</dd></div><div><dt data-i18n="395">Disciplina</dt><dd>Producción de animación 3D para Cine/TV</dd></div><div><dt data-i18n="396">Software</dt><dd>Autodesk Maya, Zbrush, Substance Painter, Procreate</dd></div><div><dt data-i18n="397">Año</dt><dd>2026</dd></div></dl>
+                    <dl class="tes-ficha"><div><dt data-i18n="393">Director</dt><dd>Angela Aguirre</dd></div><div><dt data-i18n="394">Descripción</dt><dd data-i18n="399">Por publicar</dd></div><div><dt data-i18n="395">Disciplina</dt><dd>Producción de animación 3D para Cine/TV</dd></div><div><dt data-i18n="396">Software</dt><dd>Autodesk Maya, ZBrush, Substance Painter, Procreate</dd></div><div><dt data-i18n="397">Año</dt><dd>2026</dd></div></dl>
                     <span class="tes-more" aria-disabled="true"><span data-i18n="392">Conoce más</span> <span aria-hidden="true">→</span></span>
                   </div>
                 </div>
@@ -438,7 +593,7 @@
                 <button type="button" class="tc-det-btn" aria-expanded="false" aria-controls="tc-det-3"><span data-i18n="404">Detalles del proyecto</span><span class="pl-chev" aria-hidden="true"></span></button>
                 <div class="tc-det-panel" id="tc-det-3" role="region">
                   <div class="tc-det-in">
-                    <dl class="tes-ficha"><div><dt data-i18n="393">Director</dt><dd>Sebastian Ramirez</dd></div><div><dt data-i18n="394">Descripción</dt><dd data-i18n="399">Por publicar</dd></div><div><dt data-i18n="395">Disciplina</dt><dd>Videojuegos</dd></div><div><dt data-i18n="396">Software</dt><dd>Autodesk Maya, Unreal, Zbrush, Substance Painter, Substance Designer, Procreate</dd></div><div><dt data-i18n="397">Año</dt><dd>2024</dd></div></dl>
+                    <dl class="tes-ficha"><div><dt data-i18n="393">Director</dt><dd>Sebastian Ramirez</dd></div><div><dt data-i18n="394">Descripción</dt><dd data-i18n="399">Por publicar</dd></div><div><dt data-i18n="395">Disciplina</dt><dd>Videojuegos</dd></div><div><dt data-i18n="396">Software</dt><dd>Autodesk Maya, Unreal Engine, ZBrush, Substance Painter, Substance Designer, Procreate</dd></div><div><dt data-i18n="397">Año</dt><dd>2024</dd></div></dl>
                     <span class="tes-more" aria-disabled="true"><span data-i18n="392">Conoce más</span> <span aria-hidden="true">→</span></span>
                   </div>
                 </div>
@@ -459,7 +614,7 @@
                 <button type="button" class="tc-det-btn" aria-expanded="false" aria-controls="tc-det-4"><span data-i18n="404">Detalles del proyecto</span><span class="pl-chev" aria-hidden="true"></span></button>
                 <div class="tc-det-panel" id="tc-det-4" role="region">
                   <div class="tc-det-in">
-                    <dl class="tes-ficha"><div><dt data-i18n="393">Director</dt><dd>Anna Alcalá</dd></div><div><dt data-i18n="394">Descripción</dt><dd data-i18n="399">Por publicar</dd></div><div><dt data-i18n="395">Disciplina</dt><dd>Produccion de Cinematica en tiempo real</dd></div><div><dt data-i18n="396">Software</dt><dd>Unreal Engine, Autodesk Maya, Zbrush</dd></div><div><dt data-i18n="397">Año</dt><dd>2023</dd></div></dl>
+                    <dl class="tes-ficha"><div><dt data-i18n="393">Director</dt><dd>Anna Alcalá</dd></div><div><dt data-i18n="394">Descripción</dt><dd data-i18n="399">Por publicar</dd></div><div><dt data-i18n="395">Disciplina</dt><dd>Producción de cinemática en tiempo real</dd></div><div><dt data-i18n="396">Software</dt><dd>Unreal Engine, Autodesk Maya, ZBrush</dd></div><div><dt data-i18n="397">Año</dt><dd>2023</dd></div></dl>
                     <span class="tes-more" aria-disabled="true"><span data-i18n="392">Conoce más</span> <span aria-hidden="true">→</span></span>
                   </div>
                 </div>
@@ -480,7 +635,7 @@
                 <button type="button" class="tc-det-btn" aria-expanded="false" aria-controls="tc-det-5"><span data-i18n="404">Detalles del proyecto</span><span class="pl-chev" aria-hidden="true"></span></button>
                 <div class="tc-det-panel" id="tc-det-5" role="region">
                   <div class="tc-det-in">
-                    <dl class="tes-ficha"><div><dt data-i18n="393">Director</dt><dd>Mara Diaz</dd></div><div><dt data-i18n="394">Descripción</dt><dd data-i18n="399">Por publicar</dd></div><div><dt data-i18n="395">Disciplina</dt><dd>Produccion de Cinematica en tiempo real</dd></div><div><dt data-i18n="396">Software</dt><dd>Unreal Engine, Autodesk Maya, Zbrush, Substance Painter, Substance Designer, Marvelous, Fibermesh</dd></div><div><dt data-i18n="397">Año</dt><dd>2025</dd></div></dl>
+                    <dl class="tes-ficha"><div><dt data-i18n="393">Director</dt><dd>Mara Diaz</dd></div><div><dt data-i18n="394">Descripción</dt><dd data-i18n="399">Por publicar</dd></div><div><dt data-i18n="395">Disciplina</dt><dd>Producción de cinemática en tiempo real</dd></div><div><dt data-i18n="396">Software</dt><dd>Unreal Engine, Autodesk Maya, ZBrush, Substance Painter, Substance Designer, Marvelous Designer, FiberMesh</dd></div><div><dt data-i18n="397">Año</dt><dd>2025</dd></div></dl>
                     <span class="tes-more" aria-disabled="true"><span data-i18n="392">Conoce más</span> <span aria-hidden="true">→</span></span>
                   </div>
                 </div>
@@ -501,7 +656,7 @@
                 <button type="button" class="tc-det-btn" aria-expanded="false" aria-controls="tc-det-6"><span data-i18n="404">Detalles del proyecto</span><span class="pl-chev" aria-hidden="true"></span></button>
                 <div class="tc-det-panel" id="tc-det-6" role="region">
                   <div class="tc-det-in">
-                    <dl class="tes-ficha"><div><dt data-i18n="393">Director</dt><dd>Lizbeth Gonzalez</dd></div><div><dt data-i18n="394">Descripción</dt><dd data-i18n="399">Por publicar</dd></div><div><dt data-i18n="395">Disciplina</dt><dd>Producción de animación 3D para Cine/TV</dd></div><div><dt data-i18n="396">Software</dt><dd>Autodesk Maya, Houdini, Zbrush, Substance Painter, Substance Designer, SpeedTree, Marvelous</dd></div><div><dt data-i18n="397">Año</dt><dd>2025</dd></div></dl>
+                    <dl class="tes-ficha"><div><dt data-i18n="393">Director</dt><dd>Lizbeth Gonzalez</dd></div><div><dt data-i18n="394">Descripción</dt><dd data-i18n="399">Por publicar</dd></div><div><dt data-i18n="395">Disciplina</dt><dd>Producción de animación 3D para Cine/TV</dd></div><div><dt data-i18n="396">Software</dt><dd>Autodesk Maya, Houdini, ZBrush, Substance Painter, Substance Designer, SpeedTree, Marvelous Designer</dd></div><div><dt data-i18n="397">Año</dt><dd>2025</dd></div></dl>
                     <span class="tes-more" aria-disabled="true"><span data-i18n="392">Conoce más</span> <span aria-hidden="true">→</span></span>
                   </div>
                 </div>
@@ -522,7 +677,7 @@
                 <button type="button" class="tc-det-btn" aria-expanded="false" aria-controls="tc-det-7"><span data-i18n="404">Detalles del proyecto</span><span class="pl-chev" aria-hidden="true"></span></button>
                 <div class="tc-det-panel" id="tc-det-7" role="region">
                   <div class="tc-det-in">
-                    <dl class="tes-ficha"><div><dt data-i18n="393">Director</dt><dd>Abigail Moreno</dd></div><div><dt data-i18n="394">Descripción</dt><dd data-i18n="399">Por publicar</dd></div><div><dt data-i18n="395">Disciplina</dt><dd>Producción de animación 3D para Cine/TV</dd></div><div><dt data-i18n="396">Software</dt><dd>Autodesk Maya, Zbrush, Substance Painter, Substance Designer, Marvelous</dd></div><div><dt data-i18n="397">Año</dt><dd>2025</dd></div></dl>
+                    <dl class="tes-ficha"><div><dt data-i18n="393">Director</dt><dd>Abigail Moreno</dd></div><div><dt data-i18n="394">Descripción</dt><dd data-i18n="399">Por publicar</dd></div><div><dt data-i18n="395">Disciplina</dt><dd>Producción de animación 3D para Cine/TV</dd></div><div><dt data-i18n="396">Software</dt><dd>Autodesk Maya, ZBrush, Substance Painter, Substance Designer, Marvelous Designer</dd></div><div><dt data-i18n="397">Año</dt><dd>2025</dd></div></dl>
                     <span class="tes-more" aria-disabled="true"><span data-i18n="392">Conoce más</span> <span aria-hidden="true">→</span></span>
                   </div>
                 </div>
@@ -543,7 +698,7 @@
                 <button type="button" class="tc-det-btn" aria-expanded="false" aria-controls="tc-det-8"><span data-i18n="404">Detalles del proyecto</span><span class="pl-chev" aria-hidden="true"></span></button>
                 <div class="tc-det-panel" id="tc-det-8" role="region">
                   <div class="tc-det-in">
-                    <dl class="tes-ficha"><div><dt data-i18n="393">Director</dt><dd>Lucia Ramirez</dd></div><div><dt data-i18n="394">Descripción</dt><dd data-i18n="399">Por publicar</dd></div><div><dt data-i18n="395">Disciplina</dt><dd>Produccion de Cinematica en tiempo real</dd></div><div><dt data-i18n="396">Software</dt><dd>Unreal Engine, Autodesk Maya, Houdini, Zbrush, Substance Painter, Substance Designer, Marvelous</dd></div><div><dt data-i18n="397">Año</dt><dd>2024</dd></div></dl>
+                    <dl class="tes-ficha"><div><dt data-i18n="393">Director</dt><dd>Lucia Ramirez</dd></div><div><dt data-i18n="394">Descripción</dt><dd data-i18n="399">Por publicar</dd></div><div><dt data-i18n="395">Disciplina</dt><dd>Producción de cinemática en tiempo real</dd></div><div><dt data-i18n="396">Software</dt><dd>Unreal Engine, Autodesk Maya, Houdini, ZBrush, Substance Painter, Substance Designer, Marvelous Designer</dd></div><div><dt data-i18n="397">Año</dt><dd>2024</dd></div></dl>
                     <span class="tes-more" aria-disabled="true"><span data-i18n="392">Conoce más</span> <span aria-hidden="true">→</span></span>
                   </div>
                 </div>
@@ -564,7 +719,7 @@
                 <button type="button" class="tc-det-btn" aria-expanded="false" aria-controls="tc-det-9"><span data-i18n="404">Detalles del proyecto</span><span class="pl-chev" aria-hidden="true"></span></button>
                 <div class="tc-det-panel" id="tc-det-9" role="region">
                   <div class="tc-det-in">
-                    <dl class="tes-ficha"><div><dt data-i18n="393">Director</dt><dd>Emilio Castillo</dd></div><div><dt data-i18n="394">Descripción</dt><dd data-i18n="399">Por publicar</dd></div><div><dt data-i18n="395">Disciplina</dt><dd>Producción de animación 3D para Cine/TV</dd></div><div><dt data-i18n="396">Software</dt><dd>Autodesk Maya, Houdini, Zbrush, Substance Painter, Substance Designer, Marvelous</dd></div><div><dt data-i18n="397">Año</dt><dd data-i18n="399">Por publicar</dd></div></dl>
+                    <dl class="tes-ficha"><div><dt data-i18n="393">Director</dt><dd>Emilio Castillo</dd></div><div><dt data-i18n="394">Descripción</dt><dd data-i18n="399">Por publicar</dd></div><div><dt data-i18n="395">Disciplina</dt><dd>Producción de animación 3D para Cine/TV</dd></div><div><dt data-i18n="396">Software</dt><dd>Autodesk Maya, Houdini, ZBrush, Substance Painter, Substance Designer, Marvelous Designer</dd></div><div><dt data-i18n="397">Año</dt><dd data-i18n="399">Por publicar</dd></div></dl>
                     <span class="tes-more" aria-disabled="true"><span data-i18n="392">Conoce más</span> <span aria-hidden="true">→</span></span>
                   </div>
                 </div>
@@ -626,7 +781,7 @@
           <figure class="mc-slide" data-src="./img/visitas/visita-03.jpg"><span class="mc-ph"><b data-i18n="412">Otros estudios</b><span data-i18n="411">Fotografía por publicar</span></span></figure>
           <figure class="mc-slide" data-src="./img/visitas/visita-04.jpg"><span class="mc-ph"><b data-i18n="412">Otros estudios</b><span data-i18n="411">Fotografía por publicar</span></span></figure>
           <figure class="mc-slide" data-src="./img/visitas/visita-05.jpg"><span class="mc-ph"><b data-i18n="412">Otros estudios</b><span data-i18n="411">Fotografía por publicar</span></span></figure>
-          <figure class="mc-slide" data-src="./img/visitas/visita-06.jpg"><span class="mc-ph"><b data-i18n="412">Otros estudios</b><span data-i18n="411">Fotografía por publicar</span></span></figure>
+          <figure class="mc-slide" data-src="./img/visitas/visita-06.png"><span class="mc-ph"><b data-i18n="412">Otros estudios</b><span data-i18n="411">Fotografía por publicar</span></span></figure>
           <figure class="mc-slide" data-src="./img/visitas/visita-07.jpg"><span class="mc-ph"><b data-i18n="412">Otros estudios</b><span data-i18n="411">Fotografía por publicar</span></span></figure>
           <figure class="mc-slide" data-src="./img/visitas/visita-08.jpg"><span class="mc-ph"><b data-i18n="412">Otros estudios</b><span data-i18n="411">Fotografía por publicar</span></span></figure>
           <figure class="mc-slide" data-src="./img/visitas/visita-09.jpg"><span class="mc-ph"><b data-i18n="412">Otros estudios</b><span data-i18n="411">Fotografía por publicar</span></span></figure>
@@ -642,7 +797,7 @@
     </div>
     <div class="intl-card">
       <div class="intl-tag" data-i18n="87">Intercambios</div>
-      <h3 class="intl-title" data-i18n="88">Universidades en España, Canadá, Europa y Asia</h3>
+      <h3 class="intl-title" data-i18n="88">Universidades en América, Europa, Asia y Oceanía</h3>
       <div class="intl-desc" data-i18n="89">Intercambios de uno o dos semestres en universidades internacionales con convenio, más veranos de especialidad.</div>
       <div class="intl-hl"><b>30</b><span data-i18n="379">convenios internacionales</span></div>
       <button type="button" class="intl-more intl-open" aria-haspopup="dialog" aria-controls="dlg-convenios"><span data-i18n="380">Ver convenios destacados</span> <span aria-hidden="true">→</span></button>
@@ -650,7 +805,7 @@
     <div class="intl-card">
       <div class="intl-tag" data-i18n="90">Doble titulación</div>
       <h3 class="intl-title" data-i18n="91">Titulación internacional con Doble grado: Licenciatura y Maestría</h3>
-      <div class="intl-desc" data-i18n="92">Opciones de doble titulación en Character Effects "CFX", Animación 3D de personajes, Composición para VFX, Producción para Animación y Videojuegos.</div>
+      <div class="intl-desc" data-i18n="92">Opciones de doble titulación en Character Effects (CFX), animación 3D de personajes, composición para VFX y producción para animación y videojuegos.</div>
     </div>
     <div class="intl-card intl-eventos">
       <div class="intl-tag" data-i18n="93">Eventos globales</div>
@@ -744,7 +899,7 @@
     <div class="intl-card">
       <div class="intl-tag" data-i18n="95">Vinculación</div>
       <h3 class="intl-title" data-i18n="96">4+ profesionales invitados por semestre</h3>
-      <div class="intl-desc" data-i18n="97">Conferencias y talleres con referentes internacionales como Oscar Trejo(Marvel, Netflix, Nickelodeon), Celia Hodent (Fortnite, Star Wars) y Chris McEntee (Star Wars, Ori, Rayman).</div>
+      <div class="intl-desc" data-i18n="97">Conferencias y talleres con referentes internacionales como Óscar Trejo (Marvel, Netflix, Nickelodeon), Celia Hodent (Fortnite, Star Wars) y Chris McEntee (Star Wars, Ori, Rayman).</div>
       <a class="intl-more" href="#vinculacion"><span data-i18n="359">Ver entrevistas</span> <span aria-hidden="true">↓</span></a>
     </div>
     <div class="intl-card">
@@ -761,7 +916,7 @@
         <div>
           <div class="sec-eye" data-i18n="87">Intercambios</div>
           <h3 class="cv-title" id="cv-title" data-i18n="381">Convenios <span>internacionales</span></h3>
-          <p class="cv-msg" data-i18n="382">Contamos con convenios internacionales en todos los continentes</p>
+          <p class="cv-msg" data-i18n="382">Contamos con convenios internacionales en América, Europa, Asia y Oceanía</p>
         </div>
       </div>
       <h4 class="cv-sub" data-i18n="383">Convenios destacados</h4>
@@ -868,33 +1023,6 @@
   </div>
 </section>
 
-<!-- ── Egresados trabajando en ── -->
-<section id="estudios-section">
-  <div class="sec-eye" data-i18n="38">Presencia Internacional</div>
-  <h2 class="sec-title" data-i18n="39">Egresados <span>trabajando en</span></h2>
-  <div id="estudios-grid">
-    <div class="est-card"><img data-en-alt="Studio 1" src="./img/estudios/00.png" alt="Estudio 1" loading="lazy"></div>
-    <div class="est-card"><img data-en-alt="Studio 2" src="./img/estudios/01.png" alt="Estudio 2" loading="lazy"></div>
-    <div class="est-card"><img data-en-alt="Studio 3" src="./img/estudios/02.png" alt="Estudio 3" loading="lazy"></div>
-    <div class="est-card"><img data-en-alt="Studio 4" src="./img/estudios/03.png" alt="Estudio 4" loading="lazy"></div>
-    <div class="est-card"><img data-en-alt="Studio 5" src="./img/estudios/04.png" alt="Estudio 5" loading="lazy"></div>
-    <div class="est-card"><img data-en-alt="Studio 6" src="./img/estudios/05.png" alt="Estudio 6" loading="lazy"></div>
-    <div class="est-card"><img data-en-alt="Studio 7" src="./img/estudios/06.png" alt="Estudio 7" loading="lazy"></div>
-    <div class="est-card"><img data-en-alt="Studio 8" src="./img/estudios/07.png" alt="Estudio 8" loading="lazy"></div>
-    <div class="est-card"><img data-en-alt="Studio 9" src="./img/estudios/08.png" alt="Estudio 9" loading="lazy"></div>
-    <div class="est-card"><img data-en-alt="Studio 10" src="./img/estudios/09.png" alt="Estudio 10" loading="lazy"></div>
-    <div class="est-card"><img data-en-alt="Studio 11" src="./img/estudios/10.png" alt="Estudio 11" loading="lazy"></div>
-    <div class="est-card"><img data-en-alt="Studio 12" src="./img/estudios/11.png" alt="Estudio 12" loading="lazy"></div>
-    <div class="est-card"><img data-en-alt="Studio 13" src="./img/estudios/12.png" alt="Estudio 13" loading="lazy"></div>
-    <div class="est-card"><img data-en-alt="Studio 14" src="./img/estudios/13.png" alt="Estudio 14" loading="lazy"></div>
-    <div class="est-card"><img data-en-alt="Studio 15" src="./img/estudios/14.png" alt="Estudio 15" loading="lazy"></div>
-    <div class="est-card"><img data-en-alt="Studio 16" src="./img/estudios/15.png" alt="Estudio 16" loading="lazy"></div>
-    <div class="est-card"><img data-en-alt="Studio 17" src="./img/estudios/16.png" alt="Estudio 17" loading="lazy"></div>
-    <div class="est-card"><img data-en-alt="Studio 18" src="./img/estudios/17.png" alt="Estudio 18" loading="lazy"></div>
-    <div class="est-card"><img data-en-alt="Studio 19" src="./img/estudios/18.png" alt="Estudio 19" loading="lazy"></div>
-  </div>
-</section>
-
 <!-- ── Convenios y prácticas ── -->
 <section id="convenios">
   <div class="sec-eye" data-i18n="40">Formación práctica</div>
@@ -912,113 +1040,6 @@
     <div class="conv-card"><img data-en-alt="Partner 10" src="./img/convenios/10.png" alt="Convenio 10" loading="lazy"></div>
     <div class="conv-card"><img data-en-alt="Partner 11" src="./img/convenios/11.png" alt="Convenio 11" loading="lazy"></div>
     <div class="conv-card"><img data-en-alt="Partner 12" src="./img/convenios/12.png" alt="Convenio 12" loading="lazy"></div>
-  </div>
-</section>
-
-<!-- ── Historias de éxito ── -->
-<section id="egresados">
-  <div class="sec-eye" data-i18n="42">Dónde trabajan</div>
-  <h2 class="sec-title" data-i18n="43">Historias de <span>éxito real</span></h2>
-  <div class="egr-grid">
-    <div class="egr-card">
-      <div class="egr-project-img"><img data-en-alt="Projects by Mariana Urbina" src="./img/proyectos/mariana proyecto.jpeg" alt="Proyectos de Mariana Urbina"></div>
-      <div class="egr-bottom">
-        <div class="egr-photo"><img src="./img/Mariana urbina.jpg" alt="Mariana Urbina Cantú"></div>
-        <div class="egr-info etq">
-          <div class="egr-name etq-nombre">Mariana Urbina Cantú</div>
-          <div class="egr-role etq-tag">VFX Lighting Artist</div>
-          <div class="egr-studio etq-meta">MPC / Technicolor Creative Studios</div>
-        </div>
-      </div>
-    </div>
-    <div class="egr-card">
-      <div class="egr-project-img"><img data-en-alt="Projects by Erin Morales" src="./img/proyectos/erin-proyecto.jpg" alt="Proyectos de Erin Morales"></div>
-      <div class="egr-bottom">
-        <div class="egr-photo"><img src="./img/erin.jpg" alt="Erin Morales Muñoz"></div>
-        <div class="egr-info etq">
-          <div class="egr-name etq-nombre">Erin Morales Muñoz</div>
-          <div class="egr-role etq-tag">Senior Character FX Artist</div>
-          <div class="egr-studio etq-meta">Sony Pictures Imageworks</div>
-        </div>
-      </div>
-    </div>
-    <div class="egr-card">
-      <div class="egr-project-img"><img data-en-alt="Projects by Ana Salazar" src="./img/proyectos/ana-proyecto.webp" alt="Proyectos de Ana Salazar"></div>
-      <div class="egr-bottom">
-        <div class="egr-photo"><img src="./img/ana.jpg" alt="Ana Salazar"></div>
-        <div class="egr-info etq">
-          <div class="egr-name etq-nombre">Ana Salazar</div>
-          <div class="egr-role etq-tag">Character Effects Artist</div>
-          <div class="egr-studio etq-meta">Walt Disney Animation Studios</div>
-        </div>
-      </div>
-    </div>
-    <div class="egr-card">
-      <div class="egr-project-img"><img data-en-alt="Projects by Gabriela Quintanilla" src="./img/proyectos/erin-proyecto.jpg" alt="Proyectos de Gabriela Quintanilla"></div>
-      <div class="egr-bottom">
-        <div class="egr-photo"><img src="./img/gabi.jpg" alt="Gabriela Quintanilla"></div>
-        <div class="egr-info etq">
-          <div class="egr-name etq-nombre">Gabriela Quintanilla</div>
-          <div class="egr-role etq-tag">Character Effects Artist</div>
-          <div class="egr-studio etq-meta">Sony Pictures Imageworks</div>
-        </div>
-      </div>
-    </div>
-    <div class="egr-card">
-      <div class="egr-project-img"><img data-en-alt="Projects by Alan Morales" src="./img/proyectos/alan-proyecto.jpg" alt="Proyectos de Alan Morales"></div>
-      <div class="egr-bottom">
-        <div class="egr-photo"><img src="./img/alan.jpg" alt="Alan Morales"></div>
-        <div class="egr-info etq">
-          <div class="egr-name etq-nombre">Alan Morales</div>
-          <div class="egr-role etq-tag">Character Animator</div>
-          <div class="egr-studio etq-meta">Ubisoft</div>
-        </div>
-      </div>
-    </div>
-    <div class="egr-card">
-      <div class="egr-project-img"><img data-en-alt="Projects by Andrea Cortés" src="./img/proyectos/andrea-proyecto.jpg" alt="Proyectos de Andrea Cortés"></div>
-      <div class="egr-bottom">
-        <div class="egr-photo"><img src="./img/andrea.jpg" alt="Andrea Cortés"></div>
-        <div class="egr-info etq">
-          <div class="egr-name etq-nombre">Andrea Cortés</div>
-          <div class="egr-role etq-tag">Modeling Artist</div>
-          <div class="egr-studio etq-meta">Sony Pictures Imageworks</div>
-        </div>
-      </div>
-    </div>
-    <div class="egr-card">
-      <div class="egr-project-img"><img data-en-alt="Projects by Michelle Arreola" src="./img/proyectos/michelle-proyecto.jpg" alt="Proyectos de Michelle Arreola"></div>
-      <div class="egr-bottom">
-        <div class="egr-photo"><img src="./img/michelle.jpg" alt="Michelle Arreola"></div>
-        <div class="egr-info etq">
-          <div class="egr-name etq-nombre">Michelle Arreola</div>
-          <div class="egr-role etq-tag">Modeling Artist</div>
-          <div class="egr-studio etq-meta">Reel FX</div>
-        </div>
-      </div>
-    </div>
-    <div class="egr-card">
-      <div class="egr-project-img"><img data-en-alt="Projects by Angie Fuentes" src="./img/proyectos/angie-proyecto.webp" alt="Proyectos de Angie Fuentes"></div>
-      <div class="egr-bottom">
-        <div class="egr-photo"><img src="./img/angie.jpg" alt="Angie Fuentes"></div>
-        <div class="egr-info etq">
-          <div class="egr-name etq-nombre">Angie Fuentes</div>
-          <div class="egr-role etq-tag">Character Effects Artist</div>
-          <div class="egr-studio etq-meta">Sony Pictures Imageworks</div>
-        </div>
-      </div>
-    </div>
-    <div class="egr-card">
-      <div class="egr-project-img"><img data-en-alt="Projects by Pedro Barrera" src="./img/proyectos/pedro-proyecto.jpg" alt="Proyectos de Pedro Barrera"></div>
-      <div class="egr-bottom">
-        <div class="egr-photo"><img src="./img/pedro.jpg" alt="Pedro Barrera"></div>
-        <div class="egr-info etq">
-          <div class="egr-name etq-nombre">Pedro Barrera</div>
-          <div class="egr-role etq-tag">Animator</div>
-          <div class="egr-studio etq-meta">Ubisoft</div>
-        </div>
-      </div>
-    </div>
   </div>
 </section>
 
@@ -1068,6 +1089,7 @@
       <a class="eco-card" href="./alumnos/index.html#pipeline"><span class="eco-n">04</span><h3 data-i18n="339">Estructura de proyectos en UE5</h3><p data-i18n="340">Nomenclatura de assets y organización de carpetas.</p><span class="eco-tag lock" data-i18n="341">Biblioteca · Proyectos</span></a>
       <a class="eco-card" href="./practicas/index.html"><span class="eco-n">05</span><h3 data-i18n="348">Prácticas profesionales</h3><p data-i18n="349">Estudios con convenio LAED. Aplica con tu portafolio; tu profesor revisa y aprueba antes del envío.</p><span class="eco-tag lock" data-i18n="350">Requiere matrícula</span></a>
       <a class="eco-card" href="./bolsa/index.html#mexico"><span class="eco-n">06</span><h3 data-i18n="345">Vacantes abiertas a México</h3><p data-i18n="346">Oportunidades de nivel inicial que aceptan candidatos desde México.</p><span class="eco-tag lock" data-i18n="347">Requiere matrícula</span></a>
+      <a class="eco-card" href="./alumnos/referencias/index.html"><span class="eco-n">07</span><h3 data-i18n="454">Referencias de VFX</h3><p data-i18n="455">Efectos de videojuegos, cine y animación por elemento, tipo de efecto y estilo visual.</p><span class="eco-tag lock" data-i18n="456">Requiere cuenta</span></a>
     </div>
   </div>
 
@@ -1159,10 +1181,10 @@
     <div class="pl-panel" id="acc-panel-perfil-egreso" role="region" aria-labelledby="acc-btn-perfil-egreso">
       <div class="pl-panel-in"><div class="acc-cuerpo">
 <ul class="perfil-list">
-      <li data-i18n="110">Gestión de proyectos de animación, videojuegos y experiencias interactivas</li>
-      <li data-i18n="111">Dominio de herramientas profesionales: modelado, animación 2D/3D, simulación, iluminación y render</li>
+      <li data-i18n="110">Planeación y dirección de proyectos de animación, VFX y videojuegos con metodologías de producción de estudio</li>
+      <li data-i18n="111">Dominio de las etapas del pipeline y sus herramientas: modelado, animación 2D y 3D, simulación, iluminación, render y composición</li>
       <li data-i18n="112">Integración y optimización de contenidos en motores de tiempo real</li>
-      <li data-i18n="113">Portafolio profesional competitivo listo para la industria</li>
+      <li data-i18n="113">Portafolio y demo reel con breakdowns, listos para postular a estudios</li>
       <li data-i18n="114">Capacidad de emprender y desarrollar proyectos propios</li>
     </ul>
       </div></div>
@@ -1184,7 +1206,7 @@
         <span class="faq-q-text">¿La carrera está enfocada en animación o en videojuegos?</span>
         <span class="faq-arrow">+</span>
       </div>
-      <div class="faq-a"><div class="faq-a-inner" data-i18n="147">En ambas áreas. Durante los primeros semestres formas una base común en arte, animación, 3D y motores de tiempo real, que sirve tanto para producción de cine y VFX como para videojuegos. En sexto semestre eliges una de tres líneas terminales: Animación 2D, Animación 3D o Videojuegos; las materias de personajes y entornos 3D se cursan con enfoque de VFX o de videojuegos. En séptimo y octavo aplicas tu línea con electivas de especialidad y proyectos de producción.</div></div>
+      <div class="faq-a"><div class="faq-a-inner" data-i18n="147">En ambas. Los primeros semestres forman una base común en narrativa, dibujo, diseño, animación y 3D, que sirve tanto para cine y VFX como para videojuegos. En sexto semestre eliges una de tres líneas terminales: Animación 2D, Animación 3D o Videojuegos; las materias de personajes y escenarios 3D se cursan con enfoque de VFX o de videojuegos. En séptimo y octavo aplicas tu línea con optativas de especialidad y proyectos de producción.</div></div>
     </div>
     <div class="faq-item">
       <div class="faq-q" data-i18n="148">
@@ -1205,7 +1227,7 @@
         <span class="faq-q-text">¿Para qué sirve Unreal Engine en la carrera?</span>
         <span class="faq-arrow">+</span>
       </div>
-      <div class="faq-a"><div class="faq-a-inner" data-i18n="153">Unreal Engine es el motor de tiempo real más demandado de la industria. En LAED lo usas para crear videojuegos, cortometrajes, cinematics, experiencias interactivas y efectos. Somos Unreal Academic Partner desde 2023, lo que garantiza acceso a recursos, formación y certificaciones oficiales de Epic Games.</div></div>
+      <div class="faq-a"><div class="faq-a-inner" data-i18n="153">Unreal Engine es el motor de tiempo real más demandado de la industria. En LAED lo usas para crear videojuegos, cortometrajes, cinemáticas, experiencias interactivas y efectos. Somos Unreal Academic Partner desde 2023: Epic Games avala que lo que se enseña en LAED responde a lo que hoy requiere la industria.</div></div>
     </div>
     <div class="faq-item">
       <div class="faq-q" data-i18n="154">
@@ -1219,7 +1241,7 @@
         <span class="faq-q-text">¿Qué diferencia hay entre las tres líneas terminales?</span>
         <span class="faq-arrow">+</span>
       </div>
-      <div class="faq-a"><div class="faq-a-inner" data-i18n="157">Animación 2D: Visual Development, storyboard, diseño de personajes y escenarios, cortometrajes. Animación 3D: modelado, texturizado, rigging, animación, iluminación, composición, efectos y simulación. Videojuegos: narrativa, mecánicas, game art, diseño de experiencias y motores de tiempo real.</div></div>
+      <div class="faq-a"><div class="faq-a-inner" data-i18n="157">Animación 2D: visual development, storyboard, diseño de personajes y escenarios, animación 2D y cortometrajes. Animación 3D: el pipeline de cine y VFX, desde el modelado, texturizado y rigging hasta la animación, efectos y simulación, iluminación y composición. Videojuegos: game design, narrativa, mecánicas, game art y desarrollo de experiencias en motores de tiempo real.</div></div>
     </div>
     <div class="faq-item">
       <div class="faq-q" data-i18n="158">
@@ -1240,14 +1262,14 @@
         <span class="faq-q-text">¿Qué herramientas aprendo?</span>
         <span class="faq-arrow">+</span>
       </div>
-      <div class="faq-a"><div class="faq-a-inner" data-i18n="163">ToonBoom Harmony, Maya, ZBrush, Substance 3D Painter y Designer, Unreal Engine, Houdini, Marvelous Designer/CLO, Gaea, SpeedTree y Nuke, entre otras. Las herramientas se aprenden dentro de proyectos de producción, no como software aislado.</div></div>
+      <div class="faq-a"><div class="faq-a-inner" data-i18n="163">ToonBoom Harmony, Maya, ZBrush, Substance 3D Painter y Designer, Unreal Engine, Houdini, Marvelous Designer, Gaea, SpeedTree y Nuke, entre otras. Las herramientas se aprenden dentro de proyectos de producción, no como software aislado.</div></div>
     </div>
     <div class="faq-item">
       <div class="faq-q" data-i18n="164">
         <span class="faq-q-text">¿Hay oportunidades de intercambio o experiencias internacionales?</span>
         <span class="faq-arrow">+</span>
       </div>
-      <div class="faq-a"><div class="faq-a-inner" data-i18n="165">Sí. El programa ofrece intercambios de uno o dos semestres en universidades de Canadá, Europa, Asia y Oceanía, veranos de especialidad, prácticas internacionales, viajes académicos y participación en eventos como LightBox Expo y Pixelatl.</div></div>
+      <div class="faq-a"><div class="faq-a-inner" data-i18n="165">Sí. El programa ofrece intercambios de uno o dos semestres en universidades de América, Europa, Asia y Oceanía, veranos de especialidad, prácticas internacionales, viajes académicos y participación en eventos como LightBox Expo y Pixelatl.</div></div>
     </div>
   </div>
       </div></div>
@@ -1265,13 +1287,13 @@
     <div class="pl-panel" id="acc-panel-diffs" role="region" aria-labelledby="acc-btn-diffs">
       <div class="pl-panel-in"><div class="acc-cuerpo">
 <div class="diff-grid">
-    <article class="diff-card"><span class="eco-n" aria-hidden="true">01</span><h3 class="diff-title" data-i18n="20">Tres líneas de especialización</h3><p class="diff-desc" data-i18n="21">Animación 2D, Animación 3D o Videojuegos, con electivas y proyectos de especialidad sobre una base sólida en todas las disciplinas.</p><a class="diff-go" href="#optativas"><span data-i18n="420">Ver optativas</span></a></article>
-    <article class="diff-card"><span class="eco-n" aria-hidden="true">02</span><h3 class="diff-title" data-i18n="22">Storytelling como núcleo creativo</h3><p class="diff-desc" data-i18n="23">Narrativa, personajes, mundos y experiencias integrados en cada proceso, sin importar la línea que elijas.</p><a class="diff-go" href="#tesis"><span data-i18n="421">Ver proyectos de tesis</span></a></article>
+    <article class="diff-card"><span class="eco-n" aria-hidden="true">01</span><h3 class="diff-title" data-i18n="20">Tres líneas de especialización</h3><p class="diff-desc" data-i18n="21">Animación 2D, Animación 3D o Videojuegos, con optativas y proyectos de especialidad sobre una base común en narrativa, diseño, animación y 3D.</p><a class="diff-go" href="#optativas"><span data-i18n="420">Ver optativas</span></a></article>
+    <article class="diff-card"><span class="eco-n" aria-hidden="true">02</span><h3 class="diff-title" data-i18n="22">Storytelling como núcleo creativo</h3><p class="diff-desc" data-i18n="23">Narrativa, personajes, mundos y experiencias integrados en cada proceso, sin importar la línea que elijas.</p><a class="diff-go" href="#tesis"><span data-i18n="421">Ver proyectos de evaluación final</span></a></article>
     <article class="diff-card"><span class="eco-n" aria-hidden="true">03</span><h3 class="diff-title" data-i18n="24">Unreal Engine en producción real</h3><p class="diff-desc" data-i18n="25">Cortometrajes, cinematics, videojuegos y experiencias interactivas con el motor más demandado de la industria. Unreal Academic Partner desde 2023.</p><a class="diff-go" href="https://www.unrealengine.com/academic-partners" target="_blank" rel="noopener noreferrer"><span data-i18n="422">Academic Partners ↗</span><span class="sr-only"> (abre en otra pestaña)</span></a></article>
     <article class="diff-card"><span class="eco-n" aria-hidden="true">04</span><h3 class="diff-title" data-i18n="26">Profesores de clase mundial</h3><p class="diff-desc" data-i18n="27">Clases de la mano con quienes trabajaron en proyectos para Disney, Marvel Studios, Ubisoft, Paramount, Capcom, Netflix, HBO, DC, Activision, Amazon, entre otros.</p><a class="diff-go" href="https://crgs.udem.edu.mx/arte-arquitectura-y-diseno/academia/profesional/licenciatura-en-animacion-y-efectos-digitales#profesores" target="_blank" rel="noopener noreferrer"><span data-i18n="423">Conoce a los profesores ↗</span><span class="sr-only"> (abre en otra pestaña)</span></a></article>
-    <article class="diff-card"><span class="eco-n" aria-hidden="true">05</span><h3 class="diff-title" data-i18n="28">Simulación avanzada</h3><p class="diff-desc" data-i18n="29">Cabello, prendas, partículas y destrucción mediante Houdini, Maya y Unreal Engine. Tecnologías que usan los estudios globales en 2026.</p><a class="diff-go" href="#tools"><span data-i18n="424">Ver herramientas</span></a></article>
-    <article class="diff-card"><span class="eco-n" aria-hidden="true">06</span><h3 class="diff-title" data-i18n="30">Vinculación internacional real</h3><p class="diff-desc" data-i18n="31">Profesionales de la industria invitados cada semestre, presencia en LightBox Expo y Pixelatl, e intercambios con universidades de Canadá, Europa y Asia.</p><a class="diff-go" href="#internacional"><span data-i18n="425">Ver experiencias internacionales</span></a></article>
-    <article class="diff-card"><span class="eco-n" aria-hidden="true">07</span><h3 class="diff-title" data-i18n="32">Proyectos que llegan a festivales</h3><p class="diff-desc" data-i18n="33">Cortometrajes, videojuegos y cinematicas que compiten en concursos y espacios de exhibición internacionales.</p><a class="diff-go" href="#festivales"><span data-i18n="426">Ver festivales</span></a></article>
+    <article class="diff-card"><span class="eco-n" aria-hidden="true">05</span><h3 class="diff-title" data-i18n="28">Simulación avanzada</h3><p class="diff-desc" data-i18n="29">Cabello, prendas, partículas y destrucción con Houdini, Maya y Unreal Engine, las herramientas de simulación que usan los estudios de cine, VFX y videojuegos.</p><a class="diff-go" href="#tools"><span data-i18n="424">Ver herramientas</span></a></article>
+    <article class="diff-card"><span class="eco-n" aria-hidden="true">06</span><h3 class="diff-title" data-i18n="30">Vinculación internacional real</h3><p class="diff-desc" data-i18n="31">Profesionales de la industria invitados cada semestre, presencia en LightBox Expo y Pixelatl, e intercambios con universidades de América, Europa, Asia y Oceanía.</p><a class="diff-go" href="#internacional"><span data-i18n="425">Ver experiencias internacionales</span></a></article>
+    <article class="diff-card"><span class="eco-n" aria-hidden="true">07</span><h3 class="diff-title" data-i18n="32">Proyectos que llegan a festivales</h3><p class="diff-desc" data-i18n="33">Cortometrajes, videojuegos y cinemáticas que compiten en concursos y espacios de exhibición internacionales.</p><a class="diff-go" href="#festivales"><span data-i18n="426">Ver festivales</span></a></article>
     <article class="diff-card"><span class="eco-n" aria-hidden="true">08</span><h3 class="diff-title" data-i18n="34">Infraestructura de nivel profesional</h3><p class="diff-desc" data-i18n="35">Laboratorio CINTIQ PRO, render farm para producción, software de control de versiones, salas audiovisuales.</p><a class="diff-go" href="#campus"><span data-i18n="427">Ver campus</span></a></article>
   </div>
       </div></div>
@@ -1320,6 +1342,27 @@
         <button type="button" class="tc-arrow gal-modal-prev" aria-label="Trabajo anterior" data-en-aria-label="Previous work"><span aria-hidden="true"></span></button>
         <span class="gal-modal-count" id="gal-modal-count"></span>
         <button type="button" class="tc-arrow gal-modal-next" aria-label="Trabajo siguiente" data-en-aria-label="Next work"><span aria-hidden="true"></span></button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<!-- ── Vista ampliada de Proyectos destacados ── -->
+<dialog id="pd-modal" class="gal-modal pd-modal" aria-labelledby="pd-modal-name">
+  <div class="gal-modal-content">
+    <button type="button" class="gal-modal-close" aria-label="Cerrar" data-en-aria-label="Close"><span aria-hidden="true">×</span></button>
+    <div class="gal-modal-media"><img id="pd-modal-img" src="" alt=""></div>
+    <div class="gal-modal-info">
+      <div class="gal-modal-tech gcp-tag" id="pd-modal-tag"></div>
+      <h3 class="gal-modal-name" id="pd-modal-name"></h3>
+      <p class="gal-modal-autor etq-meta" id="pd-modal-autor" hidden></p>
+      <p class="gal-modal-desc" id="pd-modal-desc" hidden></p>
+      <dl class="pd-ficha" id="pd-modal-ficha" hidden></dl>
+      <div class="gal-modal-acciones" id="pd-modal-acciones" hidden></div>
+      <div class="gal-modal-nav">
+        <button type="button" class="tc-arrow gal-modal-prev" aria-label="Proyecto anterior" data-en-aria-label="Previous project"><span aria-hidden="true"></span></button>
+        <span class="gal-modal-count" id="pd-modal-count"></span>
+        <button type="button" class="tc-arrow gal-modal-next" aria-label="Proyecto siguiente" data-en-aria-label="Next project"><span aria-hidden="true"></span></button>
       </div>
     </div>
   </div>
@@ -1548,6 +1591,7 @@
 <script src="./codigo/js/faq.js"></script>
 <script src="./codigo/js/acordeon.js"></script>
 <script src="./codigo/js/galeria.js"></script>
+<script src="./codigo/js/destacados.js"></script>
 <script src="./codigo/js/navegacion.js"></script>
 <script src="./codigo/js/videos.js"></script>
 <script src="./codigo/js/traducciones-en.js"></script>
@@ -1555,6 +1599,7 @@
 <script src="./codigo/js/comunidad.js"></script>
 <script src="./codigo/js/laed-software.js"></script>
 <script src="./codigo/js/testimonios.js"></script>
+<script src="./codigo/js/estudios.js"></script>
 <script src="./codigo/js/logos.js"></script>
 <script src="./codigo/js/plan.js"></script>
 <script src="./codigo/js/tesis.js"></script>

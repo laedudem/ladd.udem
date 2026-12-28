@@ -6,15 +6,17 @@
   var EXT = ['jpg', 'jpeg', 'png', 'webp', 'JPG'];
   window.LAEDCargaImg = function (f) {
     var src = f.getAttribute('data-src'); if (!src || f.dataset.pedida) return; f.dataset.pedida = '1';
-    var base = src.replace(/\.[a-zA-Z]+$/, ''), i = 0;
+    // primero la extensión escrita en data-src y después las demás: así una foto con el nombre exacto no genera 404
+    var base = src.replace(/\.[a-zA-Z]+$/, ''), propia = (src.match(/\.([a-zA-Z]+)$/) || [])[1], i = 0;
+    var exts = propia ? [propia].concat(EXT.filter(function (e) { return e !== propia; })) : EXT;
     var et = f.querySelector('.mc-ph b, .hl-cap b');
     (function probar() {
-      if (i >= EXT.length) return;
+      if (i >= exts.length) return;
       var img = new Image(); img.decoding = 'async';   // sin loading="lazy": fuera de la página no se descargaría
       img.alt = et ? et.textContent.trim() : '';
       img.onload = function () { f.insertBefore(img, f.firstChild); f.classList.add('con-img'); };
       img.onerror = probar;
-      img.src = base + '.' + EXT[i++];
+      img.src = base + '.' + exts[i++];
     })();
   };
   [].forEach.call(document.querySelectorAll('.hl-fig[data-src]'), window.LAEDCargaImg);

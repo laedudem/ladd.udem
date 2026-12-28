@@ -16,7 +16,7 @@
 .gal-item{min-width:0;animation:gal-entra .35s ease both}
 @keyframes gal-entra{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 
-/* Tarjeta: la imagen manda; disciplina, título y autor siempre visibles debajo */
+/* Tarjeta: la imagen ocupa toda la tarjeta; disciplina, título y autor van en la barra emergente */
 .gal-card{display:flex;flex-direction:column;width:100%;height:100%;padding:0;border:0;border-bottom:3px solid transparent;border-radius:var(--radius);background:var(--card);color:var(--white);text-align:left;font:inherit;cursor:pointer;overflow:hidden;transition:border-color .3s,background .3s}
 .gal-media{position:relative;display:block;aspect-ratio:1;overflow:hidden;background:var(--mid)}
 .gal-media img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s ease}
@@ -24,9 +24,21 @@
 .gal-card:hover .gal-media img, .gal-card:focus-visible .gal-media img{transform:scale(1.04)}
 .gal-card:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .gal-badge{position:absolute;top:10px;left:10px;font-family:"DM Mono",monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--dark);background:var(--accent);padding:4px 8px;border-radius:var(--radius)}
-.gal-info{padding:14px 16px 16px}
+/* Barra de datos sobre la parte inferior de la imagen.
+   Oculta al inicio; aparece con el mouse, con el foco del teclado o con un toque en pantallas táctiles.
+   Mismo velo que .etq-sobre (componentes.css): rgba(13,13,13,.8) con desenfoque de 6 px. */
+.gal-card{position:relative}
+.gal-info{position:absolute;left:0;right:0;bottom:0;z-index:1;padding:12px 14px 14px;
+  background:rgba(13,13,13,.8);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+  border-top:1px solid rgba(240,237,230,.12);
+  opacity:0;transform:translateY(100%);transition:opacity .3s ease,transform .3s ease;pointer-events:none}
+.gal-info .etq-meta{color:rgba(240,237,230,.86)}
+.gal-card:hover .gal-info, .gal-card:focus-visible .gal-info, .gal-card.mostrar .gal-info{opacity:1;transform:none}
+.gal-card.mostrar{border-bottom-color:var(--accent)}
 @media (max-width:599px){
-  .gal-info{padding:10px 12px 12px}
+  .gal-info{padding:9px 10px 10px}
+  .gal-info .etq-nombre{font-size:14px}
+  .gal-info .etq-meta{font-size:12px}
 }
 
 /* Contador y paginación */
@@ -54,7 +66,7 @@ html.gal-abierta{overflow:hidden}
 .gal-modal-name{font-family:"Bebas Neue",sans-serif;font-size:clamp(30px,3vw,42px);letter-spacing:.03em;line-height:1;margin:0;font-weight:400}
 .gal-modal-autor{margin:0}
 .gal-modal-desc{margin:4px 0 0;font-size:15px;line-height:1.6;color:var(--white)}
-.gal-modal-autor[hidden], .gal-modal-desc[hidden], .gal-modal-acciones[hidden]{display:none}
+.gal-modal-tech[hidden], .gal-modal-name[hidden], .gal-modal-autor[hidden], .gal-modal-desc[hidden], .gal-modal-acciones[hidden]{display:none}
 .gal-modal-acciones{display:flex;flex-direction:column;align-items:flex-start;gap:4px;margin-top:6px}
 .gal-accion{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0;border:0;background:none;color:var(--accent);font-family:"DM Mono",monospace;font-size:12px;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;cursor:pointer}
 .gal-accion:hover{text-decoration:underline;text-underline-offset:4px}
@@ -75,7 +87,7 @@ html.gal-abierta{overflow:hidden}
 }
 @media (prefers-reduced-motion:reduce){
   .gal-item{animation:none}
-  .gal-media img, .gal-card{transition:none}
+  .gal-media img, .gal-card, .gal-info{transition:none}
 }
 /* Móvil: los filtros caben en una sola fila que se desliza de lado */
 @media (max-width:599px){

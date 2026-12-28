@@ -4,7 +4,9 @@
    - filtros por categoría (solo aparecen si hay al menos 2 categorías con 2 o más trabajos)
    - paginación numerada: 12 por página en escritorio, 9 en iPad y 8 en móvil
    - vista ampliada con anterior/siguiente, teclado (← → Esc) y regreso del foco
-   - si la obra es de un proyecto de tesis, enlaza a su ficha en lugar de repetirla */
+   - si la obra es de un proyecto de evaluación final, enlaza a su ficha en lugar de repetirla
+   - orden aleatorio: en cada visita o recarga se genera una semilla nueva (crypto.getRandomValues) y con ella
+     se barajan todos los trabajos (Fisher–Yates); ese orden se conserva mientras la página siga abierta */
 (function () {
   var sec = document.getElementById('galeria'); if (!sec || !window.fetch) return;
   var grid = document.getElementById('gal-grid'), filtrosEl = document.getElementById('gal-filters');
@@ -21,6 +23,26 @@
   function catNombre(k) { var c = cats[k]; return c ? (en() ? c.en || c.es : c.es) : ''; }
   function titulo(t) { return (en() && t.titulo_en) || t.titulo || ''; }
   function disc(t) { return (en() && t.disciplina_en) || t.disciplina || catNombre(t.categoria); }
+  // Semilla de esta carga de página y generador determinista (mulberry32) a partir de ella
+  function nuevaSemilla() {
+    if (window.crypto && crypto.getRandomValues) { var a = new Uint32Array(1); crypto.getRandomValues(a); return a[0]; }
+    return Math.floor(Math.random() * 4294967296) >>> 0;
+  }
+  function generador(semilla) {
+    var s = semilla >>> 0;
+    return function () {
+      s = (s + 0x6D2B79F5) >>> 0; var t = s;
+      t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  // Fisher–Yates sobre una copia: cada trabajo aparece exactamente una vez y sus datos no se tocan
+  function barajar(arr, semilla) {
+    var r = generador(semilla), a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(r() * (i + 1)), x = a[i]; a[i] = a[j]; a[j] = x; }
+    return a;
+  }
+  var SEMILLA = nuevaSemilla();
   function porPagina() { var w = window.innerWidth; return w < 600 ? 8 : w < 1024 ? 9 : 12; }
   function nombre(t) { return titulo(t) || t.autor || T('Trabajo de alumno', 'Student work'); }
 
@@ -36,13 +58,15 @@
 
   /* ── Tarjetas ── */
   function tarjeta(t, k) {
-    var src = img(t), tit = titulo(t), aut = t.autor || '';
+    var src = img(t), tit = titulo(t), aut = t.autor || '', dc = disc(t);
+    // Barra con disciplina, título y autor: solo si hay algún dato (los trabajos nuevos se completan en galeria.json)
+    var info = (dc || tit || aut) ? '<span class="gal-info etq">' + (dc ? '<span class="gal-tech etq-tag">' + esc(dc) + '</span>' : '') +
+      ((tit || aut) ? '<span class="gal-name etq-nombre">' + esc(tit || aut) + '</span>' : '') +
+      (tit && aut ? '<span class="gal-autor etq-meta">' + esc(aut) + '</span>' : '') + '</span>' : '';
     return '<li class="gal-item"><button type="button" class="gal-card" data-i="' + k + '" aria-label="' + esc(T('Ver ', 'View ') + nombre(t) + (tit && aut ? ' · ' + aut : '')) + '">' +
       '<span class="gal-media">' + (src ? '<img src="' + src + '" alt="" loading="lazy" decoding="async">' : '') +
       (t.video ? '<span class="gal-badge" aria-hidden="true">' + T('Video', 'Video') + '</span>' : '') + '</span>' +
-      '<span class="gal-info etq"><span class="gal-tech etq-tag">' + esc(disc(t)) + '</span>' +
-      '<span class="gal-name etq-nombre">' + esc(tit || aut) + '</span>' +
-      (tit && aut ? '<span class="gal-autor etq-meta">' + esc(aut) + '</span>' : '') + '</span></button></li>';
+      info + '</button></li>';
   }
   function pintar(enfocar) {
     lista = datos.filter(function (t) { return filtro === 'all' || t.categoria === filtro; });
@@ -85,13 +109,16 @@
     var t = lista[actual], src = img(t), tit = titulo(t), aut = t.autor || '';
     quitarVideo();
     mImg.src = src; mImg.alt = nombre(t) + (tit && aut ? ' · ' + aut : '');
-    mTag.textContent = disc(t) + (t.anio ? ' · ' + t.anio : '');
-    mTit.textContent = tit || aut;
+    mTag.textContent = [disc(t), t.anio].filter(Boolean).join(' · '); mTag.hidden = !mTag.textContent;
+    mTit.textContent = tit || aut; mTit.hidden = !mTit.textContent;
+    // Sin título, el diálogo se nombra con el texto genérico para lectores de pantalla
+    if (mTit.hidden) { modal.removeAttribute('aria-labelledby'); modal.setAttribute('aria-label', nombre(t)); }
+    else { modal.removeAttribute('aria-label'); modal.setAttribute('aria-labelledby', 'gal-modal-name'); }
     mAut.textContent = tit && aut ? aut : ''; mAut.hidden = !(tit && aut);
     var d = (en() && t.descripcion_en) || t.descripcion || ''; mDesc.textContent = d; mDesc.hidden = !d;
     var acc = '';
     if (videoSrc(t.video)) acc += '<button type="button" class="gal-accion gal-accion-video">' + T('Reproducir video', 'Play video') + ' <span aria-hidden="true">▶</span></button>';
-    if (t.tesis) acc += '<button type="button" class="gal-accion gal-accion-tesis">' + T('Ver proyecto de tesis', 'View thesis project') + ' <span aria-hidden="true">→</span></button>';
+    if (t.tesis) acc += '<button type="button" class="gal-accion gal-accion-tesis">' + T('Ver proyecto de evaluación final', 'View capstone project') + ' <span aria-hidden="true">→</span></button>';
     if (url(t.enlace)) acc += '<a class="gal-accion" href="' + esc(t.enlace) + '" target="_blank" rel="noopener noreferrer">' + T('Conoce más', 'Learn more') + ' <span aria-hidden="true">↗</span></a>';
     mAcc.innerHTML = acc; mAcc.hidden = !acc;
     mCont.textContent = (actual + 1) + ' / ' + lista.length;
@@ -150,7 +177,18 @@
     var top = sec.querySelector('.gal-filters:not([hidden])') || grid;
     if (top.getBoundingClientRect().top < 0) top.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
   });
-  grid.addEventListener('click', function (e) { var b = e.target.closest('.gal-card'); if (b) abrir(+b.getAttribute('data-i'), b); });
+  // Pantallas táctiles: el primer toque muestra la barra con los datos; el segundo abre la vista ampliada.
+  // Con mouse o teclado (Enter, Espacio) se abre directo.
+  var tactil = window.matchMedia ? matchMedia('(hover: none)') : { matches: false };
+  function ocultarBarras(excepto) { [].forEach.call(grid.querySelectorAll('.gal-card.mostrar'), function (x) { if (x !== excepto) x.classList.remove('mostrar'); }); }
+  grid.addEventListener('click', function (e) {
+    var b = e.target.closest('.gal-card'); if (!b) return;
+    if (tactil.matches && e.detail !== 0 && b.querySelector('.gal-info') && !b.classList.contains('mostrar')) {
+      ocultarBarras(b); b.classList.add('mostrar'); return;
+    }
+    ocultarBarras(); abrir(+b.getAttribute('data-i'), b);
+  });
+  document.addEventListener('click', function (e) { if (!e.target.closest('.gal-card')) ocultarBarras(); });
 
   var pp0 = porPagina(), tr;
   window.addEventListener('resize', function () {
@@ -165,7 +203,8 @@
   fetch(DIR + 'galeria.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
     if (!d || !Array.isArray(d.trabajos)) return;
     (d.categorias || []).forEach(function (c) { if (c && c.clave) cats[c.clave] = c; });
-    datos = d.trabajos.filter(function (t) { return t && img(t); });
+    datos = barajar(d.trabajos.filter(function (t) { return t && img(t); }), SEMILLA);
+    sec.setAttribute('data-semilla', SEMILLA);
     pintarFiltros(); pintar();
   }).catch(function () { estado.textContent = T('No se pudo cargar la galería.', 'The gallery could not be loaded.'); });
 })();

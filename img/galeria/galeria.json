@@ -1,5 +1,5 @@
 {
-  "_info": "Galería de trabajos de alumnos. Un objeto por trabajo en «trabajos», en el orden en que se muestran. Las imágenes van en esta misma carpeta. Instrucciones completas en img/galeria/LEEME.md.",
+  "_info": "Galería de trabajos de alumnos. Un objeto por trabajo en «trabajos»; el sitio los muestra en orden aleatorio, distinto en cada visita. Las imágenes van en esta misma carpeta. Instrucciones completas en img/galeria/LEEME.md.",
   "_campos": {
     "imagen": "Obligatorio. Nombre del archivo en img/galeria/ (ej. trabajo-17.jpg).",
     "titulo": "Nombre del proyecto u obra. Déjalo vacío si no tiene.",
@@ -35,6 +35,20 @@
     { "imagen": "trabajo-13.webp", "titulo": "",                  "autor": "Abigail Moreno",            "categoria": "personajes", "disciplina": "" },
     { "imagen": "trabajo-14.webp", "titulo": "Echoes of the tree", "autor": "",                         "categoria": "escenarios", "disciplina": "" },
     { "imagen": "trabajo-15.webp", "titulo": "Pepe Pincho",       "autor": "",                          "categoria": "gameart",    "disciplina": "", "tesis": "Pepe Pincho" },
-    { "imagen": "trabajo-16.webp", "titulo": "Proyecto Anima",    "autor": "",                          "categoria": "concept",    "disciplina": "Concept Art", "titulo_en": "Anima Project" }
+    { "imagen": "trabajo-16.webp", "titulo": "Proyecto Anima",    "autor": "",                          "categoria": "concept",    "disciplina": "Concept Art", "titulo_en": "Anima Project" },
+    { "imagen": "trabajo-17.webp", "titulo": "", "autor": "", "categoria": "", "disciplina": "" },
+    { "imagen": "trabajo-18.webp", "titulo": "", "autor": "", "categoria": "", "disciplina": "" },
+    { "imagen": "trabajo-19.webp", "titulo": "", "autor": "", "categoria": "", "disciplina": "" },
+    { "imagen": "trabajo-20.webp", "titulo": "", "autor": "", "categoria": "", "disciplina": "", "video": "./img/galeria/trabajo-20-sitio.mp4" },
+    { "imagen": "trabajo-21.webp", "titulo": "", "autor": "", "categoria": "", "disciplina": "" },
+    { "imagen": "trabajo-22.webp", "titulo": "", "autor": "", "categoria": "", "disciplina": "" },
+    { "imagen": "trabajo-23.webp", "titulo": "", "autor": "", "categoria": "", "disciplina": "" },
+    { "imagen": "trabajo-24.webp", "titulo": "", "autor": "", "categoria": "", "disciplina": "", "video": "./img/galeria/trabajo-24-sitio.mp4" },
+    { "imagen": "trabajo-25.webp", "titulo": "", "autor": "", "categoria": "", "disciplina": "", "video": "./img/galeria/trabajo-25-sitio.mp4" },
+    { "imagen": "trabajo-26.webp", "titulo": "", "autor": "", "categoria": "", "disciplina": "" },
+    { "imagen": "trabajo-27.webp", "titulo": "", "autor": "", "categoria": "", "disciplina": "", "video": "./img/galeria/trabajo-27-sitio.mp4" },
+    { "imagen": "trabajo-28.webp", "titulo": "", "autor": "", "categoria": "", "disciplina": "" },
+    { "imagen": "trabajo-29.webp", "titulo": "", "autor": "", "categoria": "", "disciplina": "" },
+    { "imagen": "trabajo-30.webp", "titulo": "", "autor": "", "categoria": "", "disciplina": "", "video": "./img/galeria/trabajo-30.mp4" }
   ]
 }

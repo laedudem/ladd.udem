@@ -26,20 +26,21 @@
     { id: 'carrera', es: 'La carrera', en: 'The program', des: 'Qué estudias, cómo aprendes y en qué trabajarás', den: 'What you study, how you learn and where you will work', items: [
       ['hero', 'Inicio', 'Home'],
       ['trayectorias', 'Trayectorias', 'Specializations'],
+      ['estudios-section', 'Dónde trabajan los egresados', 'Where alumni work'],
       ['campo', 'Campo profesional', 'Career fields'],
+      ['egresados', 'Historias de éxito', 'Success stories'],
       ['plan', 'Plan de estudios', 'Curriculum'],
       ['optativas', 'Optativas profesionales', 'Professional electives'],
       ['tools', 'Herramientas y campus', 'Tools & campus']] },
     { id: 'proyectos', es: 'Proyectos y experiencias', en: 'Projects & experiences', des: 'Lo que crean los alumnos y lo que viven fuera del aula', den: 'What students create and experience beyond the classroom', items: [
+      ['destacados', 'Proyectos destacados', 'Featured projects'],
       ['galeria', 'Galería de alumnos', 'Student gallery'],
-      ['tesis', 'Proyectos de tesis', 'Thesis projects'],
+      ['tesis', 'Proyectos de evaluación final', 'Capstone projects'],
       ['parallax', 'PARALLAX · Festival internacional', 'PARALLAX · International festival'],
       ['internacional', 'Experiencias internacionales', 'International experiences']] },
-    { id: 'logros', es: 'Logros y egresados', en: 'Achievements & alumni', des: 'Festivales, dónde trabajan los egresados y lo que opinan los alumnos', den: 'Festivals, where alumni work and what students say', items: [
+    { id: 'logros', es: 'Logros y egresados', en: 'Achievements & alumni', des: 'Festivales, convenios y lo que opinan los alumnos', den: 'Festivals, agreements and what students say', items: [
       ['festivales', 'Festivales', 'Festivals'],
-      ['estudios-section', 'Dónde trabajan los egresados', 'Where alumni work'],
       ['convenios', 'Convenios y prácticas', 'Agreements & internships'],
-      ['egresados', 'Historias de éxito', 'Success stories'],
       ['testimonios', 'Testimonios', 'Testimonials']] },
     { id: 'admision', es: 'Admisión', en: 'Admissions', des: '¿Es para ti? Perfiles, dudas frecuentes y solicitud', den: 'Is it for you? Profiles, FAQ and how to apply', items: [
       ['perfiles', 'Perfil de ingreso', 'Admission profile'],
@@ -60,8 +61,10 @@
   var COMUNIDAD_ACTIVA = false;
   var RUTA_PRIVADA = /(^|\/)(alumnos|bolsa|practicas|exlaed|actualiza)\/(index\.html)?(#.*)?$/;
 
+  /* 6.º dato true = página publicada: se enlaza aunque COMUNIDAD_ACTIVA sea false (el acceso lo cierra laed-auth.js) */
   var COMUNIDAD = [
     ['alumnos/', 'Guías y herramientas', 'Guides & tools', 'Alumnos'],
+    ['alumnos/referencias/', 'Referencias de VFX', 'VFX references', 'Requiere cuenta', '', true],
     ['practicas/', 'Prácticas profesionales', 'Internships', 'Alumnos'],
     ['bolsa/', 'Bolsa de trabajo', 'Job board', 'Alumnos y ExLAED'],
     ['exlaed/', 'ExLAED', 'ExLAED', 'Egresados'],
@@ -116,9 +119,9 @@
             var href = enInicio ? '#' + it[0] : RAIZ + 'index.html#' + it[0];
             return '<li><a href="' + esc(href) + '" data-sec="' + esc(it[0]) + '">' + esc(E ? it[2] : it[1]) + '</a></li>';
           }).join('') + (g.paginas ? COMUNIDAD.filter(visiblePara).map(function (c) {
-            var actual = aqui.indexOf('/' + c[0]) >= 0;
-            if (!COMUNIDAD_ACTIVA) return '<li><span class="lu-pag lu-prox" aria-disabled="true"><span>' + esc(E ? c[2] : c[1]) + '</span><small>' + (E ? 'Coming soon' : 'Próximamente') + '</small></span></li>';
-            return '<li><a href="' + esc(RAIZ + c[0] + 'index.html') + '" class="lu-pag"' + (actual ? ' aria-current="page"' : '') + '><span>' + esc(E ? c[2] : c[1]) + '</span><small>' + esc(c[3]) + '</small></a></li>';
+            var actual = aqui.slice(-c[0].length - 1) === '/' + c[0];
+            if (!COMUNIDAD_ACTIVA && !c[5]) return '<li><span class="lu-pag lu-prox" aria-disabled="true"><span>' + esc(E ? c[2] : c[1]) + '</span><small>' + (E ? 'Coming soon' : 'Próximamente') + '</small></span></li>';
+            return '<li><a href="' + esc(RAIZ + c[0] + 'index.html') + '" class="lu-pag"' + (actual ? ' aria-current="page"' : '') + '><span>' + esc(E ? c[2] : c[1]) + '</span><small>' + esc(E && c[5] ? 'Requires an account' : c[3]) + '</small></a></li>';
           }).join('') : '');
           return '<div class="lu-g' + (open ? ' open' : '') + '" role="group">' +
             '<h2 class="lu-gh"><button type="button" class="lu-gb" aria-expanded="' + open + '" aria-controls="lu-g-' + g.id + '" data-g="' + g.id + '">' +

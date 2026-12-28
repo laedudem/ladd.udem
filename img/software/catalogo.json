@@ -372,6 +372,14 @@
       ]
     },
     {
+      "slug": "gaea",
+      "nombre": "Gaea",
+      "categoria": "tiempo-real",
+      "logo": "",
+      "es": "Generación procedural de terrenos y paisajes",
+      "en": "Procedural terrain and landscape generation"
+    },
+    {
       "slug": "katana",
       "nombre": "Katana",
       "categoria": "look-dev-e-iluminacion",
