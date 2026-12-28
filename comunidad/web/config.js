@@ -10,6 +10,6 @@ export const FIREBASE = {
   messagingSenderId: '1098612509572'
 };
 // Clave web de reCAPTCHA Enterprise (Fraud Defense) para App Check. Es pública. Vacía = App Check apagado en el navegador.
-export const RECAPTCHA_ENTERPRISE = '';
+export const RECAPTCHA_ENTERPRISE = '6LelRVMuAAAAANX8axPUtcXw0O-nj40BTcyG-V6d';
 // Versión del SDK de Firebase que se carga desde gstatic.
 export const SDK = 'https://www.gstatic.com/firebasejs/12.19.0';
