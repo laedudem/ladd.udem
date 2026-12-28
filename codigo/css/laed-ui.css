@@ -55,7 +55,3 @@ html.lu-abierto,html.lu-abierto body{overflow:hidden}
 .laed-prox-tag{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent,#FFE033);opacity:.85}
 .lu-prox{opacity:.6;cursor:default}
 .lu-prox small{color:var(--accent,#FFE033)}
-/* «Próximamente» alineado con los enlaces activos: barra de subpáginas y menú lateral */
-.c-links .laed-prox{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 10px;color:var(--muted);font-family:'DM Mono',monospace;font-size:13px;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap}
-.c-links .laed-prox-tag{display:none}
-.lu-lista .lu-prox{display:flex;align-items:center;gap:12px;min-height:44px;padding:4px 8px 4px 14px;font-size:15px;line-height:1.3;border-left:2px solid #333}

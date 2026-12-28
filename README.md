@@ -22,8 +22,6 @@ img/                       Imágenes, una carpeta por sección
 logos/                     Logos institucionales
 videos/                    Videos de Campo profesional y del llamado final
 tesis/proyectos.json       Proyectos de tesis del carrusel
-alumnos/                   Comunidad · Guías y herramientas (aún sin publicar)
-  referencias/             Referencias de VFX: referencias.json                       → se muestran solas
 codigo/                    Estilos y programación. No hace falta tocarlo para actualizar contenido
 ```
 
@@ -42,7 +40,6 @@ Las carpetas marcadas «se muestran solas» tienen un `LEEME.md` que dice exacta
 | Agregar un proyecto de tesis | Llena uno de los espacios de `tesis/proyectos.json` (ver «Proyectos de tesis» abajo). |
 | Agregar un trabajo a la Galería | Sube la imagen a `img/galeria/` y regístrala en `img/galeria/galeria.json`. Ver `img/galeria/LEEME.md`. |
 | Agregar un proyecto a Proyectos destacados | Sube la portada a `img/proyectos-destacados/` y regístrala en `proyectos.json` de esa carpeta. Ver `img/proyectos-destacados/LEEME.md`. |
-| Agregar una referencia de VFX | Copia un bloque en `alumnos/referencias/referencias.json`. Ver `alumnos/referencias/LEEME.md`. |
 
 **Para subir archivos en GitHub:** abre la carpeta → *Add file* → *Upload files* → arrastra el archivo → *Commit changes*.
 **Para editar un .json:** ábrelo → ícono de lápiz → edita → *Commit changes*. Si falta una coma o una comilla, GitHub lo marca en rojo.
@@ -72,7 +69,5 @@ También puedes agregar proyectos sin tocar el HTML en `tesis/proyectos.json` (6
 Agregar elementos nuevos a Festivales, Egresados trabajando en, Convenios o Historias de éxito sí requiere editar `index.html`; reemplazar una imagen existente, no.
 
 ## Comunidad LAED
-
-**Referencias de VFX** (`alumnos/referencias/`) es parte de Guías y herramientas; es pública y funciona sin acceso. La página de Guías todavía no se publica; en el menú aparece como «Próximamente».
 
 Bolsa, ExLAED, Prácticas, Guías y Actualiza tus datos están apagadas (`COMUNIDAD_ACTIVA = false` en `codigo/js/laed-ui.js`); el sitio las muestra como «Próximamente». Su código está en la rama `comunidad-laed`.

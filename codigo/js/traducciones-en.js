@@ -415,8 +415,5 @@ window.LAED_EN = {
   "450": "LAED selection",
   "451": "Featured <span>projects</span>",
   "452": "A selection of the best short films and games made by LAED students.",
-  "453": "Explore their careers",
-  "454": "VFX references",
-  "455": "Effects from games, film and animation by element, type of effect and visual style.",
-  "456": "Library · References · Open"
+  "453": "Explore their careers"
 };
