@@ -26,6 +26,8 @@ input,select,textarea{width:100%;min-height:44px;padding:10px 12px;border:1px so
 textarea{min-height:96px;resize:vertical}
 input[aria-invalid="true"],select[aria-invalid="true"],textarea[aria-invalid="true"]{border-color:var(--err)}
 .c-err{font-size:13px;color:var(--err);min-height:0}
+/* El atributo hidden siempre gana: varias clases (.c-btn, .c-nav a…) fijan display y lo anulaban. */
+[hidden]{display:none!important}
 .c-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border:0;border-radius:var(--radius);background:var(--accent);color:var(--dark);font-family:"DM Mono",monospace;font-size:13px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;cursor:pointer}
 .c-btn[disabled]{opacity:.6;cursor:progress}
 .c-btn.sec{background:transparent;color:var(--white);border:1px solid var(--rule)}
