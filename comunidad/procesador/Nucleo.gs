@@ -332,6 +332,35 @@ function correoAlerta(tipo, datos, panel, prueba) {
   };
 }
 
+/* ── Fase 5 · Catálogos de consulta ───────────────────────────
+ * Cada catálogo es un archivo JSON en una carpeta privada de Drive (p. ej. referencias.json).
+ * Se guarda como un solo documento catalogos/{nombre} con el JSON compacto en «datos».
+ * Quién lo lee: el campo "_audiencia" del archivo o, si no lo trae, la audiencia por omisión.
+ */
+var AUDIENCIA_CATALOGOS = {
+  referencias: ['alumno', 'exlaed', 'profesor'],
+  biblioteca: ['alumno', 'exlaed', 'profesor'],
+  vacantes: ['alumno', 'exlaed'],
+  estudios: ['alumno', 'profesor']
+};
+var MAX_CATALOGO = 900000;   // bytes; el límite de un documento de Firestore es 1 MiB
+
+/** Valida y prepara un catálogo. Devuelve { nombre, audiencia, datos, bytes } o { error }. */
+function prepararCatalogo(archivo, texto) {
+  var m = /^([a-z0-9-]{3,40})\.json$/i.exec(String(archivo || ''));
+  if (!m) return { error: 'El nombre del archivo debe ser algo como «referencias.json» (letras, números y guiones).' };
+  var nombre = m[1].toLowerCase(), j;
+  try { j = JSON.parse(String(texto || '').replace(/^\uFEFF/, '')); } catch (e) { return { error: 'No es un JSON válido: ' + String(e.message).slice(0, 120) }; }
+  if (!j || typeof j !== 'object' || Array.isArray(j)) return { error: 'El archivo debe ser un objeto JSON ({ … }).' };
+  var roles = ['alumno', 'exlaed', 'profesor'];
+  var aud = Array.isArray(j._audiencia) ? j._audiencia.filter(function (r) { return roles.indexOf(r) >= 0; }) : AUDIENCIA_CATALOGOS[nombre];
+  if (!aud || !aud.length) return { error: 'No se sabe quién puede leer «' + nombre + '»: agrega "_audiencia": ["alumno", "exlaed", "profesor"] al archivo.' };
+  var datos = JSON.stringify(j);
+  var bytes = unescape(encodeURIComponent(datos)).length;
+  if (bytes > MAX_CATALOGO) return { error: 'Pesa ' + Math.round(bytes / 1024) + ' KB; el máximo es ' + Math.round(MAX_CATALOGO / 1024) + ' KB.' };
+  return { nombre: nombre, audiencia: aud, datos: datos, bytes: bytes };
+}
+
 if (typeof module !== 'undefined') {
   module.exports = { coincidePadron: coincidePadron, decidirSolicitud: decidirSolicitud, decidirAprobada: decidirAprobada,
     decidirSincronizacion: decidirSincronizacion, creoContrasena: creoContrasena, validarFilaPadron: validarFilaPadron,
@@ -339,5 +368,6 @@ if (typeof module !== 'undefined') {
     seguro: seguro, limpio: limpio, contrasenaAleatoria: contrasenaAleatoria, normCorreo: normCorreo, normClave: normClave,
     registroAprobacion: registroAprobacion,
     planearAvisos: planearAvisos, tocaResumenRafaga: tocaResumenRafaga, tocaResumenDiario: tocaResumenDiario,
-    correoSolicitud: correoSolicitud, correoRafaga: correoRafaga, correoDiario: correoDiario, correoAlerta: correoAlerta };
+    correoSolicitud: correoSolicitud, correoRafaga: correoRafaga, correoDiario: correoDiario, correoAlerta: correoAlerta,
+    prepararCatalogo: prepararCatalogo };
 }

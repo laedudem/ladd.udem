@@ -8,6 +8,7 @@
  *   4. Fichas actualizadas     → suspender, bloquear o reactivar la cuenta y cerrar sus sesiones.
  *   5. Cuentas invitadas       → al crear su contraseña: correo verificado y ficha «activa».
  *   6. Prácticas               → aviso de solicitudes nuevas y envío al estudio de las autorizadas.
+ *   8. Catálogos (Fase 5)      → cada 30 minutos, carga a Firestore los listados de la carpeta privada de Drive.
  *   7. Avisos (Fase 4)         → correos a la administración: solicitudes por decidir (sueltas o en
  *                                resumen por hora si llega una ráfaga), resumen diario y alertas.
  *
@@ -19,6 +20,8 @@
  *   cargarPadron()      carga la hoja del padrón en Firestore
  *   reconstruirAprobaciones()  crea el historial de las cuentas aprobadas antes de que existiera
  *   probarAvisos()      manda a la administración los cuatro tipos de aviso marcados [PRUEBA]
+ *   revisarCatalogos()  vista previa de la carpeta de catálogos: qué se cargaría, sin escribir
+ *   cargarCatalogos()   carga ya los catálogos que cambiaron
  */
 
 var MARGEN_MS = 2 * 60 * 1000;   // traslape entre ciclos para no perder cambios
@@ -40,6 +43,7 @@ function procesar() {
     resumen.push(tarea_('fichas', function () { return fichasActualizadas_(desde); }));
     resumen.push(tarea_('invitadas', cuentasInvitadas_));
     resumen.push(tarea_('prácticas', function () { return practicas_(desde); }));
+    resumen.push(tarea_('catálogos', function () { return catalogosSiToca_(inicio); }));
     resumen.push(tarea_('avisos', function () { return avisos_(desde, inicio); }));
     p.setProperty('ULTIMO_CICLO', String(inicio.getTime()));
   } finally {
@@ -499,4 +503,70 @@ function probarAvisos() {
   enviarAviso_(c, correoAlerta('admin', { cuenta: 'pruebaXYZ123', detalle: 'Alta del administrador principal (simulada).', fecha: ahora }, c.panel, true));
   console.log('Ráfaga simulada de ' + rafaga.length + ' solicitudes: ' + plan.sueltos.length + ' correos sueltos y ' + (plan.alResumen.length ? 1 : 0) + ' resumen.');
   console.log('Listo: se enviaron 4 avisos de prueba a ' + c.adminCorreo + '. Revisa tu bandeja (y Spam).');
+}
+
+/* ── 8. Catálogos de consulta (Fase 5) ────────────────────────
+ * Lee los .json de la carpeta privada CATALOGOS_CARPETA_ID y guarda cada uno en catalogos/{nombre}.
+ * Solo escribe cuando el contenido cambió (huella SHA-256). Desde las páginas nadie puede escribirlos.
+ */
+function huella_(texto) {
+  return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, texto, Utilities.Charset.UTF_8)
+    .map(function (b) { return ('0' + (b & 0xff).toString(16)).slice(-2); }).join('');
+}
+
+function leerCarpetaCatalogos_() {
+  var c = cfg_();
+  if (!c.carpetaCatalogos) throw new Error('Falta la propiedad CATALOGOS_CARPETA_ID (el ID de la carpeta privada de Drive con los catálogos).');
+  var it = DriveApp.getFolderById(c.carpetaCatalogos).getFiles(), lista = [];
+  while (it.hasNext()) {
+    var f = it.next(), nom = f.getName();
+    if (!/\.json$/i.test(nom)) continue;
+    lista.push({ archivo: nom, texto: f.getBlob().getDataAsString('UTF-8') });
+  }
+  return lista;
+}
+
+/** Revisa la carpeta y devuelve qué haría con cada archivo. escribir = true para cargar. */
+function procesarCatalogos_(escribir) {
+  var r = { cargados: [], iguales: [], errores: [] };
+  leerCarpetaCatalogos_().forEach(function (a) {
+    var p = prepararCatalogo(a.archivo, a.texto);
+    if (p.error) { r.errores.push(a.archivo + ': ' + p.error); return; }
+    var h = huella_(p.datos), actual = fsObtener('catalogos/' + p.nombre);
+    if (actual && actual.huella === h && JSON.stringify(actual.audiencia) === JSON.stringify(p.audiencia)) { r.iguales.push(p.nombre); return; }
+    if (escribir) {
+      fsLote([
+        { ruta: 'catalogos/' + p.nombre, datos: { audiencia: p.audiencia, datos: p.datos, huella: h, bytes: p.bytes, archivo: a.archivo,
+          version: (actual && actual.version ? actual.version : 0) + 1, actualizado: TS } },
+        bitacora_('cargar_catalogo', 'catalogos/' + p.nombre, 'Catálogo cargado desde Drive (' + Math.round(p.bytes / 1024) + ' KB).')
+      ]);
+    }
+    r.cargados.push(p.nombre + ' (' + Math.round(p.bytes / 1024) + ' KB, para ' + p.audiencia.join(', ') + ')');
+  });
+  return r;
+}
+
+function catalogosSiToca_(ahora) {
+  if (!cfg_().carpetaCatalogos) return 'sin carpeta';
+  var p = PropertiesService.getScriptProperties(), ultimo = parseInt(p.getProperty('CATALOGOS_ULTIMA') || '0', 10);
+  if (ahora.getTime() - ultimo < 30 * 60 * 1000) return 'al día';
+  var r = procesarCatalogos_(true);
+  p.setProperty('CATALOGOS_ULTIMA', String(ahora.getTime()));
+  if (r.errores.length) console.error('Catálogos con error: ' + r.errores.join(' · '));
+  return r.cargados.length + ' cargados, ' + r.iguales.length + ' sin cambios, ' + r.errores.length + ' con error';
+}
+
+function revisarCatalogos() {
+  var r = procesarCatalogos_(false);
+  console.log('Se cargarían: ' + (r.cargados.join(' · ') || 'ninguno'));
+  console.log('Sin cambios: ' + (r.iguales.join(', ') || 'ninguno'));
+  if (r.errores.length) console.log('Con error (no se cargan): ' + r.errores.join(' · '));
+  console.log('No se escribió nada.');
+}
+
+function cargarCatalogos() {
+  var r = procesarCatalogos_(true);
+  PropertiesService.getScriptProperties().setProperty('CATALOGOS_ULTIMA', String(Date.now()));
+  console.log('Cargados: ' + (r.cargados.join(' · ') || 'ninguno') + ' · sin cambios: ' + r.iguales.length);
+  if (r.errores.length) console.log('Con error (no se cargaron): ' + r.errores.join(' · '));
 }

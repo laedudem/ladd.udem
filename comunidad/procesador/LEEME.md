@@ -50,6 +50,16 @@ Crea una hoja de cálculo **privada** en tu Drive institucional, compartida solo
 
 Primero ejecuta **`revisarPadron`**: muestra cuántas filas son válidas, por rol, y los errores, sin escribir nada. Si todo está bien, ejecuta **`cargarPadron`**. La hoja nunca se sube al repositorio.
 
+## Catálogos de consulta (Fase 5)
+
+Los listados que solo ve la comunidad (Referencias de VFX y, después, biblioteca, vacantes y estudios) **no viven en el repositorio público**: son archivos `.json` en una carpeta privada de tu Drive institucional.
+
+1. Sube cada archivo a esa carpeta con su nombre (`referencias.json`, …). Para editar un listado, reemplaza el archivo.
+2. Agrega la propiedad `CATALOGOS_CARPETA_ID` con el ID de la carpeta (lo que va después de `/folders/` en su dirección).
+3. Ejecuta **`revisarCatalogos`** (vista previa, no escribe) y luego **`cargarCatalogos`**. Después, el ciclo revisa la carpeta cada 30 minutos y solo vuelve a cargar lo que cambió.
+
+Cada archivo se guarda como un solo documento `catalogos/{nombre}` (máximo 900 KB). Por omisión lo leen: `referencias` y `biblioteca` alumnos, ExLAED y profesores; `vacantes` alumnos y ExLAED; `estudios` alumnos y profesores. Otro nombre necesita `"_audiencia": ["alumno", "exlaed", "profesor"]` dentro del archivo. Esta función usa el permiso de **solo lectura de Drive**.
+
 ## Avisos a la administración (Fase 4)
 
 Al final de cada ciclo, el procesador te escribe desde tu cuenta institucional (texto plano, sin datos del padrón; el único enlace es el del panel):

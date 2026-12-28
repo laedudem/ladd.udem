@@ -10,8 +10,8 @@ No toca el sitio de admisiones ni se publica en GitHub Pages. Comunidad sigue ap
 | `firestore.rules` | Reglas de Firestore aprobadas en la Fase 2 (cerradas por defecto; bitácora obligatoria). |
 | `web/` | Páginas de prueba: **Acceso** (`index.html`: iniciar sesión, solicitar acceso, olvidé mi contraseña), **Solicitudes** (`solicitudes.html`) e **Historial de aprobaciones** (`historial.html`). Las dos últimas son solo para la administración y comparten el menú Inicio · Solicitudes · Historial · Cerrar sesión (`admin.js`). |
 | `procesador/` | Procesador en Google Apps Script con tu cuenta institucional. Hace lo que en el plan gratuito no puede hacer Firebase: compara solicitudes con el padrón, crea cuentas, manda invitaciones, aplica bajas y cambios de rol, y envía Prácticas. Guía: `procesador/LEEME.md`. |
-| `test/reglas.test.mjs` | 73 pruebas de las reglas en el emulador (55 de la Fase 2, 8 de lo que hacen las páginas y 10 del historial). |
-| `test/procesador.test.mjs` | 34 pruebas del procesador con Firestore y Authentication simulados (coincide, no coincide, repetida, bloqueada, ExLAED, bajas, Prácticas, historial y avisos de la Fase 4…). |
+| `test/reglas.test.mjs` | 80 pruebas de las reglas en el emulador (55 de la Fase 2, 8 de lo que hacen las páginas, 10 del historial y 7 de los catálogos). |
+| `test/procesador.test.mjs` | 39 pruebas del procesador con Firestore y Authentication simulados (coincide, no coincide, repetida, bloqueada, ExLAED, bajas, Prácticas, historial, avisos de la Fase 4 y catálogos de la Fase 5…). |
 | `firebase.json`, `.firebaserc` | Configuración para publicar las reglas y las páginas de prueba en el proyecto de pruebas. |
 
 ## Cómo funciona
@@ -109,3 +109,13 @@ Las cuentas creadas antes del historial se agregan una sola vez con la función 
 
 - `npm run test:procesador`: corre en cualquier computadora con Node 22.
 - `npm run test:reglas`: necesita Java 25 (emulador). En GitHub Actions corren las dos con cada cambio (`.github/workflows/reglas-comunidad.yml`).
+
+## Fase 5 · el sitio con la Comunidad integrada
+
+Desde la Fase 5 las páginas viven en el sitio: `acceso/` (Acceso, Solicitudes e Historial, con `codigo/js/comunidad/`) y el acceso de las páginas privadas en `codigo/js/laed-auth.js`. Una sola configuración, `codigo/js/laed-firebase-config.js`, elige el proyecto por dirección: `comunidad-laed-pruebas` en su vista previa y `comunidad-laed` en el sitio publicado, donde sigue **cerrado** (`enabled: false`) hasta la autorización de la coordinación. Las páginas de `web/` quedan como la versión de prueba de las fases 3 y 4.
+
+Vista previa del sitio completo (desde la carpeta principal del repositorio, en Cloud Shell; sin los videos, para no agotar la transferencia gratuita de Hosting):
+
+```bash
+npx -y firebase-tools@latest deploy --only hosting --config firebase.vista.json --project comunidad-laed-pruebas
+```

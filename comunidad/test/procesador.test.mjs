@@ -7,12 +7,13 @@ import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
+import { createHash } from 'node:crypto';
 
 const leer = (f) => readFileSync(new URL('../procesador/' + f, import.meta.url), 'utf8');
-let ctx, db, cuentas, correos, enlaces, props, reloj;
+let ctx, db, cuentas, correos, enlaces, props, reloj, drive;
 
 function nuevoContexto() {
-  db = new Map(); cuentas = new Map(); correos = []; enlaces = []; props = new Map(); reloj = Date.parse('2027-01-10T12:00:00Z');
+  drive = []; db = new Map(); cuentas = new Map(); correos = []; enlaces = []; props = new Map(); reloj = Date.parse('2027-01-10T12:00:00Z');
   const TS = { __serverTimestamp: true };
   const ahora = () => new Date(reloj);
   const copia = (o) => JSON.parse(JSON.stringify(o), (k, v) => (typeof v === 'string' && /^\d{4}-\d\d-\d\dT/.test(v) ? new Date(v) : v));
@@ -25,7 +26,8 @@ function nuevoContexto() {
     TS,
     cfg_: () => ({ proyecto: 'demo', adminCorreo: 'coordinacion@udem.edu', invitarPadron: props.get('INVITAR_PADRON') === 'si',
       invitacionesDia: Number(props.get('INVITACIONES_DIA') || 100), hojaPadron: '',
-      avisos: props.get('AVISOS') === 'si', avisosPorHora: 5, resumenHora: 8, panel: 'https://demo.web.app/solicitudes' }),
+      avisos: props.get('AVISOS') === 'si', avisosPorHora: 5, resumenHora: 8, panel: 'https://demo.web.app/solicitudes',
+      carpetaCatalogos: props.get('CATALOGOS_CARPETA_ID') || '' }),
     fsObtener: (ruta) => (db.has(ruta) ? Object.assign(copia(db.get(ruta)), { __id: ruta.split('/').pop(), __ruta: ruta }) : null),
     fsConsultar: (col, filtros = [], limite = 500) => [...db.entries()]
       .filter(([r]) => r.split('/').length === 2 && r.startsWith(col + '/'))
@@ -67,7 +69,11 @@ function nuevoContexto() {
     PropertiesService: { getScriptProperties: () => ({ getProperty: (k) => props.get(k) ?? null, setProperty: (k, v) => props.set(k, v) }) },
     LockService: { getScriptLock: () => ({ tryLock: () => true, releaseLock: () => {} }) },
     MailApp: { sendEmail: (m) => correos.push(m) },
-    Utilities: { formatDate: (d, tz, f) => f === "yyyy-MM-dd'T'HH" ? new Date(d).toISOString().slice(0, 13)
+    DriveApp: { getFolderById: (id) => { if (id !== 'carpeta1') throw new Error('sin acceso a la carpeta'); let i = 0;
+      return { getFiles: () => ({ hasNext: () => i < drive.length, next: () => { const f = drive[i++]; return { getName: () => f.nombre, getBlob: () => ({ getDataAsString: () => f.texto }) }; } }) }; } },
+    Utilities: { DigestAlgorithm: { SHA_256: 'sha256' }, Charset: { UTF_8: 'utf8' },
+      computeDigest: (alg, texto) => [...createHash('sha256').update(texto, 'utf8').digest()].map((b) => (b > 127 ? b - 256 : b)),
+      formatDate: (d, tz, f) => f === "yyyy-MM-dd'T'HH" ? new Date(d).toISOString().slice(0, 13)
       : f === 'dd/MM/yyyy HH:mm' ? new Date(d).toISOString().slice(0, 16) : 'x', getUuid: () => Math.random().toString(36) },
     Session: { getEffectiveUser: () => ({ getEmail: () => 'coordinacion@udem.edu' }) },
     console: { log() {}, error: (m) => { throw new Error(m); } },
@@ -501,4 +507,64 @@ test('avisos: probarAvisos manda los cuatro tipos marcados [PRUEBA] sin tocar el
   assert.match(m[2].subject, /pendientes/);
   assert.match(m[3].subject, /ALERTA/);
   assert.ok(!props.has('AVISOS_COLA') && !props.has('RESUMEN_DIARIO_ULTIMO'));
+});
+
+/* ── Fase 5 · Catálogos desde Drive ────────────────────────── */
+const refs = { clasificacion: { medio: [] }, referencias: [{ id: 'a', titulo: 'Fuego', youtube: 'abcdefghijk' }] };
+const cargar = () => vm.runInContext('cargarCatalogos()', ctx);
+
+test('catálogos: carga referencias.json como un solo documento con su audiencia por omisión y bitácora', () => {
+  props.set('CATALOGOS_CARPETA_ID', 'carpeta1');
+  drive.push({ nombre: 'referencias.json', texto: JSON.stringify(refs, null, 2) }, { nombre: 'notas.txt', texto: 'no es json' });
+  cargar();
+  const c = en('catalogos/referencias');
+  assert.deepEqual([...c.audiencia], ['alumno', 'exlaed', 'profesor']);
+  assert.deepEqual(JSON.parse(c.datos), refs);
+  assert.equal(c.version, 1);
+  assert.match(c.huella, /^[0-9a-f]{64}$/);
+  assert.ok(bitacora().some((b) => b.accion === 'cargar_catalogo' && b.objetivo === 'catalogos/referencias'));
+  assert.equal([...db.keys()].filter((k) => k.startsWith('catalogos/')).length, 1, 'el .txt se ignora');
+});
+
+test('catálogos: sin cambios no se reescribe; con cambios sube la versión', () => {
+  props.set('CATALOGOS_CARPETA_ID', 'carpeta1');
+  drive.push({ nombre: 'referencias.json', texto: JSON.stringify(refs) });
+  cargar(); cargar();
+  assert.equal(en('catalogos/referencias').version, 1);
+  drive[0].texto = JSON.stringify({ ...refs, referencias: [] });
+  cargar();
+  assert.equal(en('catalogos/referencias').version, 2);
+});
+
+test('catálogos: un archivo inválido, sin audiencia o demasiado grande no se carga', () => {
+  props.set('CATALOGOS_CARPETA_ID', 'carpeta1');
+  drive.push({ nombre: 'referencias.json', texto: '{ roto' }, { nombre: 'nuevo.json', texto: '{"x":1}' },
+    { nombre: 'vacantes.json', texto: JSON.stringify({ v: 'x'.repeat(950000) }) },
+    { nombre: 'extra.json', texto: JSON.stringify({ _audiencia: ['profesor', 'hacker'], x: 1 }) });
+  cargar();
+  assert.equal(en('catalogos/referencias'), undefined);
+  assert.equal(en('catalogos/nuevo'), undefined);
+  assert.equal(en('catalogos/vacantes'), undefined);
+  assert.deepEqual([...en('catalogos/extra').audiencia], ['profesor'], 'solo roles válidos');
+});
+
+test('catálogos: revisarCatalogos no escribe nada', () => {
+  props.set('CATALOGOS_CARPETA_ID', 'carpeta1');
+  drive.push({ nombre: 'referencias.json', texto: JSON.stringify(refs) });
+  vm.runInContext('revisarCatalogos()', ctx);
+  assert.equal(en('catalogos/referencias'), undefined);
+});
+
+test('catálogos: en el ciclo se revisan cada 30 minutos y sin carpeta no hacen nada', () => {
+  vm.runInContext('procesar()', ctx);   // sin carpeta: no falla
+  props.set('CATALOGOS_CARPETA_ID', 'carpeta1');
+  drive.push({ nombre: 'referencias.json', texto: JSON.stringify(refs) });
+  const t0 = Date.now();
+  vm.runInContext('catalogosSiToca_', ctx)(new Date(t0));
+  assert.equal(en('catalogos/referencias').version, 1);
+  drive[0].texto = JSON.stringify({ ...refs, referencias: [] });
+  vm.runInContext('catalogosSiToca_', ctx)(new Date(t0 + 10 * 60000));
+  assert.equal(en('catalogos/referencias').version, 1, 'antes de 30 minutos no vuelve a leer');
+  vm.runInContext('catalogosSiToca_', ctx)(new Date(t0 + 31 * 60000));
+  assert.equal(en('catalogos/referencias').version, 2);
 });

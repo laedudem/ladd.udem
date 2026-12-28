@@ -21,7 +21,9 @@ function cfg_() {
     avisos: (p.getProperty('AVISOS') || 'si') !== 'no',
     avisosPorHora: Math.max(1, parseInt(p.getProperty('AVISOS_POR_HORA') || '5', 10) || 5),
     resumenHora: (function (h) { return isNaN(h) ? 8 : Math.min(23, Math.max(0, h)); })(parseInt(p.getProperty('RESUMEN_HORA') || '8', 10)),
-    panel: p.getProperty('PANEL_URL') || ('https://' + proyecto + '.web.app/solicitudes')
+    panel: p.getProperty('PANEL_URL') || ('https://' + proyecto + '.web.app/solicitudes'),
+    // Fase 5 · carpeta privada de Drive con los catálogos (referencias.json, etc.)
+    carpetaCatalogos: p.getProperty('CATALOGOS_CARPETA_ID') || ''
   };
 }
 
