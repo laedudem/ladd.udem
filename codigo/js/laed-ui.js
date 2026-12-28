@@ -73,7 +73,7 @@
   /* Páginas con perfil exclusivo (5.º dato): se ocultan si hay sesión de otro perfil.
      "Actualiza tus datos" es solo para ExLAED; a los alumnos actuales los administra la universidad. */
   function sesion() { try { return window.LAEDAuth && LAEDAuth.current(); } catch (e) { return null; } }
-  function visiblePara(c) { var s = sesion(); return !c[4] || !s || s.perfil === c[4] || s.perfil === 'admin'; }
+  function visiblePara(c) { var s = sesion(); return !c[4] || !s || s.perfil === c[4] || Boolean(s.admin); }
   function ocultarExclusivos() {
     COMUNIDAD.forEach(function (c) {
       if (visiblePara(c)) return;
