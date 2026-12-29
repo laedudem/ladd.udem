@@ -1,3 +1,6 @@
 
 # Listados privados: viven en Drive y Firestore, nunca en el repositorio público
 alumnos/referencias/referencias.json
+alumnos/biblioteca.json
+bolsa/vacantes.json
+bolsa/vacantes-curadas.json
