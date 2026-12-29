@@ -346,7 +346,7 @@ function correoAlerta(tipo, datos, panel, prueba) {
 var AUDIENCIA_CATALOGOS = {
   referencias: ['alumno', 'exlaed', 'profesor'],
   biblioteca: ['alumno', 'exlaed', 'profesor'],
-  'vacantes-curadas': ['alumno', 'exlaed'],
+  'vacantes-curadas': ['exlaed'],
   estudios: ['alumno', 'profesor']
 };
 // Los genera otro proceso y no se cargan desde Drive: «vacantes» lo publica cada día el workflow de la bolsa.

@@ -13,7 +13,7 @@
        no hace nada (primera vez).
      node scripts/catalogo-firestore.mjs subir <proyecto> <catálogo> <archivo>
        Sube <archivo> a catalogos/<catálogo> si cambió, y deja constancia en
-       la bitácora. Solo la audiencia de la bolsa (alumnos y ExLAED) lo lee.
+       la bitácora. Solo la audiencia de la bolsa (ExLAED) lo lee.
    ───────────────────────────────────────────────────────────── */
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
@@ -21,7 +21,8 @@ import { createHash } from 'node:crypto';
 
 const [accion, proyecto, catalogo, archivo] = process.argv.slice(2);
 const TOKEN = process.env.ACCESS_TOKEN;
-const AUDIENCIA = { vacantes: ['alumno', 'exlaed'], 'vacantes-curadas': ['alumno', 'exlaed'] };
+// La bolsa es solo para ExLAED (decisión de la coordinación, 28 de diciembre de 2026).
+const AUDIENCIA = { vacantes: ['exlaed'], 'vacantes-curadas': ['exlaed'] };
 if (!['bajar', 'subir'].includes(accion) || !proyecto || !/^[a-z0-9-]{3,40}$/.test(catalogo || '') || !archivo) {
   console.error('Uso: catalogo-firestore.mjs bajar|subir <proyecto> <catálogo> <archivo>'); process.exit(2);
 }
@@ -55,7 +56,7 @@ try {
   const h = huella(datos);
   if (doc && doc.fields.huella?.stringValue === h) { console.log(`Sin cambios en catalogos/${catalogo} (${proyecto}).`); process.exit(0); }
   const version = (doc ? Number(doc.fields.version?.integerValue || 0) : 0) + 1;
-  const aud = AUDIENCIA[catalogo] || ['alumno', 'exlaed'];
+  const aud = AUDIENCIA[catalogo] || ['exlaed'];
   const id = 'acc_' + createHash('sha256').update(catalogo + Date.now() + Math.random()).digest('hex').slice(0, 24);
   const total = JSON.parse(datos).total;
   await api(`${BASE}:commit`, { method: 'POST', body: JSON.stringify({ writes: [

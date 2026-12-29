@@ -574,7 +574,7 @@ test('catálogos: «vacantes» no se carga desde Drive (la publica el workflow);
   drive.push({ nombre: 'vacantes.json', texto: '{"vacantes":[]}' }, { nombre: 'vacantes-curadas.json', texto: '{"vacantes":[]}' });
   cargar();
   assert.equal(en('catalogos/vacantes'), undefined);
-  assert.deepEqual([...en('catalogos/vacantes-curadas').audiencia], ['alumno', 'exlaed']);
+  assert.deepEqual([...en('catalogos/vacantes-curadas').audiencia], ['exlaed']);
 });
 
 test('avisos: si la bolsa lleva más de 36 horas sin actualizarse llega una alerta al día, sin tocar las vacantes', () => {

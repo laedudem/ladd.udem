@@ -111,7 +111,7 @@ dt{color:var(--muted)}
 </header>
 
 <section class="c-head">
-  <div class="c-eye">Comunidad LAED · Alumnos actuales y ExLAED</div>
+  <div class="c-eye">Comunidad LAED · ExLAED</div>
   <h1 class="c-title">Bolsa de trabajo <span>y vacantes</span></h1>
   <p class="c-sub">Vacantes de animación, VFX y videojuegos para nivel inicial, clasificadas por disciplina y por si puedes aplicar desde México.</p>
   <div class="stats" id="stats"></div>
@@ -243,7 +243,7 @@ const start=()=>{
     $("q").value=S.q;["sort","nivel","pais","modo","mx","estado"].forEach(k=>$(k).value=S[k]);render();
   }).catch(()=>{$("list").innerHTML=`<div class="empty">No se pudieron cargar las vacantes. Intenta de nuevo en unos minutos.</div>`;});
 };
-LAEDAuth.guard({titulo:'Bolsa de trabajo <span>y vacantes</span>',texto:'Ingresa con tu cuenta de Comunidad LAED para ver vacantes de animación, VFX y videojuegos seleccionadas para alumnos y ExLAED.',textoEn:'Sign in with your LAED Community account to see animation, VFX and games openings selected for LAED students and alumni.',opciones:['alumno','egresado'],onReady:s=>{$("who").textContent=s.correo+" · "+LAEDAuth.perfiles[s.perfil];start()}});
+LAEDAuth.guard({titulo:'Bolsa de trabajo <span>y vacantes</span>',texto:'Ingresa con tu cuenta ExLAED de Comunidad LAED para ver vacantes de animación, VFX y videojuegos. Si eres alumno, a partir de 7.º semestre tu espacio es Prácticas profesionales.',textoEn:'Sign in with your LAED Community alumni account to see animation, VFX and games openings. Current students from 7th semester on use Internships.',opciones:['egresado'],onReady:s=>{$("who").textContent=s.correo+" · "+LAEDAuth.perfiles[s.perfil];start()}});
 $("out").addEventListener("click",()=>{LAEDAuth.signOut();location.reload()});
 }
 </script>
