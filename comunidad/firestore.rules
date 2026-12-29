@@ -87,8 +87,17 @@ service cloud.firestore {
              'cargar_padron', 'publicar_recurso', 'editar_recurso', 'archivar_recurso',
              'publicar_aviso', 'editar_aviso', 'moderar_proyecto', 'consultar_contactos',
              'alta_cuenta', 'editar_cuenta', 'invitar_cuenta', 'alta_contacto_estudio', 'editar_contacto_estudio', 'desactivar_contacto_estudio',
-             'editar_academia', 'asignar_academias', 'crear_periodo', 'asignar_responsables', 'periodo_actual', 'asignar_periodo']
+             'editar_academia', 'asignar_academias', 'crear_periodo', 'asignar_responsables', 'periodo_actual', 'asignar_periodo',
+             'migrar_periodo']
         && texto(request.resource.data.objetivo, 1, 128)
+        && (!('detalle' in request.resource.data) || texto(request.resource.data.detalle, 0, 500));
+      // Líder de academia: solo deja constancia de sus propios materiales (publicar, editar, archivar).
+      allow create: if esRol(['profesor']) && esLider()
+        && request.resource.data.keys().hasOnly(['accion', 'actor', 'objetivo', 'detalle', 'fecha'])
+        && request.resource.data.actor == request.auth.uid
+        && request.resource.data.fecha == request.time
+        && request.resource.data.accion in ['publicar_recurso', 'editar_recurso', 'archivar_recurso']
+        && request.resource.data.objetivo.matches('^recursos/[A-Za-z0-9_-]{1,40}$')
         && (!('detalle' in request.resource.data) || texto(request.resource.data.detalle, 0, 500));
       allow get, list: if esAdmin();
       allow update, delete: if false;
@@ -269,11 +278,12 @@ service cloud.firestore {
         // Líder de academia: publica directo los materiales de SU academia (es su responsabilidad editorial).
         || (validRecurso(request.resource.data) && 'academia' in request.resource.data && esLiderDe(request.resource.data.academia)
           && request.resource.data.autor == request.auth.uid && request.resource.data.creado == request.time
-          && request.resource.data.estado in ['borrador', 'publicado'] && !('ultimaAccion' in request.resource.data));
+          && request.resource.data.estado in ['borrador', 'publicado'] && conBitacora(['publicar_recurso', 'editar_recurso']));
       allow update: if ('academia' in resource.data && resource.data.autor == request.auth.uid && esLiderDe(resource.data.academia)
           && validRecurso(request.resource.data) && request.resource.data.academia == resource.data.academia
-          && cambia(['titulo', 'resumen', 'tipo', 'disciplina', 'software', 'semestre', 'audiencia', 'estado', 'enlace', 'actualizado'])
-          && request.resource.data.estado in ['borrador', 'publicado', 'archivado'])
+          && cambia(['titulo', 'resumen', 'tipo', 'disciplina', 'software', 'semestre', 'audiencia', 'estado', 'enlace', 'actualizado', 'ultimaAccion'])
+          && request.resource.data.estado in ['borrador', 'publicado', 'archivado']
+          && conBitacora(['publicar_recurso', 'editar_recurso', 'archivar_recurso']))
         || (esRol(['profesor']) && resource.data.autor == request.auth.uid && !('academia' in resource.data)
           && validRecurso(request.resource.data) && cambia(['titulo', 'resumen', 'tipo', 'disciplina', 'software', 'semestre', 'audiencia', 'estado', 'enlace', 'actualizado'])
           && (request.resource.data.audiencia == ['profesor']
@@ -413,6 +423,10 @@ service cloud.firestore {
       let p = ruta('perfiles_docentes', request.auth.uid);
       return esRol(['profesor']) && exists(p) && academia in get(p).data.lider;
     }
+    function esLider() {
+      let p = ruta('perfiles_docentes', request.auth.uid);
+      return exists(p) && get(p).data.lider.size() > 0;
+    }
     match /perfiles_docentes/{uid} {
       allow get: if esPrincipal() || esYo(uid);
       allow list: if esPrincipal();
@@ -427,53 +441,88 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    // Semestres de prácticas y sus profesores responsables. El historial de responsables solo crece.
+    /* Semestres de prácticas (29/12/2026): ids PR27 (Primavera 2027) y OT27 (Otoño 2027); no hay Verano.
+       Cada semestre tiene UN profesor responsable de prácticas (puede ser el administrador propietario;
+       nunca un colaborador de administración). Cada asignación queda como documento propio con la hora del
+       servidor en periodos/{id}/asignaciones/{aid}: el historial solo crece y no depende del reloj del dispositivo.
+       Los semestres del formato anterior (2027-1…) solo se pueden convertir al nuevo (migradoA). */
+    function idPeriodo(id) { return id is string && id.matches('^(PR|OT)[0-9]{2}$'); }
+    function idPeriodoAnterior(id) { return id is string && id.matches('^20[0-9]{2}-[A-Za-z0-9]{1,8}$'); }
+    function nombrePeriodo(id) { return (id[0:2] == 'PR' ? 'Primavera 20' : 'Otoño 20') + id[2:4]; }
+    function elegibleResponsable(uid) {
+      let m = get(ruta('miembros', uid)).data;
+      return m.rol == 'profesor' && m.get('admin', '') != 'auxiliar' && m.estado in ['activa', 'invitada'];
+    }
+    function rutaAsignacion(id, aid) { return /databases/$(database)/documents/periodos/$(id)/asignaciones/$(aid); }
     function validPeriodo(d, id) {
-      return d.keys().hasOnly(['nombre', 'inicio', 'fin', 'responsables', 'historial', 'actualizado', 'actualizadoPor', 'ultimaAccion'])
-        && id.matches('^20[0-9]{2}-[A-Za-z0-9]{1,8}$')
-        && texto(d.nombre, 3, 60)
-        && d.inicio is string && d.inicio.matches('^20[0-9]{2}-[01][0-9]-[0-3][0-9]$')
-        && d.fin is string && d.fin.matches('^20[0-9]{2}-[01][0-9]-[0-3][0-9]$') && d.fin > d.inicio
-        && d.responsables is list && d.responsables.size() <= 12
-        && d.historial is list && d.historial.size() <= 200
+      return d.keys().hasOnly(['nombre', 'responsable', 'ultimaAsignacion', 'actualizado', 'actualizadoPor', 'ultimaAccion'])
+        && idPeriodo(id) && d.nombre == nombrePeriodo(id)
+        && d.responsable is string && (d.responsable == '' || elegibleResponsable(d.responsable))
+        && d.ultimaAsignacion is string
         && d.actualizado == request.time && d.actualizadoPor == request.auth.uid;
     }
-    // Las listas no admiten la hora del servidor: se acepta la del navegador con 5 minutos de margen.
-    function fechaCercana(f) { return f is timestamp && f > request.time - duration.value(5, 'm') && f < request.time + duration.value(5, 'm'); }
-    function historialResponsables() {
-      let a = resource.data.historial; let b = request.resource.data.historial;
-      // (con historial vacío, el recorte b[0:0] da error en las reglas: se omite)
-      return b.size() == a.size() + 1 && (a.size() == 0 || b[0:a.size()] == a)
-        && b[a.size()].responsables == request.resource.data.responsables
-        && b[a.size()].por == request.auth.uid && fechaCercana(b[a.size()].fecha);
+    // Una asignación nueva (o quitar al responsable) exige su documento de historial en la misma escritura.
+    function asignacionNueva(id) {
+      let d = request.resource.data;
+      return d.ultimaAsignacion.matches('^as[a-z0-9]{8,30}$')
+        && existsAfter(rutaAsignacion(id, d.ultimaAsignacion))
+        && getAfter(rutaAsignacion(id, d.ultimaAsignacion)).data.uid == d.responsable;
     }
     match /periodos/{id} {
       allow read: if activo();
       allow create: if esPrincipal() && validPeriodo(request.resource.data, id)
-        && request.resource.data.historial.size() == 1 && request.resource.data.historial[0].responsables == request.resource.data.responsables
-        && request.resource.data.historial[0].por == request.auth.uid && fechaCercana(request.resource.data.historial[0].fecha)
-        && conBitacora(['crear_periodo']);
-      allow update: if esPrincipal() && validPeriodo(request.resource.data, id)
-        && (request.resource.data.responsables == resource.data.responsables
-              ? request.resource.data.historial == resource.data.historial
-              : historialResponsables())
-        && conBitacora(['asignar_responsables', 'crear_periodo']);
+        && (request.resource.data.responsable == '' ? request.resource.data.ultimaAsignacion == '' : asignacionNueva(id))
+        && conBitacora(['crear_periodo', 'migrar_periodo']);
+      allow update: if esPrincipal() && idPeriodo(id) && validPeriodo(request.resource.data, id)
+        && (request.resource.data.responsable == resource.data.responsable
+              ? request.resource.data.ultimaAsignacion == resource.data.ultimaAsignacion
+              : request.resource.data.ultimaAsignacion != resource.data.ultimaAsignacion && asignacionNueva(id))
+        && conBitacora(['asignar_responsables']);
+      // Formato anterior: solo se marca a qué semestre nuevo se convirtió. Nada más cambia.
+      allow update: if esPrincipal() && idPeriodoAnterior(id) && !('migradoA' in resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['migradoA', 'ultimaAccion'])
+        && idPeriodo(request.resource.data.migradoA) && existsAfter(ruta('periodos', request.resource.data.migradoA))
+        && conBitacora(['migrar_periodo']);
       allow delete: if false;
+
+      match /asignaciones/{aid} {
+        allow read: if esPrincipal();
+        allow create: if esPrincipal() && aid.matches('^as[a-z0-9]{8,30}$')
+          && request.resource.data.keys().hasOnly(['uid', 'anterior', 'asignado', 'asignadoPor', 'origen'])
+          && request.resource.data.uid == getAfter(ruta('periodos', id)).data.responsable
+          && getAfter(ruta('periodos', id)).data.ultimaAsignacion == aid
+          && request.resource.data.anterior == (exists(ruta('periodos', id)) ? get(ruta('periodos', id)).data.get('responsable', '') : '')
+          && request.resource.data.asignado == request.time && request.resource.data.asignadoPor == request.auth.uid
+          // origen: texto libre corto solo para asignaciones convertidas del formato anterior
+          && (!('origen' in request.resource.data) || texto(request.resource.data.origen, 0, 120));
+        allow update, delete: if false;
+      }
     }
     // Semestre en curso: los registros nuevos de prácticas quedan ligados a él.
     match /sistema/periodo_practicas {
       allow read: if activo();
       allow write: if esPrincipal()
         && request.resource.data.keys().hasOnly(['id', 'actualizado', 'actualizadoPor', 'ultimaAccion'])
-        && exists(ruta('periodos', request.resource.data.id))
+        && idPeriodo(request.resource.data.id) && existsAfter(ruta('periodos', request.resource.data.id))
         && request.resource.data.actualizado == request.time && request.resource.data.actualizadoPor == request.auth.uid
-        && conBitacora(['periodo_actual']);
+        && conBitacora(['periodo_actual', 'migrar_periodo']);
     }
     function periodoActual() { return get(/databases/$(database)/documents/sistema/periodo_practicas).data.id; }
-    // ¿Es quien pide un profesor responsable del semestre p?
+    // ¿Es quien pide el profesor responsable del semestre p?
     function responsable(p) {
       return esRol(['profesor']) && p is string && p.size() > 0
-        && exists(ruta('periodos', p)) && request.auth.uid in get(ruta('periodos', p)).data.responsables;
+        && exists(ruta('periodos', p)) && get(ruta('periodos', p)).data.get('responsable', '') == request.auth.uid;
+    }
+    // Un registro abierto sigue vivo aunque cambie el semestre (prácticas de octubre a febrero, de marzo al verano).
+    function abierto(d) { return d.get('v', 1) == 2 && d.estado in ['registrado', 'devuelta', 'en_seguimiento']; }
+    // Quién atiende un registro: el responsable del semestre en curso, para los de su semestre y para todos los abiertos.
+    // El responsable de un semestre anterior conserva la consulta de los de su semestre, pero ya no los atiende.
+    function atiende(d) {
+      return responsable(periodoActual()) && (d.get('periodo', '') == periodoActual() || abierto(d));
+    }
+    function veRegistro(d) {
+      return esPrincipal() || responsable(d.get('periodo', '')) || atiende(d)
+        || (esRol(['alumno']) && d.matricula == miClave());
     }
 
     // ── Prácticas profesionales ────────────────────────────────
@@ -495,7 +544,9 @@ service cloud.firestore {
          convenio · el alumno escribió a un estudio con convenio y no tuvo respuesta → pide seguimiento del profesor.
          externa  · el alumno aplicó por su cuenta a otra empresa → registra la aplicación para cotejo del profesor.
        Todo registro nace con evidencia adjunta (practicas/{id}/evidencias/{eid}), en la misma escritura.
-       El id del documento es «clave__clave_registro»: un alumno no puede registrar dos veces lo mismo.
+       El id del documento es «clave__clave_registro__SEMESTRE»: no se registra dos veces lo mismo en un semestre,
+       pero sí se puede volver a intentar con el mismo estudio en un semestre posterior. Los registros
+       anteriores con id «clave__clave_registro» conservan su id.
        Los registros anteriores (sin v == 2) quedan de solo lectura. */
     function validRegistro(d) {
       return d.keys().hasOnly(['v', 'modalidad', 'clave_registro', 'matricula', 'nombre', 'correo', 'semestre', 'estudio_id', 'empresa',
@@ -527,13 +578,11 @@ service cloud.firestore {
     match /practicas/{id} {
       // Propietario: todo (supervisión). Profesor: solo los registros de los semestres de los que es responsable.
       // Alumno: solo los suyos. Colaboradores de administración y demás profesores: nada.
-      allow get, list: if esPrincipal()
-        || responsable(resource.data.get('periodo', ''))
-        || (esRol(['alumno']) && resource.data.matricula == miClave());
+      allow get, list: if veRegistro(resource.data);
       allow create: if esRol(['alumno'])
         && validRegistro(request.resource.data)
         && request.resource.data.matricula == miClave()
-        && id == miClave() + '__' + request.resource.data.clave_registro
+        && id == miClave() + '__' + request.resource.data.clave_registro + '__' + request.resource.data.periodo
         && request.resource.data.estado == 'registrado'
         && request.resource.data.resultado == null && request.resource.data.revisor == null
         && request.resource.data.creado == request.time && request.resource.data.actualizado == request.time
@@ -553,7 +602,7 @@ service cloud.firestore {
                          'puesto', 'vacante_url', 'nombre', 'correo', 'semestre']))
          || (de(['en_seguimiento'], 'en_seguimiento') && cambia(['actualizado', 'historial']) && notaNueva().size() >= 5)
         ))
-        || (responsable(resource.data.get('periodo', '')) && (
+        || (atiende(resource.data) && (
             (de(['registrado'], 'en_seguimiento') && cambia(['estado', 'actualizado', 'historial', 'revisor']) && request.resource.data.revisor == miClave())
          || (de(['registrado'], 'devuelta') && cambia(['estado', 'actualizado', 'historial']) && notaNueva().size() >= 10)
          || (de(['registrado'], 'no_valida') && cambia(['estado', 'actualizado', 'historial']) && notaNueva().size() >= 10)
@@ -565,15 +614,18 @@ service cloud.firestore {
       // Registros creados antes de los semestres: el propietario los liga una vez a un semestre (con bitácora).
       allow update: if v2() && esPrincipal() && resource.data.get('periodo', null) == null
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['periodo', 'ultimaAccion'])
-        && request.resource.data.periodo is string && exists(ruta('periodos', request.resource.data.periodo))
+        && idPeriodo(request.resource.data.periodo) && exists(ruta('periodos', request.resource.data.periodo))
         && conBitacora(['asignar_periodo']);
+      // Conversión de semestre del formato anterior (2027-1 → PR27): el registro sigue al semestre convertido.
+      allow update: if v2() && esPrincipal() && idPeriodoAnterior(resource.data.get('periodo', ''))
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['periodo', 'ultimaAccion'])
+        && getAfter(ruta('periodos', resource.data.periodo)).data.get('migradoA', '') == request.resource.data.periodo
+        && conBitacora(['migrar_periodo']);
       allow delete: if esPrincipal();
 
       // Evidencia del contacto o la aplicación: imagen o PDF pequeño, inmutable. La ven el alumno dueño y los profesores.
       match /evidencias/{eid} {
-        allow get: if esPrincipal()
-          || responsable(get(/databases/$(database)/documents/practicas/$(id)).data.get('periodo', ''))
-          || (esRol(['alumno']) && get(/databases/$(database)/documents/practicas/$(id)).data.matricula == miClave());
+        allow get: if veRegistro(get(/databases/$(database)/documents/practicas/$(id)).data);
         allow list: if esPrincipal();
         allow create: if esRol(['alumno']) && eid.matches('^e[a-z0-9]{6,30}$')
           && getAfter(/databases/$(database)/documents/practicas/$(id)).data.matricula == miClave()
