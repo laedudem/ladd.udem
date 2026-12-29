@@ -95,3 +95,21 @@ Cada acción queda en la bitácora (`auditoria`) con actor `procesador`.
 ## Consumo del plan gratuito
 
 Cada ciclo hace pocas consultas pequeñas (solo lo que cambió desde el ciclo anterior): unas 2,000 lecturas al día de las 50,000 gratuitas. Con cuentas de Google Workspace, Apps Script permite 6 horas de activadores al día; cada ciclo tarda segundos.
+
+## Contactos de prácticas de los estudios (Fase 5)
+
+El procesador manda una solicitud de prácticas al estudio solo si ese estudio tiene un contacto activo en `estudios_privado/{id}`. Ninguna página puede leer esa colección.
+
+1. En la misma carpeta privada de Drive de los catálogos (`CATALOGOS_CARPETA_ID`), crea un archivo llamado exactamente `contactos-estudios.json`.
+2. Usa el mismo `id` que el estudio tiene en `estudios.json`. Ejemplo (los datos son de muestra):
+
+```json
+{ "contactos": [
+  { "id": "liquid-development", "correo_practicas": "practicas@ejemplo.com", "nombre_contacto": "Nombre Apellido", "activo": true, "vigencia": "2027-12-31" }
+] }
+```
+
+- `activo`: `true` o `false`. Un estudio que quites del archivo queda inactivo y ya no recibe envíos.
+- `vigencia`: opcional, AAAA-MM-DD. Con el convenio vencido el envío se marca como «Error al enviar».
+- Se carga junto con los catálogos (cada 30 minutos, o con `cargarCatalogos`). Nunca se publica como catálogo.
+- `revisarCatalogos` muestra si el archivo es válido sin escribir nada.

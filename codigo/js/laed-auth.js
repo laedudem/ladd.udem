@@ -83,7 +83,7 @@
     return fb.fs.getDoc(fb.fs.doc(fb.db, 'miembros', user.uid)).then(function (d) {
       var f = d.exists() ? d.data() : null;
       if (!f || f.estado !== 'activa' || !DE_ROL[f.rol]) return null;
-      return { uid: user.uid, correo: user.email, perfil: DE_ROL[f.rol], admin: f.admin || null, demo: false, desde: Date.now() };
+      return { uid: user.uid, correo: user.email, perfil: DE_ROL[f.rol], clave: f.clave || null, admin: f.admin || null, demo: false, desde: Date.now() };
     }, function () { return null; });
   }
 
@@ -99,7 +99,8 @@
     if (DEMO) {
       if (password.length < MIN_CLAVE) return Promise.reject(new Error(T('Modo demostración: usa una contraseña de 15 caracteres o más.', 'Demo mode: use a password of 15 characters or more.')));
       return wait(350 + delay).then(function () {
-        var s = { uid: 'demo', correo: correo, perfil: /profe/.test(correo) ? 'profesor' : /exlaed|egres/.test(correo) ? 'egresado' : 'alumno', admin: null, demo: true, desde: Date.now() };
+        var perfil = /profe/.test(correo) ? 'profesor' : /exlaed|egres/.test(correo) ? 'egresado' : 'alumno';
+        var s = { uid: 'demo', correo: correo, perfil: perfil, clave: 'DEMO-' + perfil.toUpperCase(), admin: null, demo: true, desde: Date.now() };
         write(s);
         return s;
       });

@@ -309,3 +309,49 @@ test('cartas · tamaño y campos limitados', async () => {
   await assertFails(db('exlaed').doc('cartas/exlaed/versiones/v2').set(carta({ contenido: 'x'.repeat(12001) })));
   await assertFails(db('exlaed').doc('cartas/exlaed/versiones/v2').set(carta({ firma: 'x' })));
 });
+
+/* ── Prácticas: alumnos desde 7.º semestre; el profesor revisa, aprueba y autoriza el envío ── */
+const AHORA = () => firebase.firestore.Timestamp.now();
+const ev = (estado, por, nota = '') => firebase.firestore.FieldValue.arrayUnion({ estado, por, fecha: AHORA(), nota });
+const practica = (extra = {}) => ({
+  matricula: '100001', nombre: 'Eva Prueba', correo: 'eva.prueba@udem.edu', semestre: 7, opcion_id: 'arte-3d',
+  area: 'Modelado y texturizado', portafolio: 'https://www.artstation.com/evaprueba', estudio_id: 'estudio-a', estudio_nombre: 'Estudio A',
+  convenio: true, estado: 'pendiente', respuesta: null, revisor: null, aprobado_por: null,
+  motivo: 'Me interesa el modelado de props para videojuegos y quiero aprender el pipeline de un estudio de arte en producción real.',
+  creado: TS(), actualizado: TS(), historial: [{ estado: 'pendiente', por: '100001', fecha: AHORA(), nota: '' }], ...extra,
+});
+test('prácticas · un alumno de 7.º semestre o más solicita; de 6.º o menos no', async () => {
+  await assertSucceeds(db('alumno').doc('practicas/p1').set(practica()));
+  await assertFails(db('alumno').doc('practicas/p2').set(practica({ semestre: 6 })));
+  await assertFails(db('alumno').doc('practicas/p3').set(practica({ matricula: '100002' })));
+  await assertFails(db('exlaed').doc('practicas/p4').set(practica({ matricula: '200001' })));
+});
+test('prácticas · el alumno ve solo las suyas; otro alumno no', async () => {
+  await assertSucceeds(db('alumno').doc('practicas/p1').set(practica()));
+  await assertSucceeds(db('alumno').collection('practicas').where('matricula', '==', '100001').get());
+  await assertFails(db('alumno2').doc('practicas/p1').get());
+  await assertFails(db('alumno2').collection('practicas').get());
+  await assertSucceeds(db('profesor').collection('practicas').orderBy('actualizado', 'desc').limit(50).get());
+});
+test('prácticas · el profesor revisa, aprueba y autoriza el envío; el alumno no puede aprobarse', async () => {
+  await assertSucceeds(db('alumno').doc('practicas/p1').set(practica()));
+  const a = db('alumno').doc('practicas/p1'), p = db('profesor').doc('practicas/p1');
+  await assertFails(a.update({ estado: 'aprobada', aprobado_por: '100001', actualizado: TS(), historial: ev('aprobada', '100001') }));
+  await assertFails(p.update({ estado: 'en_revision', revisor: 'P30001', actualizado: TS(), historial: ev('en_revision', 'Profesor P30001') }));
+  await assertSucceeds(p.update({ estado: 'en_revision', revisor: 'P30001', actualizado: TS(), historial: ev('en_revision', 'P30001') }));
+  await assertSucceeds(p.update({ estado: 'aprobada', aprobado_por: 'P30001', actualizado: TS(), historial: ev('aprobada', 'P30001') }));
+  await assertSucceeds(p.update({ estado: 'enviando', envio_autorizado_por: 'P30001', actualizado: TS(), historial: ev('enviando', 'P30001', 'Envío autorizado por el profesor.') }));
+});
+test('prácticas · el alumno corrige una devuelta y puede retirarla; el portafolio debe ser https', async () => {
+  await assertFails(db('alumno').doc('practicas/p0').set(practica({ portafolio: 'http://mi-sitio.com' })));
+  await assertSucceeds(db('alumno').doc('practicas/p1').set(practica()));
+  const p = db('profesor').doc('practicas/p1'), a = db('alumno').doc('practicas/p1');
+  await assertSucceeds(p.update({ estado: 'en_revision', revisor: 'P30001', actualizado: TS(), historial: ev('en_revision', 'P30001') }));
+  await assertSucceeds(p.update({ estado: 'devuelta', actualizado: TS(), historial: ev('devuelta', 'P30001', 'Agrega el breakdown de tu proyecto final.') }));
+  await assertSucceeds(a.update({ estado: 'pendiente', portafolio: 'https://www.artstation.com/evaprueba2', actualizado: TS(), historial: ev('pendiente', '100001', 'Corregida y reenviada') }));
+  await assertSucceeds(a.update({ estado: 'retirada', actualizado: TS(), historial: ev('retirada', '100001') }));
+});
+test('prácticas · los contactos de los estudios (estudios_privado) no se leen desde ninguna página', async () => {
+  await env.withSecurityRulesDisabled((ctx) => ctx.firestore().doc('estudios_privado/estudio-a').set({ correo_practicas: 'x@y.com', activo: true }));
+  for (const quien of ['alumno', 'profesor', 'principal']) await assertFails(db(quien).doc('estudios_privado/estudio-a').get());
+});

@@ -370,6 +370,40 @@ function prepararCatalogo(archivo, texto) {
   return { nombre: nombre, audiencia: aud, datos: datos, bytes: bytes };
 }
 
+/* ── Fase 5 · Contactos de prácticas de los estudios ─────────
+ * Archivo privado «contactos-estudios.json» en la misma carpeta de Drive de los catálogos.
+ * No es un catálogo: nunca se publica. Cada contacto va a estudios_privado/{id}, que ninguna
+ * página puede leer; solo lo usa el procesador al enviar una solicitud aprobada.
+ * Formato: { "contactos": [ { "id": "liquid-development", "correo_practicas": "…", "nombre_contacto": "…",
+ *            "activo": true, "vigencia": "2027-12-31" } ] }
+ */
+var ARCHIVO_CONTACTOS = 'contactos-estudios.json';
+function prepararContactosEstudios(texto) {
+  var j;
+  try { j = JSON.parse(String(texto || '').replace(/^\uFEFF/, '')); } catch (e) { return { error: 'No es un JSON válido: ' + String(e.message).slice(0, 120) }; }
+  var lista = j && Array.isArray(j.contactos) ? j.contactos : null;
+  if (!lista) return { error: 'Debe tener la forma { "contactos": [ … ] }.' };
+  var errores = [], vistos = {}, contactos = [];
+  lista.forEach(function (c, i) {
+    var n = 'Contacto ' + (i + 1) + ': ';
+    if (!c || typeof c !== 'object') { errores.push(n + 'no es un objeto.'); return; }
+    var id = String(c.id || '').trim();
+    if (!/^[a-z0-9-]{1,60}$/.test(id)) { errores.push(n + 'el id debe ser el mismo del estudio (minúsculas, números y guiones).'); return; }
+    if (vistos[id]) { errores.push(n + 'el estudio «' + id + '» está repetido.'); return; }
+    var correo = normCorreo(c.correo_practicas);
+    if (!correoValido(correo)) { errores.push(n + 'el correo de «' + id + '» no es válido.'); return; }
+    var nombre = String(c.nombre_contacto || '').trim();
+    if (nombre && !nombreValido(nombre)) { errores.push(n + 'el nombre de contacto de «' + id + '» solo puede llevar letras.'); return; }
+    var vig = String(c.vigencia || '').trim();
+    if (vig && !/^20\d\d-[01]\d-[0-3]\d$/.test(vig)) { errores.push(n + 'la vigencia de «' + id + '» debe ser AAAA-MM-DD.'); return; }
+    if (typeof c.activo !== 'boolean') { errores.push(n + '«activo» de «' + id + '» debe ser true o false.'); return; }
+    vistos[id] = 1;
+    contactos.push({ id: id, correo_practicas: correo, nombre_contacto: nombre, activo: c.activo, vigencia: vig });
+  });
+  if (errores.length) return { error: errores.slice(0, 5).join(' ') + (errores.length > 5 ? ' (y ' + (errores.length - 5) + ' más)' : '') };
+  return { contactos: contactos };
+}
+
 if (typeof module !== 'undefined') {
   module.exports = { coincidePadron: coincidePadron, decidirSolicitud: decidirSolicitud, decidirAprobada: decidirAprobada,
     decidirSincronizacion: decidirSincronizacion, creoContrasena: creoContrasena, validarFilaPadron: validarFilaPadron,
@@ -378,5 +412,5 @@ if (typeof module !== 'undefined') {
     registroAprobacion: registroAprobacion,
     planearAvisos: planearAvisos, tocaResumenRafaga: tocaResumenRafaga, tocaResumenDiario: tocaResumenDiario,
     correoSolicitud: correoSolicitud, correoRafaga: correoRafaga, correoDiario: correoDiario, correoAlerta: correoAlerta,
-    prepararCatalogo: prepararCatalogo };
+    prepararCatalogo: prepararCatalogo, prepararContactosEstudios: prepararContactosEstudios };
 }

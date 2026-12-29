@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Prácticas profesionales · Comunidad LAED</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,700;1,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../codigo/css/laed-comunidad.css">
+<link rel="stylesheet" href="../codigo/css/laed-acceso.css">
+<link rel="stylesheet" href="../codigo/css/laed-ui.css">
+<link rel="stylesheet" href="./practicas.css">
+</head>
+<body>
+<a class="skip" href="#main">Saltar al contenido</a>
+
+<header class="c-nav">
+  <a class="c-brand" href="../index.html" aria-label="LAED · UDEM, página de admisiones">LAED <span>·</span> UDEM</a>
+  <nav class="c-menu-list" id="c-menu-list" aria-label="Comunidad LAED">
+    <ul class="c-links">
+      <li><a href="../index.html#ecosistema">Comunidad</a></li>
+      <li><a href="../alumnos/index.html">Guías</a></li>
+      <li><a href="./index.html" aria-current="page">Prácticas</a></li>
+      <li><a href="../bolsa/index.html">Bolsa</a></li>
+      <li><a href="../exlaed/index.html">ExLAED</a></li>
+      <li><a href="../actualiza/index.html">Mis datos</a></li>
+    </ul>
+  </nav>
+  <div class="c-session"><span class="c-user" id="who"></span><button class="c-out" id="out" type="button">Salir</button><button class="c-menu" type="button" aria-expanded="false" aria-haspopup="dialog" aria-label="Menú: todas las secciones"><i aria-hidden="true"></i><span>Menú</span></button></div>
+</header>
+
+<main id="main">
+  <header class="pp-head wrap">
+    <div class="lbl">Comunidad LAED · Alumnos desde 7.º semestre</div>
+    <h1>Prácticas <span>profesionales</span></h1>
+    <p class="pp-intro">Estudios de animación, VFX, videojuegos y producción que reciben practicantes de LAED. Elige uno, escoge el área donde quieres trabajar y manda tu solicitud con tu portafolio o demo reel. <b>Tu profesor la revisa antes de que salga: ningún estudio recibe nada sin su aprobación.</b></p>
+    <ol class="pp-flow" aria-label="Cómo avanza tu solicitud">
+      <li><b>01</b><span>Eliges estudio y área</span></li>
+      <li><b>02</b><span>Tu profesor revisa tu portafolio</span></li>
+      <li><b>03</b><span>LAED la envía al estudio</span></li>
+      <li><b>04</b><span>Aquí ves la respuesta</span></li>
+    </ol>
+    <p class="pp-demo" id="demoNote" hidden>Modo demostración: las solicitudes se quedan en este navegador y no sale ningún correo. Para ver el panel del profesor, sal y entra con un correo que contenga «profe».</p>
+  </header>
+
+  <div class="wrap">
+    <div class="pp-tabs" role="tablist" aria-label="Secciones de prácticas">
+      <button role="tab" id="t-explorar" aria-controls="p-explorar" aria-selected="true">Estudios</button>
+      <button role="tab" id="t-mias" aria-controls="p-mias" aria-selected="false" data-rol="alumno">Mis solicitudes <i id="nMias"></i></button>
+      <button role="tab" id="t-panel" aria-controls="p-panel" aria-selected="false" data-rol="profesor">Revisión de solicitudes <i id="nPanel"></i></button>
+    </div>
+
+    <section id="p-explorar" role="tabpanel" aria-labelledby="t-explorar" class="pp-panel">
+      <div class="pp-filters">
+        <input id="q" type="search" placeholder="Estudio, ciudad, área o software" aria-label="Buscar estudios">
+        <select id="fArea" aria-label="Área"><option value="">Todas las áreas</option></select>
+        <select id="fCiudad" aria-label="Ciudad"><option value="">Todas las ciudades</option></select>
+        <label class="pp-check"><input type="checkbox" id="fConv"> Solo con convenio LAED</label>
+      </div>
+      <p class="pp-count" id="cuenta" aria-live="polite"></p>
+      <h2 class="pp-sub">Estudios con convenio LAED</h2>
+      <div class="pp-grid" id="gConv"></div>
+      <h2 class="pp-sub" id="hOtros">Otros estudios en México <small>sin convenio · la coordinación busca el contacto por ti</small></h2>
+      <div class="pp-grid" id="gOtros"></div>
+    </section>
+
+    <section id="p-mias" role="tabpanel" aria-labelledby="t-mias" class="pp-panel" hidden>
+      <div id="listaMias"></div>
+    </section>
+
+    <section id="p-panel" role="tabpanel" aria-labelledby="t-panel" class="pp-panel" hidden>
+      <div class="pp-filters">
+        <input id="pq" type="search" placeholder="Nombre, estudio o área" aria-label="Buscar solicitud">
+        <select id="pEstado" aria-label="Estado"><option value="">Todos los estados</option></select>
+      </div>
+      <div class="pp-kpis" id="kpis"></div>
+      <div id="listaPanel"></div>
+    </section>
+  </div>
+</main>
+
+<dialog id="dEstudio" class="pp-dlg" aria-labelledby="deTitulo"><div class="pp-dlg-in" id="deCuerpo"></div></dialog>
+
+<dialog id="dSolicitud" class="pp-dlg" aria-labelledby="dsTitulo">
+  <form class="pp-dlg-in pp-form" id="fSol" novalidate>
+    <button type="button" class="pp-x" data-close aria-label="Cerrar">×</button>
+    <div class="lbl">Solicitud de prácticas</div>
+    <h2 id="dsTitulo"></h2>
+    <p class="pp-note">Primero la revisa tu profesor. Si te pide cambios, te la devuelve con una nota y puedes corregirla aquí mismo.</p>
+    <div class="pp-row">
+      <label>Nombre completo<input name="nombre" required maxlength="80" autocomplete="name"></label>
+      <label>Correo UDEM<input name="correo" type="email" required maxlength="120" placeholder="nombre@udem.edu" autocomplete="email"></label>
+    </div>
+    <div class="pp-row">
+      <label>Semestre<select name="semestre" required><option value="">Elige</option><option>7</option><option>8</option><option>9</option><option>10</option></select></label>
+      <label>Opción de prácticas<select name="opcion" required></select></label>
+    </div>
+    <label>Área donde quieres trabajar<select name="area" required></select></label>
+    <label>Enlace a tu portafolio o demo reel<input name="portafolio" type="url" required maxlength="200" placeholder="https://www.artstation.com/tu-usuario"><small class="pp-meta">Un enlace https directo (ArtStation, Vimeo, tu sitio). Si tu reel tiene contraseña, escríbela en el motivo.</small></label>
+    <label>¿Por qué este estudio? <small>(80 a 1500 caracteres, sin enlaces)</small><textarea name="motivo" required minlength="80" maxlength="1500" rows="5" placeholder="Qué proyecto o forma de trabajar del estudio te interesa y qué de tu trabajo se relaciona con el área que elegiste"></textarea></label>
+    <label class="pp-hp" aria-hidden="true">Sitio web<input name="sitio_web" tabindex="-1" autocomplete="off"></label>
+    <label class="pp-check"><input type="checkbox" name="consent" required> Acepto que mi profesor y la coordinación de LAED revisen mi solicitud y, si la aprueban, la envíen a este estudio con mi nombre, correo y portafolio.</label>
+    <p class="pp-err" role="alert" id="solErr"></p>
+    <div class="pp-actions"><button type="button" class="go ghost" data-close>Cancelar</button><button type="submit" class="go" id="solBtn">Mandar a revisión</button></div>
+  </form>
+</dialog>
+
+<dialog id="dDetalle" class="pp-dlg" aria-labelledby="ddTitulo"><div class="pp-dlg-in" id="ddCuerpo"></div></dialog>
+
+<footer class="c-foot">
+  <span>Prácticas profesionales · Comunidad LAED · Universidad de Monterrey</span>
+  <a href="../index.html">← Volver a la página de LAED</a>
+</footer>
+
+<script src="../codigo/js/laed-firebase-config.js"></script>
+<script src="../codigo/js/laed-auth.js"></script>
+<script src="../codigo/js/laed-ui.js"></script>
+<script src="./practicas.js"></script>
+</body>
+</html>

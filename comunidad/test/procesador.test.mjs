@@ -577,6 +577,38 @@ test('catálogos: «vacantes» no se carga desde Drive (la publica el workflow);
   assert.deepEqual([...en('catalogos/vacantes-curadas').audiencia], ['exlaed']);
 });
 
+test('contactos de estudios: van a estudios_privado (nunca a catalogos) y quien sale del archivo queda inactivo', () => {
+  props.set('CATALOGOS_CARPETA_ID', 'carpeta1');
+  const arch = (lista) => JSON.stringify({ contactos: lista });
+  drive.push({ nombre: 'contactos-estudios.json', texto: arch([
+    { id: 'estudio-a', correo_practicas: 'Practicas@EstudioA.com', nombre_contacto: 'Ana Pérez', activo: true, vigencia: '2027-12-31' },
+    { id: 'estudio-b', correo_practicas: 'rh@estudiob.mx', activo: true }]) });
+  cargar();
+  assert.equal(en('estudios_privado/estudio-a').correo_practicas, 'practicas@estudioa.com');
+  assert.equal(en('estudios_privado/estudio-b').activo, true);
+  assert.equal([...db.keys()].filter((k) => k.startsWith('catalogos/')).length, 0, 'no se publica como catálogo');
+  assert.ok(bitacora().some((b) => b.accion === 'cargar_contactos_estudios'));
+  const antes = bitacora().length; cargar();
+  assert.equal(bitacora().length, antes, 'sin cambios no reescribe');
+  drive[0].texto = arch([{ id: 'estudio-a', correo_practicas: 'practicas@estudioa.com', nombre_contacto: 'Ana Pérez', activo: true }]);
+  cargar();
+  assert.equal(en('estudios_privado/estudio-b').activo, false);
+  assert.equal(en('estudios_privado/estudio-b').correo_practicas, 'rh@estudiob.mx');
+});
+
+test('contactos de estudios: un archivo con errores no se carga y no toca lo anterior', () => {
+  props.set('CATALOGOS_CARPETA_ID', 'carpeta1');
+  db.set('estudios_privado/estudio-a', { correo_practicas: 'practicas@estudioa.com', activo: true });
+  drive.push({ nombre: 'contactos-estudios.json', texto: JSON.stringify({ contactos: [
+    { id: 'Estudio A', correo_practicas: 'x@y.com', activo: true }, { id: 'estudio-c', correo_practicas: 'no-es-correo', activo: true }] }) });
+  cargar();
+  assert.equal(en('estudios_privado/estudio-a').activo, true);
+  assert.equal(en('estudios_privado/estudio-c'), undefined);
+  const n = vm.runInContext('prepararContactosEstudios', ctx);
+  assert.match(n('{"contactos":[{"id":"a","correo_practicas":"a@b.com","activo":"si"}]}').error, /activo/);
+  assert.match(n('[]').error, /contactos/);
+});
+
 test('avisos: si la bolsa lleva más de 36 horas sin actualizarse llega una alerta al día, sin tocar las vacantes', () => {
   props.set('AVISOS', 'si');
   db.set('catalogos/vacantes', { audiencia: ['alumno', 'exlaed'], datos: '{"total":45}', version: 3, actualizado: new Date('2027-01-08T12:20:00Z') });

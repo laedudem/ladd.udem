@@ -537,6 +537,7 @@ function leerCarpetaCatalogos_() {
 function procesarCatalogos_(escribir) {
   var r = { cargados: [], iguales: [], errores: [] };
   leerCarpetaCatalogos_().forEach(function (a) {
+    if (a.archivo.toLowerCase() === ARCHIVO_CONTACTOS) { contactosEstudios_(a.texto, escribir, r); return; }
     var p = prepararCatalogo(a.archivo, a.texto);
     if (p.error) { r.errores.push(a.archivo + ': ' + p.error); return; }
     var h = huella_(p.datos), actual = fsObtener('catalogos/' + p.nombre);
@@ -551,6 +552,29 @@ function procesarCatalogos_(escribir) {
     r.cargados.push(p.nombre + ' (' + Math.round(p.bytes / 1024) + ' KB, para ' + p.audiencia.join(', ') + ')');
   });
   return r;
+}
+
+/* Contactos de prácticas: van a estudios_privado/{id} (cerrado para las páginas). Un estudio que
+   desaparece del archivo queda inactivo: el procesador ya no le enviará solicitudes. */
+function contactosEstudios_(texto, escribir, r) {
+  var p = prepararContactosEstudios(texto);
+  if (p.error) { r.errores.push(ARCHIVO_CONTACTOS + ': ' + p.error); return; }
+  var h = huella_(JSON.stringify(p.contactos)), marca = fsObtener('_procesador/contactos_estudios');
+  if (marca && marca.huella === h) { r.iguales.push('contactos de estudios'); return; }
+  if (escribir) {
+    var ids = p.contactos.map(function (c) { return c.id; });
+    var cambios = p.contactos.map(function (c) {
+      return { ruta: 'estudios_privado/' + c.id, datos: { correo_practicas: c.correo_practicas, nombre_contacto: c.nombre_contacto,
+        activo: c.activo, vigencia: c.vigencia, actualizado: TS } };
+    });
+    ((marca && marca.ids) || []).filter(function (id) { return ids.indexOf(id) < 0; }).forEach(function (id) {
+      cambios.push({ ruta: 'estudios_privado/' + id, datos: { activo: false, actualizado: TS }, unir: true });
+    });
+    cambios.push({ ruta: '_procesador/contactos_estudios', datos: { huella: h, ids: ids, actualizado: TS } });
+    cambios.push(bitacora_('cargar_contactos_estudios', 'estudios_privado', p.contactos.length + ' contactos de prácticas cargados desde Drive.'));
+    fsLote(cambios);
+  }
+  r.cargados.push('contactos de estudios (' + p.contactos.length + ', privados)');
 }
 
 function catalogosSiToca_(ahora) {

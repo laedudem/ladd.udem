@@ -384,7 +384,7 @@ service cloud.firestore {
                                'creado', 'actualizado', 'historial'])
         && nombreValido(d.nombre)
         && correoUdem(d.correo)
-        && d.semestre is int && d.semestre >= 5 && d.semestre <= 10
+        && d.semestre is int && d.semestre >= 7 && d.semestre <= 10
         && d.opcion_id is string && d.opcion_id.matches('^[a-z0-9-]{1,40}$')
         && d.estudio_id is string && d.estudio_id.matches('^[a-z0-9-]{1,60}$')
         && (!('estudio_nombre' in d) || texto(d.estudio_nombre, 0, 100)) && (!('area' in d) || texto(d.area, 0, 60))
