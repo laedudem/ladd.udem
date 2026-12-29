@@ -1,0 +1,48 @@
+# Bolsa de trabajo · Comunidad LAED
+
+Solo para **ExLAED** (decisión de la coordinación, 28 de diciembre de 2026). Los alumnos usan Prácticas profesionales a partir de 7.º semestre.
+
+## Qué hay en la página
+
+| Parte | Dónde vive | Quién la ve |
+| --- | --- | --- |
+| Vacantes | `catalogos/vacantes` en Firestore; lo publica cada día `.github/workflows/actualizar-vacantes.yml` | ExLAED con sesión |
+| Mis postulaciones | `postulaciones/{uid}/items/{id}` | Solo la persona dueña |
+| Cover letter (versiones) | `cartas/{uid}/versiones/{id}` | Solo la persona dueña |
+| Guía para postularse | En la página (`index.html`), con sus fuentes | ExLAED con sesión |
+
+Ni otros miembros ni la administración pueden leer o cambiar la bitácora o las cartas de alguien: lo garantizan las reglas de Firestore (`comunidad/firestore.rules`) y lo comprueban las pruebas con varias cuentas (`comunidad/test/reglas.test.mjs`).
+
+## Archivos
+
+- `index.html`: la página, sus estilos y el filtrado de vacantes.
+- `bolsa-personal.js`: lectura y escritura de la bitácora y de las cartas (Firestore; en demostración, solo en memoria).
+- `bolsa-herramientas.js`: interfaz de la bitácora, el generador de cover letters (plantillas fijas en inglés y español) y el PDF.
+- `../codigo/vendor/jspdf/`: jsPDF 2.5.2 (licencia MIT), se carga solo al descargar un PDF.
+
+## Bitácora
+
+- Estados: Por aplicar, Aplicado, En revisión, Entrevista, Seleccionado, Rechazado.
+- Cada cambio de estado se agrega al historial con su fecha (máximo 60 entradas; las reglas no dejan borrarlo).
+- No se duplican: cada vacante de la bolsa tiene un id fijo, y una postulación manual usa empresa + puesto.
+
+## Cover letter
+
+- La plantilla está en el código y nunca se modifica: cada persona edita una copia en su editor y guarda sus versiones.
+- Estructura tomada de la guía: una página, puesto y estudio, por qué ese estudio, contribución concreta, enlace al reel, ubicación y disponibilidad.
+- PDF tamaño carta, márgenes de 1 pulgada, Helvetica 11 pt.
+
+## Fuentes de vacantes
+
+- La hoja comunitaria «Animation/VFX/Game Industry Job Postings».
+- 41 portales oficiales de estudios (`scripts/fuentes-estudios.mjs`). 21 se agregaron el 28/12/2026 después de sondearlos en vivo con `scripts/sondear-fuentes.mjs`.
+- Las vacantes verificadas por LAED (`vacantes-curadas.json` en la carpeta privada de Drive).
+
+## Limitaciones conocidas
+
+- Las reglas de Firestore no pueden contar documentos: no hay un tope de postulaciones o cartas por persona, solo de tamaño por documento.
+- El PDF usa Helvetica: caracteres fuera del alfabeto latino (por ejemplo, emojis) no se imprimen.
+- El texto de las cartas y las notas no admite `< > { } \` (las reglas los rechazan y la página los quita).
+- Algunos portales limitan las consultas (Workday de Activision Blizzard y Paramount responden 429 a veces): se reintenta y, si sigue fallando, se conservan sus vacantes del día anterior.
+- No se leen LinkedIn ni ArtStation: no tienen una API pública para leer vacantes.
+- Las vacantes de los portales nuevos solo aparecen cuando son de nivel inicial o aceptan candidatos de México, LATAM o de todo el mundo, y tienen menos de 30 días.
