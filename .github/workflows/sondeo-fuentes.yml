@@ -1,0 +1,18 @@
+# Temporal (Fase 5): sondea fuentes nuevas para la bolsa. No guarda nada. Se borra al terminar.
+name: Sondeo de fuentes de vacantes
+on:
+  push:
+    branches: [comunidad-fase5]
+    paths: ['scripts/sondear-fuentes.mjs', '.github/workflows/sondeo-fuentes.yml']
+permissions:
+  contents: read
+jobs:
+  sondear:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: node scripts/sondear-fuentes.mjs
