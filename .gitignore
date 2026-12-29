@@ -8,3 +8,9 @@ practicas/estudios.json
 practicas/practicas-curadas.json
 practicas/vacantes-practicas.json
 practicas/descartes-practicas.json
+
+# Respaldo administrativo: nunca subir respaldos descifrados ni llaves privadas
+respaldo/*.json
+respaldo/*.age
+*llave-respaldo*
+AGE-SECRET-KEY*
