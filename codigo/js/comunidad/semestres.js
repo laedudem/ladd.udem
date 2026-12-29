@@ -48,7 +48,7 @@ async function cargar() {
       F.getDocs(F.query(F.collection(db, 'padron'), F.where('rol', '==', 'profesor')))
     ]);
     const nombres = new Map(pad.docs.map((d) => [d.id.toUpperCase(), d.data().nombre]));
-    profesores = mie.docs.map((d) => ({ uid: d.id, ...d.data(), nombre: nombres.get(String(d.data().clave || '').toUpperCase()) || 'Clave ' + d.data().clave }))
+    profesores = mie.docs.map((d) => ({ uid: d.id, ...d.data(), nombre: nombres.get(String(d.data().clave || '').toUpperCase()) || 'Nómina ' + d.data().clave }))
       .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
     const todos = per.docs.map((d) => ({ id: d.id, ...d.data() }));
     periodos = todos.filter((p) => ID_OK.test(p.id)).sort((a, b) => orden(b.id) - orden(a.id));

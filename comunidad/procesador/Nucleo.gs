@@ -122,12 +122,15 @@ function creoContrasena(u) {
 
 /** Valida una fila del padrón (hoja de cálculo) con los mismos criterios que firestore.rules. */
 function validarFilaPadron(f, anioActual) {
+  // La hoja puede traer «matricula» (alumnos y ExLAED), «nomina» (profesores) o «clave».
+  var rolFila = String(f.rol || '').trim().toLowerCase();
+  var id = rolFila === 'profesor' ? (f.nomina || f.matricula || f.clave) : (f.matricula || f.nomina || f.clave);
   var e = [], d = {
-    clave: normClave(f.clave), nombre: String(f.nombre || '').trim().replace(/\s+/g, ' '),
+    clave: normClave(id), nombre: String(f.nombre || '').trim().replace(/\s+/g, ' '),
     rol: String(f.rol || '').trim().toLowerCase(), correo: normCorreo(f.correo),
     estado: String(f.estado || 'activo').trim().toLowerCase() || 'activo'
   };
-  if (!/^[A-Z0-9]{4,12}$/.test(d.clave)) e.push('clave inválida');
+  if (!/^[A-Z0-9]{4,12}$/.test(d.clave)) e.push(rolFila === 'profesor' ? 'nómina inválida' : 'matrícula inválida');
   if (!nombreValido(d.nombre)) e.push('nombre inválido');
   if (ROLES.indexOf(d.rol) < 0) e.push('rol inválido (alumno, exlaed o profesor)');
   if (d.rol === 'exlaed') { if (!correoValido(d.correo)) e.push('correo inválido'); }

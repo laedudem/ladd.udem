@@ -102,7 +102,7 @@ function tarjeta(r) {
   // El correo solo se parte justo antes de la arroba si no cabe completo.
   const [local, dominio] = String(r.correo || '').split('@');
   q('.h-correo').replaceChildren(local || '', ...(dominio ? [document.createElement('wbr'), '@' + dominio] : []));
-  q('.h-cuenta').textContent = `Clave ${r.clave || '—'} · id ${String(r.uid).slice(0, 8)}…`;
+  q('.h-cuenta').textContent = `${r.rol === 'profesor' ? 'Nómina' : 'Matrícula'} ${r.clave || '—'} · id ${String(r.uid).slice(0, 8)}…`;
   q('.h-cuenta').title = r.uid;
   let rolTxt = ROLES[r.rol] || r.rol || '';
   if (actual && actual.rol && actual.rol !== r.rol) rolTxt += ` (hoy: ${ROLES[actual.rol] || actual.rol})`;

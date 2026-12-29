@@ -91,7 +91,7 @@ function fila(p) {
   est.textContent = f ? (ESTADOS[f.estado] || f.estado) : pd.estado === 'baja' ? 'Baja' : pd.invitar ? 'Alta registrada: la invitación sale en máximo 5 minutos' : 'Sin cuenta todavía';
   cab.append(n, est);
   const meta = document.createElement('div'); meta.className = 's-meta';
-  meta.textContent = ['Clave ' + p.clave, pd.correo || '', pd.cargo || '', pd.origen === 'alta_manual' ? 'Alta desde el panel' : pd.origen === 'carga' ? 'Padrón' : ''].filter(Boolean).join(' · ');
+  meta.textContent = ['Nómina ' + p.clave, pd.correo || '', pd.cargo || '', pd.origen === 'alta_manual' ? 'Alta desde el panel' : pd.origen === 'carga' ? 'Padrón' : ''].filter(Boolean).join(' · ');
   const tipo = document.createElement('div');
   tipo.className = 'c-fila';
   const t = document.createElement('span'); t.className = f && f.admin ? 'a-nivel' : 's-meta';
@@ -192,7 +192,7 @@ async function darBajaPadron(p) {
 }
 
 function validar(d, edicion) {
-  if (!edicion && !CLAVE.test(d.clave)) return 'La clave debe tener de 4 a 12 letras o números, sin espacios.';
+  if (!edicion && !CLAVE.test(d.clave)) return 'El número de nómina debe tener de 4 a 12 letras o números, sin espacios.';
   if (!NOMBRE.test(d.nombre)) return 'Escribe el nombre completo (solo letras).';
   if (!CORREO_UDEM.test(d.correo) || d.correo.length > 120) return 'Usa un correo institucional @udem.edu o @udem.edu.mx.';
   if (d.cargo.length > 80 || SIN_SIMBOLOS.test(d.cargo)) return 'El cargo no puede llevar < > { } ni pasar de 80 caracteres.';
@@ -216,8 +216,8 @@ $('f-alta').addEventListener('submit', async (e) => {
   try {
     // Sin duplicados: ni la clave ni el correo pueden estar ya en el padrón.
     const existe = await F.getDoc(F.doc(db, 'padron', d.clave));
-    if (existe.exists()) { aviso(msg, 'Esa clave ya está en el padrón. Búscala en la lista para editarla o reactivarla.', 'error'); return; }
-    if (await correoOcupado(d.correo, null)) { aviso(msg, 'Ese correo ya está registrado en el padrón con otra clave.', 'error'); return; }
+    if (existe.exists()) { aviso(msg, 'Ese número de nómina ya está en el padrón. Búscalo en la lista para editarlo o reactivarlo.', 'error'); return; }
+    if (await correoOcupado(d.correo, null)) { aviso(msg, 'Ese correo ya está registrado en el padrón con otro número de nómina o matrícula.', 'error'); return; }
     if (!confirm(`Dar de alta a ${d.nombre} (${d.correo}) como ${colaborador ? 'colaborador de administración' : 'profesor'} y enviarle la invitación. ¿Continuar?`)) return;
     await conBitacora('alta_cuenta', 'padron/' + d.clave, `Alta directa como ${colaborador ? 'colaborador de administración (profesor + auxiliar)' : 'profesor'}.`, (lote, id) =>
       lote.set(F.doc(db, 'padron', d.clave), { clave: d.clave, nombre: d.nombre, rol: 'profesor', correo: d.correo, cargo: d.cargo,

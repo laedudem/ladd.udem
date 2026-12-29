@@ -38,11 +38,13 @@ Corre con **tu cuenta institucional** cada 5 minutos. Usa los permisos de esa cu
 
 Crea una hoja de cálculo **privada** en tu Drive institucional, compartida solo con quien administre. La primera fila lleva estos encabezados:
 
-| clave | nombre | rol | correo | generacion | estado |
-| --- | --- | --- | --- | --- | --- |
-| 100001 | Nombre Apellido | alumno | nombre.apellido@udem.edu | | activo |
-| 200001 | Nombre Apellido | exlaed | correo.personal@gmail.com | 2019 | activo |
-| P30001 | Nombre Apellido | profesor | nombre.apellido@udem.edu | | activo |
+| matricula | nomina | nombre | rol | correo | generacion | estado |
+| --- | --- | --- | --- | --- | --- | --- |
+| 100001 | | Nombre Apellido | alumno | nombre.apellido@udem.edu | | activo |
+| 200001 | | Nombre Apellido | exlaed | correo.personal@gmail.com | 2019 | activo |
+| | 30001 | Nombre Apellido | profesor | nombre.apellido@udem.edu | | activo |
+
+- `matricula` para alumnos y ExLAED; `nomina` para profesores (y colaboradores). Los encabezados aceptan acentos (`matrícula`, `nómina`). Una hoja anterior con una sola columna `clave` también funciona.
 
 - `rol`: `alumno`, `exlaed` o `profesor`. Alumnos y profesores con correo `@udem.edu`; ExLAED con su correo personal y su `generacion`.
 - `estado`: `activo` o `baja`. Una baja deshabilita la cuenta y cierra sus sesiones.

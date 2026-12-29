@@ -303,7 +303,8 @@ function crearPrincipal() {
   console.log('Listo. Revisa ' + dato.correo + ' y crea tu contraseña (15 caracteres o más) con el enlace del correo.');
 }
 
-/** Lee la hoja del padrón: primera fila con encabezados clave, nombre, rol, correo, generacion, estado. */
+/** Lee la hoja del padrón: primera fila con encabezados matricula y nomina (o clave), nombre, rol, correo, generacion, estado.
+    Alumnos y ExLAED llevan su matrícula; profesores, su número de nómina. Los acentos de los encabezados no importan. */
 function leerHojaPadron_() {
   var id = cfg_().hojaPadron;
   if (!id) throw new Error('Falta la propiedad PADRON_HOJA_ID con el ID de la hoja de cálculo del padrón.');

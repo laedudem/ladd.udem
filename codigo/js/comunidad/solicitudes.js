@@ -45,7 +45,7 @@ function tarjeta(doc) {
   const d = doc.data(), li = $('tpl').content.firstElementChild.cloneNode(true);
   li.querySelector('.s-nombre').textContent = d.nombre || '';
   li.querySelector('.s-estado').textContent = d.estado;
-  li.querySelector('.s-meta').textContent = [TIPOS[d.tipo] || d.tipo, 'Clave ' + d.clave, d.correo, fecha(d.creado)].filter(Boolean).join(' · ');
+  li.querySelector('.s-meta').textContent = [TIPOS[d.tipo] || d.tipo, (d.tipo === 'profesor' ? 'Nómina ' : 'Matrícula ') + d.clave, d.correo, fecha(d.creado)].filter(Boolean).join(' · ');
   const msg = li.querySelector('.s-msg'); msg.textContent = d.mensaje || 'Sin mensaje.'; if (!d.mensaje) msg.classList.add('s-vacio');
   if (d.notaInterna) li.querySelector('.s-nota').value = d.notaInterna;
   const rol = li.querySelector('.s-rol'); rol.value = TIPOS[d.tipo] ? d.tipo : 'alumno';

@@ -103,7 +103,7 @@ $('f-solicitar').addEventListener('submit', async (e) => {
   };
   const ok = [
     errorCampo('s-nombre', valida.nombre(d.nombre) ? '' : 'Escribe tu nombre completo, solo con letras.'),
-    errorCampo('s-clave', valida.clave(d.clave) ? '' : 'Escribe tu matrícula o número de empleado (de 4 a 12 letras o números).'),
+    errorCampo('s-clave', valida.clave(d.clave) ? '' : 'Escribe tu matrícula o tu número de nómina (de 4 a 12 letras o números).'),
     errorCampo('s-correo', valida.correo(d.correo) ? '' : 'Escribe un correo válido.'),
     errorCampo('s-tipo', valida.tipo(d.tipo) ? '' : 'Elige una opción.'),
     errorCampo('s-mensaje', valida.mensaje(d.mensaje) ? '' : 'El mensaje no puede llevar enlaces, correos, teléfonos ni los signos < > { } \\.')

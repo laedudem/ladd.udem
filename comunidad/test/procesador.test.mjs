@@ -332,6 +332,19 @@ test('validación de filas del padrón: mismos criterios que las reglas', () => 
   assert.equal(v({ clave: '200001', nombre: 'Ana', rol: 'exlaed', correo: 'ana@gmail.com' }).ok, false);
   assert.equal(v({ clave: '1', nombre: 'X', rol: 'otro', correo: 'x' }).errores.length >= 3, true);
 });
+test('padrón: la hoja usa «matricula» para alumnos y ExLAED y «nomina» para profesores (también se acepta «clave»)', () => {
+  const v = (f) => vm.runInContext('validarFilaPadron(' + JSON.stringify(f) + ', 2027)', ctx);
+  // Una hoja con las dos columnas: cada fila toma la suya según el rol.
+  assert.equal(v({ matricula: '100001', nomina: '', nombre: 'Eva Prueba', rol: 'alumno', correo: 'eva@udem.edu' }).dato.clave, '100001');
+  assert.equal(v({ matricula: '', nomina: 'p30001', nombre: 'Pablo Profe', rol: 'profesor', correo: 'pablo@udem.edu' }).dato.clave, 'P30001');
+  assert.equal(v({ matricula: '200001', nombre: 'Ana', rol: 'exlaed', correo: 'ana@gmail.com', generacion: 2019 }).ok, true);
+  // Una sola columna con cualquiera de los nombres.
+  assert.equal(v({ nomina: '30001', nombre: 'Pablo Profe', rol: 'profesor', correo: 'pablo@udem.edu' }).ok, true);
+  assert.equal(v({ clave: '100001', nombre: 'Eva Prueba', rol: 'alumno', correo: 'eva@udem.edu' }).ok, true);
+  // Sin identificador: el error dice cuál falta.
+  assert.equal(JSON.stringify(v({ nombre: 'Pablo Profe', rol: 'profesor', correo: 'pablo@udem.edu' }).errores), '["nómina inválida"]');
+  assert.equal(JSON.stringify(v({ nombre: 'Eva Prueba', rol: 'alumno', correo: 'eva@udem.edu' }).errores), '["matrícula inválida"]');
+});
 
 /* ── Historial de aprobaciones ────────────────────────────── */
 const aprobacion = (uid) => en('aprobaciones/apr_' + uid);
