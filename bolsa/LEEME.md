@@ -11,13 +11,13 @@ Solo para **ExLAED** (decisión de la coordinación, 28 de diciembre de 2026). L
 | Cover letter (versiones) | `cartas/{uid}/versiones/{id}` | Solo la persona dueña |
 | Guía para postularse | En la página (`index.html`), con sus fuentes | ExLAED con sesión |
 
-Ni otros miembros ni la administración pueden leer o cambiar la bitácora o las cartas de alguien: lo garantizan las reglas de Firestore (`comunidad/firestore.rules`) y lo comprueban las pruebas con varias cuentas (`comunidad/test/reglas.test.mjs`).
+Ni otros miembros ni la administración pueden leer o cambiar el seguimiento de postulaciones o las cartas de alguien: lo garantizan las reglas de Firestore (`comunidad/firestore.rules`) y lo comprueban las pruebas con varias cuentas (`comunidad/test/reglas.test.mjs`).
 
 ## Archivos
 
 - `index.html`: la página, sus estilos y el filtrado de vacantes.
-- `bolsa-personal.js`: lectura y escritura de la bitácora y de las cartas (Firestore; en demostración, solo en memoria).
-- `bolsa-herramientas.js`: interfaz de la bitácora, el generador de cover letters (plantillas fijas en inglés y español) y el PDF.
+- `bolsa-personal.js`: lectura y escritura del seguimiento de postulaciones y de las cartas (Firestore; en demostración, solo en memoria).
+- `bolsa-herramientas.js`: interfaz del seguimiento de postulaciones, la herramienta de cover letter (plantillas fijas en inglés y español) y el PDF.
 - `../codigo/vendor/jspdf/`: jsPDF 2.5.2 (licencia MIT), se carga solo al descargar un PDF.
 
 ## Bitácora

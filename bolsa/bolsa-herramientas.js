@@ -41,12 +41,12 @@
   function idVacante(v) { return P.idDe({ vacanteId: v.id }); }
 
   function cargarPostulaciones() {
-    aviso('mp-estado', 'Cargando tu bitácora…');
+    aviso('mp-estado', 'Cargando tu seguimiento…');
     return P.postulaciones.listar().then(function (lista) {
       mias = new Map(lista.map(function (x) { return [x.id, x]; }));
       aviso('mp-estado', '');
       pintarPostulaciones(); decorarTarjetas();
-    }, function () { aviso('mp-estado', 'No se pudo cargar tu bitácora. Recarga la página para intentarlo de nuevo.', 'error'); });
+    }, function () { aviso('mp-estado', 'No se pudo cargar tu seguimiento. Recarga la página para intentarlo de nuevo.', 'error'); });
   }
 
   function pintarPostulaciones() {
@@ -59,35 +59,35 @@
     lista = lista.filter(function (x) { return !filtro || x.estado === filtro; })
       .sort(function (a, b) { return String(b.fechaAplicacion || '9999').localeCompare(String(a.fechaAplicacion || '9999')) || String(a.empresa).localeCompare(String(b.empresa)); });
     var ul = $('mp-lista');
-    if (!mias.size) { ul.replaceChildren(el('li', { clase: 'empty', texto: 'Todavía no registras postulaciones. Usa «Agregar a mi bitácora» en cualquier vacante o agrega una a mano.' })); return; }
-    if (!lista.length) { ul.replaceChildren(el('li', { clase: 'empty', texto: 'No tienes postulaciones con ese estado.' })); return; }
+    if (!mias.size) { ul.replaceChildren(el('li', { clase: 'empty', texto: 'Aún no das seguimiento a ninguna vacante. Usa «Dar seguimiento» en la tarjeta de una vacante o registra arriba una que hayas encontrado en otro lado.' })); return; }
+    if (!lista.length) { ul.replaceChildren(el('li', { clase: 'empty', texto: 'Ninguna de tus postulaciones está en ese estado.' })); return; }
     ul.replaceChildren.apply(ul, lista.map(tarjetaPostulacion));
   }
 
   function tarjetaPostulacion(x) {
-    var estado = selectEstados(x.estado), fecha = el('input', { type: 'date', value: x.fechaAplicacion || '', 'aria-label': 'Fecha de aplicación' });
-    var notas = el('textarea', { rows: '3', maxlength: '2000', 'aria-label': 'Notas', placeholder: 'Contacto, prueba técnica, fechas de entrevista…' });
+    var estado = selectEstados(x.estado), fecha = el('input', { type: 'date', value: x.fechaAplicacion || '', 'aria-label': 'Fecha en que aplicaste' });
+    var notas = el('textarea', { rows: '3', maxlength: '2000', 'aria-label': 'Notas', placeholder: 'Reclutador, art test, fechas de entrevista…' });
     notas.value = x.notas || '';
     var msg = el('p', { clase: 'mp-msg', role: 'status' });
-    var guardar = el('button', { type: 'button', clase: 'btn', texto: 'Guardar cambios' });
-    var borrar = el('button', { type: 'button', clase: 'btn sec', texto: 'Quitar' });
+    var guardar = el('button', { type: 'button', clase: 'btn', texto: 'Guardar' });
+    var borrar = el('button', { type: 'button', clase: 'btn sec', texto: 'Dejar de seguir' });
     guardar.addEventListener('click', function () {
       guardar.disabled = true; msg.textContent = 'Guardando…';
       P.postulaciones.actualizar(x, { estado: estado.value, fechaAplicacion: fecha.value, notas: notas.value }).then(function () {
         return cargarPostulaciones();
-      }).catch(function () { msg.textContent = 'No se pudo guardar. Revisa tu conexión.'; guardar.disabled = false; });
+      }).catch(function () { msg.textContent = 'No se guardó. Revisa tu conexión e inténtalo de nuevo.'; guardar.disabled = false; });
     });
     borrar.addEventListener('click', function () {
-      if (!confirm('¿Quitar «' + x.vacante + '» de tu bitácora? Se borra también su historial.')) return;
-      P.postulaciones.borrar(x.id).then(cargarPostulaciones, function () { msg.textContent = 'No se pudo quitar.'; });
+      if (!confirm('¿Dejar de seguir «' + x.vacante + '»? Se borran también sus notas y su historial.')) return;
+      P.postulaciones.borrar(x.id).then(cargarPostulaciones, function () { msg.textContent = 'No se pudo borrar. Inténtalo de nuevo.'; });
     });
     var hist = el('details', { clase: 'mp-hist' }, [el('summary', { texto: 'Historial (' + (x.historial || []).length + ')' }),
       el('ol', {}, (x.historial || []).map(function (h) { return el('li', { texto: fechaCorta(h.fecha) + ' · ' + (NOMBRE_ESTADO[h.estado] || h.estado) }); }))]);
     var titulo = el('div', {}, [el('div', { clase: 'studio', texto: x.empresa }), el('h3', { texto: x.vacante })]);
     var cab = el('div', { clase: 'top' }, [titulo, el('span', { clase: 'st mp-' + x.estado, texto: NOMBRE_ESTADO[x.estado] || x.estado })]);
-    var enlace = x.url ? el('a', { href: x.url, target: '_blank', rel: 'noopener', texto: 'Ver la vacante' }) : null;
+    var enlace = x.url ? el('a', { href: x.url, target: '_blank', rel: 'noopener', texto: 'Abrir la vacante' }) : null;
     return el('li', { clase: 'job mp-item' }, [cab, enlace,
-      el('div', { clase: 'mp-campos' }, [el('label', {}, ['Estado', estado]), el('label', {}, ['Fecha de aplicación', fecha])]),
+      el('div', { clase: 'mp-campos' }, [el('label', {}, ['Estado', estado]), el('label', {}, ['Fecha en que aplicaste', fecha])]),
       el('label', { clase: 'mp-notas' }, ['Notas', notas]),
       el('div', { clase: 'act' }, [guardar, borrar]), msg, hist]);
   }
@@ -104,9 +104,9 @@
       if (url && !/^https:\/\//.test(url)) { aviso('mp-form-aviso', 'El enlace debe empezar con https://', 'error'); return; }
       P.postulaciones.crear({ vacante: f.vacante.value.trim(), empresa: f.empresa.value.trim(), url: url, fechaAplicacion: f.fecha.value, estado: f.estado.value, notas: f.notas.value })
         .then(function (r) {
-          if (r.existe) { aviso('mp-form-aviso', 'Ya tienes esa postulación en tu bitácora: búscala abajo para actualizarla.', 'error'); return; }
-          f.reset(); aviso('mp-form-aviso', 'Postulación agregada.', 'ok'); cargarPostulaciones();
-        }, function (err) { aviso('mp-form-aviso', err.message || 'No se pudo agregar.', 'error'); });
+          if (r.existe) { aviso('mp-form-aviso', 'Ya das seguimiento a esa vacante: búscala abajo para actualizar su estado.', 'error'); return; }
+          f.reset(); aviso('mp-form-aviso', 'Vacante registrada.', 'ok'); cargarPostulaciones();
+        }, function (err) { aviso('mp-form-aviso', err.message || 'No se pudo registrar.', 'error'); });
     });
     var sel = $('mp-form').estado;
     ESTADOS.forEach(function (e) { sel.append(el('option', { value: e[0], texto: e[1] })); });
@@ -124,18 +124,18 @@
       var x = mias.get(idVacante(v)), art = caja.closest('.job');
       if (art) art.classList.toggle('mia', Boolean(x));
       if (!x) {
-        var b = el('button', { type: 'button', clase: 'mini', texto: '+ Agregar a mi bitácora' });
+        var b = el('button', { type: 'button', clase: 'mini', texto: '+ Dar seguimiento' });
         b.addEventListener('click', function () {
           b.disabled = true;
-          registrar(v).then(function (r) { if (r.existe) b.textContent = 'Ya está en tu bitácora'; return cargarPostulaciones(); }, function () { b.disabled = false; b.textContent = 'No se pudo agregar'; });
+          registrar(v).then(function (r) { if (r.existe) b.textContent = 'Ya le das seguimiento'; return cargarPostulaciones(); }, function () { b.disabled = false; b.textContent = 'No se pudo registrar'; });
         });
         caja.replaceChildren(b);
         return;
       }
-      var s = selectEstados(x.estado, 'Mi estado en esta vacante');
+      var s = selectEstados(x.estado, 'Tu estado en esta vacante');
       s.addEventListener('change', function () { s.disabled = true; P.postulaciones.actualizar(x, { estado: s.value }).then(cargarPostulaciones, function () { s.disabled = false; }); });
-      caja.replaceChildren(el('span', { clase: 'mia-tag', texto: '✓ En tu bitácora' }), el('label', { clase: 'mia-estado' }, ['Mi estado', s]),
-        el('a', { href: '#mis-postulaciones', texto: 'Ver bitácora' }));
+      caja.replaceChildren(el('span', { clase: 'mia-tag', texto: '✓ En seguimiento' }), el('label', { clase: 'mia-estado' }, ['Tu estado', s]),
+        el('a', { href: '#mis-postulaciones', texto: 'Ir al seguimiento' }));
     });
     document.querySelectorAll('#list [data-carta]').forEach(function (b) {
       if (b.dataset.listo) return; b.dataset.listo = '1';
@@ -179,7 +179,7 @@
           (c.elegibilidad || f('Where you are based and your work eligibility: e.g. remote from Mexico, or the visa you would need.')) + ' ' +
           (c.disponibilidad || f('When you can start.')),
         '',
-        'Thank you for your time and consideration. I would welcome the opportunity to discuss how I can contribute to the team.',
+        'Thank you for reviewing my reel. I would be glad to talk about the ' + (c.puesto || f('position title')) + ' role and to complete an art test if your process includes one.',
         '',
         'Sincerely,',
         c.nombre || f('Your full name')
@@ -208,7 +208,7 @@
           (c.elegibilidad || f('Dónde vives y si puedes trabajar para ellos: por ejemplo, remoto desde México o la visa que necesitarías.')) + ' ' +
           (c.disponibilidad || f('Cuándo puedes empezar.')),
         '',
-        'Gracias por su tiempo y consideración. Me dará gusto conversar sobre cómo puedo contribuir al equipo.',
+        'Gracias por revisar mi reel. Me dará gusto conversar sobre el puesto de ' + (c.puesto || f('puesto')) + ' y presentar una prueba técnica si su proceso la incluye.',
         '',
         'Atentamente,',
         c.nombre || f('Tu nombre completo')
@@ -240,14 +240,14 @@
     var t = $('cl-texto').value;
     $('cl-vista').textContent = t;
     var palabras = (t.match(/\S+/g) || []).length, faltan = (t.match(/\[[^\]]+\]/g) || []).length;
-    $('cl-cuenta').textContent = palabras + ' palabras' + (faltan ? ' · ' + faltan + ' espacio(s) entre corchetes por completar' : '');
+    $('cl-cuenta').textContent = palabras + ' palabras' + (faltan ? ' · faltan ' + faltan + ' dato(s) entre [corchetes]' : ' · lista para revisar');
   }
   function prepararCarta(v) {
     var f = $('cl-form');
     f.elements.estudio.value = v.estudio || '';
     f.elements.puesto.value = v.puesto || '';
     f.elements.fuente.value = v.oficial ? 'your careers page' : '';
-    versionActual = null; aviso('cl-aviso', 'Carta nueva para ' + v.estudio + ' · ' + v.puesto + '. Completa tus datos y revisa el texto.', 'ok');
+    versionActual = null; aviso('cl-aviso', 'Carta para ' + v.estudio + ' · ' + v.puesto + '. Completa tus datos y reescribe lo que haga falta.', 'ok');
     generar();
     $('cover-letter').scrollIntoView({ behavior: 'smooth' });
   }
@@ -256,29 +256,29 @@
     return P.cartas.listar().then(function (lista) {
       lista.sort(function (a, b) { return (b.actualizado && b.actualizado.toMillis ? b.actualizado.toMillis() : +b.actualizado || 0) - (a.actualizado && a.actualizado.toMillis ? a.actualizado.toMillis() : +a.actualizado || 0); });
       var ul = $('cl-versiones');
-      if (!lista.length) { ul.replaceChildren(el('li', { clase: 'cl-vacio', texto: 'Aún no guardas versiones.' })); return; }
+      if (!lista.length) { ul.replaceChildren(el('li', { clase: 'cl-vacio', texto: 'Todavía no guardas ninguna versión.' })); return; }
       ul.replaceChildren.apply(ul, lista.map(function (x) {
         var abrir = el('button', { type: 'button', clase: 'mini', texto: 'Abrir' }), quitar = el('button', { type: 'button', clase: 'mini sec', texto: 'Borrar' });
         abrir.addEventListener('click', function () {
           var c = {}; try { c = JSON.parse(x.campos || '{}'); } catch (e) {}
           ponerCampos(c); $('cl-texto').value = x.contenido; versionActual = x.id; editado = true; vista();
-          aviso('cl-aviso', 'Abriste «' + x.titulo + '». «Guardar» actualiza esta versión; «Guardar como nueva» crea otra.', 'ok');
+          aviso('cl-aviso', 'Abriste «' + x.titulo + '». «Guardar versión» la actualiza; «Guardar como otra» conserva esta y crea una nueva.', 'ok');
         });
         quitar.addEventListener('click', function () {
-          if (!confirm('¿Borrar la versión «' + x.titulo + '»?')) return;
+          if (!confirm('¿Borrar la versión «' + x.titulo + '»? No se puede recuperar.')) return;
           P.cartas.borrar(x.id).then(function () { if (versionActual === x.id) versionActual = null; cargarVersiones(); });
         });
         return el('li', {}, [el('span', { texto: x.titulo }), el('span', { clase: 'cl-acc' }, [abrir, quitar])]);
       }));
-    }, function () { aviso('cl-aviso', 'No se pudieron cargar tus versiones.', 'error'); });
+    }, function () { aviso('cl-aviso', 'No se pudieron cargar tus versiones guardadas.', 'error'); });
   }
   function guardar(nueva) {
     var c = leerCampos(), titulo = [c.estudio, c.puesto].filter(Boolean).join(' · ') || 'Cover letter';
     titulo += ' · ' + new Date().toLocaleDateString('es-MX', { day: 'numeric', month: 'short' });
-    aviso('cl-aviso', 'Guardando…');
+    aviso('cl-aviso', 'Guardando en tu cuenta…');
     return P.cartas.guardar({ titulo: titulo, contenido: $('cl-texto').value, campos: c, estudio: c.estudio, puesto: c.puesto }, nueva ? null : versionActual)
-      .then(function (id) { versionActual = id; aviso('cl-aviso', 'Versión guardada en tu cuenta.', 'ok'); return cargarVersiones(); },
-        function (e) { aviso('cl-aviso', (e && e.message) || 'No se pudo guardar.', 'error'); });
+      .then(function (id) { versionActual = id; aviso('cl-aviso', 'Versión guardada.', 'ok'); return cargarVersiones(); },
+        function (e) { aviso('cl-aviso', (e && e.message) || 'No se guardó. Revisa tu conexión e inténtalo de nuevo.', 'error'); });
   }
 
   /* PDF en tamaño carta, márgenes de 1 pulgada, Helvetica 11 pt. jsPDF se carga solo al descargar. */
@@ -296,9 +296,9 @@
   }
   function descargarPDF() {
     var texto = $('cl-texto').value.trim();
-    if (!texto) { aviso('cl-aviso', 'La carta está vacía.', 'error'); return; }
-    if (/\[[^\]]+\]/.test(texto) && !confirm('Tu carta todavía tiene espacios entre [corchetes] por completar. ¿Descargarla así?')) return;
-    aviso('cl-aviso', 'Generando PDF…');
+    if (!texto) { aviso('cl-aviso', 'Escribe tu carta antes de descargarla.', 'error'); return; }
+    if (/\[[^\]]+\]/.test(texto) && !confirm('Tu carta todavía tiene datos entre [corchetes] sin completar. ¿Descargarla así de todos modos?')) return;
+    aviso('cl-aviso', 'Preparando el PDF…');
     cargarJsPDF().then(function (m) {
       var doc = new m.jsPDF({ unit: 'pt', format: 'letter' }), margen = 72, ancho = doc.internal.pageSize.getWidth() - margen * 2,
         alto = doc.internal.pageSize.getHeight(), y = margen, lineas = texto.split('\n');
@@ -316,7 +316,7 @@
       });
       var c = leerCampos(), nombre = ['Cover letter', c.estudio, c.puesto].filter(Boolean).join(' - ').replace(/[^\p{L}\p{N} ._-]+/gu, '').slice(0, 90);
       doc.save(nombre + '.pdf');
-      aviso('cl-aviso', 'PDF descargado.', 'ok');
+      aviso('cl-aviso', 'PDF listo: revisa tu carpeta de descargas.', 'ok');
     }).catch(function (e) { aviso('cl-aviso', e.message, 'error'); });
   }
 
@@ -326,11 +326,11 @@
     f.addEventListener('submit', function (e) { e.preventDefault(); });
     $('cl-texto').addEventListener('input', function () { editado = true; vista(); });
     $('cl-plantilla').addEventListener('click', function () {
-      if (editado && !confirm('Esto reemplaza el texto del editor con la plantilla y tus datos. Tus cambios a mano se pierden (las versiones guardadas no cambian). ¿Seguir?')) return;
+      if (editado && !confirm('Esto vuelve a armar la carta con la estructura base y tus datos; lo que reescribiste a mano se pierde. Tus versiones guardadas no cambian. ¿Continuar?')) return;
       generar();
     });
     $('cl-nueva').addEventListener('click', function () {
-      if (editado && !confirm('¿Empezar una carta nueva? Lo que no hayas guardado se pierde.')) return;
+      if (editado && !confirm('¿Empezar otra carta? Lo que no hayas guardado de esta se pierde.')) return;
       f.reset(); versionActual = null; generar(); aviso('cl-aviso', '');
     });
     $('cl-guardar').addEventListener('click', function () { guardar(false); });

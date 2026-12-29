@@ -55,7 +55,7 @@
       var d = { vacante: limpio(v.vacante, 200), empresa: limpio(v.empresa, 120), url: /^https:\/\//.test(v.url || '') ? String(v.url).slice(0, 600) : '',
         fechaAplicacion: v.fechaAplicacion || (estado === 'por_aplicar' ? '' : hoyISO()), estado: estado,
         notas: limpio(v.notas, 2000), vacanteId: limpio(v.vacanteId, 80), historial: [{ estado: estado, fecha: hoyISO() }] };
-      if (d.vacante.length < 2 || !d.empresa) return Promise.reject(new Error('Escribe el puesto y la empresa.'));
+      if (d.vacante.length < 2 || !d.empresa) return Promise.reject(new Error('Escribe el puesto y el estudio.'));
       if (DEMO) {
         if (memoria.postulaciones.has(id)) return Promise.resolve({ existe: true, id: id });
         d.id = id; d.creado = d.actualizado = new Date(); memoria.postulaciones.set(id, d);
@@ -99,7 +99,7 @@
     guardar: function (v, id) {
       var d = { titulo: limpio(v.titulo, 120) || 'Cover letter', contenido: limpio(v.contenido, 12000), campos: JSON.stringify(v.campos || {}).slice(0, 8000),
         estudio: limpio(v.estudio, 120), puesto: limpio(v.puesto, 120) };
-      if (!d.contenido.trim()) return Promise.reject(new Error('La carta está vacía.'));
+      if (!d.contenido.trim()) return Promise.reject(new Error('Escribe tu carta antes de guardarla.'));
       if (DEMO) {
         id = id || 'demo-' + Date.now();
         var prev = memoria.cartas.get(id);
