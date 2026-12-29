@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://www.google.com https://www.recaptcha.net; connect-src 'self' https://*.googleapis.com https://www.google.com https://www.recaptcha.net; frame-src https://www.google.com https://www.recaptcha.net https://comunidad-laed.firebaseapp.com https://comunidad-laed-pruebas.firebaseapp.com; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; base-uri 'none'; form-action 'self'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Semestres de prácticas · Comunidad LAED</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500&display=swap">
+<link rel="stylesheet" href="../codigo/css/comunidad-acceso.css">
+<link rel="stylesheet" href="../codigo/css/laed-acceso.css">
+</head>
+<body>
+<header class="c-top">
+  <a class="c-marca" href="../index.html">Comunidad <span>LAED</span></a>
+  <nav class="c-nav" aria-label="Administración">
+    <a href="./">Inicio</a>
+    <a href="./solicitudes.html" data-solo-admin hidden>Solicitudes</a>
+    <a href="./historial.html" data-solo-admin hidden>Historial</a>
+    <a href="./cuentas.html" data-solo-propietario hidden>Cuentas</a>
+    <a href="./contactos.html" data-solo-propietario hidden>Contactos</a>
+    <a href="./semestres.html" aria-current="page" data-solo-propietario hidden>Semestres</a>
+    <a href="./supervision.html" data-solo-propietario hidden>Supervisión</a>
+    <button class="c-salir" type="button" data-salir data-solo-admin hidden aria-label="Cerrar sesión"><span class="c-largo">Cerrar sesión</span><span class="c-corto" aria-hidden="true">Salir</span></button>
+  </nav>
+  <span class="c-prueba" id="c-prueba" hidden>Entorno de prueba</span>
+</header>
+<main class="c-main ancho">
+  <a class="c-volver" href="./">← Volver al inicio</a>
+  <p class="c-eye">Administrador propietario</p>
+  <h1>Semestres y <span>responsables de prácticas</span></h1>
+  <p class="c-lead">Cada registro de prácticas queda ligado al semestre en que el alumno lo hizo. Los profesores responsables de ese semestre lo revisan y le dan seguimiento. Si cambias a los responsables, los registros no se mueven ni se reinician: los nuevos responsables los ven con todo su historial, y aquí queda quién fue responsable y desde cuándo.</p>
+  <p class="c-aviso" id="a-estado" role="status" aria-live="polite">Cargando…</p>
+  <div id="contenido" hidden>
+    <form class="a-form" id="f-periodo" novalidate>
+      <h2>Nuevo semestre</h2>
+      <div class="c-campo"><label for="pe-anio">Año</label><input id="pe-anio" type="number" min="2026" max="2099" required></div>
+      <div class="c-campo"><label for="pe-tipo">Periodo</label><select id="pe-tipo"><option value="1">Primavera (enero a mayo)</option><option value="V">Verano</option><option value="2">Otoño (agosto a diciembre)</option></select></div>
+      <div class="c-campo"><label for="pe-inicio">Inicio</label><input id="pe-inicio" type="date" required></div>
+      <div class="c-campo"><label for="pe-fin">Fin</label><input id="pe-fin" type="date" required></div>
+      <fieldset class="c-campo c-ancho a-resp"><legend>Profesores responsables de prácticas</legend><div id="pe-resp" class="a-checks"></div></fieldset>
+      <label class="c-ancho a-check-sola"><input type="checkbox" id="pe-actual"> Marcar como semestre en curso (los registros nuevos de los alumnos quedan en este semestre)</label>
+      <div class="c-fila c-ancho"><button class="c-btn" type="submit" id="pe-btn">Crear semestre</button></div>
+      <p class="c-aviso c-ancho" id="a-periodo" role="status" aria-live="polite" hidden></p>
+    </form>
+    <h2 class="a-grupo">Semestres</h2>
+    <p class="c-ayuda" id="actual"></p>
+    <ul class="a-filas" id="lista"></ul>
+  </div>
+</main>
+<script src="../codigo/js/laed-firebase-config.js"></script>
+<script src="../codigo/js/comunidad/entorno.js"></script>
+<script type="module" src="../codigo/js/comunidad/semestres.js"></script>
+</body>
+</html>

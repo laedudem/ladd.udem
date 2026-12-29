@@ -22,6 +22,8 @@
     <a href="./historial.html" data-solo-admin hidden>Historial</a>
     <a href="./cuentas.html" aria-current="page" data-solo-propietario hidden>Cuentas</a>
     <a href="./contactos.html" data-solo-propietario hidden>Contactos</a>
+    <a href="./semestres.html" data-solo-propietario hidden>Semestres</a>
+    <a href="./supervision.html" data-solo-propietario hidden>Supervisión</a>
     <button class="c-salir" type="button" data-salir data-solo-admin hidden aria-label="Cerrar sesión"><span class="c-largo">Cerrar sesión</span><span class="c-corto" aria-hidden="true">Salir</span></button>
   </nav>
   <span class="c-prueba" id="c-prueba" hidden>Entorno de prueba</span>
@@ -29,7 +31,7 @@
 <main class="c-main ancho">
   <a class="c-volver" href="./">← Volver al inicio</a>
   <p class="c-eye">Administrador propietario</p>
-  <h1>Cuentas de <span>profesores y colaboradores</span></h1>
+  <h1>Profesores, <span>colaboradores y academias</span></h1>
   <p class="c-lead">Da de alta directamente a profesores y a colaboradores de administración. La cuenta se crea con el rol que elijas y la persona recibe un correo para crear su contraseña; nadie puede registrarse por su cuenta como profesor o administrador. Cada alta y cada cambio quedan en la bitácora.</p>
   <p class="c-aviso" id="a-estado" role="status" aria-live="polite">Cargando…</p>
   <div id="contenido" hidden>
@@ -47,11 +49,21 @@
       <div class="c-fila c-ancho"><button class="c-btn" type="submit" id="al-btn">Dar de alta y enviar invitación</button></div>
       <p class="c-aviso c-ancho" id="a-alta" role="status" aria-live="polite" hidden></p>
     </form>
+    <h2 class="a-grupo">Academias</h2>
+    <p class="c-ayuda">Cada profesor puede pertenecer a una o varias academias y ser líder de alguna. Ser líder es una función organizativa: le permite publicar materiales de su academia en Guías. No da acceso a prácticas ni permisos de administración.</p>
+    <ul class="a-academias" id="academias"></ul>
+    <form class="c-fila c-mt" id="f-academia" novalidate>
+      <div class="c-campo c-m0"><label for="ac-nombre">Nueva academia</label><input id="ac-nombre" maxlength="60" autocomplete="off" placeholder="Nombre de la academia"></div>
+      <button class="c-btn sec" type="submit">Agregar academia</button>
+      <button class="c-btn sec" type="button" id="ac-iniciales" hidden>Crear las 10 academias iniciales</button>
+    </form>
+    <p class="c-aviso" id="a-academias" role="status" aria-live="polite" hidden></p>
     <div class="c-fila c-barra">
       <button class="c-btn sec" type="button" id="recargar">Actualizar lista</button>
+      <label class="sr-only" for="filtro-academia">Filtrar por academia</label><select id="filtro-academia" class="c-auto"><option value="">Todas las academias</option></select>
       <span class="c-ayuda" id="conteo"></span>
     </div>
-    <h2 class="a-grupo">Profesores y colaboradores</h2>
+    <h2 class="a-grupo">Directorio de profesores y colaboradores</h2>
     <ul class="a-filas" id="lista"></ul>
   </div>
 </main>

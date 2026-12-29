@@ -54,3 +54,7 @@ Copia una entrada de `practicas-curadas.json`, cambia los datos y súbelo a la c
 ## Limitación conocida
 
 Indeed, OCC, Computrabajo y LinkedIn no ofrecen una forma pública de leer sus vacantes y sus condiciones prohíben extraerlas automáticamente. Las prácticas en México publicadas ahí entran por `practicas-curadas.json`.
+
+## Semestres
+
+Cada registro nuevo queda ligado al semestre en curso (`sistema/periodo_practicas`). Solo los profesores responsables de ese semestre lo ven, lo cotejan y le dan seguimiento; el administrador propietario los consulta todos. Si la coordinación no ha abierto el semestre, el alumno ve un aviso y no puede registrar. En «Seguimiento» se marcan los registros con más de 5 días hábiles sin cotejar.

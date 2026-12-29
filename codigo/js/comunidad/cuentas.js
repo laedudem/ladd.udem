@@ -16,7 +16,11 @@ const NOMBRE = /^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ' .-]{2,80}$/;
 const CLAVE = /^[A-Za-z0-9]{4,12}$/;
 const CORREO_UDEM = /^[^@\s]+@udem\.edu(\.mx)?$/i;
 const SIN_SIMBOLOS = /[<>{}\\]/;
-let yo = null, personas = [];
+let yo = null, personas = [], academias = [], perfiles = new Map(), periodos = [];
+// Academias iniciales que propuso la coordinación (29/12/2026). Se pueden agregar, renombrar o desactivar desde aquí.
+const INICIALES = ['Fundamentos', 'Animación 2D', 'Animación 3D', 'Personajes', 'Escenarios', 'VFX', 'Videojuegos', 'Integración Profesional', 'Tronco', 'Programas Externos / Cine'];
+const idAcademia = (n) => n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
+const nombreAcademia = (id) => (academias.find((a) => a.id === id) || { nombre: id }).nombre;
 
 protegerPropietario($('a-estado'), (user) => { yo = user; $('contenido').hidden = false; cargar(); },
   () => { $('contenido').hidden = true; $('lista').replaceChildren(); });
@@ -34,10 +38,17 @@ async function conBitacora(accion, objetivo, detalle, cambios) {
 async function cargar() {
   aviso($('a-estado'), 'Cargando cuentas…');
   try {
-    const [pad, mie] = await Promise.all([
+    const [pad, mie, aca, pers, per] = await Promise.all([
       F.getDocs(F.query(F.collection(db, 'padron'), F.where('rol', '==', 'profesor'))),
-      F.getDocs(F.query(F.collection(db, 'miembros'), F.where('rol', '==', 'profesor')))
+      F.getDocs(F.query(F.collection(db, 'miembros'), F.where('rol', '==', 'profesor'))),
+      F.getDocs(F.collection(db, 'academias')),
+      F.getDocs(F.collection(db, 'perfiles_docentes')),
+      F.getDocs(F.collection(db, 'periodos'))
     ]);
+    academias = aca.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (a.orden ?? 99) - (b.orden ?? 99) || a.nombre.localeCompare(b.nombre, 'es'));
+    perfiles = new Map(pers.docs.map((d) => [d.id, d.data()]));
+    periodos = per.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => b.id.localeCompare(a.id));
+    pintarAcademias();
     const fichas = new Map();
     mie.docs.forEach((d) => { const x = d.data(); if (x.clave) fichas.set(String(x.clave).toUpperCase(), { uid: d.id, ...x }); });
     personas = pad.docs.map((d) => ({ clave: d.id, padron: d.data(), ficha: fichas.get(d.id.toUpperCase()) || null }));
@@ -54,7 +65,8 @@ async function cargar() {
 const nombre = (p) => (p.padron && p.padron.nombre) || 'Sin nombre en el padrón';
 
 function pintar() {
-  const items = personas.map(fila);
+  const fa = $('filtro-academia').value;
+  const items = personas.filter((p) => !fa || (p.ficha && ((perfiles.get(p.ficha.uid) || {}).academias || []).includes(fa))).map(fila);
   $('lista').replaceChildren(...items);
   $('conteo').textContent = personas.length === 1 ? '1 cuenta' : `${personas.length} cuentas`;
 }
@@ -83,7 +95,17 @@ function fila(p) {
   const t = document.createElement('span'); t.className = f && f.admin ? 'a-nivel' : 's-meta';
   t.textContent = f && f.admin === 'principal' ? 'Administrador propietario' : f && f.admin === 'auxiliar' ? 'Colaborador de administración' : 'Profesor';
   tipo.append(t);
+  // Subroles académicos y responsabilidades de prácticas por semestre
+  const pf = f ? perfiles.get(f.uid) || { academias: [], lider: [] } : null;
+  if (pf) (pf.academias || []).forEach((a) => {
+    const e = document.createElement('span'); e.className = 's-meta'; e.textContent = nombreAcademia(a) + ((pf.lider || []).includes(a) ? ' · líder' : '');
+    tipo.append(e);
+  });
+  if (f) periodos.filter((x) => (x.responsables || []).includes(f.uid)).forEach((x) => {
+    const e = document.createElement('span'); e.className = 'a-nivel'; e.textContent = 'Prácticas · ' + x.nombre; tipo.append(e);
+  });
   li.append(cab, meta, tipo);
+  if (f && academias.length) li.append(editorAcademias(p, f, pf));
   if (propio || (f && f.admin === 'principal')) {
     const nota = document.createElement('p'); nota.className = 'c-ayuda'; nota.textContent = 'Es tu cuenta: tu rol y tu estado solo se cambian desde la consola de Firebase.';
     li.append(nota); return li;
@@ -204,3 +226,85 @@ $('f-alta').addEventListener('submit', async (e) => {
   } catch (ex) { aviso(msg, falla(ex), 'error'); } finally { btn.disabled = false; }
 });
 $('recargar').addEventListener('click', cargar);
+
+/* ── Academias ───────────────────────────────────────────── */
+function pintarAcademias() {
+  const ul = $('academias');
+  ul.replaceChildren(...academias.map((a) => {
+    const li = document.createElement('li'); li.className = 'a-fila a-academia';
+    const n = document.createElement('span'); n.className = 's-nombre'; n.textContent = a.nombre;
+    const miembros = [...perfiles.values()].filter((x) => (x.academias || []).includes(a.id)).length;
+    const lideres = personas.filter((p) => p.ficha && ((perfiles.get(p.ficha.uid) || {}).lider || []).includes(a.id)).map(nombre);
+    const m = document.createElement('span'); m.className = 's-meta';
+    m.textContent = `${miembros} profesor${miembros === 1 ? '' : 'es'} · ${lideres.length ? 'Líder: ' + lideres.join(', ') : 'Sin líder'}${a.activa ? '' : ' · inactiva'}`;
+    const b = boton(a.activa ? 'Desactivar' : 'Activar', () => guardarAcademia(a.id, a.nombre, !a.activa, a.orden), a.activa ? 'sec' : 'sec');
+    const r = boton('Renombrar', () => {
+      const nuevo = prompt('Nuevo nombre de la academia', a.nombre);
+      if (nuevo && nuevo.trim() && nuevo.trim() !== a.nombre) guardarAcademia(a.id, nuevo.trim(), a.activa, a.orden);
+    });
+    const c = document.createElement('div'); c.className = 'c-fila'; c.append(r, b);
+    li.append(n, m, c); return li;
+  }));
+  $('ac-iniciales').hidden = academias.length > 0;
+  const sel = $('filtro-academia'), v = sel.value;
+  sel.replaceChildren(new Option('Todas las academias', ''), ...academias.map((a) => new Option(a.nombre, a.id)));
+  sel.value = v;
+}
+async function guardarAcademia(id, nombreA, activa, orden) {
+  const msg = $('a-academias');
+  if (nombreA.length < 2 || nombreA.length > 60 || SIN_SIMBOLOS.test(nombreA)) { aviso(msg, 'El nombre debe tener de 2 a 60 caracteres, sin < > { }.', 'error'); return false; }
+  try {
+    await conBitacora('editar_academia', 'academias/' + id, `Academia «${nombreA}» ${activa ? 'activa' : 'inactiva'}.`, (lote, aid) =>
+      lote.set(F.doc(db, 'academias', id), { nombre: nombreA, activa, orden, actualizado: F.serverTimestamp(), actualizadoPor: yo.uid, ultimaAccion: aid }));
+    aviso(msg, 'Academia guardada.', 'ok'); cargar(); return true;
+  } catch (err) { aviso(msg, falla(err), 'error'); return false; }
+}
+$('f-academia').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const n = $('ac-nombre').value.trim(), id = idAcademia(n);
+  if (!id || id.length < 2) { aviso($('a-academias'), 'Escribe el nombre de la academia.', 'error'); return; }
+  if (academias.some((a) => a.id === id)) { aviso($('a-academias'), 'Esa academia ya existe.', 'error'); return; }
+  guardarAcademia(id, n, true, academias.length + 1).then((ok) => { if (ok) $('ac-nombre').value = ''; });
+});
+$('ac-iniciales').addEventListener('click', async () => {
+  if (!confirm('Crear las 10 academias iniciales: ' + INICIALES.join(', ') + '. ¿Continuar?')) return;
+  for (let i = 0; i < INICIALES.length; i++) {
+    if (!academias.some((a) => a.id === idAcademia(INICIALES[i]))) {
+      try {
+        await conBitacora('editar_academia', 'academias/' + idAcademia(INICIALES[i]), `Academia «${INICIALES[i]}» creada.`, (lote, aid) =>
+          lote.set(F.doc(db, 'academias', idAcademia(INICIALES[i])), { nombre: INICIALES[i], activa: true, orden: i + 1, actualizado: F.serverTimestamp(), actualizadoPor: yo.uid, ultimaAccion: aid }));
+      } catch (err) { aviso($('a-academias'), falla(err), 'error'); return; }
+    }
+  }
+  aviso($('a-academias'), 'Academias creadas.', 'ok'); cargar();
+});
+$('filtro-academia').addEventListener('change', pintar);
+
+/* Academias y liderazgo de un profesor (perfiles_docentes/{uid}) */
+function editorAcademias(p, f, pf) {
+  const det = document.createElement('details'); det.className = 'a-subroles';
+  const sum = document.createElement('summary'); sum.textContent = 'Academias y liderazgo'; det.append(sum);
+  const tabla = document.createElement('div'); tabla.className = 'a-checks';
+  const filas = academias.filter((a) => a.activa || (pf.academias || []).includes(a.id)).map((a) => {
+    const fila = document.createElement('div'); fila.className = 'a-check';
+    const n = document.createElement('span'); n.textContent = a.nombre;
+    const mk = (etq, on) => { const l = document.createElement('label'); const i = document.createElement('input'); i.type = 'checkbox'; i.checked = on; l.append(i, ' ' + etq); return [l, i]; };
+    const [l1, i1] = mk('Pertenece', (pf.academias || []).includes(a.id));
+    const [l2, i2] = mk('Líder', (pf.lider || []).includes(a.id));
+    i2.addEventListener('change', () => { if (i2.checked) i1.checked = true; });
+    i1.addEventListener('change', () => { if (!i1.checked) i2.checked = false; });
+    fila.append(n, l1, l2); tabla.append(fila);
+    return { id: a.id, i1, i2 };
+  });
+  const msg = document.createElement('p'); msg.className = 'c-aviso'; msg.hidden = true;
+  const g = boton('Guardar academias', async () => {
+    const aca = filas.filter((x) => x.i1.checked).map((x) => x.id), lid = filas.filter((x) => x.i2.checked).map((x) => x.id);
+    try {
+      await conBitacora('asignar_academias', 'perfiles_docentes/' + f.uid, `${nombre(p)}: academias ${aca.map(nombreAcademia).join(', ') || 'ninguna'}; líder de ${lid.map(nombreAcademia).join(', ') || 'ninguna'}.`, (lote, id) =>
+        lote.set(F.doc(db, 'perfiles_docentes', f.uid), { academias: aca, lider: lid, actualizado: F.serverTimestamp(), actualizadoPor: yo.uid, ultimaAccion: id }));
+      aviso(msg, 'Academias guardadas.', 'ok'); cargar();
+    } catch (err) { aviso(msg, falla(err), 'error'); }
+  });
+  det.append(tabla, g, msg);
+  return det;
+}

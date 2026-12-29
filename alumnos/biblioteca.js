@@ -222,6 +222,7 @@
 
   function start(s) {
     $('who').textContent = s.correo + ' · ' + LAEDAuth.perfiles[s.perfil];
+    if (window.LAEDAcademias) LAEDAcademias.iniciar(s);
     // En Firebase la biblioteca es el catálogo «biblioteca» (solo con sesión); en demostración, el archivo local.
     LAEDAuth.catalogo('biblioteca', './biblioteca.json').then(function (data) {
       B = data;

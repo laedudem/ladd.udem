@@ -171,3 +171,6 @@ dialog .pp-logo,.pp-de .pp-logo{width:168px;height:96px;padding:12px}
 .pp-steps4{grid-template-columns:repeat(4,minmax(0,1fr))}
 .st-registrado{color:var(--accent)}.st-en_seguimiento{color:#9cc7ff}.st-cerrada{color:var(--ok)}.st-no_valida{color:var(--bad)}.st-anterior{color:var(--faint)}
 .pp-dlg [hidden]{display:none!important}
+
+.pp-periodo{margin:0 0 16px;padding:12px 16px;border:1px solid var(--rule);border-left:3px solid var(--accent);border-radius:var(--radius,6px);font-size:14px;line-height:1.5}
+.pp-atraso{color:var(--err,#ff6b6b);font-weight:500}

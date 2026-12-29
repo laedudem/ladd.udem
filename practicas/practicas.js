@@ -61,6 +61,23 @@
   function cerrar(d) { if (!d) return; if (d.close) d.close(); else d.removeAttribute('open'); }
   function estudio(id) { return DATA ? (DATA.estudios || []).filter(function (e) { return e.id === id; })[0] : null; }
   function esProf() { return S && S.perfil === 'profesor'; }
+  function esDuenio() { return S && S.admin === 'principal'; }
+  // Semestres de prácticas: PER.actual es el semestre en curso (los registros nuevos quedan en él);
+  // PER.mios son los semestres donde este profesor es responsable. Solo ellos ven y atienden esos registros.
+  var PER = { actual: null, mios: [], nombres: {} };
+  function responsableDe(a) { return esProf() && !!a.periodo && PER.mios.indexOf(a.periodo) >= 0; }
+  function nombrePeriodo(id) { return id ? PER.nombres[id] || id : 'Sin semestre asignado'; }
+  var PLAZO_HABILES = 5;   // días hábiles para cotejar un registro nuevo
+  function habilesDesde(ms) {
+    if (!ms) return 0; var d = new Date(ms), hoy = new Date(), n = 0; d.setHours(0, 0, 0, 0); hoy.setHours(0, 0, 0, 0);
+    while (d < hoy) { d.setDate(d.getDate() + 1); if (d.getDay() !== 0 && d.getDay() !== 6) n++; }
+    return n;
+  }
+  function atrasado(a) {
+    if (!esV2(a) || a.estado !== 'registrado') return 0;
+    var h = (a.historial || []).filter(function (x) { return x.estado === 'registrado'; }).pop();
+    var n = habilesDesde(h ? h.fecha : a.creado); return n > PLAZO_HABILES ? n : 0;
+  }
   function F(n) { return document.querySelector('#fReg [name="' + n + '"]'); }
   function esV2(a) { return a && a.v === 2; }
   function mios() { return APPS.filter(function (a) { return a.matricula === S.clave; }); }
@@ -81,7 +98,7 @@
         var a = leer(DEMO_KEY);
         if (a.some(function (x) { return x.id === id; })) return Promise.reject({ code: 'permission-denied' });
         var ev = leer(DEMO_EV); ev[id + '/' + evid.id] = evid.doc; guardar(DEMO_EV, ev);
-        doc.id = id; doc.creado = doc.actualizado = Date.now();
+        doc.id = id; doc.creado = doc.actualizado = Date.now(); doc.periodo = doc.periodo || 'demo';
         doc.historial = [{ estado: 'registrado', por: S.clave, fecha: Date.now(), nota: doc._nota || '' }]; delete doc._nota;
         a.push(doc); guardar(DEMO_KEY, a);
         return Promise.resolve(doc);
@@ -101,7 +118,8 @@
         return Promise.resolve();
       },
       evidencia: function (app, eid) { return Promise.resolve(leer(DEMO_EV)[app.id + '/' + eid] || null); },
-      contactos: function () { return Promise.resolve(null); }   // en demostración y vista de prueba no se leen contactos reales
+      contactos: function () { return Promise.resolve(null); },   // en demostración y vista de prueba no se leen contactos reales
+      periodos: function () { return Promise.resolve({ actual: 'demo', mios: esProf() ? ['demo'] : [], nombres: { demo: 'Semestre de demostración' } }); }
     };
   }
 
@@ -115,9 +133,14 @@
       listar: function () {
         return LAEDAuth.firebase().then(function (fb) {
           var f = fb.fs, col = f.collection(fb.db, 'practicas');
-          // Del alumno: un solo filtro (sin orderBy) para no requerir un índice compuesto; se ordena aquí.
-          var q = esProf() ? f.query(col, f.orderBy('actualizado', 'desc'), f.limit(500)) : f.query(col, f.where('matricula', '==', S.clave));
-          return f.getDocs(q).then(function (snap) { return snap.docs.map(function (d) { var x = d.data(); x.id = d.id; return aMs(x); }); });
+          var docs = function (snap) { return snap.docs.map(function (d) { var x = d.data(); x.id = d.id; return aMs(x); }); };
+          // Alumno: solo los suyos. Un filtro sin orderBy para no requerir un índice compuesto; se ordena aquí.
+          if (!esProf()) return f.getDocs(f.query(col, f.where('matricula', '==', S.clave))).then(docs);
+          // Propietario: todos, para consultar. Solo atiende los de semestres donde es responsable.
+          if (esDuenio()) return f.getDocs(f.query(col, f.orderBy('actualizado', 'desc'), f.limit(500))).then(docs);
+          // Profesor: solo los registros de los semestres donde es responsable (las reglas no le dejan leer otros).
+          return Promise.all(PER.mios.map(function (id) { return f.getDocs(f.query(col, f.where('periodo', '==', id))).then(docs); }))
+            .then(function (l) { return [].concat.apply([], l); });
         });
       },
       // Registro y evidencia se escriben juntos: las reglas no aceptan uno sin el otro.
@@ -143,6 +166,20 @@
           }
           b.update(f.doc(fb.db, 'practicas', app.id), c);
           return b.commit();
+        });
+      },
+      periodos: function () {
+        return LAEDAuth.firebase().then(function (fb) {
+          var f = fb.fs, r = { actual: null, mios: [], nombres: {} };
+          var act = f.getDoc(f.doc(fb.db, 'sistema', 'periodo_practicas')).then(function (d) { r.actual = d.exists() ? d.data().id : null; }).catch(function () {});
+          var mis = !esProf() ? Promise.resolve() : f.getDocs(f.query(f.collection(fb.db, 'periodos'), f.where('responsables', 'array-contains', S.uid))).then(function (snap) {
+            snap.docs.forEach(function (d) { r.mios.push(d.id); r.nombres[d.id] = d.data().nombre; });
+          });
+          var todos = esDuenio() ? f.getDocs(f.collection(fb.db, 'periodos')).then(function (snap) { snap.docs.forEach(function (d) { r.nombres[d.id] = d.data().nombre; }); }) : Promise.resolve();
+          return Promise.all([act, mis, todos]).then(function () {
+            if (r.actual && !r.nombres[r.actual]) return f.getDoc(f.doc(fb.db, 'periodos', r.actual)).then(function (d) { if (d.exists()) r.nombres[r.actual] = d.data().nombre; return r; });
+            return r;
+          });
         });
       },
       evidencia: function (app, eid) {
@@ -191,7 +228,7 @@
       DATA = d;
       prepararFiltros();
       pintarEstudios();
-      return recargar().then(function () {
+      return Store.periodos().catch(function () { return PER; }).then(function (p) { PER = p; avisoPeriodo(); return recargar(); }).then(function () {
         if (window.LAEDVacantesPracticas) LAEDVacantesPracticas.repintar();
         var h = (location.hash || '').slice(1);
         if (esProf() && h !== 'vacantes') tab('t-panel');
@@ -201,6 +238,21 @@
     }).catch(function () {
       $('#gConv').innerHTML = '<p class="pp-empty">No se pudo cargar el directorio de estudios. Recarga la página; si sigue igual, avisa a la coordinación.</p>';
     });
+  }
+
+  function avisoPeriodo() {
+    var box = $('#pPeriodo'); if (!box) return;
+    if (!esProf()) {
+      box.hidden = !!PER.actual;
+      box.textContent = 'La coordinación todavía no abre el semestre de prácticas en el portal. Puedes revisar los estudios y las vacantes; podrás registrar tus contactos y aplicaciones cuando se abra.';
+      return;
+    }
+    box.hidden = false;
+    box.textContent = PER.mios.length
+      ? 'Eres responsable de prácticas en: ' + PER.mios.map(nombrePeriodo).join(', ') + '. Ves y atiendes los registros de ' + (PER.mios.length > 1 ? 'esos semestres' : 'ese semestre') + '.'
+        + (esDuenio() ? ' Como administrador propietario también ves los demás registros, solo para consulta.' : '')
+      : esDuenio() ? 'No eres responsable de prácticas en ningún semestre. Ves todos los registros solo para consulta; para el seguimiento completo usa «Supervisión» en el panel de administración.'
+      : 'No eres responsable de prácticas en ningún semestre, así que no tienes registros que revisar. El administrador propietario asigna a los responsables de cada semestre.';
   }
 
   function tab(id) {
@@ -517,6 +569,7 @@
     var v = r.v;
     var clave = previa ? previa.clave_registro : conv ? claveConvenio(e) : claveExterna(v.empresa, v.puesto);
     var id = previa ? previa.id : idRegistro(clave);
+    if (!previa && !PER.actual) { err.textContent = 'La coordinación todavía no abre el semestre de prácticas en el portal. Inténtalo más adelante o pregunta a tu profesor.'; return; }
     if (!previa) {
       var ya = registroDe(id);
       if (ya) { err.textContent = 'Ya registraste ' + (conv ? 'un contacto con este estudio' : 'esta aplicación') + '. Ábrelo en «Mis registros».'; return; }
@@ -531,7 +584,7 @@
     var op = previa
       ? Store.cambiar(previa, Object.assign({ estado: 'registrado' }, datos), { estado: 'registrado', por: S.clave, nota: v.nota_alumno || 'Registro completado con evidencia nueva.' }, EVID)
       : Store.crear(id, Object.assign({
-          v: 2, modalidad: conv ? 'convenio' : 'externa', clave_registro: clave, matricula: S.clave,
+          v: 2, modalidad: conv ? 'convenio' : 'externa', clave_registro: clave, matricula: S.clave, periodo: PER.actual,
           estudio_id: conv ? e.id : null, empresa: conv ? e.nombre : v.empresa, sin_respuesta: conv,
           evidencias: [EVID.id], estado: 'registrado', resultado: null, revisor: null, _nota: v.nota_alumno
         }, datos), EVID);
@@ -583,21 +636,23 @@
     var sel = $('#pEstado');
     if (sel.options.length === 1) {
       Object.keys(ESTADOS).forEach(function (k) { sel.insertAdjacentHTML('beforeend', '<option value="' + k + '">' + esc(ESTADOS[k]) + '</option>'); });
-      sel.insertAdjacentHTML('beforeend', '<option value="anterior">Registros anteriores</option>');
+      sel.insertAdjacentHTML('beforeend', '<option value="atrasado">Más de ' + PLAZO_HABILES + ' días hábiles sin cotejar</option><option value="anterior">Registros anteriores</option>');
       $('#pq').addEventListener('input', pintarPanel);
       $('#pMod').addEventListener('change', pintarPanel);
       sel.addEventListener('change', function () { filtroKpi = ''; pintarPanel(); });
     }
     var v2s = APPS.filter(esV2), cuenta = {};
+    var atr = v2s.filter(atrasado).length;
     v2s.forEach(function (a) { cuenta[a.estado] = (cuenta[a.estado] || 0) + 1; });
     $('#nPanel').textContent = cuenta.registrado ? cuenta.registrado : '';
-    $('#kpis').innerHTML = [['registrado', 'Por revisar'], ['devuelta', 'Devueltos al alumno'], ['en_seguimiento', 'En seguimiento'], ['cerrada', 'Cerrados'], ['no_valida', 'No válidos']].map(function (k) {
+    cuenta.atrasado = atr;
+    $('#kpis').innerHTML = [['registrado', 'Por revisar'], ['atrasado', 'Más de ' + PLAZO_HABILES + ' días hábiles sin cotejar'], ['devuelta', 'Devueltos al alumno'], ['en_seguimiento', 'En seguimiento'], ['cerrada', 'Cerrados'], ['no_valida', 'No válidos']].map(function (k) {
       return '<button type="button" data-k="' + k[0] + '" aria-pressed="' + (filtroKpi === k[0]) + '"><b>' + (cuenta[k[0]] || 0) + '</b><span>' + k[1] + '</span></button>';
     }).join('');
     $$('#kpis button').forEach(function (b) { b.addEventListener('click', function () { var k = b.getAttribute('data-k'); filtroKpi = filtroKpi === k ? '' : k; $('#pEstado').value = filtroKpi; pintarPanel(); }); });
     var q = norm($('#pq').value), est = $('#pEstado').value, mod = $('#pMod').value;
     var lista = APPS.filter(function (a) {
-      if (est === 'anterior' ? esV2(a) : est && (!esV2(a) || a.estado !== est)) return false;
+      if (est === 'atrasado' ? !atrasado(a) : est === 'anterior' ? esV2(a) : est && (!esV2(a) || a.estado !== est)) return false;
       if (mod && (!esV2(a) || a.modalidad !== mod)) return false;
       return !q || norm([a.nombre, a.correo, a.empresa, a.puesto, a.estudio_nombre].join(' ')).indexOf(q) >= 0;
     });
@@ -606,8 +661,9 @@
     $('#listaPanel').innerHTML = lista.length ? lista.map(function (a) {
       var tipo = esV2(a) ? '<span class="pp-mod pp-mod-' + a.modalidad + '">' + (a.modalidad === 'convenio' ? 'Convenio LAED' : 'Externa') + '</span>' : '<span class="pp-mod">Anterior</span>';
       return '<article class="pp-app"><div class="pp-app-h"><h3>' + esc(a.nombre) + ' <small class="pp-meta">' + esc(a.semestre) + '.º semestre</small></h3>' + chipEstado(a) + '</div>' +
-        '<div class="pp-app-h"><span class="pp-meta">' + tipo + ' ' + esc(nombreRegistro(a)) + ' · registrado ' + esc(fecha(a.creado)) + '</span>' +
-        '<button class="go' + (a.estado === 'registrado' && esV2(a) ? '' : ' ghost') + '" type="button" data-det="' + esc(a.id) + '">' + (a.estado === 'registrado' && esV2(a) ? 'Cotejar evidencia' : 'Abrir') + '</button></div></article>';
+        '<div class="pp-app-h"><span class="pp-meta">' + tipo + ' ' + esc(nombreRegistro(a)) + ' · registrado ' + esc(fecha(a.creado)) + ' · ' + esc(nombrePeriodo(a.periodo)) +
+        (atrasado(a) ? ' · <b class="pp-atraso">' + atrasado(a) + ' días hábiles sin cotejar</b>' : '') + '</span>' +
+        (responsableDe(a) && a.estado === 'registrado' && esV2(a) ? '<button class="go" type="button" data-det="' + esc(a.id) + '">Cotejar evidencia</button>' : '<button class="go ghost" type="button" data-det="' + esc(a.id) + '">' + (responsableDe(a) ? 'Abrir' : 'Consultar') + '</button>') + '</div></article>';
     }).join('') : '<p class="pp-empty">Ningún registro coincide con este filtro.</p>';
   }
 
@@ -635,6 +691,7 @@
         dd('Sin respuesta', conv ? 'El alumno declara que escribió al estudio y no recibió respuesta.' : '') +
         dd('Portafolio', enlace(a.portafolio)) +
         dd('Resultado', a.resultado ? esc(RESULTADOS[a.resultado]) : '') +
+        dd('Semestre de prácticas', esc(nombrePeriodo(a.periodo))) +
       '</dl>' +
       (esV2(a) ? '<div class="lbl" style="margin:4px 0 0">Evidencia del envío</div><div class="pp-evs" id="ddEvs">' +
         (a.evidencias || []).map(function (eid, i) { return '<button type="button" class="go ghost" data-ev="' + esc(eid) + '">Ver evidencia ' + (i + 1) + (i === a.evidencias.length - 1 && a.evidencias.length > 1 ? ' (la más reciente)' : '') + '</button>'; }).join('') +
@@ -642,13 +699,13 @@
       '<div class="lbl" style="margin:4px 0 0">Historial</div>' +
       '<ul class="pp-hist">' + (a.historial || []).map(function (h) {
         return '<li><b>' + esc(esV2(a) ? ESTADOS[h.estado] || h.estado : ESTADOS_V1[h.estado] || h.estado) + '</b> · ' + esc(quien(h, a)) + ' · ' + esc(fecha(h.fecha)) + (h.nota ? '<br>' + esc(h.nota) : '') + '</li>';
-      }).join('') + '</ul>' + (esV2(a) ? (esProf() ? accionesProfesor(a) : accionesAlumno(a)) : '');
+      }).join('') + '</ul>' + (esV2(a) ? (esProf() ? (responsableDe(a) ? accionesProfesor(a) : '<p class="pp-note">Solo consulta: no eres responsable de prácticas de este semestre. Lo cotejan y le dan seguimiento sus responsables.</p>') : accionesAlumno(a)) : '');
 
     $$('[data-close]', $('#ddCuerpo')).forEach(function (b) { b.addEventListener('click', function () { cerrar($('#dDetalle')); }); });
     $$('[data-acc]', $('#ddCuerpo')).forEach(function (b) { b.addEventListener('click', function () { accion(a, b.getAttribute('data-acc')); }); });
     $$('[data-ev]', $('#ddCuerpo')).forEach(function (b) { b.addEventListener('click', function () { verEvidencia(a, b.getAttribute('data-ev')); }); });
     var chk = $('#cotejo'); if (chk) chk.addEventListener('change', function () { $('[data-acc=validar]').disabled = !chk.checked; });
-    if (esProf() && conv && ['registrado', 'en_seguimiento'].indexOf(a.estado) >= 0 && a.estudio_id) pintarContactos(a);
+    if (responsableDe(a) && conv && ['registrado', 'en_seguimiento'].indexOf(a.estado) >= 0 && a.estudio_id) pintarContactos(a);
     abrir($('#dDetalle'));
   }
 
@@ -753,6 +810,7 @@
       formulario(a.modalidad === 'convenio' ? { modalidad: 'convenio', estudio: estudio(a.estudio_id) || { id: a.estudio_id, nombre: a.empresa } } : { modalidad: 'externa', empresa: a.empresa, puesto: a.puesto, url: a.vacante_url }, a);
       return;
     }
+    if (esProf() && !responsableDe(a)) return;
     var t = (TRANS[S.perfil] || {})[acc];
     if (!t || t[0].indexOf(a.estado) < 0) return;
     var nota = ($('#nota') && $('#nota').value.trim()) || '', err = $('#accErr');

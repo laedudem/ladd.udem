@@ -145,3 +145,15 @@ Solo la cuenta con `admin: "principal"` ve y usa estas páginas; las reglas de F
 ## Prácticas descartadas (registro interno)
 
 Las prácticas no elegibles no se publican para alumnos. El workflow diario las guarda en el catálogo `practicas-descartes` (sin audiencia de ningún rol: solo lo lee la administración), con la primera y la última fecha en que se descartaron. Una práctica descartada por un requisito incompatible no vuelve a mostrarse aunque su publicación no se pueda abrir; si su convocatoria cambia y resulta elegible, sí se muestra.
+
+## Semestres, responsables de prácticas y academias
+
+Solo el administrador propietario usa estas páginas (las reglas de Firestore lo exigen; profesores y colaboradores no entran).
+
+- **`acceso/semestres.html`** crea cada semestre (`periodos/{año-1|V|2}`), marca el semestre en curso (`sistema/periodo_practicas`) y asigna a los profesores responsables de prácticas. Cada cambio de responsables agrega una entrada al historial del semestre (quién, cuándo, quién lo asignó); el historial solo crece.
+- **Cada registro de prácticas guarda su semestre** desde que el alumno lo crea y no cambia nunca. Cambiar responsables no mueve, reinicia ni transfiere registros: los nuevos responsables los ven con todo su historial y quien sale deja de verlos.
+- **Sin semestre en curso, los alumnos no pueden registrar.** Lo primero en cada semestre es crearlo y marcarlo en curso.
+- **Profesores que no son responsables** de un semestre no ven sus registros ni los contactos de estudios. El colaborador (administración auxiliar) tampoco.
+- **`acceso/supervision.html`** muestra al propietario todos los registros de todos los semestres, solo para consulta, con filtros por semestre, profesor, academia, alumno, empresa y estado; alerta los registros con más de 5 días hábiles sin cotejar (lunes a viernes, sin contar días festivos) y la tabla de responsables por semestre. Los registros creados antes de los semestres se ligan una vez a un semestre desde su detalle (queda en la bitácora).
+- **Academias** (`academias/{id}`) y **subroles** (`perfiles_docentes/{uid}`: academias y liderazgo) se administran en `acceso/cuentas.html`. Ser líder de academia es una etiqueta organizativa: permite publicar materiales de su academia en Guías (`alumnos/academias.js`) y nada más; no da acceso a prácticas ni a la administración.
+- Todas estas acciones quedan en la bitácora (`crear_periodo`, `periodo_actual`, `asignar_responsables`, `asignar_periodo`, `editar_academia`, `asignar_academias`).
