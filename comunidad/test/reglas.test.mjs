@@ -4,6 +4,7 @@
 // Correr:  npx firebase emulators:exec --only firestore "node --test test/reglas.test.mjs"
 import { test, before, after, beforeEach } from 'node:test';
 import { readFileSync } from 'node:fs';
+import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { initializeTestEnvironment, assertSucceeds, assertFails } from '@firebase/rules-unit-testing';
 import firebase from 'firebase/compat/app';
@@ -22,6 +23,7 @@ const M = {
   exlaed:     { clave: '200001', rol: 'exlaed',   estado: 'activa' },
   exlaed2:    { clave: '200002', rol: 'exlaed',   estado: 'activa' },
   profesor:   { clave: 'P30001', rol: 'profesor', estado: 'activa' },
+  profesor2:  { clave: 'P30004', rol: 'profesor', estado: 'activa' },
   auxiliar:   { clave: 'P30002', rol: 'profesor', estado: 'activa', admin: 'auxiliar' },
   principal:  { clave: 'P30003', rol: 'profesor', estado: 'activa', admin: 'principal' },
 };
@@ -67,6 +69,11 @@ beforeEach(async () => {
     await d.doc('auditoria/viejo').set({ accion: 'reactivar', actor: 'principal', objetivo: 'alumno' });
     await d.doc('catalogos/referencias').set({ audiencia: ['alumno', 'exlaed', 'profesor'], version: 1, datos: '{}' });
     await d.doc('catalogos/solo-profes').set({ audiencia: ['profesor'], version: 1, datos: '{}' });
+    // Semestre de prácticas en curso: «profesor» es el responsable; «profesor2» no.
+    await d.doc('periodos/2027-1').set({ nombre: 'Primavera 2027', inicio: '2027-01-11', fin: '2027-05-29', responsables: ['profesor'], historial: [] });
+    await d.doc('sistema/periodo_practicas').set({ id: '2027-1' });
+    await d.doc('academias/animacion-3d').set({ nombre: 'Animación 3D', activa: true, orden: 3 });
+    await d.doc('perfiles_docentes/profesor2').set({ academias: ['animacion-3d', 'vfx'], lider: ['animacion-3d'] });
     await d.doc('catalogos/practicas-vacantes').set({ audiencia: ['alumno', 'profesor'], version: 1, datos: '{}' });
     await d.doc('aprobaciones/apr_exlaed').set({ uid: 'exlaed', nombre: 'Ana Prueba', correo: 'ana@example.com', rol: 'exlaed', clave: '200001', origen: 'padron_solicitud', aprobadoPor: 'procesador', aprobadoPorNombre: 'Automática: coincidió con el padrón', aprobado: new Date('2026-12-26T14:00:00Z'), solicitud: null, registrado: new Date('2026-12-26T14:00:00Z') });
   });
@@ -219,6 +226,7 @@ test('principal: edita y desactiva un contacto; no cambia su correo ni lo borra'
 test('contactos de estudios: los profesores los leen; alumnos, ExLAED y visitantes no; nadie más los escribe', async () => {
   await conBitacora('principal', 'alta_contacto_estudio', CID, (d, b, id) => b.set(d.doc(CID), { ...contacto('principal'), ultimaAccion: id }));
   await assertSucceeds(db('profesor').doc(CID).get());
+  await assertFails(db('profesor2').doc(CID).get());   // no es responsable del semestre en curso
   for (const quien of ['alumno', 'exlaed']) await assertFails(db(quien).doc(CID).get());
   await assertFails(db().doc(CID).get());
   await assertFails(conBitacora('auxiliar', 'alta_contacto_estudio', 'x', (d, b, id) =>
@@ -379,7 +387,7 @@ const registroP = (extra = {}) => ({
   v: 2, modalidad: 'convenio', clave_registro: 'convenio-estudio-a', matricula: '100001', nombre: 'Eva Prueba', correo: 'eva.prueba@udem.edu',
   semestre: 7, estudio_id: 'estudio-a', empresa: 'Estudio A', puesto: '', vacante_url: null, contacto: 'practicas@estudio-a.mx', medio: 'correo',
   fecha_envio: firebase.firestore.Timestamp.fromMillis(Date.now() - 10 * 864e5), sin_respuesta: true, portafolio: 'https://www.artstation.com/evaprueba',
-  nota_alumno: '', evidencias: ['e0000001'], estado: 'registrado', resultado: null, revisor: null,
+  nota_alumno: '', evidencias: ['e0000001'], estado: 'registrado', resultado: null, revisor: null, periodo: '2027-1',
   creado: TS(), actualizado: TS(), historial: [{ estado: 'registrado', por: '100001', fecha: AHORA(), nota: '' }], ...extra,
 });
 const externa = (extra = {}) => registroP({ modalidad: 'externa', clave_registro: 'externa-empresa-b-3d-intern', estudio_id: null, empresa: 'Empresa B',
@@ -426,11 +434,12 @@ test('prácticas · la evidencia: solo imagen o PDF, la ve el dueño y los profe
   await assertFails(db('alumno').doc('practicas/' + ID + '/evidencias/e0000001').update({ nombre: 'otra.png' }));
   await assertFails(db('alumno').doc('practicas/' + ID + '/evidencias/e0000001').delete());
 });
-test('prácticas · el alumno ve solo sus registros; el profesor ve todos', async () => {
+test('prácticas · el alumno ve solo sus registros; el profesor, los de su semestre', async () => {
   await assertSucceeds(registrar('alumno', ID, registroP()));
   await assertSucceeds(db('alumno').collection('practicas').where('matricula', '==', '100001').get());
   await assertFails(db('alumno2').doc('practicas/' + ID).get());
-  await assertSucceeds(db('profesor').collection('practicas').orderBy('actualizado', 'desc').limit(50).get());
+  await assertSucceeds(db('profesor').collection('practicas').where('periodo', '==', '2027-1').get());
+  await assertFails(db('profesor').collection('practicas').orderBy('actualizado', 'desc').limit(50).get());   // sin filtrar por su semestre, no
 });
 test('prácticas · el profesor coteja y da seguimiento; el alumno no puede avanzar su propio registro', async () => {
   await assertSucceeds(registrar('alumno', ID, registroP()));
@@ -463,4 +472,73 @@ test('prácticas · los registros anteriores (sin v2) quedan de solo lectura', a
 test('prácticas · los contactos de los estudios (estudios_privado) no se leen desde ninguna página', async () => {
   await env.withSecurityRulesDisabled((ctx) => ctx.firestore().doc('estudios_privado/estudio-a').set({ correo_practicas: 'x@y.com', activo: true }));
   for (const quien of ['alumno', 'profesor', 'principal']) await assertFails(db(quien).doc('estudios_privado/estudio-a').get());
+});
+
+/* ── Semestres, subroles y supervisión (29/12/2026) ── */
+test('prácticas · el registro queda ligado al semestre en curso; otro semestre no se acepta', async () => {
+  await assertFails(registrar('alumno', ID, registroP({ periodo: '2026-2' })));
+  await assertFails(registrar('alumno', ID, (({ periodo, ...r }) => r)(registroP())));
+  await assertSucceeds(registrar('alumno', ID, registroP()));
+});
+test('prácticas · solo el responsable del semestre ve y atiende; otro profesor y el colaborador no; el propietario solo supervisa', async () => {
+  await assertSucceeds(registrar('alumno', ID, registroP()));
+  await assertSucceeds(db('profesor').collection('practicas').where('periodo', '==', '2027-1').get());
+  await assertSucceeds(db('profesor').doc('practicas/' + ID + '/evidencias/e0000001').get());
+  await assertFails(db('profesor2').doc('practicas/' + ID).get());
+  await assertFails(db('profesor2').collection('practicas').where('periodo', '==', '2027-1').get());
+  await assertFails(db('auxiliar').doc('practicas/' + ID).get());
+  await assertSucceeds(db('principal').collection('practicas').orderBy('actualizado', 'desc').get());
+  await assertSucceeds(db('principal').doc('practicas/' + ID + '/evidencias/e0000001').get());
+  await assertFails(db('principal').doc('practicas/' + ID).update({ estado: 'en_seguimiento', revisor: 'P30003', actualizado: TS(), historial: ev('en_seguimiento', 'P30003', 'x') }));
+  await assertFails(db('profesor2').doc('practicas/' + ID).update({ estado: 'en_seguimiento', revisor: 'P30004', actualizado: TS(), historial: ev('en_seguimiento', 'P30004', 'x') }));
+  await assertSucceeds(db('profesor').doc('practicas/' + ID).update({ estado: 'en_seguimiento', revisor: 'P30001', actualizado: TS(), historial: ev('en_seguimiento', 'P30001', 'Evidencia cotejada.') }));
+});
+const cambiarResponsables = (resp) => (d, b, id) => b.update(d.doc('periodos/2027-1'), { responsables: resp,
+  historial: firebase.firestore.FieldValue.arrayUnion({ responsables: resp, por: 'principal', fecha: TS() }), actualizado: TS(), actualizadoPor: 'principal', ultimaAccion: id });
+test('semestres · cambiar de responsable no mueve ni reinicia registros: el nuevo los ve con su historial; el anterior deja de verlos', async () => {
+  await assertSucceeds(registrar('alumno', ID, registroP()));
+  await db('profesor').doc('practicas/' + ID).update({ estado: 'en_seguimiento', revisor: 'P30001', actualizado: TS(), historial: ev('en_seguimiento', 'P30001', 'Evidencia cotejada.') });
+  await assertSucceeds(conBitacora('principal', 'asignar_responsables', 'periodos/2027-1', cambiarResponsables(['profesor2'])));
+  const r = await assertSucceeds(db('profesor2').doc('practicas/' + ID).get());
+  assert.equal(r.data().historial.length, 2);
+  assert.equal(r.data().revisor, 'P30001');
+  await assertFails(db('profesor').doc('practicas/' + ID).get());
+  await assertFails(db('alumno').doc('practicas/' + ID).update({ periodo: '2026-2', actualizado: TS(), historial: ev('registrado', '100001') }));
+});
+test('semestres · solo el propietario crea semestres y asigna responsables; el historial de responsables no se reescribe', async () => {
+  const crear = (uid) => (d, b, id) => b.set(d.doc('periodos/2027-2'), { nombre: 'Otoño 2027', inicio: '2027-08-09', fin: '2027-12-04', responsables: ['profesor2'],
+    historial: [{ responsables: ['profesor2'], por: uid, fecha: TS() }], actualizado: TS(), actualizadoPor: uid, ultimaAccion: id });
+  await assertFails(conBitacora('auxiliar', 'crear_periodo', 'periodos/2027-2', crear('auxiliar')));
+  await assertSucceeds(conBitacora('principal', 'crear_periodo', 'periodos/2027-2', crear('principal')));
+  await assertFails(conBitacora('principal', 'asignar_responsables', 'periodos/2027-2', (d, b, id) => b.update(d.doc('periodos/2027-2'),
+    { responsables: ['profesor'], historial: [{ responsables: ['profesor'], por: 'principal', fecha: TS() }], actualizado: TS(), actualizadoPor: 'principal', ultimaAccion: id })));
+  await assertSucceeds(conBitacora('principal', 'periodo_actual', 'sistema/periodo_practicas', (d, b, id) =>
+    b.set(d.doc('sistema/periodo_practicas'), { id: '2027-2', actualizado: TS(), actualizadoPor: 'principal', ultimaAccion: id })));
+  await assertFails(conBitacora('principal', 'periodo_actual', 'sistema/periodo_practicas', (d, b, id) =>
+    b.set(d.doc('sistema/periodo_practicas'), { id: '2099-9', actualizado: TS(), actualizadoPor: 'principal', ultimaAccion: id })));
+});
+test('subroles · el propietario asigna academias y liderazgo; el líder debe pertenecer a la academia; nadie más asigna', async () => {
+  const perfil = (uid, a, l) => (d, b, id) => b.set(d.doc('perfiles_docentes/profesor'), { academias: a, lider: l, actualizado: TS(), actualizadoPor: uid, ultimaAccion: id });
+  await assertSucceeds(conBitacora('principal', 'asignar_academias', 'perfiles_docentes/profesor', perfil('principal', ['vfx', 'tronco'], ['vfx'])));
+  await assertFails(conBitacora('principal', 'asignar_academias', 'perfiles_docentes/profesor', perfil('principal', ['vfx'], ['tronco'])));
+  await assertFails(conBitacora('auxiliar', 'asignar_academias', 'perfiles_docentes/profesor', perfil('auxiliar', ['vfx'], [])));
+  await assertFails(conBitacora('principal', 'asignar_academias', 'perfiles_docentes/alumno', (d, b, id) =>
+    b.set(d.doc('perfiles_docentes/alumno'), { academias: ['vfx'], lider: [], actualizado: TS(), actualizadoPor: 'principal', ultimaAccion: id })));
+  await assertSucceeds(db('profesor2').doc('perfiles_docentes/profesor2').get());
+  await assertFails(db('profesor').doc('perfiles_docentes/profesor2').get());
+});
+test('subroles · ser líder no da permisos de administración ni acceso a prácticas', async () => {
+  await assertFails(db('profesor2').collection('solicitudes').get());
+  await assertFails(db('profesor2').doc('padron/200001').get());
+  await assertFails(db('profesor2').collection('practicas').where('periodo', '==', '2027-1').get());
+});
+const recursoAcademia = (extra = {}) => ({ titulo: 'Guía de layout 3D', resumen: 'Pasos para armar el layout.', tipo: 'guia', audiencia: ['alumno'],
+  estado: 'publicado', enlace: 'https://drive.google.com/z', autor: 'profesor2', creado: TS(), actualizado: TS(), academia: 'animacion-3d', ...extra });
+test('Guías · el líder publica directo materiales de su academia; no de otra; un profesor que no es líder no puede usar academia', async () => {
+  await assertSucceeds(db('profesor2').doc('recursos/r-lider').set(recursoAcademia()));
+  await assertSucceeds(db('alumno').doc('recursos/r-lider').get());
+  await assertFails(db('profesor2').doc('recursos/r-otra').set(recursoAcademia({ academia: 'vfx' })));
+  await assertFails(db('profesor').doc('recursos/r-no').set(recursoAcademia({ autor: 'profesor' })));
+  await assertSucceeds(db('profesor2').doc('recursos/r-lider').update({ estado: 'archivado', actualizado: TS() }));
+  await assertFails(db('profesor2').doc('recursos/r-lider').update({ academia: 'vfx', actualizado: TS() }));
 });
