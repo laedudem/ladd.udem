@@ -38,6 +38,13 @@
   }
 
   /* ═══════════════ 1. MIS POSTULACIONES ═══════════════ */
+  /* Mensaje según el error de Firestore, para saber si falta permiso o conexión */
+  function motivo(err) {
+    var c = err && err.code ? String(err.code).replace(/^firestore\//, '') : '';
+    if (c === 'permission-denied') return 'Sin permiso para guardar: avisa a la coordinación';
+    if (c === 'unavailable' || c === 'deadline-exceeded') return 'Sin conexión: inténtalo de nuevo';
+    return 'No se pudo registrar' + (c ? ' (' + c + ')' : '');
+  }
   function idVacante(v) { return P.idDe({ vacanteId: v.id }); }
 
   function cargarPostulaciones() {
@@ -106,7 +113,7 @@
         .then(function (r) {
           if (r.existe) { aviso('mp-form-aviso', 'Ya das seguimiento a esa vacante: búscala abajo para actualizar su estado.', 'error'); return; }
           f.reset(); aviso('mp-form-aviso', 'Vacante registrada.', 'ok'); cargarPostulaciones();
-        }, function (err) { aviso('mp-form-aviso', err.message || 'No se pudo registrar.', 'error'); });
+        }, function (err) { console.warn('Seguimiento no guardado:', err && (err.code || err.message)); aviso('mp-form-aviso', err && err.code ? motivo(err) + '.' : (err && err.message) || 'No se pudo registrar.', 'error'); });
     });
     var sel = $('mp-form').estado;
     ESTADOS.forEach(function (e) { sel.append(el('option', { value: e[0], texto: e[1] })); });
@@ -127,7 +134,7 @@
         var b = el('button', { type: 'button', clase: 'mini', texto: '+ Dar seguimiento' });
         b.addEventListener('click', function () {
           b.disabled = true;
-          registrar(v).then(function (r) { if (r.existe) b.textContent = 'Ya le das seguimiento'; return cargarPostulaciones(); }, function () { b.disabled = false; b.textContent = 'No se pudo registrar'; });
+          registrar(v).then(function (r) { if (r.existe) b.textContent = 'Ya le das seguimiento'; return cargarPostulaciones(); }, function (err) { console.warn('Seguimiento no guardado:', err && (err.code || err.message)); b.disabled = false; b.textContent = motivo(err); });
         });
         caja.replaceChildren(b);
         return;
