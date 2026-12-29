@@ -11,7 +11,7 @@
 # Resultado: catalogos/vacantes en Firestore (solo lo leen alumnos y ExLAED
 # con sesión). Ya no se guarda en el repositorio público.
 #
-# Sin llaves: Workload Identity Federation entrega un token de corta duración
+# Sin llaves (probado el 28 de diciembre de 2026): Workload Identity Federation entrega un token de corta duración
 # a este repositorio; no hay ningún secreto guardado en GitHub.
 #
 # Si una fuente falla: la hoja → no se publica nada y se conserva la bolsa
