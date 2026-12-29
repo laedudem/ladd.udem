@@ -15,7 +15,8 @@
        Sube <archivo> a catalogos/<catálogo> si cambió, y deja constancia en
        la bitácora. Solo la audiencia de la bolsa (alumnos y ExLAED) lo lee.
    ───────────────────────────────────────────────────────────── */
-import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
+import { dirname } from 'node:path';
 import { createHash } from 'node:crypto';
 
 const [accion, proyecto, catalogo, archivo] = process.argv.slice(2);
@@ -35,6 +36,8 @@ async function api(url, opt = {}) {
   if (!r.ok) throw new Error(`Firestore HTTP ${r.status}: ${t.slice(0, 300)}`);
   return t ? JSON.parse(t) : {};
 }
+// En main no existe la carpeta bolsa/ (las páginas de la Comunidad llegan en la Fase 5): se crea al vuelo.
+mkdirSync(dirname(archivo), { recursive: true });
 const huella = (t) => createHash('sha256').update(t, 'utf8').digest('hex');
 
 try {
