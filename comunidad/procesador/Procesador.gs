@@ -225,60 +225,22 @@ function sincronizar_(uid, padron, ficha) {
   return ops.length;
 }
 
-/* ── 6. Prácticas (sustituye las Cloud Functions avisarPractica y enviarPractica) ── */
+/* ── 6. Prácticas: aviso de registros nuevos ───────────────────
+   Desde el 29/12/2026 el portal NO envía nada a los estudios: cada alumno contacta o aplica por su cuenta.
+   El procesador solo avisa a la coordinación cuando un alumno registra un contacto (convenio, sin respuesta)
+   o una aplicación externa, con evidencia adjunta, para que un profesor la revise. Una sola vez por registro. */
 function practicas_(desde) {
-  var c = cfg_(), avisadas = 0, enviadas = 0;
-  // Aviso a la coordinación de cada solicitud nueva (una sola vez: se marca en _procesador).
+  var c = cfg_(), avisadas = 0;
   fsConsultar('practicas', [['creado', '>', desde]], 100).forEach(function (d) {
+    var aviso = avisoPractica(d);
+    if (!aviso) return;                                    // registros anteriores (v1) o incompletos: sin aviso
     var marca = '_procesador/aviso_practica_' + d.__id;
     if (fsObtener(marca)) return;
-    MailApp.sendEmail({
-      to: c.adminCorreo, name: 'Comunidad LAED',
-      subject: 'Prácticas LAED · nueva solicitud por revisar · ' + seguro(d.estudio_nombre),
-      body: ['Hay una solicitud de prácticas nueva esperando revisión de un profesor.', '',
-        'Alumno: ' + seguro(d.nombre) + ' (' + seguro(d.matricula) + '), ' + seguro(d.semestre) + '.º semestre',
-        'Estudio: ' + seguro(d.estudio_nombre) + (d.convenio ? ' (convenio LAED)' : ' (sin convenio)'),
-        'Área: ' + seguro(d.area), '',
-        'Revísala en Comunidad LAED > Prácticas > Panel del profesor.',
-        'Nada se envía al estudio hasta que un profesor la apruebe y autorice el envío.'].join('\n')
-    });
+    MailApp.sendEmail({ to: c.adminCorreo, name: 'Comunidad LAED', subject: aviso.asunto, body: aviso.cuerpo });
     fsLote([{ ruta: marca, datos: { fecha: TS }, crear: true }]);
     avisadas++;
   });
-  // Envío al estudio de las solicitudes que un profesor autorizó (estado «enviando»).
-  fsConsultar('practicas', [['estado', '==', 'enviando']], 50).forEach(function (d) {
-    var ruta = 'practicas/' + d.__id;
-    var aprobador = fsConsultar('miembros', [['clave', '==', String(d.aprobado_por || '')]], 5);
-    var autorizador = fsConsultar('miembros', [['clave', '==', String(d.envio_autorizado_por || '')]], 5);
-    var contacto = d.estudio_id ? fsObtener('estudios_privado/' + String(d.estudio_id)) : null;
-    var error = revisarEnvioPractica(d, aprobador, autorizador, contacto, new Date());
-    var ahora = new Date();
-    if (error) {
-      fsLote([{ ruta: ruta, datos: { estado: 'error_envio', actualizado: TS }, unir: true,
-        agregarA: { historial: [{ estado: 'error_envio', por: 'Sistema', fecha: ahora, nota: error }] } }]);
-      return;
-    }
-    var port = portafolioSeguro(d.portafolio);
-    MailApp.sendEmail({
-      to: contacto.correo_practicas, cc: c.adminCorreo, replyTo: d.correo, name: 'LAED · Universidad de Monterrey',
-      subject: 'Solicitud de prácticas profesionales · LAED UDEM · ' + limpio(d.nombre),
-      body: ['Hola' + (contacto.nombre_contacto ? ' ' + limpio(contacto.nombre_contacto) : '') + ':', '',
-        'La Licenciatura en Animación y Efectos Digitales (LAED) de la Universidad de Monterrey te comparte la solicitud de prácticas de ' + limpio(d.nombre) + ', revisada y aprobada por su profesor.', '',
-        'Alumno: ' + limpio(d.nombre), 'Semestre: ' + limpio(d.semestre) + '.º', 'Correo: ' + limpio(d.correo),
-        'Área de interés: ' + limpio(d.area), 'Portafolio: ' + port, '', 'Motivo:', limpio(d.motivo), '',
-        'Puedes responder este correo para contactar directamente al alumno. Para dudas sobre el convenio, escribe a la coordinación de LAED (en copia).'].join('\n')
-    });
-    MailApp.sendEmail({
-      to: d.correo, name: 'Comunidad LAED',
-      subject: 'Tu solicitud de prácticas se envió a ' + limpio(d.estudio_nombre),
-      body: 'Hola ' + limpio(d.nombre) + ':\n\nTu profesor aprobó tu solicitud y ya se envió a ' + limpio(d.estudio_nombre) +
-        '. Sigue su estado en Comunidad LAED > Prácticas > Mis solicitudes.\n\nLAED nunca te pedirá tu contraseña por correo.'
-    });
-    fsLote([{ ruta: ruta, datos: { estado: 'enviada', actualizado: TS }, unir: true,
-      agregarA: { historial: [{ estado: 'enviada', por: 'Sistema', fecha: ahora, nota: 'Enviada al contacto de prácticas del estudio.' }] } }]);
-    enviadas++;
-  });
-  return avisadas + ' avisos, ' + enviadas + ' envíos';
+  return avisadas + ' avisos';
 }
 
 /* ── Funciones para ejecutar a mano ────────────────────────── */

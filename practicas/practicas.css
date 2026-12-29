@@ -150,3 +150,24 @@ dialog .pp-logo,.pp-de .pp-logo{width:168px;height:96px;padding:12px}
 .vp-desc li span,.vp-desc small{color:var(--muted)}
 .vp-desc a{color:var(--white)}
 @media(max-width:560px){.vp-dl{grid-template-columns:1fr}}
+
+/* Prácticas v2: modalidades, guías, registro y evidencia */
+.pp-modos{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:24px;max-width:1000px}
+@media(max-width:760px){.pp-modos{grid-template-columns:1fr}}
+.pp-modo{background:var(--card);border-top:3px solid var(--rule);border-radius:var(--radius);padding:18px 20px}
+.pp-modo.conv{border-top-color:var(--accent)}
+.pp-modo h2{font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:28px;letter-spacing:.03em;line-height:1;margin-bottom:10px}
+.pp-modo ol,.pp-pasos{margin:0;padding-left:20px;display:grid;gap:8px;font-size:15px;line-height:1.5}
+.pp-aviso{margin-top:14px;max-width:1000px;font-size:14px;color:var(--muted)}
+.pp-guia{background:var(--card);border-radius:var(--radius);padding:18px 20px;margin-bottom:16px;display:grid;gap:12px}
+.pp-guia .pp-dl dd{white-space:normal}
+.pp-campo{display:grid;gap:6px;font-size:14px}
+.pp-campo select{min-height:46px;background:var(--card);color:var(--white);border:1px solid var(--rule);border-radius:var(--radius);padding:0 10px;font:15px 'DM Sans',sans-serif}
+.pp-evs{display:flex;flex-wrap:wrap;gap:8px}
+.pp-ev{background:var(--card);border:1px solid var(--rule);border-radius:var(--radius);padding:10px}
+.pp-ev img{display:block;max-width:100%;max-height:70vh;margin:0 auto 6px;object-fit:contain;background:#fff}
+.pp-mod{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;padding:2px 6px;border-radius:var(--radius);border:1px solid var(--rule);margin-right:6px;white-space:nowrap}
+.pp-mod-convenio{border-color:var(--accent);color:var(--accent)}
+.pp-steps4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.st-registrado{color:var(--accent)}.st-en_seguimiento{color:#9cc7ff}.st-cerrada{color:var(--ok)}.st-no_valida{color:var(--bad)}.st-anterior{color:var(--faint)}
+.pp-dlg [hidden]{display:none!important}

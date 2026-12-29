@@ -1,10 +1,33 @@
 # Prácticas profesionales
 
-Página para alumnos desde 7.º semestre y profesores. Tiene tres partes:
+Página para alumnos desde 7.º semestre y profesores. El portal es una herramienta de **registro, evidencia y seguimiento**: no envía solicitudes a ningún estudio ni aplica en nombre del alumno. El alumno siempre contacta o aplica por su cuenta.
 
-- **Estudios** (`practicas.js`): directorio de estudios (catálogo privado `estudios`) y solicitudes que el profesor revisa antes de que LAED las envíe.
-- **Vacantes de prácticas** (`vacantes-practicas.js`): internships y prácticas publicados por estudios y agencias, actualizados cada mañana.
-- **Mis solicitudes / Revisión de solicitudes**: seguimiento de cada solicitud.
+- **Estudios** (`practicas.js`): directorio de estudios (catálogo privado `estudios`) con los pasos para postularse a cada uno.
+- **Vacantes de prácticas** (`vacantes-practicas.js`): internships y prácticas elegibles, actualizados cada mañana.
+- **Mis registros** (alumno) y **Seguimiento** (profesor).
+
+## Dos modalidades
+
+| | Estudios con convenio LAED | Otras empresas y vacantes |
+|---|---|---|
+| Quién contacta | El alumno, desde su correo UDEM | El alumno, por correo, portal o formulario |
+| Cuándo se registra | Solo si el estudio **no respondió** | En cuanto el alumno envía su aplicación |
+| Evidencia | Captura o PDF del correo enviado | Correo enviado o confirmación de la plataforma |
+| Qué hace el profesor | Coteja la evidencia y da continuidad al caso | Coteja la evidencia y registra el resultado |
+
+Estados (`practicas/{id}`, campo `v: 2`): `registrado` → (profesor) `en_seguimiento` → `cerrada` con resultado; el profesor también puede `devuelta` (el alumno completa con evidencia nueva) o `no_valida`; el alumno puede `retirada`. Nada avanza solo: cada cambio lo hace una persona y queda en el historial. Ver la tabla de transiciones en `comunidad/firestore.rules`.
+
+Reglas que garantizan registros reales:
+
+- Un registro solo se crea **junto con su evidencia** (`practicas/{id}/evidencias/{eid}`, imagen o PDF de hasta ~650 KB guardado en Firestore; el plan sin costo no incluye Storage). La evidencia no se puede editar ni borrar.
+- El id es `clave__convenio-<estudio>` o `clave__externa-<empresa>-<puesto>`: un alumno no puede registrar dos veces lo mismo.
+- La fecha de envío no puede ser futura. En convenio, el alumno confirma que no recibió respuesta.
+- El procesador solo manda **un aviso a la coordinación** cuando hay un registro nuevo con evidencia. Ya no envía correos a los estudios.
+- Los registros del formato anterior se conservan como historial de solo lectura.
+
+### Contacto de los estudios
+
+La ficha de cada estudio muestra, en este orden, lo que exista en `estudios.json`: `contacto_publico.correo` (un correo que el estudio publica para prácticas), `contacto_publico.url` (su página de vacantes) o su `sitio`. Llena `contacto_publico` solo con datos que el estudio publique o autorice. Los contactos privados (`contactos-estudios.json` → `estudios_privado`) nunca se muestran en la página.
 
 ## Vacantes de prácticas: cómo se actualizan
 
@@ -23,10 +46,6 @@ Cada práctica se clasifica con criterios obligatorios (`clasificar` en `scripts
 | **No elegible** | Exige algo que excluye a un alumno de LAED, es presencial fuera de México sin aceptar candidatos de México, cerró o ya no existe. | Lista «No elegibles», con el motivo, solo como referencia. |
 
 Además: un puesto Junior, Graduate o Entry Level nunca se convierte en práctica; no hay duplicados (misma URL o mismo estudio, puesto y país; manda la verificada por LAED).
-
-## Estudios con convenio
-
-Cada estudio con convenio y una opción abierta muestra **Solicitar prácticas aquí** en su tarjeta, en su ventana (una por opción si tiene varias) y en cualquier vacante de prácticas de ese estudio. El botón abre la solicitud que revisa el profesor; LAED la envía al contacto privado del estudio (`contactos-estudios.json` → `estudios_privado`), que nunca se muestra en la página. Los profesores ven el botón desactivado: solo los alumnos pueden solicitar.
 
 ## Agregar una práctica verificada a mano
 

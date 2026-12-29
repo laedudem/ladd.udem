@@ -147,22 +147,6 @@ function esProfesorActivo(fichas) {
   });
 }
 
-/** Prácticas: revisa que una solicitud en «enviando» pueda salir al estudio. Devuelve null si todo está bien o el motivo del error. */
-function revisarEnvioPractica(d, aprobador, autorizador, contacto, hoy) {
-  var hist = Array.isArray(d.historial) ? d.historial : [];
-  var previo = hist.length >= 2 ? hist[hist.length - 2] : null;
-  if (!previo || ['aprobada', 'error_envio'].indexOf(previo.estado) < 0) return 'La solicitud no estaba aprobada.';
-  if (!hist.some(function (h) { return h && h.estado === 'aprobada'; })) return 'No hay aprobación en el historial.';
-  if (!esProfesorActivo(aprobador)) return 'Quien aprobó no es una cuenta de profesor activa.';
-  if (!esProfesorActivo(autorizador)) return 'Quien autorizó el envío no es una cuenta de profesor activa.';
-  if (!contacto || contacto.activo !== true || !correoValido(contacto.correo_practicas)) {
-    return 'El estudio no tiene un contacto de prácticas activo. La coordinación debe registrarlo en estudios_privado.';
-  }
-  if (contacto.vigencia && new Date(contacto.vigencia + 'T23:59:59') < (hoy || new Date())) return 'El convenio con este estudio está vencido.';
-  if (!portafolioSeguro(d.portafolio)) return 'El enlace del portafolio no es seguro.';
-  return null;
-}
-
 var ACORTADORES = ['bit.ly', 'tinyurl.com', 't.co', 'goo.gl', 'ow.ly', 'is.gd', 'cutt.ly', 'rebrand.ly', 'shorturl.at', 'tiny.cc', 'rb.gy', 'buff.ly'];
 function portafolioSeguro(u) {
   var m = String(u || '').match(/^https:\/\/([^\/\s:@?#]+)(\/[^\s]*)?$/i);
@@ -408,10 +392,31 @@ function prepararContactosEstudios(texto) {
   return { contactos: contactos };
 }
 
+
+/* ── Prácticas v2: texto del aviso a la coordinación (sin envíos a estudios) ── */
+function avisoPractica(d) {
+  if (!d || d.v !== 2 || d.estado !== 'registrado' || !d.evidencias || !d.evidencias.length) return null;
+  var conv = d.modalidad === 'convenio';
+  var t = function (v) { return seguro(String(v == null ? '' : v).replace(/[\r\n]+/g, ' ')).slice(0, 140); };
+  return {
+    asunto: 'Prácticas LAED · ' + (conv ? 'contacto sin respuesta con ' : 'aplicación registrada en ') + t(d.empresa) + ' · por revisar',
+    cuerpo: [
+      conv ? 'Un alumno registró que escribió a un estudio con convenio LAED y no recibió respuesta. Pide seguimiento de un profesor.'
+           : 'Un alumno registró que aplicó por su cuenta a una vacante externa. Su evidencia está lista para cotejo.',
+      '',
+      'Alumno: ' + t(d.nombre) + ' (' + t(d.matricula) + '), ' + t(d.semestre) + '.º semestre',
+      (conv ? 'Estudio con convenio: ' : 'Empresa: ') + t(d.empresa) + (d.puesto ? ' · ' + t(d.puesto) : ''),
+      'Evidencias adjuntas: ' + d.evidencias.length,
+      '',
+      'Revísalo en Comunidad LAED > Prácticas > Seguimiento. El portal no envía nada al estudio: el contacto lo hizo el alumno.'
+    ].join('\n')
+  };
+}
+
 if (typeof module !== 'undefined') {
   module.exports = { coincidePadron: coincidePadron, decidirSolicitud: decidirSolicitud, decidirAprobada: decidirAprobada,
     decidirSincronizacion: decidirSincronizacion, creoContrasena: creoContrasena, validarFilaPadron: validarFilaPadron,
-    esProfesorActivo: esProfesorActivo, revisarEnvioPractica: revisarEnvioPractica, portafolioSeguro: portafolioSeguro,
+    esProfesorActivo: esProfesorActivo, portafolioSeguro: portafolioSeguro, avisoPractica: avisoPractica,
     seguro: seguro, limpio: limpio, contrasenaAleatoria: contrasenaAleatoria, normCorreo: normCorreo, normClave: normClave,
     registroAprobacion: registroAprobacion,
     planearAvisos: planearAvisos, tocaResumenRafaga: tocaResumenRafaga, tocaResumenDiario: tocaResumenDiario,

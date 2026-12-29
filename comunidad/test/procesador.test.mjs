@@ -241,52 +241,38 @@ test('invitaciones del padrón: apagadas por defecto; con INVITAR_PADRON=si sale
   assert.deepEqual(enlaces, ['eva.prueba@udem.edu']);
 });
 
-/* ── Prácticas (búsqueda de profesores corregida) ─────────── */
-function practica(extra) {
-  db.set('practicas/p1', { matricula: '100001', nombre: 'Eva Prueba', correo: 'eva.prueba@udem.edu', semestre: 7, area: 'Animación 3D',
-    portafolio: 'https://www.artstation.com/eva', motivo: 'Me interesa su pipeline.', estudio_id: 'est1', estudio_nombre: 'Estudio Uno',
-    convenio: true, estado: 'enviando', aprobado_por: 'P30001', envio_autorizado_por: 'P30001', creado: new Date(0), actualizado: new Date(0),
-    historial: [{ estado: 'pendiente' }, { estado: 'en_revision' }, { estado: 'aprobada' }, { estado: 'enviando' }], ...extra });
-}
-function profesorActivo() {
-  db.set('miembros/uP', { clave: 'P30001', rol: 'profesor', estado: 'activa' });
-  db.set('estudios_privado/est1', { activo: true, correo_practicas: 'practicas@estudio.example', nombre_contacto: 'Mara' });
+/* ── Prácticas v2: el procesador solo avisa; nunca envía nada a un estudio ── */
+function registro(extra) {
+  db.set('practicas/100001__convenio-est1', { v: 2, modalidad: 'convenio', matricula: '100001', nombre: 'Eva Prueba', correo: 'eva.prueba@udem.edu',
+    semestre: 7, estudio_id: 'est1', empresa: 'Estudio http://uno.com', puesto: '', evidencias: ['e0000001'], estado: 'registrado',
+    creado: new Date(reloj), actualizado: new Date(reloj), historial: [{ estado: 'registrado' }], ...extra });
 }
 
-test('prácticas: aprobada por un profesor activo → se envía al estudio y al alumno, y queda «enviada»', () => {
-  profesorActivo(); practica();
-  ciclo();
-  assert.equal(en('practicas/p1').estado, 'enviada');
-  assert.equal(en('practicas/p1').historial.at(-1).estado, 'enviada');
-  assert.deepEqual(envios().map((c) => c.to), ['practicas@estudio.example', 'eva.prueba@udem.edu']);
-  assert.equal(envios()[0].replyTo, 'eva.prueba@udem.edu');
-});
-
-test('prácticas: quien aprobó no es profesor (clave de alumno) → «error_envio» y nada sale', () => {
-  profesorActivo(); db.set('miembros/uA', { clave: '100001', rol: 'alumno', estado: 'activa' });
-  practica({ aprobado_por: '100001' });
-  ciclo();
-  assert.equal(en('practicas/p1').estado, 'error_envio');
-  assert.match(en('practicas/p1').historial.at(-1).nota, /no es una cuenta de profesor/);
-  assert.equal(envios().length, 0);
-});
-
-test('prácticas: profesor suspendido o portafolio con acortador → «error_envio»', () => {
-  profesorActivo(); db.set('miembros/uP', { clave: 'P30001', rol: 'profesor', estado: 'suspendida' });
-  practica();
-  ciclo();
-  assert.equal(en('practicas/p1').estado, 'error_envio');
-  nuevoContexto(); profesorActivo(); practica({ portafolio: 'https://bit.ly/abc' });
-  ciclo();
-  assert.match(en('practicas/p1').historial.at(-1).nota, /portafolio/);
-});
-
-test('prácticas: aviso de solicitud nueva a la coordinación, una sola vez', () => {
-  db.set('practicas/p2', { matricula: '100001', nombre: 'Eva Prueba', semestre: 7, estudio_nombre: 'Estudio http://x.com', area: 'FX', estado: 'pendiente', creado: new Date(reloj) });
+test('prácticas: un registro con evidencia genera un solo aviso a la coordinación y ningún correo al estudio', () => {
+  db.set('estudios_privado/est1', { activo: true, correo_practicas: 'practicas@estudio.example' });
+  registro();
   ciclo(); ciclo();
-  const avisos = correos.filter((c) => /nueva solicitud/.test(c.subject));
+  const avisos = correos.filter((c) => /Prácticas LAED/.test(c.subject));
   assert.equal(avisos.length, 1);
+  assert.match(avisos[0].subject, /contacto sin respuesta/);
   assert.ok(!/http:\/\//.test(avisos[0].subject), 'los enlaces que escribió el alumno van desactivados');
+  assert.ok(correos.every((c) => c.to !== 'practicas@estudio.example'), 'el portal no escribe al estudio');
+  assert.equal(en('practicas/100001__convenio-est1').estado, 'registrado', 'el procesador no avanza el estado');
+});
+
+test('prácticas: registros anteriores (v1) o sin evidencia no generan avisos ni envíos', () => {
+  db.set('estudios_privado/est1', { activo: true, correo_practicas: 'practicas@estudio.example' });
+  db.set('practicas/viejo', { matricula: '100001', nombre: 'Eva', estado: 'enviando', aprobado_por: 'P30001', envio_autorizado_por: 'P30001', creado: new Date(reloj), historial: [] });
+  registro({ evidencias: [] });
+  ciclo();
+  assert.equal(correos.filter((c) => /Prácticas/.test(c.subject)).length, 0);
+  assert.equal(en('practicas/viejo').estado, 'enviando', 'lo anterior no se toca');
+});
+
+test('prácticas: el aviso de una aplicación externa lo dice así', () => {
+  const n = vm.runInContext('avisoPractica', ctx)({ v: 2, modalidad: 'externa', estado: 'registrado', evidencias: ['e1'], nombre: 'Eva', matricula: '1', semestre: 8, empresa: 'Empresa B', puesto: '3D Intern' });
+  assert.match(n.asunto, /aplicación registrada en Empresa B/);
+  assert.match(n.cuerpo, /no envía nada al estudio/);
 });
 
 /* ── Bitácora y padrón ────────────────────────────────────── */

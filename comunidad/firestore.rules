@@ -23,7 +23,7 @@ rules_version = '2';
 //   proyectos/{id}      Proyectos de alumnos, con revisión.
 //   avisos/{id}         Comunicados por audiencia.
 //   vacantes/{id}       Bolsa de trabajo (la escribe el workflow diario).
-//   practicas/{id}      Prácticas profesionales (reglas actuales, adaptadas).
+//   practicas/{id}      Prácticas: registros de contacto o aplicación hechos por el alumno, con evidencia (v2).
 // ─────────────────────────────────────────────────────────────────────
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -378,21 +378,6 @@ service cloud.firestore {
     // Mismo flujo que la versión actual; solo cambia de dónde sale la
     // identidad: ya no de claims del token, sino de miembros/{uid}.clave.
     function miClave() { return yo().clave; }
-    function validPractica(d) {
-      return d.keys().hasOnly(['matricula', 'nombre', 'correo', 'semestre', 'opcion_id', 'area', 'portafolio', 'motivo', 'estudio_id',
-                               'estudio_nombre', 'convenio', 'estado', 'respuesta', 'revisor', 'aprobado_por', 'envio_autorizado_por',
-                               'creado', 'actualizado', 'historial'])
-        && nombreValido(d.nombre)
-        && correoUdem(d.correo)
-        && d.semestre is int && d.semestre >= 7 && d.semestre <= 10
-        && d.opcion_id is string && d.opcion_id.matches('^[a-z0-9-]{1,40}$')
-        && d.estudio_id is string && d.estudio_id.matches('^[a-z0-9-]{1,60}$')
-        && (!('estudio_nombre' in d) || texto(d.estudio_nombre, 0, 100)) && (!('area' in d) || texto(d.area, 0, 60))
-        && d.convenio is bool
-        && urlHttps(d.portafolio)
-        && d.motivo is string && d.motivo.size() >= 80 && d.motivo.size() <= 1500 && !d.motivo.matches('(?s).*(https?:|www\\.|[<>{}]).*')
-        && d.historial is list && d.historial.size() <= 60;
-    }
     function historialOk() {
       let a = resource.data.historial; let b = request.resource.data.historial;
       return b.size() == a.size() + 1 && b[0:a.size()] == a
@@ -403,36 +388,90 @@ service cloud.firestore {
         && texto(b[a.size()].nota, 0, 900);
     }
     function de(estados, hacia) { return resource.data.estado in estados && request.resource.data.estado == hacia; }
+    /* ── Prácticas v2 (29/12/2026): el portal REGISTRA contactos y aplicaciones que el alumno ya hizo.
+       Nadie envía nada al estudio desde aquí. Dos modalidades:
+         convenio · el alumno escribió a un estudio con convenio y no tuvo respuesta → pide seguimiento del profesor.
+         externa  · el alumno aplicó por su cuenta a otra empresa → registra la aplicación para cotejo del profesor.
+       Todo registro nace con evidencia adjunta (practicas/{id}/evidencias/{eid}), en la misma escritura.
+       El id del documento es «clave__clave_registro»: un alumno no puede registrar dos veces lo mismo.
+       Los registros anteriores (sin v == 2) quedan de solo lectura. */
+    function validRegistro(d) {
+      return d.keys().hasOnly(['v', 'modalidad', 'clave_registro', 'matricula', 'nombre', 'correo', 'semestre', 'estudio_id', 'empresa',
+                               'puesto', 'vacante_url', 'contacto', 'medio', 'fecha_envio', 'sin_respuesta', 'portafolio', 'nota_alumno',
+                               'evidencias', 'estado', 'resultado', 'revisor', 'creado', 'actualizado', 'historial'])
+        && d.v == 2 && d.modalidad in ['convenio', 'externa']
+        && d.clave_registro is string && d.clave_registro.matches('^[a-z0-9-]{3,90}$')
+        && nombreValido(d.nombre) && correoUdem(d.correo)
+        && d.semestre is int && d.semestre >= 7 && d.semestre <= 10
+        && texto(d.empresa, 2, 100) && texto(d.puesto, 0, 120) && texto(d.contacto, 0, 120)
+        && (d.vacante_url == null || urlHttps(d.vacante_url))
+        && (d.portafolio == null || urlHttps(d.portafolio))
+        && d.medio in ['correo', 'plataforma', 'formulario', 'otro']
+        && d.fecha_envio is timestamp && d.fecha_envio <= request.time + duration.value(1, 'd') && d.fecha_envio > request.time - duration.value(400, 'd')
+        && texto(d.nota_alumno, 0, 800) && !d.nota_alumno.matches('(?s).*(https?:|www\\.).*')
+        && d.evidencias is list && d.evidencias.size() >= 1 && d.evidencias.size() <= 6
+        && d.historial is list && d.historial.size() <= 80
+        && (d.modalidad == 'externa' || (d.estudio_id is string && d.estudio_id.matches('^[a-z0-9-]{1,60}$') && d.sin_respuesta == true && d.contacto.size() >= 3))
+        && (d.modalidad == 'convenio' || (d.puesto.size() >= 2 && d.estudio_id == null && d.sin_respuesta == false));
+    }
+    function evidenciaRuta(id, eid) { return /databases/$(database)/documents/practicas/$(id)/evidencias/$(eid); }
+    function nuevaEvidencia(id) {
+      let a = resource.data.evidencias; let b = request.resource.data.evidencias;
+      return b.size() == a.size() + 1 && b[0:a.size()] == a && existsAfter(evidenciaRuta(id, b[a.size()]));
+    }
+    function notaNueva() { return request.resource.data.historial[request.resource.data.historial.size() - 1].nota; }
+    function v2() { return resource.data.get('v', 1) == 2; }
     match /practicas/{id} {
       allow get, list: if esAdmin() || esRol(['profesor'])
         || (esRol(['alumno']) && resource.data.matricula == miClave());
       allow create: if esRol(['alumno'])
-        && validPractica(request.resource.data)
+        && validRegistro(request.resource.data)
         && request.resource.data.matricula == miClave()
-        && request.resource.data.estado == 'pendiente'
-        && request.resource.data.respuesta == null && request.resource.data.revisor == null && request.resource.data.aprobado_por == null
-        && !('envio_autorizado_por' in request.resource.data)
+        && id == miClave() + '__' + request.resource.data.clave_registro
+        && request.resource.data.estado == 'registrado'
+        && request.resource.data.resultado == null && request.resource.data.revisor == null
         && request.resource.data.creado == request.time && request.resource.data.actualizado == request.time
-        && request.resource.data.historial.size() == 1 && request.resource.data.historial[0].estado == 'pendiente'
-        && request.resource.data.historial[0].por == miClave();
-      allow update: if request.resource.data.actualizado == request.time && historialOk() && validPractica(request.resource.data) && (
+        && request.resource.data.historial.size() == 1 && request.resource.data.historial[0].estado == 'registrado'
+        && request.resource.data.historial[0].por == miClave()
+        && request.resource.data.evidencias.size() == 1 && existsAfter(evidenciaRuta(id, request.resource.data.evidencias[0]));
+      allow update: if v2() && request.resource.data.actualizado == request.time && historialOk() && validRegistro(request.resource.data)
+        && request.resource.data.modalidad == resource.data.modalidad && request.resource.data.clave_registro == resource.data.clave_registro && (
         (esRol(['alumno']) && resource.data.matricula == miClave() && (
-            (de(['pendiente', 'devuelta'], 'retirada') && cambia(['estado', 'actualizado', 'historial']))
-         || (de(['devuelta'], 'pendiente') && cambia(['estado', 'actualizado', 'historial', 'nombre', 'correo', 'semestre', 'opcion_id', 'area', 'portafolio', 'motivo']))
+            (de(['registrado', 'devuelta'], 'retirada') && cambia(['estado', 'actualizado', 'historial']))
+         || (de(['devuelta', 'retirada'], 'registrado') && nuevaEvidencia(id)
+              && cambia(['estado', 'actualizado', 'historial', 'evidencias', 'contacto', 'medio', 'fecha_envio', 'portafolio', 'nota_alumno',
+                         'puesto', 'vacante_url', 'nombre', 'correo', 'semestre']))
+         || (de(['en_seguimiento'], 'en_seguimiento') && cambia(['actualizado', 'historial']) && notaNueva().size() >= 5)
         ))
         || (esRol(['profesor']) && (
-            (de(['pendiente'], 'en_revision') && cambia(['estado', 'actualizado', 'historial', 'revisor']) && request.resource.data.revisor == miClave())
-         || (de(['en_revision'], 'aprobada') && cambia(['estado', 'actualizado', 'historial', 'aprobado_por']) && request.resource.data.aprobado_por == miClave())
-         || (de(['en_revision'], 'devuelta') && cambia(['estado', 'actualizado', 'historial']))
-         || (de(['en_revision'], 'rechazada') && cambia(['estado', 'actualizado', 'historial']))
-         || (de(['aprobada', 'error_envio'], 'en_revision') && cambia(['estado', 'actualizado', 'historial', 'aprobado_por', 'envio_autorizado_por']))
-         || (de(['aprobada', 'error_envio'], 'enviando') && cambia(['estado', 'actualizado', 'historial', 'envio_autorizado_por'])
-              && resource.data.aprobado_por != null && request.resource.data.envio_autorizado_por == miClave())
-         || (de(['enviada', 'respuesta'], 'respuesta') && cambia(['estado', 'actualizado', 'historial', 'respuesta'])
-              && request.resource.data.respuesta in ['entrevista', 'aceptada', 'no_seleccionada', 'sin_respuesta'])
+            (de(['registrado'], 'en_seguimiento') && cambia(['estado', 'actualizado', 'historial', 'revisor']) && request.resource.data.revisor == miClave())
+         || (de(['registrado'], 'devuelta') && cambia(['estado', 'actualizado', 'historial']) && notaNueva().size() >= 10)
+         || (de(['registrado'], 'no_valida') && cambia(['estado', 'actualizado', 'historial']) && notaNueva().size() >= 10)
+         || (de(['en_seguimiento'], 'en_seguimiento') && cambia(['actualizado', 'historial']) && notaNueva().size() >= 10)
+         || (de(['en_seguimiento'], 'cerrada') && cambia(['estado', 'actualizado', 'historial', 'resultado'])
+              && request.resource.data.resultado in ['respondio', 'entrevista', 'aceptada', 'no_seleccionada', 'sin_respuesta'])
         ))
       );
       allow delete: if esPrincipal();
+
+      // Evidencia del contacto o la aplicación: imagen o PDF pequeño, inmutable. La ven el alumno dueño y los profesores.
+      match /evidencias/{eid} {
+        allow get: if esAdmin() || esRol(['profesor'])
+          || (esRol(['alumno']) && get(/databases/$(database)/documents/practicas/$(id)).data.matricula == miClave());
+        allow list: if esAdmin() || esRol(['profesor']);
+        allow create: if esRol(['alumno']) && eid.matches('^e[a-z0-9]{6,30}$')
+          && getAfter(/databases/$(database)/documents/practicas/$(id)).data.matricula == miClave()
+          && eid in getAfter(/databases/$(database)/documents/practicas/$(id)).data.evidencias
+          && request.resource.data.keys().hasOnly(['matricula', 'tipo', 'nombre', 'datos', 'bytes', 'creado'])
+          && request.resource.data.matricula == miClave()
+          && request.resource.data.tipo in ['imagen', 'pdf']
+          && texto(request.resource.data.nombre, 1, 120)
+          && request.resource.data.bytes is int && request.resource.data.bytes > 0 && request.resource.data.bytes <= 700000
+          && request.resource.data.datos is string && request.resource.data.datos.size() <= 950000
+          && request.resource.data.datos.matches('^data:(image/(jpeg|png|webp)|application/pdf);base64,[A-Za-z0-9+/=]+$')
+          && request.resource.data.creado == request.time;
+        allow update, delete: if false;
+      }
     }
     match /estudios_privado/{id} {
       allow read, write: if false;

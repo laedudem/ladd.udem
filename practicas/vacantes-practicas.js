@@ -9,8 +9,8 @@
    inscritos, se pueden hacer desde México (remotas, en México o aceptan México por
    escrito), no exigen permiso de trabajo extranjero, título ni experiencia, y siguen
    vigentes. Las «por confirmar» y las «no elegibles» se listan aparte, como
-   referencia, con el motivo. Si el estudio tiene convenio con LAED, la tarjeta
-   lleva «Solicitar prácticas aquí» (el mismo proceso de la pestaña Estudios).
+   referencia, con el motivo. El alumno aplica en la publicación original y después
+   registra su aplicación (o, si es un estudio con convenio y no le responden, el contacto).
    ───────────────────────────────────────────────────────────── */
 (function () {
   'use strict';
@@ -97,6 +97,7 @@
     var rq = p.req || {}, st = estado(p), url = safeUrl(p.url);
     var port = rq.portafolio === true ? 'Sí, pide portafolio o demo reel' : '';
     var conv = window.LAEDPracticas && LAEDPracticas.convenioDe(p.estudio);
+    var accion = window.LAEDPracticas ? LAEDPracticas.botonVacante(p) : '';
     return '<article class="vp-card">' +
       '<div class="vp-top"><div><div class="vp-est">' + esc(p.estudio) + '</div><h3>' + esc(p.puesto) + '</h3></div>' +
       '<span class="vp-st vp-' + st.replace(' ', '') + '">' + st + '</span></div>' +
@@ -118,8 +119,8 @@
       fila('Portafolio', port || NE) +
       fila('Qué harás', rq.nota ? esc(rq.nota) : '') +
       '</dl>' +
-      '<div class="vp-foot">' + (conv ? LAEDPracticas.botonSolicitar(conv) : '') + (url ? '<a class="go' + (conv ? ' ghost' : '') + '" href="' + esc(url) + '" target="_blank" rel="noopener">Ver publicación original</a>' : p.contacto ? '<span class="pp-meta">Contacto: ' + esc(p.contacto) + '</span>' : '') +
-      '<span class="pp-meta">Fuente: ' + esc(p.fuente) + (p.verif && p.verificado ? ' · verificada por LAED el ' + fmt(p.verificado) : p.leida && p.revisado ? ' · publicación revisada el ' + fmt(p.revisado) : '') + '</span></div>' +
+      '<div class="vp-foot">' + (url ? '<a class="go" href="' + esc(url) + '" target="_blank" rel="noopener">Ver publicación y aplicar</a>' : p.contacto ? '<span class="pp-meta">Contacto: ' + esc(p.contacto) + '</span>' : '') +
+      accion + '<span class="pp-meta">Fuente: ' + esc(p.fuente) + (p.verif && p.verificado ? ' · verificada por LAED el ' + fmt(p.verificado) : p.leida && p.revisado ? ' · publicación revisada el ' + fmt(p.revisado) : '') + '</span></div>' +
       '</article>';
   }
 
@@ -132,7 +133,7 @@
     var r = filtrar();
     $('#vpCuenta').textContent = r.length + (r.length === 1 ? ' práctica' : ' prácticas') + ' con estos filtros';
     $('#vpLista').innerHTML = r.length ? r.map(tarjeta).join('') :
-      (base.length ? '<p class="pp-empty">Ninguna práctica elegible coincide con estos filtros. Quita alguno.</p>' : '<p class="pp-empty">Hoy no hay prácticas que cumplan todos los requisitos para alumnos de LAED. La lista se revisa cada mañana; mientras tanto, solicita prácticas en un estudio con convenio desde la pestaña Estudios.</p>');
+      (base.length ? '<p class="pp-empty">Ninguna práctica elegible coincide con estos filtros. Quita alguno.</p>' : '<p class="pp-empty">Hoy no hay prácticas que cumplan todos los requisitos para alumnos de LAED. La lista se revisa cada mañana; mientras tanto, revisa en la pestaña Estudios cómo contactar a los estudios con convenio.</p>');
     var ref = function (x, motivo) {
       var u = safeUrl(x.url);
       return '<li><b>' + esc(x.estudio) + '</b> · ' + (u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(x.puesto) + '</a>' : esc(x.puesto)) +
