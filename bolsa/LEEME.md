@@ -54,3 +54,9 @@ Ni otros miembros ni la administración pueden leer o cambiar el seguimiento de 
 - Miniaturas: las publica cada plataforma (oEmbed de Vimeo y YouTube, portadas de ArtStation, imagen de The Rookies o de ArtCenter). Si una deja de cargar, la tarjeta muestra las iniciales de la disciplina.
 - Visor: los reels de Vimeo y YouTube se reproducen dentro del sitio en una ventana (Vimeo con `dnt=1`, YouTube con `youtube-nocookie.com`); el iframe se carga solo al abrir y se elimina al cerrar.
 - Limitaciones: ArtStation, The Rookies, ArtCenter y Behance no permiten mostrarse dentro de otro sitio, así que esos portafolios se abren en una pestaña nueva. Algunas imágenes de origen son pesadas (The Rookies solo ofrece 1400 px); se cargan de forma diferida. Los enlaces pueden cambiar si sus autores editan o retiran el trabajo: conviene revisarlos cada semestre.
+
+## Prácticas profesionales (internships)
+
+La pestaña **Prácticas profesionales** muestra las vacantes con nivel `Internship` que no están vencidas y que no exigen permiso de trabajo en otro país (`mx` distinto de `r`). Van primero las confirmadas para México (`mx: "g"`) y, dentro de cada grupo, las remotas. Las que no dicen si aceptan residentes en México se marcan **Ubicación por confirmar** (`mx: "y"`).
+
+Para agregar una práctica en `vacantes-curadas.json`, usa `nivel: "Internship"` y el campo `pago` con uno de estos formatos: `Pagada · monto`, `No pagada` o `No especificado`. Abre siempre la publicación original antes de marcar `verif: true`; un puesto junior no se registra como práctica.
