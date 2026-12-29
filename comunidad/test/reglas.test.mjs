@@ -494,7 +494,7 @@ test('prácticas · solo el responsable del semestre ve y atiende; otro profesor
   await assertSucceeds(db('profesor').doc('practicas/' + ID).update({ estado: 'en_seguimiento', revisor: 'P30001', actualizado: TS(), historial: ev('en_seguimiento', 'P30001', 'Evidencia cotejada.') }));
 });
 const cambiarResponsables = (resp) => (d, b, id) => b.update(d.doc('periodos/2027-1'), { responsables: resp,
-  historial: firebase.firestore.FieldValue.arrayUnion({ responsables: resp, por: 'principal', fecha: TS() }), actualizado: TS(), actualizadoPor: 'principal', ultimaAccion: id });
+  historial: firebase.firestore.FieldValue.arrayUnion({ responsables: resp, por: 'principal', fecha: AHORA() }), actualizado: TS(), actualizadoPor: 'principal', ultimaAccion: id });
 test('semestres · cambiar de responsable no mueve ni reinicia registros: el nuevo los ve con su historial; el anterior deja de verlos', async () => {
   await assertSucceeds(registrar('alumno', ID, registroP()));
   await db('profesor').doc('practicas/' + ID).update({ estado: 'en_seguimiento', revisor: 'P30001', actualizado: TS(), historial: ev('en_seguimiento', 'P30001', 'Evidencia cotejada.') });
@@ -507,11 +507,11 @@ test('semestres · cambiar de responsable no mueve ni reinicia registros: el nue
 });
 test('semestres · solo el propietario crea semestres y asigna responsables; el historial de responsables no se reescribe', async () => {
   const crear = (uid) => (d, b, id) => b.set(d.doc('periodos/2027-2'), { nombre: 'Otoño 2027', inicio: '2027-08-09', fin: '2027-12-04', responsables: ['profesor2'],
-    historial: [{ responsables: ['profesor2'], por: uid, fecha: TS() }], actualizado: TS(), actualizadoPor: uid, ultimaAccion: id });
+    historial: [{ responsables: ['profesor2'], por: uid, fecha: AHORA() }], actualizado: TS(), actualizadoPor: uid, ultimaAccion: id });
   await assertFails(conBitacora('auxiliar', 'crear_periodo', 'periodos/2027-2', crear('auxiliar')));
   await assertSucceeds(conBitacora('principal', 'crear_periodo', 'periodos/2027-2', crear('principal')));
   await assertFails(conBitacora('principal', 'asignar_responsables', 'periodos/2027-2', (d, b, id) => b.update(d.doc('periodos/2027-2'),
-    { responsables: ['profesor'], historial: [{ responsables: ['profesor'], por: 'principal', fecha: TS() }], actualizado: TS(), actualizadoPor: 'principal', ultimaAccion: id })));
+    { responsables: ['profesor'], historial: [{ responsables: ['profesor'], por: 'principal', fecha: AHORA() }], actualizado: TS(), actualizadoPor: 'principal', ultimaAccion: id })));
   await assertSucceeds(conBitacora('principal', 'periodo_actual', 'sistema/periodo_practicas', (d, b, id) =>
     b.set(d.doc('sistema/periodo_practicas'), { id: '2027-2', actualizado: TS(), actualizadoPor: 'principal', ultimaAccion: id })));
   await assertFails(conBitacora('principal', 'periodo_actual', 'sistema/periodo_practicas', (d, b, id) =>

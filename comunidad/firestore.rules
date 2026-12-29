@@ -438,17 +438,19 @@ service cloud.firestore {
         && d.historial is list && d.historial.size() <= 200
         && d.actualizado == request.time && d.actualizadoPor == request.auth.uid;
     }
+    // Las listas no admiten la hora del servidor: se acepta la del navegador con 5 minutos de margen.
+    function fechaCercana(f) { return f is timestamp && f > request.time - duration.value(5, 'm') && f < request.time + duration.value(5, 'm'); }
     function historialResponsables() {
       let a = resource.data.historial; let b = request.resource.data.historial;
       return b.size() == a.size() + 1 && b[0:a.size()] == a
         && b[a.size()].responsables == request.resource.data.responsables
-        && b[a.size()].por == request.auth.uid && b[a.size()].fecha == request.time;
+        && b[a.size()].por == request.auth.uid && fechaCercana(b[a.size()].fecha);
     }
     match /periodos/{id} {
       allow read: if activo();
       allow create: if esPrincipal() && validPeriodo(request.resource.data, id)
         && request.resource.data.historial.size() == 1 && request.resource.data.historial[0].responsables == request.resource.data.responsables
-        && request.resource.data.historial[0].por == request.auth.uid && request.resource.data.historial[0].fecha == request.time
+        && request.resource.data.historial[0].por == request.auth.uid && fechaCercana(request.resource.data.historial[0].fecha)
         && conBitacora(['crear_periodo']);
       allow update: if esPrincipal() && validPeriodo(request.resource.data, id)
         && (request.resource.data.responsables == resource.data.responsables
