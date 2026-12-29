@@ -91,6 +91,77 @@ dt{color:var(--muted)}
 .cg b{font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:34px;color:var(--accent)}
 .cg .z b{color:var(--faint)}
 .cg small{display:block;color:var(--muted);font-size:13px}
+
+/* ── Herramientas personales: bitácora, cover letter y guía ── */
+.herr-nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.herr-nav a{font-family:'DM Mono',monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--white);border:1px solid var(--rule);border-radius:var(--radius);padding:10px 14px;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+.herr-nav a:hover{border-color:var(--accent);color:var(--accent)}
+.herr{border-top:1px solid var(--rule);padding:64px 0;scroll-margin-top:72px}
+.herr h2{font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:clamp(34px,3.8vw,54px);letter-spacing:.04em;line-height:1;margin-top:8px}
+.herr h2 span{color:var(--accent)}
+.herr-lead{color:var(--muted);margin:10px 0 24px;max-width:760px}
+.herr-nota{font-size:13px;color:var(--muted);margin-top:20px}
+.btn{background:var(--accent);color:var(--dark);border:1px solid var(--accent);border-radius:var(--radius);padding:10px 16px;min-height:44px;font-family:'DM Mono',monospace;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
+.btn.sec{background:transparent;color:var(--white);border-color:var(--rule);font-weight:500}
+.btn:disabled{opacity:.5;cursor:default}
+.mini{background:transparent;color:var(--white);border:1px solid var(--rule);border-radius:var(--radius);padding:8px 12px;min-height:40px;font-family:'DM Mono',monospace;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
+.mini:hover,.btn.sec:hover{border-color:var(--accent);color:var(--accent)}
+.mini.sec{color:var(--muted)}
+.mia-caja{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:13px}
+.mia-caja:empty{display:none}
+.mia-tag{color:var(--ok);font-family:'DM Mono',monospace;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase}
+.mia-estado{display:flex;gap:8px;align-items:center;color:var(--muted)}
+.mia-estado select,.mp-item select,.mp-item input,.mp-item textarea,.mp-form input,.mp-form select,.mp-form textarea,.mp-filtro select,.cl-form input,.cl-form textarea,#cl-texto{min-height:44px;font:16px 'DM Sans',sans-serif;color:var(--white);border:1px solid var(--rule);background:var(--dark);border-radius:var(--radius);padding:8px 10px;width:100%}
+.mia-estado select{width:auto;min-height:40px;font-size:14px}
+.job.mia{border-left-color:var(--ok)}
+.mp-resumen{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-bottom:16px}
+@media(max-width:759px){.mp-resumen{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.mp-n{background:var(--card);border-radius:var(--radius);padding:12px}
+.mp-n b{display:block;font-family:'Bebas Neue',sans-serif;font-size:34px;font-weight:400;line-height:1;color:var(--accent)}
+.mp-n span{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.mp-n.cero b{color:var(--faint)}
+.mp-agregar{background:var(--card);border-radius:var(--radius);padding:4px 16px;margin-bottom:16px}
+.mp-agregar summary,.guia summary,.mp-hist summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:500}
+.mp-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:8px 0 16px}
+@media(max-width:599px){.mp-form{grid-template-columns:1fr}}
+.mp-form label,.mp-item label,.mp-filtro label,.cl-form label{display:grid;gap:6px;font-size:13px;color:var(--muted)}
+.mp-ancho{grid-column:1/-1}
+.mp-filtro{max-width:280px;margin-bottom:12px}
+.mp-lista{list-style:none;padding:0}
+.mp-campos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.mp-msg{font-size:13px;color:var(--muted);min-height:1em}
+.mp-hist ol{margin:4px 0 0;padding-left:20px;font-size:13px;color:var(--muted)}
+.st.mp-seleccionado{border-color:var(--ok);color:var(--ok)}
+.st.mp-entrevista,.st.mp-en_revision{border-color:var(--accent);color:var(--accent)}
+.st.mp-rechazado{color:var(--faint)}
+.c-aviso-b{font-size:14px;color:var(--muted)}
+.c-aviso-b[data-tipo=error],.mp-msg[data-tipo=error]{color:var(--bad)}
+.mp-msg[data-tipo=ok]{color:var(--ok)}
+.cl{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px;align-items:start}
+@media(max-width:1023px){.cl{grid-template-columns:1fr}}
+.cl-form fieldset{border:1px solid var(--rule);border-radius:var(--radius);padding:12px 14px 14px;margin:0 0 12px;display:grid;gap:10px}
+.cl-form legend{font-family:'DM Mono',monospace;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);padding:0 6px}
+.cl-radio,.cl-check{display:flex!important;gap:8px;align-items:center;min-height:40px;color:var(--white)!important;font-size:15px!important}
+.cl-radio input,.cl-check input{width:20px;height:20px;min-height:0;accent-color:var(--accent)}
+.cl-editor label{font-size:13px;color:var(--muted);display:block;margin-bottom:6px}
+#cl-texto{font:15px/1.55 'DM Sans',sans-serif;resize:vertical}
+.cl-cuenta{font-size:12.5px;color:var(--muted);margin-top:6px}
+.cl-botones{margin:10px 0 4px}
+.cl-h3{font-family:'DM Mono',monospace;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:20px 0 8px;font-weight:500}
+.cl-papel{background:#fff;color:#111;border-radius:var(--radius);padding:clamp(20px,5vw,56px);box-shadow:0 2px 12px rgba(0,0,0,.4)}
+.cl-papel #cl-vista{white-space:pre-wrap;font:15px/1.5 Helvetica,Arial,sans-serif;max-width:68ch;margin:0 auto}
+.cl-papel #cl-vista::first-line{font-weight:700;font-size:18px}
+.cl-versiones{list-style:none;padding:0;display:grid;gap:6px}
+.cl-versiones li{display:flex;justify-content:space-between;gap:10px;align-items:center;background:var(--card);border-radius:var(--radius);padding:8px 12px;font-size:14px}
+.cl-acc{display:flex;gap:6px;flex:none}
+.cl-vacio{color:var(--muted)}
+.guia-cats{display:grid;gap:8px}
+.guia details{background:var(--card);border-radius:var(--radius);padding:4px 18px}
+.guia summary{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:.04em;font-weight:400}
+.guia ul{margin:4px 0 16px;padding-left:20px;display:grid;gap:10px;max-width:860px}
+.guia li{line-height:1.55}
+.guia .src{display:block;font-size:12.5px;color:var(--muted);margin-top:2px}
+.guia a{color:var(--accent)}
 </style>
 </head>
 <body>
@@ -117,6 +188,7 @@ dt{color:var(--muted)}
   <div class="stats" id="stats"></div>
   <p class="note" id="upd">Cargando…</p>
   <p class="note">Verifica cada vacante en su enlace antes de aplicar.</p>
+  <nav class="herr-nav" id="herr-nav" aria-label="Herramientas de la bolsa" hidden><a href="#mis-postulaciones">Mis postulaciones</a><a href="#cover-letter">Cover letter</a><a href="#guia">Guía para postularse</a></nav>
 </section>
 
 <nav class="tabs" aria-label="Tipos de vacante"><div class="tabs-in" id="tabs-in"><button type="button" class="tabs-arrow izq" aria-label="Ver pestañas anteriores" tabindex="-1">‹</button><div class="wrap" id="tabs" role="tablist"></div><button type="button" class="tabs-arrow der" aria-label="Ver más pestañas" tabindex="-1">›</button></div></nav>
@@ -142,6 +214,141 @@ dt{color:var(--muted)}
   <div class="grid" id="list"></div>
 </main>
 
+<div id="herramientas" hidden>
+<section class="herr" id="mis-postulaciones"><div class="wrap">
+  <div class="c-eye">Bolsa de trabajo · Solo tú la ves</div>
+  <h2>Mis <span>postulaciones</span></h2>
+  <p class="herr-lead">Tu bitácora privada: registra las vacantes a las que aplicas, cambia su estado y guarda notas. Se guarda en tu cuenta; nadie más puede verla ni cambiarla, ni la coordinación.</p>
+  <div class="mp-resumen" id="mp-resumen" aria-label="Postulaciones por estado"></div>
+  <p class="c-aviso-b" id="mp-estado" role="status" aria-live="polite"></p>
+  <details class="mp-agregar"><summary>Agregar una postulación que no está en la bolsa</summary>
+    <form id="mp-form" class="mp-form" novalidate>
+      <label>Puesto<input name="vacante" required maxlength="200" autocomplete="off"></label>
+      <label>Empresa o estudio<input name="empresa" required maxlength="120" autocomplete="off"></label>
+      <label>Enlace de la vacante<input name="url" type="url" maxlength="600" placeholder="https://…" autocomplete="off"></label>
+      <label>Fecha de aplicación<input name="fecha" type="date"></label>
+      <label>Estado<select name="estado"></select></label>
+      <label class="mp-ancho">Notas<textarea name="notas" rows="2" maxlength="2000"></textarea></label>
+      <div class="mp-ancho"><button class="btn" type="submit">Agregar a mi bitácora</button> <span id="mp-form-aviso" role="status" class="mp-msg"></span></div>
+    </form>
+  </details>
+  <div class="mp-filtro"><label>Mostrar<select id="mp-filtro"><option value="">Todas</option></select></label></div>
+  <ul class="grid mp-lista" id="mp-lista"></ul>
+</div></section>
+
+<section class="herr" id="cover-letter"><div class="wrap">
+  <div class="c-eye">Bolsa de trabajo · Tus versiones son privadas</div>
+  <h2>Cover <span>letter</span></h2>
+  <p class="herr-lead">Llena tus datos y los de la vacante: la plantilla arma la carta y tú la editas libremente. La plantilla original nunca cambia; cada versión que guardas es tuya. Descárgala en PDF tamaño carta.</p>
+  <div class="cl">
+    <form id="cl-form" class="cl-form" autocomplete="on">
+      <fieldset><legend>Idioma</legend>
+        <label class="cl-radio"><input type="radio" name="idioma" value="en" checked> Inglés (estudios internacionales)</label>
+        <label class="cl-radio"><input type="radio" name="idioma" value="es"> Español</label>
+      </fieldset>
+      <fieldset><legend>Tus datos</legend>
+        <label>Nombre completo<input name="nombre" maxlength="80" autocomplete="name"></label>
+        <label>Correo<input name="correo" type="email" maxlength="120" autocomplete="email"></label>
+        <label>Ciudad y país<input name="ciudad" maxlength="80" placeholder="Monterrey, México"></label>
+        <label>Enlace a tu reel o portafolio<input name="reel" maxlength="200" placeholder="https://vimeo.com/…"></label>
+        <label>Contraseña del reel (si tiene)<input name="clave" maxlength="60" autocomplete="off"></label>
+        <label>LinkedIn o sitio (opcional)<input name="linkedin" maxlength="200"></label>
+        <label class="cl-check"><input type="checkbox" name="breakdown"> Mi reel incluye desglose de tomas (breakdown)</label>
+      </fieldset>
+      <fieldset><legend>La vacante</legend>
+        <label>Estudio<input name="estudio" maxlength="120"></label>
+        <label>Puesto<input name="puesto" maxlength="120"></label>
+        <label>A quién va dirigida (opcional)<input name="destinatario" maxlength="80" placeholder="Nombre del reclutador, si lo sabes"></label>
+        <label>Dónde la viste (opcional)<input name="fuente" maxlength="80" placeholder="your careers page / LinkedIn"></label>
+        <label>Por qué ese estudio<textarea name="porque" rows="2" maxlength="500" placeholder="Un proyecto, estilo o pipeline concreto suyo y por qué conecta con tu trabajo"></textarea></label>
+      </fieldset>
+      <fieldset><legend>Tu experiencia</legend>
+        <label>Disciplina<input name="disciplina" maxlength="80" placeholder="FX artist / 3D animator / environment artist"></label>
+        <label>Proyectos y lo que hiciste en cada uno<textarea name="experiencia" rows="3" maxlength="1200"></textarea></label>
+        <label>Software<input name="software" maxlength="200" placeholder="Houdini, Nuke, Maya, Unreal Engine"></label>
+        <label>Un logro concreto (opcional)<textarea name="logro" rows="2" maxlength="400"></textarea></label>
+        <label>Ubicación y permiso de trabajo<input name="elegibilidad" maxlength="240" placeholder="Remoto desde México / necesito visa para Canadá"></label>
+        <label>Disponibilidad<input name="disponibilidad" maxlength="160" placeholder="Disponible a partir de enero de 2027"></label>
+      </fieldset>
+    </form>
+    <div class="cl-editor">
+      <label for="cl-texto">Tu carta (edítala libremente)</label>
+      <textarea id="cl-texto" rows="18" maxlength="12000" spellcheck="true"></textarea>
+      <p class="cl-cuenta" id="cl-cuenta"></p>
+      <div class="act cl-botones">
+        <button type="button" class="btn" id="cl-pdf">Descargar PDF</button>
+        <button type="button" class="btn sec" id="cl-guardar">Guardar</button>
+        <button type="button" class="btn sec" id="cl-guardar-nueva">Guardar como nueva</button>
+        <button type="button" class="btn sec" id="cl-plantilla">Volver a la plantilla</button>
+        <button type="button" class="btn sec" id="cl-nueva">Carta nueva</button>
+      </div>
+      <p class="mp-msg" id="cl-aviso" role="status" aria-live="polite"></p>
+      <h3 class="cl-h3">Vista previa</h3>
+      <div class="cl-papel"><div id="cl-vista"></div></div>
+      <h3 class="cl-h3">Mis versiones</h3>
+      <ul class="cl-versiones" id="cl-versiones"></ul>
+    </div>
+  </div>
+</div></section>
+<section class="herr guia" id="guia"><div class="wrap">
+  <div class="c-eye">Bolsa de trabajo · Guía</div>
+  <h2>Guía para <span>postularse</span></h2>
+  <p class="herr-lead">Lo que piden los propios estudios y sus equipos de reclutamiento, organizado por tema y con su fuente. No es una regla única: cada estudio pide algo distinto, y cuando las fuentes no coinciden se indica. Ante la duda, manda lo que pida la vacante.</p>
+  <div class="guia-cats">
+    <details open><summary>Demo reel y portafolio</summary><ul>
+      <li><b>Lo mejor, primero.</b> Framestore, Cinesite, Jellyfish y Netflix Animation coinciden: abre con tu mejor trabajo; Netflix Animation y BYU sugieren cerrar también con algo fuerte. <span class="src">Fuentes: <a href="https://www.framestore.com/resource/showreel-checklist-junior-vfx-artists" target="_blank" rel="noopener">Framestore</a>, <a href="https://www.cinesite.com/?p=5962" target="_blank" rel="noopener">Cinesite</a>, <a href="https://www.netflixanimation.com/faq" target="_blank" rel="noopener">Netflix Animation</a>, <a href="https://animation.byu.edu/demoreeladvice" target="_blank" rel="noopener">BYU Animation</a></span></li>
+      <li><b>La duración varía por estudio.</b> Framestore recomienda unos 45 segundos y máximo 2 minutos para juniors; Blue Bolt, menos de 1 minuto; Cinesite, 2 a 3 minutos en VFX y unos 30 segundos en animación de largometraje para estudiantes; Pixar, de uno a tres minutos; Netflix Animation considera que 2 a 4 minutos son más que suficientes. <span class="src">Fuentes: <a href="https://www.framestore.com/resource/showreel-checklist-junior-vfx-artists" target="_blank" rel="noopener">Framestore</a>, <a href="https://blue-bolt.com/top-tips-for-visual-effects-students" target="_blank" rel="noopener">Blue Bolt</a>, <a href="https://www.cinesite.com/?p=5962" target="_blank" rel="noopener">Cinesite</a>, <a href="https://pixar.com/careers" target="_blank" rel="noopener">Pixar</a>, <a href="https://www.netflixanimation.com/faq" target="_blank" rel="noopener">Netflix Animation</a></span></li>
+      <li><b>Deja claro qué hiciste tú.</b> Indica tu tarea en cada toma con texto sobre la imagen, el software y quién colaboró; en proyectos de equipo, sé exacto con tu parte. Pixar descarta los proyectos grupales donde no queda clara la responsabilidad del aspirante. <span class="src">Fuentes: <a href="https://www.framestore.com/resource/showreel-checklist-junior-vfx-artists" target="_blank" rel="noopener">Framestore</a>, <a href="https://jobs.disneycareers.com/job/emeryville/pixar-undergraduate-program-pup-summer-2025/391/73999199296" target="_blank" rel="noopener">Pixar · programa de prácticas</a>, <a href="https://www.cinesite.com/?p=5962" target="_blank" rel="noopener">Cinesite</a></span></li>
+      <li><b>Incluye un desglose (breakdown).</b> DNEG pide mostrar el software y lo que hiciste; su equipo de Montreal sugiere que alrededor de un tercio del reel sean desgloses y dos tercios tomas terminadas. Cinesite pide comparativos antes/después que muestren el proceso. <span class="src">Fuentes: <a href="https://beforesandafters.com/2019/09/04/real-tips-for-your-reel/" target="_blank" rel="noopener">befores &amp; afters (DNEG)</a>, <a href="https://www.cinesite.com/?p=5962" target="_blank" rel="noopener">Cinesite</a></span></li>
+      <li><b>Que se pueda ver sin problemas.</b> Framestore pide un enlace de Vimeo sin contraseña y una versión MP4; DNEG prefiere Vimeo con contraseña y evitar YouTube por los anuncios. Si usas contraseña, Pixar y Netflix Animation piden incluirla en la solicitud. Pixar no acepta redes sociales como reel o portafolio en sus prácticas. <span class="src">Fuentes: <a href="https://www.framestore.com/resource/showreel-checklist-junior-vfx-artists" target="_blank" rel="noopener">Framestore</a>, <a href="https://beforesandafters.com/2019/09/04/real-tips-for-your-reel/" target="_blank" rel="noopener">DNEG</a>, <a href="https://pixar.com/careers" target="_blank" rel="noopener">Pixar</a>, <a href="https://www.netflixanimation.com/faq" target="_blank" rel="noopener">Netflix Animation</a></span></li>
+      <li><b>Nombre, rol y contacto en el reel.</b> Tu nombre y rol al inicio (por ejemplo, «CG Animator») y tus datos de contacto al final. <span class="src">Fuentes: <a href="https://www.framestore.com/resource/showreel-checklist-junior-vfx-artists" target="_blank" rel="noopener">Framestore</a>, <a href="https://www.cinesite.com/?p=5962" target="_blank" rel="noopener">Cinesite</a></span></li>
+    </ul></details>
+    <details><summary>CV para estudios creativos</summary><ul>
+      <li><b>Una página, fácil de leer.</b> Blue Bolt, BYU y el artículo de Game Developer recomiendan una sola página; BYU propone que en 7 a 10 segundos se entienda lo principal. <span class="src">Fuentes: <a href="https://blue-bolt.com/top-tips-for-visual-effects-students" target="_blank" rel="noopener">Blue Bolt</a>, <a href="https://animation.byu.edu/demoreeladvice" target="_blank" rel="noopener">BYU Animation</a>, <a href="https://www.gamedeveloper.com/art/20-tips-when-applying-for-a-junior-artist-position" target="_blank" rel="noopener">Game Developer</a></span></li>
+      <li><b>En PDF y con el enlace al reel.</b> Netflix Animation pide el CV en PDF; Pixar sugiere un solo PDF con CV y cover letter; incluye un enlace al portafolio que se pueda abrir con un clic. <span class="src">Fuentes: <a href="https://www.netflixanimation.com/faq" target="_blank" rel="noopener">Netflix Animation</a>, <a href="https://pixar.com/careers" target="_blank" rel="noopener">Pixar</a>, <a href="https://www.gamedeveloper.com/art/20-tips-when-applying-for-a-junior-artist-position" target="_blank" rel="noopener">Game Developer</a></span></li>
+      <li><b>Indica el área a la que aplicas</b> (2D, 3D, matte painting…) y muestra la experiencia que se relaciona con ella; quita lo que no tenga relación. <span class="src">Fuentes: <a href="https://blue-bolt.com/top-tips-for-visual-effects-students" target="_blank" rel="noopener">Blue Bolt</a>, <a href="https://www.gamedeveloper.com/art/20-tips-when-applying-for-a-junior-artist-position" target="_blank" rel="noopener">Game Developer</a></span></li>
+      <li><b>Ajusta al país.</b> Revisa las costumbres de cada país (por ejemplo, si se espera foto) y tradúcelo si el estudio trabaja en otro idioma. <span class="src">Fuente: <a href="https://www.gamedeveloper.com/art/20-tips-when-applying-for-a-junior-artist-position" target="_blank" rel="noopener">Game Developer</a></span></li>
+    </ul></details>
+    <details><summary>Cover letter</summary><ul>
+      <li><b>Corta y dirigida.</b> BYU sugiere una página con dos o tres párrafos breves; el artículo de Game Developer, explicar tu situación y por qué aplicas. Pixar indica que puede dirigirse a «Pixar Recruiting». <span class="src">Fuentes: <a href="https://animation.byu.edu/demoreeladvice" target="_blank" rel="noopener">BYU Animation</a>, <a href="https://www.gamedeveloper.com/art/20-tips-when-applying-for-a-junior-artist-position" target="_blank" rel="noopener">Game Developer</a>, <a href="https://pixar.com/careers" target="_blank" rel="noopener">Pixar</a></span></li>
+      <li><b>Habla de ese estudio.</b> DNEG pide investigar la empresa y explicar por qué quieres trabajar ahí; Blue Bolt, mencionar su trabajo. En Framestore, si tu reel es de animación estilizada y aplicas a trabajo fotorrealista, la carta debe explicar ese cambio. <span class="src">Fuentes: <a href="https://creativebloq.com/features/how-to-land-your-dream-job-in-3d" target="_blank" rel="noopener">Creative Bloq (DNEG, Framestore)</a>, <a href="https://blue-bolt.com/top-tips-for-visual-effects-students" target="_blank" rel="noopener">Blue Bolt</a></span></li>
+      <li><b>Revisa nombres y ortografía.</b> Pide a alguien que la lea y confirma que el nombre del estudio esté bien escrito. <span class="src">Fuente: <a href="https://animation.byu.edu/demoreeladvice" target="_blank" rel="noopener">BYU Animation</a></span></li>
+      <li><b>El generador de abajo sigue esta estructura</b>: puesto y estudio, por qué ese estudio, tu contribución en proyectos concretos, enlace al reel, ubicación y disponibilidad. <a href="#cover-letter">Ir al generador</a></li>
+    </ul></details>
+    <details><summary>Adaptar la aplicación a cada puesto</summary><ul>
+      <li><b>Un reel por especialidad.</b> The Mill sugiere poner primero la especialidad a la que aplicas; Cinesite y Blue Bolt piden investigar el puesto y ajustar el reel. <span class="src">Fuentes: <a href="https://beforesandafters.com/2019/09/04/real-tips-for-your-reel/" target="_blank" rel="noopener">befores &amp; afters (The Mill)</a>, <a href="https://www.cinesite.com/?p=5962" target="_blank" rel="noopener">Cinesite</a>, <a href="https://blue-bolt.com/top-tips-for-visual-effects-students" target="_blank" rel="noopener">Blue Bolt</a></span></li>
+      <li><b>Acerca tu portafolio al estilo del estudio</b> y aplica solo a puestos donde realmente encajas. <span class="src">Fuente: <a href="https://www.gamedeveloper.com/art/20-tips-when-applying-for-a-junior-artist-position" target="_blank" rel="noopener">Game Developer</a></span></li>
+      <li><b>Si te falta experiencia en un estilo, haz un proyecto personal</b>: AXIS considera que aun una pieza sin terminar puede mostrar tu potencial. <span class="src">Fuente: <a href="https://creativebloq.com/features/how-to-land-your-dream-job-in-3d" target="_blank" rel="noopener">Creative Bloq (AXIS)</a></span></li>
+    </ul></details>
+    <details><summary>Contactar reclutadores y estudios</summary><ul>
+      <li><b>Aplica por el portal del estudio</b> y sigue las instrucciones de cada vacante. <span class="src">Fuentes: <a href="https://blue-bolt.com/top-tips-for-visual-effects-students" target="_blank" rel="noopener">Blue Bolt</a>, <a href="https://www.netflixanimation.com/faq" target="_blank" rel="noopener">Netflix Animation</a></span></li>
+      <li><b>LinkedIn cuenta.</b> Jellyfish Pictures recibe la mayoría de sus solicitudes por LinkedIn y DNEG busca ahí candidatos cuando contrata mucho; Framestore contrata cerca de la mitad por solicitudes en línea, alrededor de 20% por recomendaciones y el resto por contactos. Mantén tu perfil al día y sigue a los estudios. <span class="src">Fuente: <a href="https://creativebloq.com/features/how-to-land-your-dream-job-in-3d" target="_blank" rel="noopener">Creative Bloq</a></span></li>
+      <li><b>Pide retroalimentación antes de enviar</b> a personas de la industria y a alguien de confianza que sea honesto. Pixar avisa que no puede dar retroalimentación individual sobre las solicitudes. <span class="src">Fuentes: <a href="https://animation.byu.edu/demoreeladvice" target="_blank" rel="noopener">BYU Animation</a>, <a href="https://beforesandafters.com/2019/09/04/real-tips-for-your-reel/" target="_blank" rel="noopener">DNEG</a>, <a href="https://pixar.com/careers" target="_blank" rel="noopener">Pixar</a></span></li>
+    </ul></details>
+    <details><summary>Junior, prácticas y trabajo remoto desde México</summary><ul>
+      <li><b>Aclara tu situación migratoria.</b> Menciona tu permiso de trabajo, si necesitas visa y otros pasaportes que tengas. Algunas prácticas no patrocinan visa: por ejemplo, Pixar indica que no patrocina visas de estudiante o de prácticas. <span class="src">Fuentes: <a href="https://www.gamedeveloper.com/art/20-tips-when-applying-for-a-junior-artist-position" target="_blank" rel="noopener">Game Developer</a>, <a href="https://blue-bolt.com/top-tips-for-visual-effects-students" target="_blank" rel="noopener">Blue Bolt</a>, <a href="https://jobs.disneycareers.com/job/emeryville/pixar-undergraduate-program-pup-summer-2025/391/73999199296" target="_blank" rel="noopener">Pixar · programa de prácticas</a></span></li>
+      <li><b>Estudios chicos y grandes buscan perfiles distintos.</b> El artículo de Game Developer sugiere ser versátil para estudios pequeños y especializarte para los grandes. <span class="src">Fuente: <a href="https://www.gamedeveloper.com/art/20-tips-when-applying-for-a-junior-artist-position" target="_blank" rel="noopener">Game Developer</a></span></li>
+      <li><b>En esta bolsa</b>, el semáforo «Desde México» indica si la vacante acepta candidatos de México, LATAM o de todo el mundo; amarillo significa que no lo dice. Confírmalo siempre en la vacante.</li>
+    </ul></details>
+    <details><summary>Qué buscan por disciplina</summary><ul>
+      <li><b>Modelado:</b> incluye wireframes. <b>Texturizado:</b> muestra tu trabajo bajo distintas iluminaciones. <b>Iluminación y FX:</b> indica qué hiciste tú. <b>Animación:</b> Framestore pide centrarse en actuaciones realistas. <span class="src">Fuente: <a href="https://www.framestore.com/resource/showreel-checklist-junior-vfx-artists" target="_blank" rel="noopener">Framestore</a></span></li>
+      <li><b>Animación de largometraje:</b> Cinesite valora un rango entre lo realista y lo caricaturesco, y acepta animación en gris sin iluminación final. <span class="src">Fuente: <a href="https://www.cinesite.com/?p=5962" target="_blank" rel="noopener">Cinesite</a></span></li>
+      <li><b>VFX:</b> Blue Bolt prefiere ver tu especialidad bien resuelta antes que tomas completas; por ejemplo, iluminar y componer una explosión. <span class="src">Fuente: <a href="https://blue-bolt.com/top-tips-for-visual-effects-students" target="_blank" rel="noopener">Blue Bolt</a></span></li>
+      <li><b>Videojuegos:</b> arte relacionado con juegos, trabajo terminado y consistencia en un estilo, antes que mucha variedad. <span class="src">Fuente: <a href="https://www.gamedeveloper.com/art/20-tips-when-applying-for-a-junior-artist-position" target="_blank" rel="noopener">Game Developer</a></span></li>
+      <li><b>Arte para animación:</b> en las prácticas del departamento de arte de Pixar se pide un portafolio de al menos 10 a 20 imágenes. <span class="src">Fuente: <a href="https://jobs.disneycareers.com/job/emeryville/art-department-intern-summer-2025/391/73999198384" target="_blank" rel="noopener">Pixar · prácticas de arte</a></span></li>
+    </ul></details>
+    <details><summary>Errores frecuentes</summary><ul>
+      <li>Incluir trabajo que no hiciste o no aclarar tu parte en proyectos de equipo. <span class="src">Fuentes: <a href="https://www.cinesite.com/?p=5962" target="_blank" rel="noopener">Cinesite</a>, <a href="https://jobs.disneycareers.com/job/emeryville/pixar-undergraduate-program-pup-summer-2025/391/73999199296" target="_blank" rel="noopener">Pixar</a></span></li>
+      <li>Un reel largo con piezas débiles: el equipo de DNEG recomienda que una persona honesta lo revise y quitar lo más débil. <span class="src">Fuente: <a href="https://beforesandafters.com/2019/09/04/real-tips-for-your-reel/" target="_blank" rel="noopener">DNEG</a></span></li>
+      <li>Música o cortes que distraen del trabajo; Cinesite señala que muchas veces ven los reels sin sonido. <span class="src">Fuentes: <a href="https://creativebloq.com/features/how-to-land-your-dream-job-in-3d" target="_blank" rel="noopener">Framestore</a>, <a href="https://www.cinesite.com/?p=5962" target="_blank" rel="noopener">Cinesite</a></span></li>
+      <li>Ejercicios de escuela idénticos a los de otros: Framestore y Blue Bolt piden darles un toque propio o mostrar desgloses. <span class="src">Fuentes: <a href="https://creativebloq.com/features/how-to-land-your-dream-job-in-3d" target="_blank" rel="noopener">Framestore</a>, <a href="https://blue-bolt.com/top-tips-for-visual-effects-students" target="_blank" rel="noopener">Blue Bolt</a></span></li>
+      <li>Dirigir el correo a otra empresa, un enlace que no abre o un CV que no se adjuntó. <span class="src">Fuentes: <a href="https://blue-bolt.com/top-tips-for-visual-effects-students" target="_blank" rel="noopener">Blue Bolt</a>, <a href="https://www.cinesite.com/?p=5962" target="_blank" rel="noopener">Cinesite</a></span></li>
+    </ul></details>
+  </div>
+  <p class="herr-nota">Fuentes consultadas el 28 de diciembre de 2026. Los requisitos de cada estudio cambian: confirma siempre en su página de empleo.</p>
+</div></section>
+</div>
+
 <section class="cats"><div class="wrap">
   <h2>Vacantes por <span>disciplina</span></h2>
   <p>Vacantes activas por categoría, en todos los niveles. Las que están en cero no tienen vacantes activas por ahora.</p>
@@ -156,11 +363,13 @@ dt{color:var(--muted)}
 <script src="../codigo/js/laed-firebase-config.js"></script>
 <script src="../codigo/js/laed-auth.js"></script>
 <script src="../codigo/js/laed-ui.js"></script>
+<script src="./bolsa-personal.js"></script>
+<script src="./bolsa-herramientas.js"></script>
 <script>
 {
 const D=["Modelado 3D","Texturizado y materiales","Iluminación 3D","Animación 3D","Arte conceptual","Animación 2D","Storyboard","Game Art / 3D videojuegos","Unreal Engine Artist (Junior)","Rigging Artist","Character FX Artist (Junior)","FX / VFX Artist"];
 const NE="No especificado";
-/* Las vacantes se cargan de vacantes.json, que actualiza cada día .github/workflows/actualizar-vacantes.yml */
+/* Las vacantes son el catálogo «vacantes» de Firestore, que publica cada día .github/workflows/actualizar-vacantes.yml */
 let J=[];
 const MXL={g:"Confirmado",y:"Sin confirmar",r:"No elegible sin visa"};
 const today=new Date();today.setHours(0,0,0,0);
@@ -201,7 +410,8 @@ function card(j){return `<article class="job${j.estado==="Vencida"?" off":""}">
   <dt>Publicada</dt><dd>${j.pub?(j.pub_aprox?"Aprox. ":"")+fmt(j.pub):NE}</dd>${j.verif&&j.verificado?`<dt>Verificada</dt><dd>${fmt(j.verificado)}</dd>`:""}
   <dt>Cierre</dt><dd>${j.cierre?fmt(j.cierre):"No especificado"}</dd></dl>
   ${j.test?`<div class="test"><b>Prueba técnica:</b> ${esc(j.test)}</div>`:""}
-  <div class="act">${j.url?`<a class="go" href="${esc(j.url)}" target="_blank" rel="noopener">Aplicar</a>`:j.contacto?`<span class="go">${esc(j.contacto)}</span>`:""}${j.enlace==="caido"?`<span class="src">El enlace ya no responde: la vacante pudo cerrarse.</span>`:""}<span class="src">Fuente: ${esc(j.fuente)}</span></div>
+  <div class="mia-caja" data-vid="${esc(j.id)}"></div>
+  <div class="act">${j.url?`<a class="go" href="${esc(j.url)}" target="_blank" rel="noopener">Aplicar</a>`:j.contacto?`<span class="go">${esc(j.contacto)}</span>`:""}${j.enlace==="caido"?`<span class="src">El enlace ya no responde: la vacante pudo cerrarse.</span>`:""}<button type="button" class="mini" data-carta="${esc(j.id)}">Cover letter</button><span class="src">Fuente: ${esc(j.fuente)}</span></div>
 </article>`}
 function render(){
   $("tabs").innerHTML=TABS.map(([k,l])=>{const n=J.filter(j=>inTab(j,k)).length;return `<button role="tab" data-t="${k}" aria-selected="${S.tab===k}">${l}<small>${n}</small></button>`}).join("");requestAnimationFrame(()=>bordesTabs());
@@ -212,6 +422,7 @@ function render(){
   $("list").innerHTML=r.length?r.map(card).join(""):`<div class="empty">No hay vacantes activas con estos filtros${S.disc?" para "+esc(S.disc):""}. Prueba quitar un filtro o revisa la categoría más tarde.</div>`;
   const act=J.filter(j=>j.estado!=="Vencida");
   $("stats").innerHTML=[[act.filter(j=>j.nivel!=="Mid").length,"nivel inicial"],[J.filter(j=>j.estado==="Nueva").length,"nuevas"],[J.filter(j=>j.mx==="g").length,"confirmadas MX"]].map(([n,l])=>`<div><b>${n}</b><span>${l}</span></div>`).join("");
+  window.LAEDBolsaHerr&&LAEDBolsaHerr.pintado();
   $("cg").innerHTML=D.map(d=>{const n=act.filter(j=>j.disc.includes(d)).length;return `<button data-d="${esc(d)}" class="${n?"":"z"}"><span>${esc(d)}<small>${n?"vacantes activas":"Sin vacantes activas"}</small></span><b>${n}</b></button>`}).join("");
 }
 $("tabs").addEventListener("click",e=>{const t=e.target.closest("[data-t]");if(t){S.tab=t.dataset.t;S.disc="";render();bordesTabs(true)}});
@@ -236,14 +447,14 @@ const fechaLarga=iso=>new Date(iso).toLocaleString("es-MX",{day:"numeric",month:
 const start=()=>{
   $("list").innerHTML=`<div class="empty">Cargando vacantes…</div>`;
   LAEDAuth.catalogo("vacantes","./vacantes.json").then(data=>{
-    J=Array.isArray(data.vacantes)?data.vacantes:[];prep();
+    J=Array.isArray(data.vacantes)?data.vacantes:[];prep();window.LAEDBolsaHerr&&LAEDBolsaHerr.vacantes(J);
     opts("pais","Todos",[...new Set(J.map(j=>j.pais))].sort());
     const vieja=(Date.now()-new Date(data.generado).getTime())>36*36e5;const est=Array.isArray(data.estudios)?data.estudios:[];
     $("upd").innerHTML=`Última actualización: <b>${esc(fechaLarga(data.generado))}</b> · se actualiza todos los días desde los portales oficiales de los estudios${est.length?` (${est.filter(x=>x.ok).length} de ${est.length} respondieron hoy)`:""}, la <a href="${esc((data.fuentes&&data.fuentes[0]&&data.fuentes[0].url)||"#")}" target="_blank" rel="noopener">hoja comunitaria</a> y las vacantes verificadas por LAED. Se muestran solo las publicadas en los últimos ${data.ventana_dias||30} días.`+(vieja?` <b class="warn">La actualización automática no ha corrido en más de un día.</b>`:"");
     $("q").value=S.q;["sort","nivel","pais","modo","mx","estado"].forEach(k=>$(k).value=S[k]);render();
   }).catch(()=>{$("list").innerHTML=`<div class="empty">No se pudieron cargar las vacantes. Intenta de nuevo en unos minutos.</div>`;});
 };
-LAEDAuth.guard({titulo:'Bolsa de trabajo <span>y vacantes</span>',texto:'Ingresa con tu cuenta ExLAED de Comunidad LAED para ver vacantes de animación, VFX y videojuegos. Si eres alumno, a partir de 7.º semestre tu espacio es Prácticas profesionales.',textoEn:'Sign in with your LAED Community alumni account to see animation, VFX and games openings. Current students from 7th semester on use Internships.',opciones:['egresado'],onReady:s=>{$("who").textContent=s.correo+" · "+LAEDAuth.perfiles[s.perfil];start()}});
+LAEDAuth.guard({titulo:'Bolsa de trabajo <span>y vacantes</span>',texto:'Ingresa con tu cuenta ExLAED de Comunidad LAED para ver vacantes de animación, VFX y videojuegos. Si eres alumno, a partir de 7.º semestre tu espacio es Prácticas profesionales.',textoEn:'Sign in with your LAED Community alumni account to see animation, VFX and games openings. Current students from 7th semester on use Internships.',opciones:['egresado'],onReady:s=>{$("who").textContent=s.correo+" · "+LAEDAuth.perfiles[s.perfil];$("herr-nav").hidden=false;start();LAEDBolsaHerr.iniciar(s).catch(()=>{})}});
 $("out").addEventListener("click",()=>{LAEDAuth.signOut();location.reload()});
 }
 </script>
