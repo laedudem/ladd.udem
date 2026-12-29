@@ -514,7 +514,8 @@ service cloud.firestore {
         && exists(ruta('periodos', p)) && get(ruta('periodos', p)).data.get('responsable', '') == request.auth.uid;
     }
     // Un registro abierto sigue vivo aunque cambie el semestre (prácticas de octubre a febrero, de marzo al verano).
-    function abierto(d) { return d.get('v', 1) == 2 && d.estado in ['registrado', 'devuelta', 'en_seguimiento']; }
+    // (solo por estado, para que la consulta «where estado == …» del responsable se pueda autorizar; atender exige además v2)
+    function abierto(d) { return d.get('estado', '') in ['registrado', 'devuelta', 'en_seguimiento']; }
     // Quién atiende un registro: el responsable del semestre en curso, para los de su semestre y para todos los abiertos.
     // El responsable de un semestre anterior conserva la consulta de los de su semestre, pero ya no los atiende.
     function atiende(d) {
