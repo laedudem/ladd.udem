@@ -9,7 +9,8 @@
 # y las vacantes verificadas por LAED (catálogo «vacantes-curadas»).
 #
 # Resultado: catalogos/vacantes en Firestore (solo lo leen ExLAED
-# con sesión). Ya no se guarda en el repositorio público.
+# con sesión) y catalogos/practicas-vacantes (alumnos y profesores; lo genera
+# scripts/actualizar-practicas.mjs). Ya no se guardan en el repositorio público.
 #
 # Sin llaves (probado el 28 de diciembre de 2026): Workload Identity Federation entrega un token de corta duración
 # a este repositorio; no hay ningún secreto guardado en GitHub.
@@ -18,14 +19,14 @@
 # anterior (el workflow queda en rojo y GitHub avisa por correo); un portal →
 # se conservan sus vacantes de la actualización anterior.
 # ─────────────────────────────────────────────────────────────
-name: Actualizar vacantes
+name: Actualizar vacantes y prácticas
 on:
   schedule:
     - cron: '17 12 * * *'
   workflow_dispatch:
   push:
     branches: [comunidad-fase5]
-    paths: ['scripts/actualizar-vacantes.mjs', 'scripts/fuentes-estudios.mjs', 'scripts/catalogo-firestore.mjs', '.github/workflows/actualizar-vacantes.yml']
+    paths: ['scripts/actualizar-vacantes.mjs', 'scripts/fuentes-estudios.mjs', 'scripts/catalogo-firestore.mjs', 'scripts/actualizar-practicas.mjs', 'scripts/practicas-analisis.mjs', '.github/workflows/actualizar-vacantes.yml']
 permissions:
   contents: read
   id-token: write
@@ -67,9 +68,36 @@ jobs:
           ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
         run: |
           for p in $PROYECTOS; do node scripts/catalogo-firestore.mjs subir "$p" vacantes bolsa/vacantes.json; done
+      # ── Prácticas profesionales (alumnos desde 7.º semestre y profesores) ──
+      # Corre aunque la bolsa haya fallado: lee la hoja por su cuenta y, si la
+      # bolsa de hoy no se generó, usa la anterior que se descargó arriba.
+      - name: Descargar las prácticas anteriores y las verificadas
+        if: always() && steps.auth.outcome == 'success'
+        env:
+          ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
+        run: |
+          node scripts/catalogo-firestore.mjs bajar "$PRINCIPAL" practicas-vacantes practicas/vacantes-practicas.json
+          node scripts/catalogo-firestore.mjs bajar "$PRINCIPAL" practicas-curadas practicas/practicas-curadas.json
+          node scripts/catalogo-firestore.mjs bajar "$PRINCIPAL" practicas-descartes practicas/descartes-practicas.json
+      - name: Leer las fuentes y generar las prácticas
+        id: practicas
+        if: always() && steps.auth.outcome == 'success'
+        run: node scripts/actualizar-practicas.mjs
+      - name: Publicar las prácticas en Firestore
+        if: always() && steps.practicas.outcome == 'success'
+        env:
+          ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
+        run: |
+          for p in $PROYECTOS; do
+            node scripts/catalogo-firestore.mjs subir "$p" practicas-vacantes practicas/vacantes-practicas.json
+            node scripts/catalogo-firestore.mjs subir "$p" practicas-descartes practicas/descartes-practicas.json
+          done
       - name: Resumen
         if: always()
         run: |
           if [ -f bolsa/vacantes.json ]; then
             node -e "const d=require('./bolsa/vacantes.json');const s='Vacantes: '+d.total+' · hoja '+d.por_fuente.hoja+' · portales '+d.por_fuente.oficiales+' · verificadas '+d.por_fuente.verificadas+' · portales que respondieron: '+d.estudios.filter(e=>e.ok).length+'/'+d.estudios.length;console.log(s);require('fs').appendFileSync(process.env.GITHUB_STEP_SUMMARY,s+'\n')"
+          fi
+          if [ -f practicas/vacantes-practicas.json ]; then
+            node -e "const d=require('./practicas/vacantes-practicas.json');const r=d.resumen||{};const x=require('fs').existsSync('./practicas/descartes-practicas.json')?require('./practicas/descartes-practicas.json'):{};const s='Prácticas: '+(r.elegibles??'?')+' elegibles (se muestran) · por confirmar '+(r.por_confirmar??'?')+' · descartadas hoy '+(x.hoy??'?')+' (registro interno: '+(x.total??'?')+')';console.log(s);require('fs').appendFileSync(process.env.GITHUB_STEP_SUMMARY,s+'\\n')"
           fi
