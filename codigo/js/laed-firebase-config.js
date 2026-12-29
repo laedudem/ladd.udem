@@ -17,9 +17,9 @@
                       muestran que se abrirán cuando se den de alta las cuentas.
    En localhost, con enabled = false, hay MODO DEMOSTRACIÓN sin servidor.
 
-   Para abrir la Comunidad en el sitio publicado (Fase 5, con autorización
-   de la coordinación): pegar la clave de App Check del definitivo y
-   cambiar enabled a true en «definitivo».
+   Para abrir la Comunidad en el sitio publicado (Fase 5, paso 7, con
+   autorización de la coordinación): cambiar enabled a true en «definitivo».
+   La clave de App Check del definitivo ya está puesta.
 
    Las cuentas son el correo de cada persona con una contraseña propia de
    15 caracteres o más. Las crea el procesador (Apps Script) desde el padrón
@@ -48,7 +48,7 @@
         appId: '1:266410677469:web:a382fe21e914c171e47734',
         messagingSenderId: '266410677469'
       },
-      appCheckSiteKey: ''   // pendiente: clave web de reCAPTCHA Enterprise del definitivo
+      appCheckSiteKey: '6LeVHFQuAAAAALb0UTJA1shotRRKEBPYA-Lw0Hf7'   // reCAPTCHA Enterprise «Comunidad LAED web» (29/12/2026): comunidad-laed.web.app, comunidad-laed.firebaseapp.com, laedudem.github.io
     }
   };
   var host = location.hostname;
