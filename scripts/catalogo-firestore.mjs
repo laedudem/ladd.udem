@@ -27,7 +27,7 @@ if (!['bajar', 'subir'].includes(accion) || !proyecto || !/^[a-z0-9-]{3,40}$/.te
 if (!TOKEN) { console.error('Falta ACCESS_TOKEN (lo entrega el paso de autenticación del workflow).'); process.exit(2); }
 
 const BASE = `https://firestore.googleapis.com/v1/projects/${proyecto}/databases/(default)/documents`;
-const H = { Authorization: `Bearer ${TOKEN}`, 'Content-Type': 'application/json', 'x-goog-user-project': proyecto };
+const H = { Authorization: `Bearer ${TOKEN}`, 'Content-Type': 'application/json' };
 async function api(url, opt = {}) {
   const r = await fetch(url, { ...opt, headers: H, signal: AbortSignal.timeout(60000) });
   const t = await r.text();
