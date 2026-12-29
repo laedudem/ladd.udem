@@ -318,6 +318,43 @@ service cloud.firestore {
     }
 
     // ── Bolsa de trabajo (la escribe el workflow diario con el Admin SDK) ──
+    // ── Bolsa de trabajo · espacio personal de cada ExLAED (Fase 5) ──
+    // Bitácora de postulaciones y versiones de cover letters. Solo la persona dueña las lee y las
+    // escribe: ni otros miembros ni la administración (decisión de la coordinación, 28/12/2026).
+    function duenoExlaed(uid) { return esYo(uid) && activo() && yo().rol == 'exlaed'; }
+    function urlVacante(v) { return v == '' || (v is string && v.size() <= 600 && v.matches('^https://[A-Za-z0-9.-]+\\.[A-Za-z]{2,}(/[^\\s<>]*)?$')); }
+    function fechaISO(v) { return v == '' || (v is string && v.matches('^20[0-9]{2}-[01][0-9]-[0-3][0-9]$')); }
+    function estadosPostulacion() { return ['por_aplicar', 'aplicado', 'en_revision', 'entrevista', 'seleccionado', 'rechazado']; }
+    function postulacionValida(d) {
+      return d.keys().hasOnly(['vacante', 'empresa', 'url', 'fechaAplicacion', 'estado', 'notas', 'vacanteId', 'historial', 'creado', 'actualizado'])
+        && d.keys().hasAll(['vacante', 'empresa', 'url', 'fechaAplicacion', 'estado', 'notas', 'vacanteId', 'historial', 'creado', 'actualizado'])
+        && texto(d.vacante, 2, 200) && texto(d.empresa, 1, 120) && urlVacante(d.url) && fechaISO(d.fechaAplicacion)
+        && d.estado in estadosPostulacion() && texto(d.notas, 0, 2000) && texto(d.vacanteId, 0, 80)
+        && d.historial is list && d.historial.size() >= 1 && d.historial.size() <= 60
+        && d.actualizado == request.time;
+    }
+    match /postulaciones/{uid}/items/{id} {
+      allow get, list: if duenoExlaed(uid);
+      allow create: if duenoExlaed(uid) && id.matches('^[a-z0-9_-]{6,64}$')
+        && postulacionValida(request.resource.data) && request.resource.data.creado == request.time;
+      allow update: if duenoExlaed(uid) && postulacionValida(request.resource.data)
+        && request.resource.data.creado == resource.data.creado
+        && request.resource.data.historial.size() >= resource.data.historial.size();
+      allow delete: if duenoExlaed(uid);
+    }
+    function cartaValida(d) {
+      return d.keys().hasOnly(['titulo', 'contenido', 'campos', 'estudio', 'puesto', 'creado', 'actualizado'])
+        && d.keys().hasAll(['titulo', 'contenido', 'campos', 'estudio', 'puesto', 'creado', 'actualizado'])
+        && texto(d.titulo, 1, 120) && texto(d.contenido, 1, 12000) && d.campos is string && d.campos.size() <= 8000
+        && texto(d.estudio, 0, 120) && texto(d.puesto, 0, 120) && d.actualizado == request.time;
+    }
+    match /cartas/{uid}/versiones/{id} {
+      allow get, list: if duenoExlaed(uid);
+      allow create: if duenoExlaed(uid) && cartaValida(request.resource.data) && request.resource.data.creado == request.time;
+      allow update: if duenoExlaed(uid) && cartaValida(request.resource.data) && request.resource.data.creado == resource.data.creado;
+      allow delete: if duenoExlaed(uid);
+    }
+
     // ── Catálogos de consulta (Fase 5) ─────────────────────────
     // Un documento por catálogo (por ejemplo «referencias»: el listado completo de Referencias de VFX).
     // Así cada visita cuesta una sola lectura. Lo carga el procesador desde una carpeta privada de Drive;

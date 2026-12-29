@@ -241,3 +241,71 @@ test('catálogos · nadie los escribe desde las páginas, ni la administración 
   await assertFails(db('principal').doc('catalogos/referencias').delete());
 });
 test('catálogos · una cuenta suspendida no lo lee', () => assertFails(db('suspendido').doc('catalogos/referencias').get()));
+
+// ── Fase 5: bitácora de postulaciones y cover letters (solo la persona, solo ExLAED) ──
+const postulacion = (extra = {}) => ({ vacante: 'Junior FX Artist', empresa: 'Rodeo FX', url: 'https://jobs.smartrecruiters.com/RodeoFX/123',
+  fechaAplicacion: '2026-12-28', estado: 'aplicado', notas: 'Envié reel', vacanteId: 'h-rodeo-fx-junior',
+  historial: [{ estado: 'aplicado', fecha: '2026-12-28' }], creado: TS(), actualizado: TS(), ...extra });
+const carta = (extra = {}) => ({ titulo: 'Rodeo FX · Junior FX', contenido: 'Estimado equipo de Rodeo FX:\n\nMe interesa…', campos: '{"nombre":"Ana"}',
+  estudio: 'Rodeo FX', puesto: 'Junior FX Artist', creado: TS(), actualizado: TS(), ...extra });
+
+test('bitácora · un ExLAED registra, lee, actualiza y borra su propia postulación', async () => {
+  const r = db('exlaed').doc('postulaciones/exlaed/items/rodeo-junior-fx');
+  await assertSucceeds(r.set(postulacion()));
+  await assertSucceeds(r.get());
+  await assertSucceeds(db('exlaed').collection('postulaciones/exlaed/items').get());
+  const actual = (await r.get()).data();
+  await assertSucceeds(r.update({ estado: 'entrevista', historial: [...actual.historial, { estado: 'entrevista', fecha: '2026-12-30' }], actualizado: TS() }));
+  await assertSucceeds(r.delete());
+});
+test('bitácora · la misma vacante no se registra dos veces (crear sobre una existente falla)', async () => {
+  const r = db('exlaed').doc('postulaciones/exlaed/items/rodeo-junior-fx');
+  await assertSucceeds(r.set(postulacion()));
+  await assertFails(db('exlaed').doc('postulaciones/exlaed/items/rodeo-junior-fx').set(postulacion({ notas: 'otra' })));
+});
+test('bitácora · otro ExLAED no la lee, no la lista, no la cambia ni la borra', async () => {
+  await assertSucceeds(db('exlaed').doc('postulaciones/exlaed/items/rodeo-junior-fx').set(postulacion()));
+  const ajena = db('exlaed2').doc('postulaciones/exlaed/items/rodeo-junior-fx');
+  await assertFails(ajena.get());
+  await assertFails(db('exlaed2').collection('postulaciones/exlaed/items').get());
+  await assertFails(ajena.update({ notas: 'x', actualizado: TS() }));
+  await assertFails(ajena.delete());
+  await assertFails(db('exlaed2').doc('postulaciones/exlaed/items/nueva-ajena').set(postulacion()));
+});
+test('bitácora · ni la administración principal ni la auxiliar la consultan', async () => {
+  await assertSucceeds(db('exlaed').doc('postulaciones/exlaed/items/rodeo-junior-fx').set(postulacion()));
+  await assertFails(db('principal').doc('postulaciones/exlaed/items/rodeo-junior-fx').get());
+  await assertFails(db('auxiliar').collection('postulaciones/exlaed/items').get());
+  await assertFails(db('principal').collectionGroup('items').get());
+});
+test('bitácora · un alumno no tiene bitácora (la Bolsa es solo para ExLAED)', () =>
+  assertFails(db('alumno').doc('postulaciones/alumno/items/rodeo-junior-fx').set(postulacion())));
+test('bitácora · valida estado, enlace, fecha, tamaños y que el historial no se borre', async () => {
+  const r = db('exlaed').doc('postulaciones/exlaed/items/rodeo-junior-fx');
+  await assertFails(r.set(postulacion({ estado: 'contratado' })));
+  await assertFails(r.set(postulacion({ url: 'javascript:alert(1)' })));
+  await assertFails(r.set(postulacion({ fechaAplicacion: 'ayer' })));
+  await assertFails(r.set(postulacion({ notas: 'x'.repeat(2001) })));
+  await assertFails(r.set(postulacion({ notas: '<script>' })));
+  await assertFails(r.set(postulacion({ extra: 1 })));
+  await assertSucceeds(r.set(postulacion()));
+  await assertFails(r.update({ historial: [], actualizado: TS() }));
+});
+test('cartas · un ExLAED guarda, lee, actualiza y borra sus versiones', async () => {
+  const r = db('exlaed').doc('cartas/exlaed/versiones/v1');
+  await assertSucceeds(r.set(carta()));
+  await assertSucceeds(db('exlaed').collection('cartas/exlaed/versiones').get());
+  await assertSucceeds(r.update({ contenido: 'Texto corregido', actualizado: TS() }));
+  await assertSucceeds(r.delete());
+});
+test('cartas · nadie más las lee ni las cambia (otro ExLAED, alumno, administración)', async () => {
+  await assertSucceeds(db('exlaed').doc('cartas/exlaed/versiones/v1').set(carta()));
+  for (const quien of ['exlaed2', 'alumno', 'principal', 'auxiliar']) {
+    await assertFails(db(quien).doc('cartas/exlaed/versiones/v1').get());
+    await assertFails(db(quien).doc('cartas/exlaed/versiones/v1').update({ contenido: 'x', actualizado: TS() }));
+  }
+});
+test('cartas · tamaño y campos limitados', async () => {
+  await assertFails(db('exlaed').doc('cartas/exlaed/versiones/v2').set(carta({ contenido: 'x'.repeat(12001) })));
+  await assertFails(db('exlaed').doc('cartas/exlaed/versiones/v2').set(carta({ firma: 'x' })));
+});
