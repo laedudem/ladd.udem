@@ -244,13 +244,74 @@ export function requisitos(texto, titulo = '') {
   if (/\b(japanese|japon[eé]s)\b/i.test(t)) idioma.push('Japonés');
   if (/\b(german|alem[aá]n)\b/i.test(t)) idioma.push('Alemán');
   const portafolio = /\b(portfolio|portafolio|portafolios|demo ?reel|reel|artstation|showreel|book de trabajo)\b/i.test(t) ? true : null;
+  const exp = experienciaAnios(t);
   return {
+    experiencia: exp ? `${exp.anios} año${exp.anios === 1 ? '' : 's'} (${exp.deseable ? 'deseable' : 'requerida'})` : (/no (?:se )?(?:requiere|necesaria|es necesaria) experiencia|experiencia no necesaria|no experience (?:required|necessary)/i.test(t) ? 'No pide experiencia previa' : null),
+    horario: horario(t),
     estudios: [...new Set(estudios)].slice(0, 4),
     disponibilidad: [...new Set(dispo)].slice(0, 4),
     idioma: [...new Set(idioma)],
     software: software(t),
     portafolio
   };
+}
+
+/* ── Criterios de elegibilidad para un alumno de LAED ──────── */
+// ¿La convocatoria se dirige a estudiantes inscritos? (evidencia escrita; si no la hay, queda por confirmar)
+const ESTUDIANTE = /(currently enrolled|must be enrolled|enrolled (?:full[- ]time |part[- ]time )?(?:in|at) (?:an? |your )?(?:accredited )?(?:college|university|school|degree|undergraduate|bachelor|program)|current(?:ly)? (?:an? )?(?:university |college |undergraduate )?students?|currently pursuing|(?:pursuing|working towards?) (?:an? |your )?(?:bachelor|undergraduate|ba\b|bfa|bs\b|degree|diploma)|returning to (?:school|university|your studies)|rising (?:sophomore|junior|senior)|graduat\w* (?:in|during|by|no earlier than|after) (?:the )?(?:\w+ )?20\d\d|(?:students?|undergraduates?) (?:who are|enrolled|in (?:their|the) (?:final|last|second|third)|studying)|student status|academic credit|for credit|\bestudiantes?\b|\balumn[oa]s?\b|\bsemestres?\b|\bcuatrimestres?\b|\bcursando\b|inscrit[oa]s? en|pr[aá]cticas profesionales|servicio social|stagiaire|convention de stage|étudiant)/i;
+export function aceptaEstudiantes(texto) {
+  const m = String(texto || '').match(ESTUDIANTE);
+  return m ? m[0] : null;
+}
+
+// ¿Exige título concluido o ser egresado? (solo cuenta si NO acepta también estudiantes inscritos)
+const TITULO = /((?:bachelor'?s|master'?s|university|college|undergraduate|bfa|ba|bs) degree (?:is )?(?:required|completed|in hand)|(?:must|should) (?:have|hold) (?:completed |obtained |earned )?(?:a |an |your )?(?:bachelor|master|university|college|bfa|ba\b|bs\b)\w*(?:'s)? degree|must have graduated|have (?:already )?graduated|completed (?:a |an |your )?(?:bachelor|undergraduate|university|bfa|ba\b)\w*(?:'s)? (?:degree|program|studies)|(?:open|available) (?:only )?to (?:recent )?graduates|recent graduates? only|graduates? (?:program|scheme) for|post-?graduate (?:internship|program)|graduated within the (?:last|past)|t[ií]tulo (?:universitario|profesional) (?:concluido|requerido|indispensable)|titulad[oa]s?\b|carrera (?:terminada|concluida)|egresad[oa]s? (?:titulad|de la carrera|de licenciatura)|solo egresad|ser egresad|reci[eé]n egresad[oa]s? \(indispensable\)|pasante titulad)/i;
+export function exigeTitulo(texto) {
+  const m = String(texto || '').match(TITULO);
+  return m ? m[0] : null;
+}
+
+// Experiencia profesional exigida en años (2 o más deja fuera a un estudiante).
+export function experienciaAnios(texto) {
+  const t = String(texto || '');
+  const m = t.match(/(?:at least |minimum (?:of )?|min\.? )?(\d{1,2})\+?\s*(?:-|–|to)?\s*(?:\d{1,2}\s*)?(?:years?|yrs?|años?)(?: of)?(?: de)?\s*(?:professional |industry |relevant |work |studio |production )?(?:experience|experiencia)/i);
+  if (!m) return null;
+  const antes = t.slice(Math.max(0, m.index - 40), m.index);
+  if (/(preferred|plus|nice|ideal|deseable|bonus)/i.test(t.slice(m.index, m.index + m[0].length + 40)) || /(preferred|deseable)/i.test(antes)) return { anios: +m[1], deseable: true, texto: m[0] };
+  return { anios: +m[1], deseable: false, texto: m[0] };
+}
+
+export function horario(texto) {
+  const t = String(texto || '');
+  const m = t.match(/(?:de )?lunes a (?:viernes|s[aá]bado)[^\n.;]{0,45}|(?:monday|mon) (?:to|through|-|–) (?:friday|fri)[^\n.;]{0,45}|(?:available|availability|overlap|work) (?:during|with|in) [^\n.;]{0,30}(?:time ?zone|business hours|hours|\b(?:pst|pt|est|et|cet|gmt|utc)\b)[^\n.;]{0,20}|horario[^\n.;]{0,60}/i);
+  return m ? m[0].trim().replace(/\s+/g, ' ').slice(0, 110) : null;
+}
+
+/* Clasificación final para Prácticas LAED.
+   elegible      → cumple todo: se muestra como oportunidad disponible.
+   por_confirmar → falta evidencia (ubicación, estudiantes o vigencia): NO se muestra como disponible.
+   no_elegible   → exige algo que excluye a un alumno de LAED: no se integra (queda como referencia con el motivo). */
+export function clasificar({ mx, mxn, texto = '', leida = false, verificada = false, enlace = '', cierre = null, hoyISO = '', estudiantes = null, modo = '', pais = '' }) {
+  const no = [], falta = [];
+  const est = estudiantes === true ? 'verificado por LAED' : aceptaEstudiantes(texto);
+  const tit = exigeTitulo(texto);
+  const exp = experienciaAnios(texto);
+  if (enlace === 'caido') no.push('La publicación ya no existe (el enlace responde 404).');
+  if (cierre && hoyISO && cierre < hoyISO) no.push(`La convocatoria cerró el ${cierre}.`);
+  if (mx === 'r') no.push(mxn || 'Exige permiso de trabajo o residencia en otro país.');
+  if (tit && !est) no.push(`Exige título concluido o ser egresado: «${tit}».`);
+  // Presencial fuera de México sin aceptar expresamente candidatos de México: no se puede hacer desde México.
+  if (mx !== 'g' && mx !== 'r' && pais && pais !== 'México' && pais !== NE && modo && !/^Remoto/.test(modo) && !/No especificada \(México\)/.test(modo)) {
+    no.push(`Es presencial en ${pais}: no se puede hacer a distancia desde México y la publicación no acepta expresamente candidatos de México.`);
+  }
+  if (exp && !exp.deseable && exp.anios >= 2) no.push(`Exige experiencia profesional previa: «${exp.texto}».`);
+  if (no.length) return { estado: 'no_elegible', motivos: no };
+  if (mx !== 'g') falta.push(mxn || 'La publicación no dice si acepta residentes en México.');
+  if (!est) falta.push('La publicación no dice que acepte estudiantes inscritos.');
+  if (!leida && !verificada) falta.push('No se pudo abrir hoy la publicación original para comprobar que siga vigente.');
+  if (exp && !exp.deseable && exp.anios === 1) falta.push(`Pide experiencia previa: «${exp.texto}».`);
+  if (falta.length) return { estado: 'por_confirmar', motivos: falta };
+  return { estado: 'elegible', motivos: [`Acepta estudiantes (${est}).`, mxn].filter(Boolean) };
 }
 
 export function modalidadTexto(texto, ld, modoBase) {
@@ -269,6 +330,7 @@ export function analizar({ texto = '', html = '', titulo = '', pais = '', ciudad
     pago: pago(plano, ld, pais),
     cierre: fechaCierre(plano, ld, hoyISO),
     pub: ld && ld.datePosted ? fechaTexto(ld.datePosted) : null,
-    req: requisitos(plano, titulo)
+    req: requisitos(plano, titulo),
+    texto: plano.slice(0, 40000)
   };
 }

@@ -57,6 +57,6 @@ Ni otros miembros ni la administración pueden leer o cambiar el seguimiento de 
 
 ## Prácticas profesionales (internships)
 
-La pestaña **Prácticas profesionales** muestra las vacantes con nivel `Internship` que no están vencidas y que no exigen permiso de trabajo en otro país (`mx` distinto de `r`). Van primero las confirmadas para México (`mx: "g"`) y, dentro de cada grupo, las remotas. Las que no dicen si aceptan residentes en México se marcan **Ubicación por confirmar** (`mx: "y"`).
+La pestaña **Prácticas profesionales** muestra solo las vacantes con nivel `Internship` que no están vencidas y que aceptan candidatos en México por escrito o son en México (`mx: "g"`). Las que no lo aclaran (`mx: "y"`, «Ubicación por confirmar») o piden permiso de trabajo en otro país (`mx: "r"`) no aparecen en esa pestaña. Las prácticas para alumnos, con la validación completa de requisitos, están en `practicas/` (pestaña Vacantes de prácticas).
 
 Para agregar una práctica en `vacantes-curadas.json`, usa `nivel: "Internship"` y el campo `pago` con uno de estos formatos: `Pagada · monto`, `No pagada` o `No especificado`. Abre siempre la publicación original antes de marcar `verif: true`; un puesto junior no se registra como práctica.

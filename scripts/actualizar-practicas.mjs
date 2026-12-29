@@ -20,11 +20,18 @@
    (scripts/practicas-analisis.mjs). Reglas:
    · Solo prácticas (internship, trainee, practicante, becario…). Un puesto
      junior nunca se convierte en práctica.
-   · Elegibilidad: g = acepta México por escrito o es en México;
-     y = la publicación no lo dice → «ubicación por confirmar»;
-     r = pide permiso de trabajo o residencia en otro país → no se muestra,
-     queda en la lista de descartadas con el motivo.
-   · No se muestran prácticas vencidas ni con enlace caído (404/410).
+   · Cada práctica se clasifica con los criterios obligatorios (clasificar):
+     ELEGIBLE      acepta estudiantes inscritos, se puede hacer desde México
+                   (remota, en México o acepta México por escrito), no exige
+                   permiso de trabajo extranjero, título ni 2+ años de
+                   experiencia, y la publicación original responde y sigue vigente.
+                   → es lo único que se muestra como oportunidad disponible.
+     POR CONFIRMAR falta evidencia escrita de alguno de esos puntos.
+                   → se guarda aparte, con el motivo; no se muestra como disponible.
+     NO ELEGIBLE   exige algo que excluye a un alumno de LAED (permiso o residencia
+                   en otro país, título, experiencia, ser presencial fuera de México
+                   sin aceptar candidatos de México), cerró o ya no existe.
+                   → no se integra; queda como referencia con el motivo.
    · Sin duplicados: misma URL o mismo estudio + puesto + país.
    · Lo que la publicación no dice queda «No especificado».
 
@@ -42,7 +49,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { descargar, parseCSV, ENCABEZADOS, fechaISO, pais as paisHoja, modalidad, cierre as cierreHoja, urlSegura, HOJA_NOMBRE, HOJA_URL } from './actualizar-vacantes.mjs';
 import { leerEstudios } from './fuentes-estudios.mjs';
-import { NE, tipoPractica, disciplinas, analizar } from './practicas-analisis.mjs';
+import { NE, tipoPractica, disciplinas, analizar, clasificar } from './practicas-analisis.mjs';
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SALIDA = join(RAIZ, 'practicas/vacantes-practicas.json');
@@ -222,6 +229,10 @@ async function enriquecer(lista) {
       }
       v.revisado = hoyISO;
       v.leida = r.estado === 'ok';
+      // Texto con el que se comprueban los criterios: la página original (o, si es verificada a mano, lo que registró LAED).
+      v._texto = v.origen === 'curada'
+        ? [v.puesto, v.mxn, JSON.stringify(v.req || {}), v.notas || '', r.estado === 'ok' ? a.texto : ''].join('\n')
+        : a.texto || texto;
     }
   }
   await Promise.all(Array.from({ length: 6 }, trabajador));
@@ -247,7 +258,7 @@ function limpiar(v) {
     id: v.id, estudio: v.estudio, puesto: v.puesto, tipo: v.tipo, disc: v.disc,
     pais: v.pais || NE, ciudad: v.ciudad || '', modo: v.modo || NE, mx: v.mx, mxn: v.mxn,
     pago: v.pago || NE, pub: v.pub || null, cierre: v.cierre || null,
-    req: { estudios: req.estudios || [], disponibilidad: req.disponibilidad || [], idioma: req.idioma || [], software: req.software || [], portafolio: req.portafolio ?? null, ...(req.nota ? { nota: req.nota } : {}) },
+    req: { estudios: req.estudios || [], disponibilidad: req.disponibilidad || [], horario: req.horario || null, experiencia: req.experiencia || null, idioma: req.idioma || [], software: req.software || [], portafolio: req.portafolio ?? null, ...(req.nota ? { nota: req.nota } : {}) },
     url: v.url || '', contacto: v.contacto || '', fuente: v.fuente, origen: v.origen,
     verif: !!v.verif, verificado: v.verificado || null, revisado: v.revisado || null, leida: !!v.leida
   };
@@ -267,18 +278,25 @@ async function main() {
     const lectura = await enriquecer(todas);
     console.log(`Publicaciones originales abiertas: ${lectura.ok} · caídas: ${lectura.caido} · sin respuesta: ${lectura['sin-respuesta']} · sin abrir (LinkedIn o sin enlace): ${lectura['sin-abrir']}`);
 
-    const activas = [], descartadas = [];
+    // Cada práctica pasa por los criterios obligatorios (scripts/practicas-analisis.mjs → clasificar).
+    const limCurada = new Date(hoy.getTime() - VIGENCIA_CURADA * 864e5).toISOString().slice(0, 10);
+    const activas = [], porConfirmar = [], descartadas = [];
     for (const v of todas) {
-      const motivo = v.enlace === 'caido' ? 'La publicación ya no existe (el enlace responde 404).'
-        : v.cierre && v.cierre < hoyISO ? `Cerró el ${v.cierre}.`
-          : v.origen !== 'curada' && !v.cierre && v.pub && v.pub < limite ? `Publicada hace más de ${VENTANA_DIAS} días y sin fecha de cierre.`
-            : v.mx === 'r' ? v.mxn
-              : null;
-      if (motivo) descartadas.push({ estudio: v.estudio, puesto: v.puesto, pais: v.pais || NE, url: v.url || '', motivo });
-      else activas.push(limpiar(v));
+      const c = clasificar({
+        mx: v.mx, mxn: v.mxn, texto: v._texto, leida: v.leida, enlace: v.enlace, cierre: v.cierre, hoyISO, modo: v.modo, pais: v.pais,
+        verificada: v.origen === 'curada' && (v.verificado || '') >= limCurada,
+        estudiantes: v.origen === 'curada' ? v.estudiantes ?? null : null
+      });
+      if (c.estado === 'por_confirmar' && v.origen !== 'curada' && !v.cierre && v.pub && v.pub < limite) c.motivos.push(`Publicada hace más de ${VENTANA_DIAS} días y sin fecha de cierre: confirma que siga abierta.`);
+      const reg = { ...limpiar(v), elegibilidad: c.estado, motivos: c.motivos };
+      if (c.estado === 'elegible') activas.push(reg);
+      else if (c.estado === 'por_confirmar') porConfirmar.push(reg);
+      // Las no elegibles se conservan como referencia: datos originales, enlace y motivo.
+      else descartadas.push({ estudio: v.estudio, puesto: v.puesto, pais: v.pais || NE, modo: v.modo || NE, pub: v.pub || null, cierre: v.cierre || null, url: v.url || '', fuente: v.fuente, motivo: c.motivos.join(' ') });
     }
-    const rango = (v) => (v.mx === 'g' ? 0 : 2) + (/^Remoto/.test(v.modo) ? 0 : 1);
+    const rango = (v) => (v.pais === 'México' && !/^Remoto/.test(v.modo) ? 1 : 0);
     activas.sort((a, b) => rango(a) - rango(b) || (b.pub || '').localeCompare(a.pub || ''));
+    porConfirmar.sort((a, b) => (b.pub || '').localeCompare(a.pub || ''));
     descartadas.sort((a, b) => a.estudio.localeCompare(b.estudio));
 
     const salida = {
@@ -291,20 +309,28 @@ async function main() {
       ],
       programas: portales.estado,
       lectura,
+      criterios: [
+        'Acepta estudiantes inscritos en una universidad (lo dice la publicación).',
+        'Se puede hacer de forma remota desde México, es en México o acepta expresamente candidatos de México.',
+        'No exige residencia, visa ni permiso de trabajo en otro país.',
+        'No exige título concluido ni ser egresado, ni 2 años o más de experiencia profesional.',
+        'La convocatoria sigue vigente y su publicación original responde.'
+      ],
       resumen: {
-        activas: activas.length,
-        abiertas_mexico: activas.filter((v) => v.mx === 'g').length,
-        por_confirmar: activas.filter((v) => v.mx === 'y').length,
+        elegibles: activas.length,
         remotas: activas.filter((v) => /^Remoto/.test(v.modo)).length,
-        descartadas: descartadas.length
+        en_mexico: activas.filter((v) => v.pais === 'México').length,
+        por_confirmar: porConfirmar.length,
+        no_elegibles: descartadas.length
       },
       total: activas.length,
       practicas: activas,
+      por_confirmar: porConfirmar,
       descartadas
     };
     mkdirSync(dirname(SALIDA), { recursive: true });
     writeFileSync(SALIDA, JSON.stringify(salida, null, 1) + '\n');
-    console.log(`Listo: ${activas.length} prácticas activas (${salida.resumen.abiertas_mexico} abiertas a México, ${salida.resumen.por_confirmar} por confirmar) y ${descartadas.length} descartadas en practicas/vacantes-practicas.json`);
+    console.log(`Listo: ${activas.length} elegibles · ${porConfirmar.length} por confirmar (no se muestran como disponibles) · ${descartadas.length} no elegibles, en practicas/vacantes-practicas.json`);
   } catch (e) {
     console.error(`ERROR: ${e.message}. No se modificó practicas/vacantes-practicas.json.`);
     process.exit(1);

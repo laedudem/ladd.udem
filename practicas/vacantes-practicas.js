@@ -5,9 +5,12 @@
    que publica cada mañana .github/workflows/actualizar-vacantes.yml con
    scripts/actualizar-practicas.mjs. Lo leen alumnos y profesores con sesión.
 
-   Primero van las prácticas que aceptan candidatos en México y, dentro de cada
-   grupo, las remotas. «Ubicación por confirmar» = la publicación no dice si
-   acepta residentes en México. Las vencidas no se muestran.
+   Solo se muestran como disponibles las prácticas ELEGIBLES: aceptan estudiantes
+   inscritos, se pueden hacer desde México (remotas, en México o aceptan México por
+   escrito), no exigen permiso de trabajo extranjero, título ni experiencia, y siguen
+   vigentes. Las «por confirmar» y las «no elegibles» se listan aparte, como
+   referencia, con el motivo. Si el estudio tiene convenio con LAED, la tarjeta
+   lleva «Solicitar prácticas aquí» (el mismo proceso de la pestaña Estudios).
    ───────────────────────────────────────────────────────────── */
 (function () {
   'use strict';
@@ -29,15 +32,14 @@
     if (n != null && n >= -7) return 'Nueva';
     return 'Activa';
   }
-  var MX = { g: 'Abierta a México', y: 'Ubicación por confirmar' };
   var VISTAS = [
     ['todas', 'Todas', function () { return true; }],
-    ['remotas', 'Remotas abiertas a México', function (p) { return p.mx === 'g' && remota(p); }],
-    ['mexico', 'En México', function (p) { return p.pais === 'México'; }],
-    ['confirmar', 'Ubicación por confirmar', function (p) { return p.mx === 'y'; }]
+    ['remotas', 'Remotas desde México', function (p) { return remota(p); }],
+    ['mexico', 'En México', function (p) { return p.pais === 'México' && !remota(p); }]
   ];
   function pagoTipo(p) { return /^Pagada/.test(p.pago || '') ? 'Pagada' : p.pago === 'No pagada' ? 'No pagada' : NE; }
-  function lista() { return (D.practicas || []).filter(function (p) { return p.mx !== 'r' && estado(p) !== 'Vencida'; }); }
+  // Solo las elegibles (el catálogo ya las separa; se vuelve a comprobar por si una cerró desde la última actualización).
+  function lista() { return (D.practicas || []).filter(function (p) { return p.mx === 'g' && (!p.elegibilidad || p.elegibilidad === 'elegible') && estado(p) !== 'Vencida'; }); }
 
   function iniciar() {
     var cont = $('#vpLista');
@@ -94,12 +96,14 @@
   function tarjeta(p) {
     var rq = p.req || {}, st = estado(p), url = safeUrl(p.url);
     var port = rq.portafolio === true ? 'Sí, pide portafolio o demo reel' : '';
+    var conv = window.LAEDPracticas && LAEDPracticas.convenioDe(p.estudio);
     return '<article class="vp-card">' +
       '<div class="vp-top"><div><div class="vp-est">' + esc(p.estudio) + '</div><h3>' + esc(p.puesto) + '</h3></div>' +
       '<span class="vp-st vp-' + st.replace(' ', '') + '">' + st + '</span></div>' +
       '<div class="pp-chips">' + (p.disc || []).map(function (x) { return '<span class="chip">' + esc(x) + '</span>'; }).join('') +
-      '<span class="chip">' + esc(p.tipo || 'Internship') + '</span><span class="chip">' + esc(p.modo || NE) + '</span></div>' +
-      '<div class="vp-mx vp-' + p.mx + '"><i aria-hidden="true"></i><div><b>' + MX[p.mx] + '.</b> ' + esc(p.mxn) + '</div></div>' +
+      '<span class="chip">' + esc(p.tipo || 'Internship') + '</span><span class="chip">' + esc(p.modo || NE) + '</span>' +
+      (conv ? '<span class="badge b-conv">Convenio LAED</span>' : '') + '</div>' +
+      '<div class="vp-mx vp-g"><i aria-hidden="true"></i><div><b>Elegible para alumnos de LAED.</b> ' + esc((p.motivos || [p.mxn]).join(' ')) + '</div></div>' +
       '<dl class="pp-dl vp-dl">' +
       fila('País', esc(p.pais || NE) + (p.ciudad ? ' · ' + esc(p.ciudad) : '')) +
       fila('Pago', esc(p.pago || NE)) +
@@ -107,12 +111,14 @@
       fila('Cierre', p.cierre ? fmt(p.cierre) : 'No especificado en la publicación') +
       fila('Estudios', (rq.estudios || []).length ? esc(rq.estudios.join(' · ')) : NE) +
       fila('Disponibilidad', (rq.disponibilidad || []).length ? esc(rq.disponibilidad.join(' · ')) : NE) +
+      fila('Horario', rq.horario ? esc(rq.horario) : NE) +
+      fila('Experiencia', rq.experiencia ? esc(rq.experiencia) : NE) +
       fila('Idioma', (rq.idioma || []).length ? esc(rq.idioma.join(', ')) : NE) +
       fila('Software', (rq.software || []).length ? esc(rq.software.join(', ')) : NE) +
       fila('Portafolio', port || NE) +
       fila('Qué harás', rq.nota ? esc(rq.nota) : '') +
       '</dl>' +
-      '<div class="vp-foot">' + (url ? '<a class="go" href="' + esc(url) + '" target="_blank" rel="noopener">Ver publicación original</a>' : p.contacto ? '<span class="pp-meta">Contacto: ' + esc(p.contacto) + '</span>' : '') +
+      '<div class="vp-foot">' + (conv ? LAEDPracticas.botonSolicitar(conv) : '') + (url ? '<a class="go' + (conv ? ' ghost' : '') + '" href="' + esc(url) + '" target="_blank" rel="noopener">Ver publicación original</a>' : p.contacto ? '<span class="pp-meta">Contacto: ' + esc(p.contacto) + '</span>' : '') +
       '<span class="pp-meta">Fuente: ' + esc(p.fuente) + (p.verif && p.verificado ? ' · verificada por LAED el ' + fmt(p.verificado) : p.leida && p.revisado ? ' · publicación revisada el ' + fmt(p.revisado) : '') + '</span></div>' +
       '</article>';
   }
@@ -126,17 +132,21 @@
     var r = filtrar();
     $('#vpCuenta').textContent = r.length + (r.length === 1 ? ' práctica' : ' prácticas') + ' con estos filtros';
     $('#vpLista').innerHTML = r.length ? r.map(tarjeta).join('') :
-      '<p class="pp-empty">Ninguna práctica activa coincide con estos filtros. Quita alguno o vuelve mañana: la lista se renueva cada día.</p>';
-    var desc = D.descartadas || [];
+      (base.length ? '<p class="pp-empty">Ninguna práctica elegible coincide con estos filtros. Quita alguno.</p>' : '<p class="pp-empty">Hoy no hay prácticas que cumplan todos los requisitos para alumnos de LAED. La lista se revisa cada mañana; mientras tanto, solicita prácticas en un estudio con convenio desde la pestaña Estudios.</p>');
+    var ref = function (x, motivo) {
+      var u = safeUrl(x.url);
+      return '<li><b>' + esc(x.estudio) + '</b> · ' + (u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(x.puesto) + '</a>' : esc(x.puesto)) +
+        ' <span>(' + esc([x.pais, x.modo].filter(function (y) { return y && y !== NE; }).join(' · ')) + ')</span><br><small>' + esc(motivo) + '</small></li>';
+    };
+    var pc = D.por_confirmar || [], desc = D.descartadas || [];
+    $('#vpConf').hidden = !pc.length;
+    $('#vpConfN').textContent = pc.length;
+    $('#vpConfL').innerHTML = pc.map(function (x) { return ref(x, (x.motivos || []).join(' ')); }).join('');
     $('#vpDesc').hidden = !desc.length;
-    if (desc.length) {
-      $('#vpDescN').textContent = desc.length;
-      $('#vpDescL').innerHTML = desc.map(function (x) {
-        var u = safeUrl(x.url);
-        return '<li><b>' + esc(x.estudio) + '</b> · ' + (u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(x.puesto) + '</a>' : esc(x.puesto)) + ' <span>(' + esc(x.pais) + ')</span><br><small>' + esc(x.motivo) + '</small></li>';
-      }).join('');
-    }
+    $('#vpDescN').textContent = desc.length;
+    $('#vpDescL').innerHTML = desc.map(function (x) { return ref(x, x.motivo); }).join('');
   }
 
-  window.LAEDVacantesPracticas = { iniciar: iniciar };
+  // practicas.js vuelve a pintar cuando ya cargó el directorio de estudios (para el botón de convenio).
+  window.LAEDVacantesPracticas = { iniciar: iniciar, repintar: function () { if (D) pintar(); } };
 })();

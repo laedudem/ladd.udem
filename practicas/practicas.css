@@ -34,8 +34,14 @@
 .pp-sub small{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-left:10px}
 
 .pp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:8px}
-.pp-card{background:var(--card);border-radius:var(--radius);padding:20px;display:flex;flex-direction:column;gap:12px;border:1px solid transparent;text-align:left;color:var(--white);font:inherit;cursor:pointer}
-.pp-card:hover,.pp-card:focus-visible{border-color:var(--accent)}
+.pp-card{background:var(--card);border-radius:var(--radius);padding:20px;display:flex;flex-direction:column;gap:12px;border:1px solid transparent;text-align:left;color:var(--white);font:inherit}
+.pp-card:hover,.pp-card:focus-within{border-color:var(--accent)}
+.pp-card-main{display:flex;flex-direction:column;gap:12px;background:none;border:0;padding:0;margin:0;color:inherit;font:inherit;text-align:left;cursor:pointer;flex:1}
+.pp-card-main:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+.pp-sol{min-height:44px}
+.pp-st-btn{background:none;cursor:pointer;min-height:36px}
+.pp-opc-go{margin-top:10px}
+.pp-card .go[disabled],.pp-dlg .go[disabled]{opacity:.5}
 .pp-card.conv{border-top:3px solid var(--accent)}
 .pp-top{display:flex;gap:14px;align-items:center}
 .pp-logo{width:112px;height:64px;flex:none;box-sizing:border-box;padding:8px;border-radius:var(--radius);background:var(--mid);border:1px solid var(--rule);display:grid;place-items:center;overflow:hidden;align-self:flex-start}

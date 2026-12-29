@@ -160,6 +160,7 @@
       DATA = d;
       prepararFiltros();
       pintarEstudios();
+      if (window.LAEDVacantesPracticas) LAEDVacantesPracticas.repintar();
       recargar().then(function () {
         if (esProf() && location.hash !== '#vacantes') tab('t-panel');
         var h = (location.hash || '').slice(1);
@@ -197,6 +198,14 @@
     ['#q', '#fArea', '#fCiudad', '#fConv'].forEach(function (s) { $(s).addEventListener('input', pintarEstudios); $(s).addEventListener('change', pintarEstudios); });
   }
 
+  // Un solo manejador para tarjetas, ventanas y vacantes: ver estudio, solicitar o ver la solicitud propia.
+  document.addEventListener('click', function (ev) {
+    var t = ev.target.closest('[data-ver],[data-solicitar],[data-mia]'); if (!t || t.disabled) return;
+    if (t.hasAttribute('data-ver')) verEstudio(t.getAttribute('data-ver'));
+    else if (t.hasAttribute('data-solicitar')) solicitar(t.getAttribute('data-solicitar'), t.getAttribute('data-opcion'));
+    else detalle(t.getAttribute('data-mia'));
+  });
+
   function vigente(e) {
     if (!e.convenio) return 'sin';
     if (!e.vigencia) return 'porconfirmar';
@@ -218,7 +227,6 @@
     $('#gOtros').innerHTML = otros.map(tarjeta).join('');
     $('#hOtros').hidden = !otros.length;
     $('#cuenta').textContent = lista.length + ' de ' + DATA.estudios.length + ' estudios · ' + conv.length + ' con convenio LAED';
-    $$('.pp-card').forEach(function (c) { c.addEventListener('click', function () { verEstudio(c.getAttribute('data-id')); }); });
   }
 
   /* Logo del estudio: PNG/SVG transparente en img/practicas/logos/<id>. Si no está declarado,
@@ -255,16 +263,49 @@
          : v === 'porconfirmar' ? '<span class="badge b-conv">Convenio LAED</span> <span class="badge b-pend">Vigencia por confirmar</span>'
          : '<span class="badge b-sin">Sin convenio</span>';
   }
+  /* ¿Puede este alumno solicitar en este estudio ahora? (convenio u opción abierta, sin otra solicitud activa ahí) */
+  function abiertas(e) { return (e.opciones || []).filter(function (o) { return o.abierta !== false; }); }
+  function activaEn(e) { return APPS.filter(function (a) { return a.estudio_id === e.id && ACTIVAS.indexOf(a.estado) >= 0; })[0]; }
+  function botonSolicitar(e, opcion, clase) {
+    if (!abiertas(e).length) return '';
+    var attrs = ' data-solicitar="' + esc(e.id) + '"' + (opcion ? ' data-opcion="' + esc(opcion) + '"' : '');
+    if (esProf()) return '<button class="go ' + (clase || '') + '" type="button" disabled title="Solo los alumnos de 7.º semestre en adelante pueden solicitar">Solicitar prácticas aquí</button>';
+    return '<button class="go ' + (clase || '') + '" type="button"' + attrs + '>Solicitar prácticas aquí</button>';
+  }
   function tarjeta(e) {
-    var mia = APPS.filter(function (a) { return a.estudio_id === e.id && ACTIVAS.indexOf(a.estado) >= 0; })[0];
-    return '<button type="button" class="pp-card' + (e.convenio ? ' conv' : '') + '" data-id="' + esc(e.id) + '">' +
+    var mia = activaEn(e);
+    var accion = e.convenio && !mia ? botonSolicitar(e, '', 'pp-sol') : '';
+    return '<article class="pp-card' + (e.convenio ? ' conv' : '') + '" data-id="' + esc(e.id) + '">' +
+      '<button type="button" class="pp-card-main" data-ver="' + esc(e.id) + '" aria-label="Ver ' + esc(e.nombre) + '">' +
       '<span class="pp-top">' + logo(e) + '<span><h3>' + esc(e.nombre) + '</h3><span class="pp-meta">' + esc(e.ciudad) + ' · ' + esc(e.tipo) + '</span></span></span>' +
       '<p>' + esc(e.perfil) + '</p>' +
       '<span class="pp-chips">' + (e.areas || []).slice(0, 4).map(function (a) { return '<span class="chip">' + esc(a) + '</span>'; }).join('') + '</span>' +
+      '</button>' +
       '<span class="pp-foot"><span>' + insignia(e) + '</span>' +
-      (mia ? '<span class="st st-' + mia.estado + '">' + esc(ESTADOS[mia.estado]) + '</span>' : '<span class="pp-meta">' + (e.opciones || []).length + ' opción' + ((e.opciones || []).length === 1 ? '' : 'es') + '</span>') +
-      '</span></button>';
+      (mia ? '<button type="button" class="st st-' + mia.estado + ' pp-st-btn" data-mia="' + esc(mia.id) + '">' + esc(ESTADOS[mia.estado]) + '</button>' : accion || '<span class="pp-meta">' + abiertas(e).length + ' opción' + (abiertas(e).length === 1 ? '' : 'es') + '</span>') +
+      '</span></article>';
   }
+  /* Abre el formulario de un estudio desde cualquier parte (tarjeta, ventana o vacantes de prácticas). */
+  function solicitar(id, opcion) {
+    var e = estudio(id); if (!e || esProf()) return;
+    var mia = activaEn(e);
+    if (mia) { detalle(mia.id); return; }
+    cerrar($('#dEstudio'));
+    formulario(e);
+    if (opcion) F('opcion').value = opcion;
+  }
+  window.LAEDPracticas = {
+    convenioDe: function (nombre) {
+      if (!DATA) return null;
+      var n = norm(nombre).replace(/[^a-z0-9]+/g, ' ').trim();
+      return (DATA.estudios || []).filter(function (e) {
+        return e.convenio && vigente(e) !== 'vencido' && abiertas(e).length &&
+          [e.nombre, e.bolsa].some(function (x) { return x && norm(x).replace(/[^a-z0-9]+/g, ' ').trim() === n; });
+      })[0] || null;
+    },
+    botonSolicitar: function (e) { return botonSolicitar(e, '', ''); },
+    solicitar: solicitar
+  };
 
   function verEstudio(id) {
     var e = estudio(id); if (!e) return;
@@ -286,10 +327,12 @@
       '</dl>' +
       '<div class="lbl" style="margin:6px 0 0">Opciones de prácticas</div>' +
       '<div class="pp-opc">' + (e.opciones || []).map(function (o) {
-        return '<div><b>' + esc(o.titulo) + '</b><span>' + esc([o.area, o.modalidad].filter(Boolean).join(' · ')) + '</span><p style="font-size:14px;margin-top:6px">' + esc(o.descripcion) + '</p></div>';
+        return '<div><b>' + esc(o.titulo) + '</b><span>' + esc([o.area, o.modalidad].filter(Boolean).join(' · ')) + '</span><p style="font-size:14px;margin-top:6px">' + esc(o.descripcion) + '</p>' +
+          (o.abierta !== false && !activa && (e.opciones || []).length > 1 ? '<div class="pp-opc-go">' + botonSolicitar(e, o.id, 'ghost') + '</div>' : '') + '</div>';
       }).join('') + '</div>' +
+      (esProf() && abiertas(e).length ? '<p class="pp-note">Los alumnos de 7.º semestre en adelante ven aquí el botón «Solicitar prácticas aquí»; su solicitud llega a «Revisión de solicitudes» antes de enviarse al estudio.</p>' : '') +
       '<div class="pp-actions">' + (esProf()
-        ? '<button class="go ghost" type="button" data-close>Cerrar</button>'
+        ? '<button class="go ghost" type="button" data-close>Cerrar</button>' + botonSolicitar(e, '', '')
         : activa
           ? '<button class="go ghost" type="button" id="verMia">Ver mi solicitud (' + esc(ESTADOS[activa.estado]) + ')</button>'
           : '<button class="go" type="button" id="aplicar">Solicitar prácticas aquí</button>') + '</div>';

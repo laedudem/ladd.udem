@@ -119,3 +119,74 @@ test('texto plano: quita scripts y decodifica entidades', () => {
   assert.equal(textoPlano('<p>Pr&aacute;cticas&nbsp;<b>2027</b></p><script>alert(1)</script>'), 'Prácticas 2027');
   assert.equal(jobPosting('<script type="application/ld+json">{malo</script>'), null);
 });
+
+/* ── Criterios obligatorios (28/12/2026): Elegible / Por confirmar / No elegible ── */
+import { clasificar, aceptaEstudiantes, exigeTitulo, experienciaAnios, horario } from '../practicas-analisis.mjs';
+
+test('criterio: acepta estudiantes inscritos (evidencia escrita)', () => {
+  assert.ok(aceptaEstudiantes('Currently enrolled in a college, university or non degree program'));
+  assert.ok(aceptaEstudiantes('Ser estudiante de los últimos semestres de Animación Digital'));
+  assert.ok(aceptaEstudiantes('Must be pursuing a BFA in Animation'));
+  assert.equal(aceptaEstudiantes('We are looking for a passionate 3D artist to join our team.'), null);
+});
+
+test('criterio: exige título o ser egresado', () => {
+  assert.ok(exigeTitulo("Bachelor's degree required in Animation or related field."));
+  assert.ok(exigeTitulo('This program is open only to recent graduates.'));
+  assert.ok(exigeTitulo('Licenciatura en Animación titulado.'));
+  assert.equal(exigeTitulo('Pursuing a degree in Animation, graduating in 2028.'), null);
+});
+
+test('criterio: experiencia exigida y horario', () => {
+  assert.deepEqual(experienciaAnios('Minimum 3 years of professional experience in VFX'), { anios: 3, deseable: false, texto: 'Minimum 3 years of professional experience' });
+  assert.equal(experienciaAnios('1 year of experience preferred').deseable, true);
+  assert.equal(experienciaAnios('No experience required'), null);
+  assert.match(horario('Horario de lunes a viernes de 9 a 14 h.'), /lunes a viernes/);
+});
+
+test('clasificar: un internship en EE. UU. que exige permiso de trabajo es NO ELEGIBLE', () => {
+  const t = 'Currently enrolled in a college. Candidates must be legally authorized to work in the United States for the duration of the program.';
+  const [mx, mxn] = semaforoMX({ texto: t, pais: 'Estados Unidos', modo: 'Remoto internacional' });
+  const c = clasificar({ mx, mxn, texto: t, leida: true, hoyISO: HOY });
+  assert.equal(c.estado, 'no_elegible');
+});
+
+test('clasificar: «Intern» para egresados (sin aceptar estudiantes) es NO ELEGIBLE', () => {
+  const t = "Animation Intern. Bachelor's degree required. Open to candidates worldwide, remote.";
+  const c = clasificar({ mx: 'g', mxn: 'Acepta todo el mundo.', texto: t, leida: true, hoyISO: HOY });
+  assert.equal(c.estado, 'no_elegible');
+  assert.match(c.motivos[0], /título/);
+});
+
+test('clasificar: exige 3 años de experiencia → NO ELEGIBLE; cerrada → NO ELEGIBLE; enlace caído → NO ELEGIBLE', () => {
+  assert.equal(clasificar({ mx: 'g', texto: 'Students welcome. Minimum 3 years of industry experience.', leida: true, hoyISO: HOY }).estado, 'no_elegible');
+  assert.equal(clasificar({ mx: 'g', texto: 'Currently enrolled students.', leida: true, cierre: '2026-12-01', hoyISO: HOY }).estado, 'no_elegible');
+  assert.equal(clasificar({ mx: 'g', texto: 'Currently enrolled students.', leida: false, enlace: 'caido', hoyISO: HOY }).estado, 'no_elegible');
+});
+
+test('clasificar: ubicación sin aclarar o sin evidencia de estudiantes → POR CONFIRMAR (no se muestra)', () => {
+  const t = 'Eligible to work in the country that you reside in during this remote program. Currently enrolled in a university.';
+  const [mx, mxn] = semaforoMX({ texto: t, pais: 'Estados Unidos', modo: 'Remoto internacional' });
+  assert.equal(clasificar({ mx, mxn, texto: t, leida: true, hoyISO: HOY }).estado, 'por_confirmar');
+  assert.equal(clasificar({ mx: 'g', texto: 'Join our remote team from anywhere in the world.', leida: true, hoyISO: HOY }).estado, 'por_confirmar');
+  assert.equal(clasificar({ mx: 'g', texto: 'Currently enrolled students, remote from anywhere.', leida: false, hoyISO: HOY }).estado, 'por_confirmar', 'sin abrir la publicación no se confirma vigencia');
+});
+
+test('clasificar: práctica remota que acepta México y estudiantes → ELEGIBLE', () => {
+  const t = 'Remote internship open to students in Latin America, including Mexico. Must be currently enrolled in a university. 20 hours per week.';
+  const [mx, mxn] = semaforoMX({ texto: t, pais: 'Canadá', modo: 'Remoto internacional' });
+  const c = clasificar({ mx, mxn, texto: t, leida: true, hoyISO: HOY });
+  assert.equal(c.estado, 'elegible');
+});
+
+test('clasificar: práctica en México verificada por LAED con estudiantes → ELEGIBLE', () => {
+  const c = clasificar({ mx: 'g', mxn: 'Práctica en México.', texto: 'Practicante de Animación Digital', verificada: true, estudiantes: true, hoyISO: HOY });
+  assert.equal(c.estado, 'elegible');
+});
+
+test('clasificar: presencial en el extranjero sin aceptar México → NO ELEGIBLE; presencial que acepta México → sigue el resto', () => {
+  const c = clasificar({ mx: 'y', mxn: '', texto: 'Currently enrolled students. Studio in Paris.', leida: true, hoyISO: HOY, modo: 'Presencial (extranjero)', pais: 'Francia' });
+  assert.equal(c.estado, 'no_elegible');
+  assert.match(c.motivos[0], /presencial en Francia/);
+  assert.equal(clasificar({ mx: 'g', mxn: 'Acepta México.', texto: 'Currently enrolled students.', leida: true, hoyISO: HOY, modo: 'Presencial (extranjero)', pais: 'Canadá' }).estado, 'elegible');
+});

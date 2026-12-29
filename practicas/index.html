@@ -67,8 +67,8 @@
     </section>
 
     <section id="p-vac" role="tabpanel" aria-labelledby="t-vac" class="pp-panel" hidden>
-      <p class="vp-intro">Internships y prácticas de animación, VFX, videojuegos, motion design y producción digital publicados por estudios y agencias. Cada mañana se revisan los portales de los estudios y una hoja comunitaria de la industria, y se abre cada publicación original para leer si acepta candidatos desde México, si es pagada, cuándo cierra y qué pide. Primero aparecen las que aceptan candidatos en México y, entre ellas, las remotas.</p>
-      <p class="vp-intro vp-aviso"><b>Ubicación por confirmar</b> quiere decir que la publicación no dice si acepta residentes en México: escribe al estudio antes de postularte. Las que piden permiso de trabajo en otro país no aparecen aquí; están en la lista de descartadas, al final, con el motivo.</p>
+      <p class="vp-intro">Internships y prácticas de animación, VFX, videojuegos, motion design y producción digital a los que un alumno de LAED puede aplicar desde México. Cada mañana se revisan los portales de los estudios y una hoja comunitaria de la industria, y se lee cada publicación original. Aquí solo aparecen las que cumplen todo: aceptan estudiantes inscritos, se pueden hacer a distancia desde México, son en México o aceptan candidatos de México por escrito, no piden permiso de trabajo ni residencia en otro país, no exigen título ni experiencia profesional y siguen abiertas.</p>
+      <p class="vp-intro vp-aviso">Antes de postularte, abre la publicación original: los requisitos y fechas que cuentan son los de ahí. Si la práctica es de un estudio con convenio LAED, solicítala con el botón «Solicitar prácticas aquí» para que tu profesor la revise.</p>
       <p class="pp-count" id="vpAct"></p>
       <div class="pp-kpis vp-vistas" id="vpVistas" role="group" aria-label="Tipo de práctica"></div>
       <div class="pp-filters vp-filtros">
@@ -80,9 +80,14 @@
       </div>
       <p class="pp-count" id="vpCuenta" aria-live="polite"></p>
       <div class="vp-lista" id="vpLista"></div>
+      <details class="vp-desc" id="vpConf" hidden>
+        <summary>Por confirmar (<span id="vpConfN"></span>) · todavía no disponibles</summary>
+        <p class="pp-meta">Su publicación no deja claro si un alumno de LAED puede aplicar desde México: no dice qué países acepta, si recibe estudiantes inscritos o no se pudo comprobar que siga abierta. No las cuentes como oportunidades hasta que se confirmen; se listan como referencia con lo que falta.</p>
+        <ul id="vpConfL"></ul>
+      </details>
       <details class="vp-desc" id="vpDesc" hidden>
-        <summary>Revisadas hoy y descartadas (<span id="vpDescN"></span>)</summary>
-        <p class="pp-meta">Prácticas que se encontraron pero no se muestran: piden permiso de trabajo o residencia en otro país, ya cerraron o su publicación ya no existe.</p>
+        <summary>No elegibles (<span id="vpDescN"></span>)</summary>
+        <p class="pp-meta">Se encontraron, pero un alumno de LAED no puede solicitarlas: piden permiso de trabajo o residencia en otro país, título o experiencia profesional, son presenciales fuera de México sin aceptar candidatos de México, ya cerraron o su publicación ya no existe. Se conservan como referencia con el motivo.</p>
         <ul id="vpDescL"></ul>
       </details>
     </section>
