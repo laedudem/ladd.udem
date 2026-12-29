@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Bolsa de trabajo · Comunidad LAED</title>
+<title>Vacantes y bolsa de trabajo · Comunidad LAED</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,700;1,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../codigo/css/laed-comunidad.css">
@@ -166,6 +166,17 @@ dt{color:var(--muted)}
 .guia li{line-height:1.55}
 .guia .src{display:block;font-size:12.5px;color:var(--muted);margin-top:2px}
 .guia a{color:var(--accent)}
+.reels{margin:6px 0 18px;max-width:860px}
+.reels h3{font-family:'DM Mono',monospace;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:400;margin:0 0 6px}
+.reels>p{color:var(--muted);margin:0 0 12px;line-height:1.55}
+.reels ol{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.reels li{border:1px solid var(--rule);border-radius:var(--radius);padding:14px 16px;line-height:1.55}
+.reels .r-top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;align-items:baseline}
+.reels .r-nom{font-weight:500}
+.reels .r-meta{font-family:'DM Mono',monospace;font-size:12px;color:var(--muted)}
+.reels .r-obs{margin:6px 0 8px;color:var(--muted)}
+.reels .r-obs b{color:var(--white);font-weight:500}
+.reels .r-ver{display:inline-flex;align-items:center;min-height:44px;font-family:'DM Mono',monospace;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
 </style>
 </head>
 <body>
@@ -187,7 +198,7 @@ dt{color:var(--muted)}
 
 <section class="c-head">
   <div class="c-eye">Comunidad LAED · ExLAED</div>
-  <h1 class="c-title">Bolsa de trabajo <span>para entrar a producción</span></h1>
+  <h1 class="c-title">Vacantes y <span>bolsa de trabajo</span></h1>
   <p class="c-sub">Internships, puestos junior, trainee y entry level en estudios de animación, VFX y videojuegos, ordenados por departamento y con un semáforo que te dice si aceptan candidatos desde México.</p>
   <div class="stats" id="stats"></div>
   <p class="note" id="upd">Cargando…</p>
@@ -314,7 +325,29 @@ dt{color:var(--muted)}
       <li><b>Incluye un desglose (breakdown).</b> DNEG pide mostrar el software y lo que hiciste; su equipo de Montreal sugiere que alrededor de un tercio del reel sean desgloses y dos tercios tomas terminadas. Cinesite pide comparativos antes/después que muestren el proceso. <span class="src">Fuentes: <a href="https://beforesandafters.com/2019/09/04/real-tips-for-your-reel/" target="_blank" rel="noopener">befores &amp; afters (DNEG)</a>, <a href="https://www.cinesite.com/?p=5962" target="_blank" rel="noopener">Cinesite</a></span></li>
       <li><b>Que se pueda ver sin problemas.</b> Framestore pide un enlace de Vimeo sin contraseña y una versión MP4; DNEG prefiere Vimeo con contraseña y evitar YouTube por los anuncios. Si usas contraseña, Pixar y Netflix Animation piden incluirla en la solicitud. Pixar no acepta redes sociales como reel o portafolio en sus prácticas. <span class="src">Fuentes: <a href="https://www.framestore.com/resource/showreel-checklist-junior-vfx-artists" target="_blank" rel="noopener">Framestore</a>, <a href="https://beforesandafters.com/2019/09/04/real-tips-for-your-reel/" target="_blank" rel="noopener">DNEG</a>, <a href="https://pixar.com/careers" target="_blank" rel="noopener">Pixar</a>, <a href="https://www.netflixanimation.com/faq" target="_blank" rel="noopener">Netflix Animation</a></span></li>
       <li><b>Nombre, rol y contacto en el reel.</b> Tu nombre y rol al inicio (por ejemplo, «CG Animator») y tus datos de contacto al final. <span class="src">Fuentes: <a href="https://www.framestore.com/resource/showreel-checklist-junior-vfx-artists" target="_blank" rel="noopener">Framestore</a>, <a href="https://www.cinesite.com/?p=5962" target="_blank" rel="noopener">Cinesite</a></span></li>
-    </ul></details>
+    </ul>
+    <div class="reels" id="reels-ejemplo">
+      <h3>Cinco reels de inicio de carrera para estudiar</h3>
+      <p>Los eligió LAED porque cada uno muestra con claridad varios de los puntos anteriores. No son reels recomendados por los estudios citados arriba. Fíjate en cómo están armados, no solo en el nivel del trabajo. Enlaces revisados en diciembre de 2026: cada artista puede actualizar o retirar su reel.</p>
+      <ol>
+        <li><div class="r-top"><span class="r-nom">Julian Raia · Animación 3D de personajes</span><span class="r-meta">Animum · 55 s · Vimeo</span></div>
+          <p class="r-obs"><b>Qué observar:</b> dura menos de un minuto y reúne solo sus tomas más fuertes. En la descripción aclara que, además de animar, resolvió la composición y la iluminación de cada toma. En su entrada de The Rookies suma tomas de progresión que muestran cómo avanzó cada shot.</p>
+          <a class="r-ver" href="https://vimeo.com/1093856258" target="_blank" rel="noopener">Ver reel</a> · <a class="r-ver" href="https://www.therookies.co/entries/40391" target="_blank" rel="noopener">Ver progresión</a></li>
+        <li><div class="r-top"><span class="r-nom">Ezvin Manhes · FX</span><span class="r-meta">BRASSART · Finalista Rookie of the Year 2025, Visual Effects</span></div>
+          <p class="r-obs"><b>Qué observar:</b> un breakdown por proyecto (agua, fuego, choques, explosiones) con el software de cada paso: Houdini, Solaris, Karma y Nuke. Aclara que casi todas las tomas vienen del cortometraje de titulación de un equipo de diez estudiantes: un buen ejemplo de cómo presentar trabajo de equipo.</p>
+          <a class="r-ver" href="https://www.therookies.co/entries/37478" target="_blank" rel="noopener">Ver reel y breakdown</a></li>
+        <li><div class="r-top"><span class="r-nom">Nadia Bilbao · Iluminación y composición</span><span class="r-meta">Animum · 77 s · Vimeo</span></div>
+          <p class="r-obs"><b>Qué observar:</b> la descripción da el minuto de cada toma y quién hizo la animación, el modelado, el look development o el concept. Ella firma la iluminación y la composición en todas, con Autodesk Maya y Arnold, y deja sus datos de contacto.</p>
+          <a class="r-ver" href="https://vimeo.com/1069550199" target="_blank" rel="noopener">Ver reel</a></li>
+        <li><div class="r-top"><span class="r-nom">Rubén Quesada León · Composición digital</span><span class="r-meta">Animum · 48 s · Vimeo · en español</span></div>
+          <p class="r-obs"><b>Qué observar:</b> un primer reel de composición, corto y enfocado. Nombra las técnicas que resolvió en Nuke: rotoscopia, keying, tracking y matchmove, y proyecciones con 3D cards. Útil si todavía no tienes tomas de producción.</p>
+          <a class="r-ver" href="https://vimeo.com/1052398828" target="_blank" rel="noopener">Ver reel</a></li>
+        <li><div class="r-top"><span class="r-nom">Mairin Francis · Animación para videojuegos</span><span class="r-meta">97 s · Vimeo</span></div>
+          <p class="r-obs"><b>Qué observar:</b> numera sus diez piezas y aclara en cada una si hizo todo o solo la animación, con el nombre del rig y de quién lo creó. Así se evita que un reclutador dude de tu parte en el trabajo.</p>
+          <a class="r-ver" href="https://vimeo.com/666090635" target="_blank" rel="noopener">Ver reel</a></li>
+      </ol>
+    </div>
+    </details>
     <details><summary>Un CV que se lee en segundos</summary><ul>
       <li><b>Una página, fácil de leer.</b> Blue Bolt, BYU y el artículo de Game Developer recomiendan una sola página; BYU propone que en 7 a 10 segundos se entienda lo principal. <span class="src">Fuentes: <a href="https://blue-bolt.com/top-tips-for-visual-effects-students" target="_blank" rel="noopener">Blue Bolt</a>, <a href="https://animation.byu.edu/demoreeladvice" target="_blank" rel="noopener">BYU Animation</a>, <a href="https://www.gamedeveloper.com/art/20-tips-when-applying-for-a-junior-artist-position" target="_blank" rel="noopener">Game Developer</a></span></li>
       <li><b>En PDF y con el enlace al reel.</b> Netflix Animation pide el CV en PDF; Pixar sugiere un solo PDF con CV y cover letter; incluye un enlace al portafolio que se pueda abrir con un clic. <span class="src">Fuentes: <a href="https://www.netflixanimation.com/faq" target="_blank" rel="noopener">Netflix Animation</a>, <a href="https://pixar.com/careers" target="_blank" rel="noopener">Pixar</a>, <a href="https://www.gamedeveloper.com/art/20-tips-when-applying-for-a-junior-artist-position" target="_blank" rel="noopener">Game Developer</a></span></li>
@@ -466,7 +499,7 @@ const start=()=>{
     $("q").value=S.q;["sort","nivel","pais","modo","mx","estado"].forEach(k=>$(k).value=S[k]);render();
   }).catch(()=>{$("list").innerHTML=`<div class="empty">No se pudieron cargar las vacantes. Revisa tu conexión y recarga la página en unos minutos.</div>`;});
 };
-LAEDAuth.guard({titulo:'Bolsa de trabajo <span>para entrar a producción</span>',texto:'Entra con tu cuenta ExLAED para ver vacantes de animación, VFX y videojuegos y llevar el seguimiento de tus postulaciones. Si eres alumno, a partir de 7.º semestre tu espacio es Prácticas profesionales.',textoEn:'Sign in with your LAED Community alumni account to see animation, VFX and games openings. Current students from 7th semester on use Internships.',opciones:['egresado'],onReady:s=>{$("who").textContent=s.correo+" · "+LAEDAuth.perfiles[s.perfil];$("herr-nav").hidden=false;start();LAEDBolsaHerr.iniciar(s).catch(()=>{})}});
+LAEDAuth.guard({titulo:'Vacantes y <span>bolsa de trabajo</span>',texto:'Entra con tu cuenta ExLAED para ver vacantes de animación, VFX y videojuegos y llevar el seguimiento de tus postulaciones. Si eres alumno, a partir de 7.º semestre tu espacio es Prácticas profesionales.',textoEn:'Sign in with your LAED Community alumni account to see animation, VFX and games openings. Current students from 7th semester on use Internships.',opciones:['egresado'],onReady:s=>{$("who").textContent=s.correo+" · "+LAEDAuth.perfiles[s.perfil];$("herr-nav").hidden=false;start();LAEDBolsaHerr.iniciar(s).catch(()=>{})}});
 $("out").addEventListener("click",()=>{LAEDAuth.signOut();location.reload()});
 }
 </script>
