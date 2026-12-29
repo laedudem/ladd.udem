@@ -146,14 +146,23 @@ Solo la cuenta con `admin: "principal"` ve y usa estas páginas; las reglas de F
 
 Las prácticas no elegibles no se publican para alumnos. El workflow diario las guarda en el catálogo `practicas-descartes` (sin audiencia de ningún rol: solo lo lee la administración), con la primera y la última fecha en que se descartaron. Una práctica descartada por un requisito incompatible no vuelve a mostrarse aunque su publicación no se pueda abrir; si su convocatoria cambia y resulta elegible, sí se muestra.
 
-## Semestres, responsables de prácticas y academias
+## Semestres, responsable de prácticas y academias
 
 Solo el administrador propietario usa estas páginas (las reglas de Firestore lo exigen; profesores y colaboradores no entran).
 
-- **`acceso/semestres.html`** crea cada semestre (`periodos/{año-1|V|2}`), marca el semestre en curso (`sistema/periodo_practicas`) y asigna a los profesores responsables de prácticas. Cada cambio de responsables agrega una entrada al historial del semestre (quién, cuándo, quién lo asignó); el historial solo crece.
-- **Cada registro de prácticas guarda su semestre** desde que el alumno lo crea y no cambia nunca. Cambiar responsables no mueve, reinicia ni transfiere registros: los nuevos responsables los ven con todo su historial y quien sale deja de verlos.
-- **Sin semestre en curso, los alumnos no pueden registrar.** Lo primero en cada semestre es crearlo y marcarlo en curso.
-- **Profesores que no son responsables** de un semestre no ven sus registros ni los contactos de estudios. El colaborador (administración auxiliar) tampoco.
-- **`acceso/supervision.html`** muestra al propietario todos los registros de todos los semestres, solo para consulta, con filtros por semestre, profesor, academia, alumno, empresa y estado; alerta los registros con más de 5 días hábiles sin cotejar (lunes a viernes, sin contar días festivos) y la tabla de responsables por semestre. Los registros creados antes de los semestres se ligan una vez a un semestre desde su detalle (queda en la bitácora).
-- **Academias** (`academias/{id}`) y **subroles** (`perfiles_docentes/{uid}`: academias y liderazgo) se administran en `acceso/cuentas.html`. Ser líder de academia es una etiqueta organizativa: permite publicar materiales de su academia en Guías (`alumnos/academias.js`) y nada más; no da acceso a prácticas ni a la administración.
-- Todas estas acciones quedan en la bitácora (`crear_periodo`, `periodo_actual`, `asignar_responsables`, `asignar_periodo`, `editar_academia`, `asignar_academias`).
+- **Semestres PR/OT.** Los ids son `PR27` (Primavera 2027) y `OT27` (Otoño 2027). No hay Verano: en verano sigue en curso el semestre de primavera, y las prácticas que terminan en verano siguen abiertas en él.
+- **`acceso/semestres.html` (menú «Responsables»)** marca el semestre en curso (`sistema/periodo_practicas`) y asigna **un** profesor responsable de prácticas por semestre. La pantalla muestra solo semestre, profesor responsable y estado de asignación (Activa, Programada, Finalizada). Puede ser responsable un profesor sin permisos de administración o el propio propietario; nunca un colaborador.
+- **Historial de asignaciones.** Cada asignación es un documento en `periodos/{id}/asignaciones/{aid}` con la hora del servidor. Solo se crean; nadie los edita ni los borra.
+- **Los registros conservan su semestre de origen.** El responsable del semestre en curso atiende los registros de su semestre y todos los que siguen abiertos de semestres anteriores (prácticas que empiezan en octubre y terminan en febrero, o de marzo al verano). El responsable de un semestre anterior conserva la consulta de los suyos, sin acciones. Cambiar al responsable no mueve ni reinicia registros.
+- **Nuevo intento.** El id de cada registro nuevo lleva el semestre (`clave__estudio__OT27`). En un mismo semestre no se repite; en un semestre posterior el alumno puede registrar un nuevo intento con el mismo estudio, salvo que su registro anterior siga abierto (entonces se retoma ese).
+- **Sin semestre en curso, los alumnos no pueden registrar.**
+- **Formato anterior.** Los semestres creados como `2027-1` aparecen al final de la página para convertirlos una sola vez a PR/OT, con sus registros y su responsable. Queda en la bitácora.
+- **`acceso/supervision.html`** muestra al propietario todos los registros, solo para consulta:
+  - filtros por semestre, profesor, academia, alumno, empresa y estado;
+  - quién atiende cada registro;
+  - alerta de más de 5 días hábiles sin cotejar (lunes a viernes, sin contar días festivos);
+  - ligar a un semestre los registros anteriores que no tienen uno.
+- **Academias y subroles** se administran en `acceso/cuentas.html` (`academias/{id}` y `perfiles_docentes/{uid}`). Ser líder de academia es una etiqueta organizativa: permite publicar materiales de su academia en Guías (`alumnos/academias.js`, con bitácora) y nada más.
+- **Actividad administrativa.** En Historial se consulta toda la bitácora del panel, por tipo, con quién y cuándo.
+- **Índice.** `firestore.indexes.json` tiene el índice de «Materiales de las academias». Se despliega junto con las reglas: `deploy --only firestore`.
+- **Respaldo cifrado** de toda esta información en la rama `respaldo-admin`: ver `respaldo/LEEME.md`.

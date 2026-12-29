@@ -28,13 +28,15 @@ const ACCIONES = {
   alta_contacto_estudio: 'Contacto de estudio agregado', editar_contacto_estudio: 'Contacto de estudio actualizado', desactivar_contacto_estudio: 'Contacto de estudio desactivado',
   editar_academia: 'Academia creada o actualizada', asignar_academias: 'Academias y liderazgo de un profesor',
   crear_periodo: 'Semestre creado', asignar_responsables: 'Responsable de prácticas asignado', periodo_actual: 'Semestre en curso',
-  asignar_periodo: 'Registro anterior ligado a un semestre', migrar_periodo: 'Semestre convertido a PR/OT'
+  asignar_periodo: 'Registro anterior ligado a un semestre', migrar_periodo: 'Semestre convertido a PR/OT',
+  restaurar_respaldo: 'Restauración desde el respaldo administrativo', cargar_catalogo: 'Catálogo actualizado automáticamente'
 };
 // Grupos para filtrar la actividad administrativa.
 const GRUPOS = {
   'Cuentas y accesos': ['aprobar_solicitud', 'revisar_solicitud', 'rechazar_solicitud', 'bloquear_solicitud', 'pedir_informacion', 'crear_cuenta', 'reactivar', 'suspender',
     'bloquear', 'dar_baja', 'cambiar_rol', 'cambiar_admin', 'cargar_padron', 'alta_cuenta', 'editar_cuenta', 'invitar_cuenta'],
   'Semestres y responsables de prácticas': ['crear_periodo', 'asignar_responsables', 'periodo_actual', 'asignar_periodo', 'migrar_periodo'],
+  'Respaldo y catálogos': ['restaurar_respaldo', 'cargar_catalogo'],
   'Academias y subroles': ['editar_academia', 'asignar_academias'],
   'Contactos de estudios': ['alta_contacto_estudio', 'editar_contacto_estudio', 'desactivar_contacto_estudio', 'consultar_contactos'],
   'Materiales, avisos y proyectos': ['publicar_recurso', 'editar_recurso', 'archivar_recurso', 'publicar_aviso', 'editar_aviso', 'moderar_proyecto']
@@ -54,7 +56,7 @@ const fecha = (v) => {
   catch (e) { return ''; }
 };
 let miUid = null;
-const quien = (actor) => actor === 'procesador' ? 'Procesador (automático)' : actor && actor === miUid ? 'ti'
+const quien = (actor) => actor === 'procesador' ? 'Procesador (automático)' : actor === 'respaldo' ? 'Restauración del respaldo' : /-github$/.test(actor || '') ? 'Actualización automática (GitHub)' : actor && actor === miUid ? 'ti'
   : nombres.get(actor) || (actor ? 'Administración (cuenta ' + String(actor).slice(0, 6) + '…)' : '');
 
 async function cargar() {

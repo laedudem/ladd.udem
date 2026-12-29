@@ -57,4 +57,9 @@ Indeed, OCC, Computrabajo y LinkedIn no ofrecen una forma pública de leer sus v
 
 ## Semestres
 
-Cada registro nuevo queda ligado al semestre en curso (`sistema/periodo_practicas`). Solo los profesores responsables de ese semestre lo ven, lo cotejan y le dan seguimiento; el administrador propietario los consulta todos. Si la coordinación no ha abierto el semestre, el alumno ve un aviso y no puede registrar. En «Seguimiento» se marcan los registros con más de 5 días hábiles sin cotejar.
+- Cada registro nuevo nace en el semestre en curso (`sistema/periodo_practicas`, por ejemplo `OT27`) y su id lleva el semestre.
+- Lo atiende el responsable de prácticas del semestre en curso; los registros abiertos de semestres anteriores también pasan a él, sin cambiar de semestre.
+- El administrador propietario los consulta todos.
+- Si la coordinación no ha abierto el semestre, el alumno ve un aviso y no puede registrar.
+- En «Seguimiento» se marcan los registros con más de 5 días hábiles sin cotejar.
+- En el formulario, «Semestre que cursas» es el 7.º a 10.º de la carrera; el periodo de prácticas (PR/OT) se asigna solo.
