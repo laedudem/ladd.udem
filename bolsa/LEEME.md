@@ -46,3 +46,11 @@ Ni otros miembros ni la administración pueden leer o cambiar el seguimiento de 
 - Algunos portales limitan las consultas (Workday de Activision Blizzard y Paramount responden 429 a veces): se reintenta y, si sigue fallando, se conservan sus vacantes del día anterior.
 - No se leen LinkedIn ni ArtStation: no tienen una API pública para leer vacantes.
 - Las vacantes de los portales nuevos solo aparecen cuando son de nivel inicial o aceptan candidatos de México, LATAM o de todo el mundo, y tienen menos de 30 días.
+
+## Galería «Reels de quienes van empezando»
+
+- Datos en `galeria-reels.js` (arreglo `REFERENCIAS`): 36 reels y portafolios de estudiantes, recién egresados y artistas en busca de su primer puesto, en las 23 disciplinas de `DISCIPLINAS`. Para agregar o quitar una referencia se edita ese arreglo.
+- Criterio: cada enlace se abrió y verificó en diciembre de 2026; el nivel es el que declara la persona o su escuela; no se incluyó a nadie cuyo nivel no estuviera declarado ni videos cuyo autor no coincidiera.
+- Miniaturas: las publica cada plataforma (oEmbed de Vimeo y YouTube, portadas de ArtStation, imagen de The Rookies o de ArtCenter). Si una deja de cargar, la tarjeta muestra las iniciales de la disciplina.
+- Visor: los reels de Vimeo y YouTube se reproducen dentro del sitio en una ventana (Vimeo con `dnt=1`, YouTube con `youtube-nocookie.com`); el iframe se carga solo al abrir y se elimina al cerrar.
+- Limitaciones: ArtStation, The Rookies, ArtCenter y Behance no permiten mostrarse dentro de otro sitio, así que esos portafolios se abren en una pestaña nueva. Algunas imágenes de origen son pesadas (The Rookies solo ofrece 1400 px); se cargan de forma diferida. Los enlaces pueden cambiar si sus autores editan o retiran el trabajo: conviene revisarlos cada semestre.
