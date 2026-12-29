@@ -166,3 +166,94 @@ Solo el administrador propietario usa estas páginas (las reglas de Firestore lo
 - **Actividad administrativa.** En Historial se consulta toda la bitácora del panel, por tipo, con quién y cuándo.
 - **Índice.** `firestore.indexes.json` tiene el índice de «Materiales de las academias». Se despliega junto con las reglas: `deploy --only firestore`.
 - **Respaldo cifrado** de toda esta información en la rama `respaldo-admin`: ver `respaldo/LEEME.md`.
+
+## Fase 5 · paso 6 · Piloto en el proyecto definitivo
+
+El piloto usa el proyecto definitivo `comunidad-laed` en **su propia dirección**, `https://comunidad-laed.web.app`.
+
+- El sitio publicado (`laedudem.github.io`) sigue cerrado hasta el paso 7.
+- `codigo/js/laed-firebase-config.js` abre el definitivo solo en esa dirección (`piloto: true`).
+- Entran solo las personas de la **hoja del padrón del piloto**. El padrón real se carga en la Fase 8.
+
+### Participantes sugeridos (7 a 9 personas)
+
+- Tú (administrador propietario).
+- 1 colaborador de administración.
+- 2 profesores: uno responsable de prácticas del semestre en curso y otro líder de una academia.
+- 3 alumnos de 7.º semestre o más.
+- 2 ExLAED.
+
+### Pasos (Cloud Shell y consolas, con tu cuenta institucional)
+
+1. **Reglas e índice en el definitivo:**
+   `cd ~/ladd.udem && git pull origin comunidad-fase5 && cd comunidad && npx -y firebase-tools@latest deploy --only firestore --project comunidad-laed`
+2. **App Check del definitivo:**
+   - En Google Cloud → reCAPTCHA (proyecto `comunidad-laed`), crea una clave **Web** por puntuación (sin casilla) con los dominios `comunidad-laed.web.app`, `comunidad-laed.firebaseapp.com` y `laedudem.github.io`.
+   - En Firebase → App Check → app web → reCAPTCHA Enterprise, pega la clave.
+   - Manda la clave (es pública) para ponerla en `appCheckSiteKey`.
+   - Activa **Aplicar** en Firestore y Authentication solo cuando las métricas muestren peticiones verificadas.
+3. **Restringir la clave de la API:**
+   - Google Cloud → APIs y servicios → Credenciales → *Browser key (auto created by Firebase)*.
+   - En **Restricciones de aplicación**, elige *Sitios web* y agrega `https://comunidad-laed.web.app/*`, `https://comunidad-laed.firebaseapp.com/*` y `https://laedudem.github.io/*`.
+   - No cambies las restricciones de API.
+4. **Hoja del padrón del piloto:** una hoja nueva, privada, con los mismos encabezados del padrón (`procesador/LEEME.md`) y solo los participantes. Los correos se escriben en la hoja, nunca en el chat.
+5. **Procesador de producción:**
+   - Crea otro proyecto de Apps Script, *Procesador Comunidad LAED (producción)*, y pega `appsscript.json`, `Nucleo.gs`, `Servicios.gs` y `Procesador.gs` actuales.
+   - Propiedades:
+
+     | Propiedad | Valor |
+     | --- | --- |
+     | `PROYECTO_ID` | `comunidad-laed` |
+     | `PADRON_HOJA_ID` | la hoja del piloto |
+     | `PRINCIPAL_CLAVE` | tu clave |
+     | `PRINCIPAL_NOMBRE` | tu nombre |
+     | `PRINCIPAL_CORREO` | tu correo |
+     | `INVITAR_PADRON` | `si` (la hoja solo tiene a los participantes) |
+     | `INVITACIONES_DIA` | `20` |
+     | `CATALOGOS_CARPETA_ID` | carpeta de Drive de producción con los `.json` |
+
+   - Ejecuta, en orden: `probarConexion`, `crearPrincipal`, `revisarPadron`, `cargarPadron`, `revisarCatalogos`, `cargarCatalogos` e `instalarActivador`.
+   - **Apaga el activador del procesador de pruebas** si ya no lo usas, para no gastar el cupo de correos.
+6. **Publicar las páginas del piloto:**
+   `cd ~/ladd.udem && npx -y firebase-tools@latest deploy --only hosting --config firebase.vista.json --project comunidad-laed`
+7. **En el panel del piloto** (`https://comunidad-laed.web.app/acceso/`):
+   - Responsables: semestre en curso y responsable.
+   - Cuentas: academias.
+   - Contactos de los estudios con convenio.
+8. **Respaldo:** cuando el piloto tenga datos, crea la variable `RESPALDO_PROYECTO = comunidad-laed` (ver `respaldo/LEEME.md`).
+
+### Qué prueba cada participante (una semana)
+
+- **Todos:**
+  - Recibir la invitación.
+  - Crear contraseña.
+  - Entrar.
+  - Cerrar sesión.
+  - «Olvidé mi contraseña».
+- **Alumno:**
+  - Estudios y vacantes de prácticas.
+  - Registrar un contacto con convenio y una aplicación externa con evidencia.
+  - Completar un registro devuelto.
+- **Profesor responsable:**
+  - Cotejar.
+  - Devolver.
+  - Dar seguimiento.
+  - Cerrar.
+- **Líder de academia:** publicar y archivar un material en Guías.
+- **ExLAED:**
+  - Bolsa.
+  - Bitácora de postulaciones.
+  - Cover letter.
+- **Colaborador:** solicitudes de acceso (aprobar o rechazar una de prueba).
+- **Propietario:**
+  - Supervisión.
+  - Actividad administrativa.
+  - Cuentas.
+  - Responsables.
+  - Avisos por correo.
+
+**Terminado cuando:**
+- Todos entraron sin ayuda.
+- Ningún rol vio algo que no le corresponde.
+- Un visitante sin sesión no obtiene contenido restringido.
+- Los problemas encontrados están corregidos.

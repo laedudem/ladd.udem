@@ -13,7 +13,7 @@ Corre con **tu cuenta institucional** cada 5 minutos. Usa los permisos de esa cu
 
 ## Instalación (una sola vez)
 
-1. Entra a <https://script.google.com> con tu cuenta institucional (la que es **Propietario** del proyecto de Firebase) y crea un proyecto llamado *Procesador Comunidad LAED*.
+1. Entra a <https://script.google.com> con tu cuenta institucional (la que es **Propietario** del proyecto de Firebase) y crea un proyecto llamado *Procesador Comunidad LAED* (uno por proyecto de Firebase: pruebas y producción; ver «Fase 5 · paso 6» en `../LEEME.md`).
 2. **Configuración del proyecto** (engrane) → marca **Mostrar el archivo de manifiesto «appsscript.json»**. Abre `appsscript.json` en el editor y reemplaza su contenido por el de este repositorio.
 3. Crea tres archivos de secuencia de comandos con los nombres `Nucleo`, `Servicios` y `Procesador`, y pega en cada uno el contenido del archivo `.gs` correspondiente. Borra el archivo `Código.gs` vacío.
 4. **Configuración del proyecto → Propiedades de la secuencia de comandos**. Agrega:
@@ -28,6 +28,7 @@ Corre con **tu cuenta institucional** cada 5 minutos. Usa los permisos de esa cu
    | `INVITACIONES_DIA` | `100` (máximo 140; Firebase permite 150 correos de contraseña al día y se deja margen para «Olvidé mi contraseña») |
    | `INVITAR_PADRON` | `no` (con `si`, todo el padrón recibe invitación sin pedir acceso, en tandas diarias) |
    | `PADRON_HOJA_ID` | ID de la hoja de cálculo del padrón (ver abajo) |
+   | `PANEL_URL` | Opcional. Por omisión, `https://<PROYECTO_ID>.web.app/acceso/solicitudes.html` (el enlace de los avisos) |
 
 5. En el editor elige la función **`probarConexion`** y pulsa **Ejecutar**. Google te pedirá autorizar los permisos: revisa que la cuenta sea la institucional y acepta. El registro debe terminar con «Conexión correcta. No se escribió nada.»
 6. Ejecuta **`crearPrincipal`**. Te llega el correo de Firebase: crea tu contraseña (15 caracteres o más). En el siguiente ciclo tu cuenta queda activa como administrador principal.

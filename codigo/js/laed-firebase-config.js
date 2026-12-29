@@ -6,6 +6,12 @@
    el registro cerrado, App Check y el padrón):
      pruebas     comunidad-laed-pruebas  → vista previa en comunidad-laed-pruebas.web.app
      definitivo  comunidad-laed          → sitio publicado (laedudem.github.io)
+                                           y piloto en comunidad-laed.web.app
+
+   Piloto (Fase 5, paso 6): el proyecto definitivo se abre SOLO en su propia
+   dirección de Firebase Hosting (comunidad-laed.web.app), con piloto = true.
+   El sitio publicado sigue cerrado mientras enabled = false. Entran solo las
+   personas del padrón del piloto (la hoja que lee el procesador de producción).
 
    enabled = false  → en esa dirección NADIE entra: las páginas con acceso
                       muestran que se abrirán cuando se den de alta las cuentas.
@@ -33,7 +39,8 @@
       appCheckSiteKey: '6LelRVMuAAAAANX8axPUtcXw0O-nj40BTcyG-V6d'
     },
     definitivo: {
-      enabled: false,   // ← se cambia a true solo con la autorización de la coordinación
+      enabled: false,   // ← sitio publicado: se cambia a true solo con la autorización de la coordinación (paso 7)
+      piloto: true,     // ← abierto solo en comunidad-laed.web.app para el piloto (paso 6)
       config: {
         apiKey: 'AIzaSyAvI98-BxiLVm81e_bPW0Byjq9JMsuH9Cw',
         authDomain: 'comunidad-laed.firebaseapp.com',
@@ -44,11 +51,13 @@
       appCheckSiteKey: ''   // pendiente: clave web de reCAPTCHA Enterprise del definitivo
     }
   };
-  var entorno = /^comunidad-laed-pruebas\./.test(location.hostname) ? 'pruebas' : 'definitivo';
-  var p = PROYECTOS[entorno];
+  var host = location.hostname;
+  var entorno = /^comunidad-laed-pruebas\./.test(host) ? 'pruebas'
+    : /^comunidad-laed\.(web\.app|firebaseapp\.com)$/.test(host) ? 'piloto' : 'definitivo';
+  var p = PROYECTOS[entorno === 'piloto' ? 'definitivo' : entorno];
   global.LAED_FIREBASE = {
     entorno: entorno,
-    enabled: p.enabled,
+    enabled: entorno === 'piloto' ? (p.enabled || !!p.piloto) : p.enabled,
     config: p.config,
     appCheckSiteKey: p.appCheckSiteKey,
     sdkVersion: '12.19.0'
