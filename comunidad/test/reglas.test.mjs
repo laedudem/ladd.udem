@@ -321,14 +321,14 @@ const AHORA = () => firebase.firestore.Timestamp.now();
 const ev = (estado, por, nota = '') => firebase.firestore.FieldValue.arrayUnion({ estado, por, fecha: AHORA(), nota });
 const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
 const evidencia = (extra = {}) => ({ matricula: '100001', tipo: 'imagen', nombre: 'correo-enviado.png', datos: PNG, bytes: 70, creado: TS(), ...extra });
-const registro = (extra = {}) => ({
+const registroP = (extra = {}) => ({
   v: 2, modalidad: 'convenio', clave_registro: 'convenio-estudio-a', matricula: '100001', nombre: 'Eva Prueba', correo: 'eva.prueba@udem.edu',
   semestre: 7, estudio_id: 'estudio-a', empresa: 'Estudio A', puesto: '', vacante_url: null, contacto: 'practicas@estudio-a.mx', medio: 'correo',
   fecha_envio: firebase.firestore.Timestamp.fromMillis(Date.now() - 10 * 864e5), sin_respuesta: true, portafolio: 'https://www.artstation.com/evaprueba',
   nota_alumno: '', evidencias: ['e0000001'], estado: 'registrado', resultado: null, revisor: null,
   creado: TS(), actualizado: TS(), historial: [{ estado: 'registrado', por: '100001', fecha: AHORA(), nota: '' }], ...extra,
 });
-const externa = (extra = {}) => registro({ modalidad: 'externa', clave_registro: 'externa-empresa-b-3d-intern', estudio_id: null, empresa: 'Empresa B',
+const externa = (extra = {}) => registroP({ modalidad: 'externa', clave_registro: 'externa-empresa-b-3d-intern', estudio_id: null, empresa: 'Empresa B',
   puesto: '3D Intern', vacante_url: 'https://empresa-b.com/vacantes/3d', contacto: 'Portal de la empresa', medio: 'plataforma', sin_respuesta: false, ...extra });
 // Registro y evidencia se escriben juntos, como lo hace la página.
 async function registrar(quien, id, doc, ev = evidencia()) {
@@ -339,33 +339,33 @@ async function registrar(quien, id, doc, ev = evidencia()) {
 }
 const ID = '100001__convenio-estudio-a', IDX = '100001__externa-empresa-b-3d-intern';
 
-test('prácticas · un alumno de 7.º semestre registra un contacto con convenio CON evidencia', () => assertSucceeds(registrar('alumno', ID, registro())));
-test('prácticas · sin evidencia adjunta no se puede registrar nada', () => assertFails(db('alumno').doc('practicas/' + ID).set(registro())));
+test('prácticas · un alumno de 7.º semestre registra un contacto con convenio CON evidencia', () => assertSucceeds(registrar('alumno', ID, registroP())));
+test('prácticas · sin evidencia adjunta no se puede registrar nada', () => assertFails(db('alumno').doc('practicas/' + ID).set(registroP())));
 test('prácticas · convenio: hay que confirmar que no hubo respuesta y a quién se escribió', async () => {
-  await assertFails(registrar('alumno', ID, registro({ sin_respuesta: false })));
-  await assertFails(registrar('alumno', ID, registro({ contacto: '' })));
+  await assertFails(registrar('alumno', ID, registroP({ sin_respuesta: false })));
+  await assertFails(registrar('alumno', ID, registroP({ contacto: '' })));
 });
 test('prácticas · externa: pide empresa y puesto; no se registra como convenio', async () => {
   await assertSucceeds(registrar('alumno', IDX, externa()));
   await assertFails(registrar('alumno', '100001__externa-empresa-c-x', externa({ clave_registro: 'externa-empresa-c-x', puesto: '' })));
 });
 test('prácticas · de 6.º semestre, otro alumno, un ExLAED o un id que no corresponde: no', async () => {
-  await assertFails(registrar('alumno', ID, registro({ semestre: 6 })));
-  await assertFails(registrar('alumno', '100002__convenio-estudio-a', registro({ matricula: '100002' })));
-  await assertFails(registrar('exlaed', '200001__convenio-estudio-a', registro({ matricula: '200001' })));
-  await assertFails(registrar('alumno', 'cualquier-id', registro()));
+  await assertFails(registrar('alumno', ID, registroP({ semestre: 6 })));
+  await assertFails(registrar('alumno', '100002__convenio-estudio-a', registroP({ matricula: '100002' })));
+  await assertFails(registrar('exlaed', '200001__convenio-estudio-a', registroP({ matricula: '200001' })));
+  await assertFails(registrar('alumno', 'cualquier-id', registroP()));
 });
 test('prácticas · no se registra dos veces el mismo contacto', async () => {
-  await assertSucceeds(registrar('alumno', ID, registro()));
-  await assertFails(registrar('alumno', ID, registro({ evidencias: ['e0000002'] })));
+  await assertSucceeds(registrar('alumno', ID, registroP()));
+  await assertFails(registrar('alumno', ID, registroP({ evidencias: ['e0000002'] })));
 });
 test('prácticas · nadie puede crear un registro ya avanzado ni con fecha futura', async () => {
-  await assertFails(registrar('alumno', ID, registro({ estado: 'en_seguimiento', historial: [{ estado: 'en_seguimiento', por: '100001', fecha: AHORA(), nota: '' }] })));
-  await assertFails(registrar('alumno', ID, registro({ fecha_envio: firebase.firestore.Timestamp.fromMillis(Date.now() + 5 * 864e5) })));
+  await assertFails(registrar('alumno', ID, registroP({ estado: 'en_seguimiento', historial: [{ estado: 'en_seguimiento', por: '100001', fecha: AHORA(), nota: '' }] })));
+  await assertFails(registrar('alumno', ID, registroP({ fecha_envio: firebase.firestore.Timestamp.fromMillis(Date.now() + 5 * 864e5) })));
 });
 test('prácticas · la evidencia: solo imagen o PDF, la ve el dueño y los profesores, nadie la cambia', async () => {
-  await assertFails(registrar('alumno', ID, registro(), evidencia({ datos: 'data:text/html;base64,PGgxPg==' })));
-  await assertSucceeds(registrar('alumno', ID, registro()));
+  await assertFails(registrar('alumno', ID, registroP(), evidencia({ datos: 'data:text/html;base64,PGgxPg==' })));
+  await assertSucceeds(registrar('alumno', ID, registroP()));
   await assertSucceeds(db('alumno').doc('practicas/' + ID + '/evidencias/e0000001').get());
   await assertSucceeds(db('profesor').doc('practicas/' + ID + '/evidencias/e0000001').get());
   await assertFails(db('alumno2').doc('practicas/' + ID + '/evidencias/e0000001').get());
@@ -373,13 +373,13 @@ test('prácticas · la evidencia: solo imagen o PDF, la ve el dueño y los profe
   await assertFails(db('alumno').doc('practicas/' + ID + '/evidencias/e0000001').delete());
 });
 test('prácticas · el alumno ve solo sus registros; el profesor ve todos', async () => {
-  await assertSucceeds(registrar('alumno', ID, registro()));
+  await assertSucceeds(registrar('alumno', ID, registroP()));
   await assertSucceeds(db('alumno').collection('practicas').where('matricula', '==', '100001').get());
   await assertFails(db('alumno2').doc('practicas/' + ID).get());
   await assertSucceeds(db('profesor').collection('practicas').orderBy('actualizado', 'desc').limit(50).get());
 });
 test('prácticas · el profesor coteja y da seguimiento; el alumno no puede avanzar su propio registro', async () => {
-  await assertSucceeds(registrar('alumno', ID, registro()));
+  await assertSucceeds(registrar('alumno', ID, registroP()));
   const a = db('alumno').doc('practicas/' + ID), p = db('profesor').doc('practicas/' + ID);
   await assertFails(a.update({ estado: 'en_seguimiento', revisor: '100001', actualizado: TS(), historial: ev('en_seguimiento', '100001') }));
   await assertSucceeds(p.update({ estado: 'en_seguimiento', revisor: 'P30001', actualizado: TS(), historial: ev('en_seguimiento', 'P30001', 'Evidencia cotejada.') }));
