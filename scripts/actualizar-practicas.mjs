@@ -330,6 +330,11 @@ async function main() {
     };
     mkdirSync(dirname(SALIDA), { recursive: true });
     writeFileSync(SALIDA, JSON.stringify(salida, null, 1) + '\n');
+    // Registro auditable de cada decisión (se ve en el registro del workflow).
+    const linea = (e, x, m) => console.log(`  [${e}] ${x.estudio} · ${x.puesto} (${x.pais || NE}) → ${m}`);
+    activas.forEach((x) => linea('ELEGIBLE', x, x.url));
+    porConfirmar.forEach((x) => linea('POR CONFIRMAR', x, x.motivos.join(' ')));
+    descartadas.forEach((x) => linea('NO ELEGIBLE', x, x.motivo));
     console.log(`Listo: ${activas.length} elegibles · ${porConfirmar.length} por confirmar (no se muestran como disponibles) · ${descartadas.length} no elegibles, en practicas/vacantes-practicas.json`);
   } catch (e) {
     console.error(`ERROR: ${e.message}. No se modificó practicas/vacantes-practicas.json.`);

@@ -95,5 +95,5 @@ jobs:
             node -e "const d=require('./bolsa/vacantes.json');const s='Vacantes: '+d.total+' · hoja '+d.por_fuente.hoja+' · portales '+d.por_fuente.oficiales+' · verificadas '+d.por_fuente.verificadas+' · portales que respondieron: '+d.estudios.filter(e=>e.ok).length+'/'+d.estudios.length;console.log(s);require('fs').appendFileSync(process.env.GITHUB_STEP_SUMMARY,s+'\n')"
           fi
           if [ -f practicas/vacantes-practicas.json ]; then
-            node -e "const d=require('./practicas/vacantes-practicas.json');const r=d.resumen||{};const s='Prácticas: '+(r.activas??'?')+' activas · abiertas a México '+(r.abiertas_mexico??'?')+' · por confirmar '+(r.por_confirmar??'?')+' · remotas '+(r.remotas??'?')+' · descartadas '+(r.descartadas??'?');console.log(s);require('fs').appendFileSync(process.env.GITHUB_STEP_SUMMARY,s+'\n')"
+            node -e "const d=require('./practicas/vacantes-practicas.json');const r=d.resumen||{};const s='Prácticas: '+(r.elegibles??'?')+' elegibles (se muestran) · por confirmar '+(r.por_confirmar??'?')+' · no elegibles '+(r.no_elegibles??'?');console.log(s);require('fs').appendFileSync(process.env.GITHUB_STEP_SUMMARY,s+'\\n')"
           fi
