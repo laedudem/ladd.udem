@@ -241,6 +241,45 @@ test('invitaciones del padrón: apagadas por defecto; con INVITAR_PADRON=si sale
   assert.deepEqual(enlaces, ['eva.prueba@udem.edu']);
 });
 
+/* ── Alta manual desde el panel del propietario (Cuentas) ── */
+test('alta manual del propietario: se invita aunque INVITAR_PADRON esté apagado y el colaborador queda como auxiliar', () => {
+  db.set('padron/P40001', { clave: 'P40001', nombre: 'Ana Colaboradora', rol: 'profesor', correo: 'ana.colabora@udem.edu', estado: 'activo',
+    origen: 'alta_manual', invitar: true, nivel: 'auxiliar', altaPor: 'uPrincipal', actualizado: new Date(reloj) });
+  ciclo();
+  assert.deepEqual(enlaces, ['ana.colabora@udem.edu']);
+  const uid = [...cuentas.values()].find((u) => u.email === 'ana.colabora@udem.edu').localId;
+  assert.equal(en('miembros/' + uid).admin, 'auxiliar');
+  assert.equal(en('miembros/' + uid).rol, 'profesor');
+  assert.equal(en('padron/P40001').invitar, false, 'la marca se apaga para no reinvitar en cada ciclo');
+  assert.ok(bitacora().some((b) => b.accion === 'invitar_cuenta' && b.objetivo === 'padron/P40001'));
+  assert.equal(en('aprobaciones/apr_' + uid).origen, 'alta_principal');
+});
+
+test('alta manual: un profesor sin nivel no recibe administración; el nivel nunca se aplica a otro rol', () => {
+  const fichaNueva = vm.runInContext('fichaNueva', ctx);
+  assert.equal(fichaNueva({ clave: 'P1', rol: 'profesor', origen: 'alta_manual' }, 0).admin, undefined);
+  assert.equal(fichaNueva({ clave: 'A1', rol: 'alumno', origen: 'alta_manual', nivel: 'auxiliar' }, 0).admin, undefined);
+  assert.equal(fichaNueva({ clave: 'P2', rol: 'profesor', origen: 'carga', nivel: 'auxiliar' }, 0).admin, undefined, 'solo el alta del panel');
+  assert.equal(fichaNueva({ clave: 'P3', rol: 'profesor', origen: 'alta_manual', nivel: 'principal' }, 0).admin, undefined, 'nunca principal');
+});
+
+test('reenviar invitación desde el panel: solo a una cuenta que no está suspendida', () => {
+  db.set('padron/P40002', { clave: 'P40002', nombre: 'Luis Profe', rol: 'profesor', correo: 'luis.profe@udem.edu', estado: 'activo',
+    origen: 'alta_manual', invitar: true, actualizado: new Date(reloj) });
+  ciclo();
+  const uid = en('padron/P40002').uid;
+  assert.ok(uid);
+  enlaces.length = 0;
+  db.set('padron/P40002', { ...en('padron/P40002'), invitar: true, actualizado: new Date(reloj) });
+  ciclo();
+  assert.deepEqual(enlaces, ['luis.profe@udem.edu']);
+  enlaces.length = 0;
+  db.set('miembros/' + uid, { ...en('miembros/' + uid), estado: 'suspendida' });
+  db.set('padron/P40002', { ...en('padron/P40002'), invitar: true, actualizado: new Date(reloj) });
+  ciclo();
+  assert.equal(enlaces.length, 0);
+});
+
 /* ── Prácticas v2: el procesador solo avisa; nunca envía nada a un estudio ── */
 function registro(extra) {
   db.set('practicas/100001__convenio-est1', { v: 2, modalidad: 'convenio', matricula: '100001', nombre: 'Eva Prueba', correo: 'eva.prueba@udem.edu',

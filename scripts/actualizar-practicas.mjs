@@ -28,7 +28,8 @@
                    → es lo único que se muestra como oportunidad disponible.
      POR CONFIRMAR falta evidencia escrita de alguno de esos puntos.
                    → se guarda aparte, con el motivo; no se muestra como disponible.
-     NO ELEGIBLE   exige algo que excluye a un alumno de LAED (permiso o residencia
+     NO ELEGIBLE   (no se publica para alumnos; queda en el registro interno de descartes)
+                   exige algo que excluye a un alumno de LAED (permiso o residencia
                    en otro país, título, experiencia, ser presencial fuera de México
                    sin aceptar candidatos de México), cerró o ya no existe.
                    → no se integra; queda como referencia con el motivo.
@@ -55,6 +56,8 @@ const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SALIDA = join(RAIZ, 'practicas/vacantes-practicas.json');
 const CURADAS = join(RAIZ, 'practicas/practicas-curadas.json');
 const BOLSA = join(RAIZ, 'bolsa/vacantes.json');
+const DESCARTES = join(RAIZ, 'practicas/descartes-practicas.json');   // registro interno (solo administración)
+const MEMORIA_DIAS = 180;                                             // cuánto se recuerda un descarte
 const VENTANA_DIAS = 45;      // las convocatorias de prácticas duran más que una vacante de empleo
 const VIGENCIA_CURADA = 30;   // días que una práctica verificada a mano se muestra sin volver a revisarla
 
@@ -280,6 +283,14 @@ async function main() {
     const lectura = await enriquecer(todas);
     console.log(`Publicaciones originales abiertas: ${lectura.ok} · caídas: ${lectura.caido} · sin respuesta: ${lectura['sin-respuesta']} · sin abrir (LinkedIn o sin enlace): ${lectura['sin-abrir']}`);
 
+    // Descartes anteriores: una práctica descartada por un requisito incompatible no vuelve a mostrarse
+    // aunque hoy su publicación no se pueda abrir. Si hoy resulta elegible (la convocatoria cambió), sí se muestra.
+    const memoria = new Map();
+    if (existsSync(DESCARTES)) {
+      for (const x of JSON.parse(readFileSync(DESCARTES, 'utf8')).descartes || []) memoria.set(x.clave, x);
+    }
+    const claveDe = (v) => claveURL(v.url) || norm(v.estudio) + '|' + norm(v.puesto) + '|' + norm(v.pais);
+    const PERMANENTE = /(permiso|autoriza|residen|ciudadan|visa|título|egresad|experiencia|presencial en)/i;
     // Cada práctica pasa por los criterios obligatorios (scripts/practicas-analisis.mjs → clasificar).
     const limCurada = new Date(hoy.getTime() - VIGENCIA_CURADA * 864e5).toISOString().slice(0, 10);
     const activas = [], porConfirmar = [], descartadas = [];
@@ -290,11 +301,15 @@ async function main() {
         estudiantes: v.origen === 'curada' ? v.estudiantes ?? null : null
       });
       if (c.estado === 'por_confirmar' && v.origen !== 'curada' && !v.cierre && v.pub && v.pub < limite) c.motivos.push(`Publicada hace más de ${VENTANA_DIAS} días y sin fecha de cierre: confirma que siga abierta.`);
+      const previo = memoria.get(claveDe(v));
+      if (c.estado === 'por_confirmar' && previo && PERMANENTE.test(previo.motivo)) {
+        c.estado = 'no_elegible'; c.motivos = [`Descartada desde el ${previo.primera_vez}: ${previo.motivo}`];
+      }
       const reg = { ...limpiar(v), elegibilidad: c.estado, motivos: c.motivos };
       if (c.estado === 'elegible') activas.push(reg);
       else if (c.estado === 'por_confirmar') porConfirmar.push(reg);
       // Las no elegibles se conservan como referencia: datos originales, enlace y motivo.
-      else descartadas.push({ estudio: v.estudio, puesto: v.puesto, pais: v.pais || NE, modo: v.modo || NE, pub: v.pub || null, cierre: v.cierre || null, url: v.url || '', fuente: v.fuente, motivo: c.motivos.join(' ') });
+      else descartadas.push({ clave: claveDe(v), estudio: v.estudio, puesto: v.puesto, pais: v.pais || NE, modo: v.modo || NE, pub: v.pub || null, cierre: v.cierre || null, url: v.url || '', fuente: v.fuente, motivo: c.motivos.join(' ') });
     }
     const rango = (v) => (v.pais === 'México' && !/^Remoto/.test(v.modo) ? 1 : 0);
     activas.sort((a, b) => rango(a) - rango(b) || (b.pub || '').localeCompare(a.pub || ''));
@@ -322,14 +337,22 @@ async function main() {
         elegibles: activas.length,
         remotas: activas.filter((v) => /^Remoto/.test(v.modo)).length,
         en_mexico: activas.filter((v) => v.pais === 'México').length,
-        por_confirmar: porConfirmar.length,
-        no_elegibles: descartadas.length
+        por_confirmar: porConfirmar.length
       },
       total: activas.length,
       practicas: activas,
-      por_confirmar: porConfirmar,
-      descartadas
+      por_confirmar: porConfirmar
+      // Las no elegibles NO van en este catálogo (lo leen los alumnos): van en el registro interno de descartes.
     };
+    const lim = new Date(hoy.getTime() - MEMORIA_DIAS * 864e5).toISOString().slice(0, 10);
+    for (const x of descartadas) {
+      const previo = memoria.get(x.clave);
+      memoria.set(x.clave, { ...x, primera_vez: previo ? previo.primera_vez : hoyISO, ultima_vez: hoyISO });
+    }
+    // Si una práctica descartada hoy resultó elegible, sale del registro.
+    for (const v of activas) memoria.delete(claveDe(v));
+    const registro = [...memoria.values()].filter((x) => (x.ultima_vez || '') >= lim).sort((a, b) => a.estudio.localeCompare(b.estudio));
+    writeFileSync(DESCARTES, JSON.stringify({ generado: salida.generado, memoria_dias: MEMORIA_DIAS, hoy: descartadas.length, total: registro.length, descartes: registro }, null, 1) + '\n');
     mkdirSync(dirname(SALIDA), { recursive: true });
     writeFileSync(SALIDA, JSON.stringify(salida, null, 1) + '\n');
     // Registro auditable de cada decisión (se ve en el registro del workflow).
@@ -337,7 +360,7 @@ async function main() {
     activas.forEach((x) => linea('ELEGIBLE', x, x.url));
     porConfirmar.forEach((x) => linea('POR CONFIRMAR', x, x.motivos.join(' ')));
     descartadas.forEach((x) => linea('NO ELEGIBLE', x, x.motivo));
-    console.log(`Listo: ${activas.length} elegibles · ${porConfirmar.length} por confirmar (no se muestran como disponibles) · ${descartadas.length} no elegibles, en practicas/vacantes-practicas.json`);
+    console.log(`Listo: ${activas.length} elegibles · ${porConfirmar.length} por confirmar (no se muestran como disponibles) · ${descartadas.length} no elegibles (registro interno practicas/descartes-practicas.json)`);
   } catch (e) {
     console.error(`ERROR: ${e.message}. No se modificó practicas/vacantes-practicas.json.`);
     process.exit(1);

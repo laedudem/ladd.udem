@@ -133,3 +133,15 @@ Seguridad:
 - Lo que se ve son datos de prueba, no los registros reales de otras personas.
 
 Código: `codigo/js/laed-auth.js` (simAplicar, simulacion) y `codigo/js/comunidad/prueba.js` (panel y páginas de administración). En `localhost`, un correo con «propietario» entra como propietario de demostración para probarla sin servidor.
+
+## Panel del administrador propietario: Cuentas y Contactos
+
+Solo la cuenta con `admin: "principal"` ve y usa estas páginas; las reglas de Firestore repiten la restricción.
+
+- **Cuentas** (`acceso/cuentas.html`): alta directa de profesores y de colaboradores de administración (profesor con nivel `auxiliar`). Escribe `padron/{clave}` con `origen: "alta_manual"` e `invitar: true`; el procesador crea la cuenta, la ficha con el rol correcto y envía el enlace para crear contraseña, aunque `INVITAR_PADRON` esté apagado. Desde la lista se activa o desactiva una cuenta (`miembros/{uid}.estado`), se nombra o quita a un colaborador (`miembros/{uid}.admin`), se editan nombre, correo y cargo (`padron`) y se reenvía la invitación. No hay registro público de profesores ni administradores; nadie puede crear un nivel `principal` desde el sitio; un auxiliar no puede dar altas ni nombrar administradores.
+- **Contactos** (`acceso/contactos.html`): contactos de los estudios con convenio en `estudios_privado/{estudio}/contactos/{correo}`. Varios por estudio; el mismo correo no se repite en un estudio; se editan y se desactivan, no se borran. Los profesores los ven en Prácticas › Seguimiento (casos de convenio sin respuesta); los alumnos nunca. Sustituye al archivo `contactos-estudios.json` de Drive.
+- Cada alta y cada cambio va en el mismo lote con su registro en `auditoria` (acciones `alta_cuenta`, `editar_cuenta`, `invitar_cuenta`, `alta_contacto_estudio`, `editar_contacto_estudio`, `desactivar_contacto_estudio`).
+
+## Prácticas descartadas (registro interno)
+
+Las prácticas no elegibles no se publican para alumnos. El workflow diario las guarda en el catálogo `practicas-descartes` (sin audiencia de ningún rol: solo lo lee la administración), con la primera y la última fecha en que se descartaron. Una práctica descartada por un requisito incompatible no vuelve a mostrarse aunque su publicación no se pueda abrir; si su convocatoria cambia y resulta elegible, sí se muestra.

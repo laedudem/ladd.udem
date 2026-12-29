@@ -8,8 +8,8 @@
    Solo se muestran como disponibles las prácticas ELEGIBLES: aceptan estudiantes
    inscritos, se pueden hacer desde México (remotas, en México o aceptan México por
    escrito), no exigen permiso de trabajo extranjero, título ni experiencia, y siguen
-   vigentes. Las «por confirmar» y las «no elegibles» se listan aparte, como
-   referencia, con el motivo. El alumno aplica en la publicación original y después
+   vigentes. Las «por confirmar» se listan aparte con lo que falta. Las no elegibles
+   no llegan a esta página: quedan en el registro interno de descartes. El alumno aplica en la publicación original y después
    registra su aplicación (o, si es un estudio con convenio y no le responden, el contacto).
    ───────────────────────────────────────────────────────────── */
 (function () {
@@ -139,13 +139,11 @@
       return '<li><b>' + esc(x.estudio) + '</b> · ' + (u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(x.puesto) + '</a>' : esc(x.puesto)) +
         ' <span>(' + esc([x.pais, x.modo].filter(function (y) { return y && y !== NE; }).join(' · ')) + ')</span><br><small>' + esc(motivo) + '</small></li>';
     };
-    var pc = D.por_confirmar || [], desc = D.descartadas || [];
+    // Las no elegibles no se muestran a los alumnos (quedan en el registro interno de la administración).
+    var pc = D.por_confirmar || [];
     $('#vpConf').hidden = !pc.length;
     $('#vpConfN').textContent = pc.length;
     $('#vpConfL').innerHTML = pc.map(function (x) { return ref(x, (x.motivos || []).join(' ')); }).join('');
-    $('#vpDesc').hidden = !desc.length;
-    $('#vpDescN').textContent = desc.length;
-    $('#vpDescL').innerHTML = desc.map(function (x) { return ref(x, x.motivo); }).join('');
   }
 
   // practicas.js vuelve a pintar cuando ya cargó el directorio de estudios (para el botón de convenio).

@@ -171,6 +171,60 @@ test('principal: carga una persona al padrón con bitácora', () =>
 test('principal: no carga alumno con correo no institucional', () =>
   assertFails(conBitacora('principal', 'cargar_padron', '100010', (d, b, id) =>
     b.set(d.doc('padron/100010'), { clave: '100010', nombre: 'Otro Alumno', rol: 'alumno', correo: 'otro@gmail.com', estado: 'activo', origen: 'carga', actualizado: TS(), ultimaAccion: id }))));
+// Alta manual desde el panel (Cuentas)
+const altaPadron = (uid, clave, extra = {}) => (d, b, id) => b.set(d.doc('padron/' + clave), { clave, nombre: 'Ana Colaboradora', rol: 'profesor',
+  correo: 'ana.colabora@udem.edu', estado: 'activo', origen: 'alta_manual', invitar: true, nivel: 'auxiliar', cargo: 'Coordinación', altaPor: uid,
+  actualizado: TS(), ultimaAccion: id, ...extra });
+test('principal: da de alta a un colaborador de administración con invitación y bitácora', () =>
+  assertSucceeds(conBitacora('principal', 'alta_cuenta', 'padron/P40001', altaPadron('principal', 'P40001'))));
+test('principal: no puede crear un nivel principal ni dar administración a un alumno', async () => {
+  await assertFails(conBitacora('principal', 'alta_cuenta', 'padron/P40002', altaPadron('principal', 'P40002', { nivel: 'principal' })));
+  await assertFails(conBitacora('principal', 'alta_cuenta', 'padron/A40003', altaPadron('principal', 'A40003', { rol: 'alumno' })));
+});
+test('auxiliar y profesor: no dan de alta cuentas', async () => {
+  await assertFails(conBitacora('auxiliar', 'alta_cuenta', 'padron/P40004', altaPadron('auxiliar', 'P40004', { nivel: null })));
+  await assertFails(conBitacora('profesor', 'alta_cuenta', 'padron/P40005', altaPadron('profesor', 'P40005', { nivel: null })));
+});
+test('principal: no registra el alta a nombre de otra persona', () =>
+  assertFails(conBitacora('principal', 'alta_cuenta', 'padron/P40006', altaPadron('principal', 'P40006', { altaPor: 'auxiliar' }))));
+test('principal: no duplica una clave del padrón (create sobre existente falla)', async () => {
+  await assertSucceeds(conBitacora('principal', 'alta_cuenta', 'padron/P40007', altaPadron('principal', 'P40007')));
+  // Volver a «crear» la misma clave es una actualización: con la acción de alta no pasa.
+  await assertFails(conBitacora('principal', 'alta_cuenta', 'padron/P40007', altaPadron('principal', 'P40007')));
+  await assertSucceeds(conBitacora('principal', 'invitar_cuenta', 'padron/P40007', (d, b, id) =>
+    b.update(d.doc('padron/P40007'), { invitar: true, actualizado: TS(), ultimaAccion: id })));
+});
+
+// Contactos de estudios con convenio
+const contacto = (uid, extra = {}) => ({ estudio_id: 'estudio-a', estudio_nombre: 'Estudio A', nombre: 'Mara López', correo: 'mara@estudio-a.mx',
+  cargo: 'Producción', telefono: '+52 81 1234 5678', otros: '', estado: 'activo', relacion: 'practicas',
+  creado: TS(), creadoPor: uid, actualizado: TS(), actualizadoPor: uid, ...extra });
+const CID = 'estudios_privado/estudio-a/contactos/mara-estudio-a.mx';
+test('principal: da de alta un contacto de estudio con bitácora; el id es el correo (sin duplicados)', async () => {
+  await assertSucceeds(conBitacora('principal', 'alta_contacto_estudio', CID, (d, b, id) => b.set(d.doc(CID), { ...contacto('principal'), ultimaAccion: id })));
+  await assertFails(conBitacora('principal', 'alta_contacto_estudio', CID, (d, b, id) => b.set(d.doc(CID), { ...contacto('principal'), ultimaAccion: id })));
+  await assertFails(conBitacora('principal', 'alta_contacto_estudio', 'otro', (d, b, id) =>
+    b.set(d.doc('estudios_privado/estudio-a/contactos/otro-id'), { ...contacto('principal'), ultimaAccion: id })));
+});
+test('principal: edita y desactiva un contacto; no cambia su correo ni lo borra', async () => {
+  await conBitacora('principal', 'alta_contacto_estudio', CID, (d, b, id) => b.set(d.doc(CID), { ...contacto('principal'), ultimaAccion: id }));
+  await assertSucceeds(conBitacora('principal', 'editar_contacto_estudio', CID, (d, b, id) =>
+    b.update(d.doc(CID), { cargo: 'Dirección de producción', actualizado: TS(), actualizadoPor: 'principal', ultimaAccion: id })));
+  await assertSucceeds(conBitacora('principal', 'desactivar_contacto_estudio', CID, (d, b, id) =>
+    b.update(d.doc(CID), { estado: 'inactivo', actualizado: TS(), actualizadoPor: 'principal', ultimaAccion: id })));
+  await assertFails(conBitacora('principal', 'editar_contacto_estudio', CID, (d, b, id) =>
+    b.update(d.doc(CID), { correo: 'otra@estudio-a.mx', actualizado: TS(), actualizadoPor: 'principal', ultimaAccion: id })));
+  await assertFails(db('principal').doc(CID).delete());
+});
+test('contactos de estudios: los profesores los leen; alumnos, ExLAED y visitantes no; nadie más los escribe', async () => {
+  await conBitacora('principal', 'alta_contacto_estudio', CID, (d, b, id) => b.set(d.doc(CID), { ...contacto('principal'), ultimaAccion: id }));
+  await assertSucceeds(db('profesor').doc(CID).get());
+  for (const quien of ['alumno', 'exlaed']) await assertFails(db(quien).doc(CID).get());
+  await assertFails(db().doc(CID).get());
+  await assertFails(conBitacora('auxiliar', 'alta_contacto_estudio', 'x', (d, b, id) =>
+    b.set(d.doc('estudios_privado/estudio-b/contactos/ana-estudio-b.mx'), { ...contacto('auxiliar', { estudio_id: 'estudio-b', correo: 'ana@estudio-b.mx' }), ultimaAccion: id })));
+});
+
 test('principal: nombra un administrador auxiliar', () =>
   assertSucceeds(conBitacora('principal', 'cambiar_admin', 'profesor', fichaAdmin('principal', { uid: 'profesor', datos: { admin: 'auxiliar' } }))));
 test('principal: no nombra otro administrador principal desde el sitio', () =>

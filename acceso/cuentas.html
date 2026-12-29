@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://www.google.com https://www.recaptcha.net; connect-src 'self' https://*.googleapis.com https://www.google.com https://www.recaptcha.net; frame-src https://www.google.com https://www.recaptcha.net https://comunidad-laed.firebaseapp.com https://comunidad-laed-pruebas.firebaseapp.com; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; base-uri 'none'; form-action 'self'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Cuentas · Comunidad LAED</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500&display=swap">
+<link rel="stylesheet" href="../codigo/css/comunidad-acceso.css">
+<link rel="stylesheet" href="../codigo/css/laed-acceso.css">
+</head>
+<body>
+<header class="c-top">
+  <a class="c-marca" href="../index.html">Comunidad <span>LAED</span></a>
+  <nav class="c-nav" aria-label="Administración">
+    <a href="./">Inicio</a>
+    <a href="./solicitudes.html" data-solo-admin hidden>Solicitudes</a>
+    <a href="./historial.html" data-solo-admin hidden>Historial</a>
+    <a href="./cuentas.html" aria-current="page" data-solo-propietario hidden>Cuentas</a>
+    <a href="./contactos.html" data-solo-propietario hidden>Contactos</a>
+    <button class="c-salir" type="button" data-salir data-solo-admin hidden aria-label="Cerrar sesión"><span class="c-largo">Cerrar sesión</span><span class="c-corto" aria-hidden="true">Salir</span></button>
+  </nav>
+  <span class="c-prueba" id="c-prueba" hidden>Entorno de prueba</span>
+</header>
+<main class="c-main ancho">
+  <a class="c-volver" href="./">← Volver al inicio</a>
+  <p class="c-eye">Administrador propietario</p>
+  <h1>Cuentas de <span>profesores y colaboradores</span></h1>
+  <p class="c-lead">Da de alta directamente a profesores y a colaboradores de administración. La cuenta se crea con el rol que elijas y la persona recibe un correo para crear su contraseña; nadie puede registrarse por su cuenta como profesor o administrador. Cada alta y cada cambio quedan en la bitácora.</p>
+  <p class="c-aviso" id="a-estado" role="status" aria-live="polite">Cargando…</p>
+  <div id="contenido" hidden>
+    <form class="a-form" id="f-alta" novalidate>
+      <h2>Dar de alta</h2>
+      <div class="c-campo"><label for="al-tipo">Tipo de cuenta</label>
+        <select id="al-tipo" required><option value="profesor">Profesor</option><option value="colaborador">Colaborador de administración (profesor con permisos de administración auxiliar)</option></select></div>
+      <div class="c-campo"><label for="al-clave">Clave de nómina o clave interna</label>
+        <input id="al-clave" required maxlength="12" autocomplete="off" aria-describedby="al-clave-a"><span class="c-ayuda" id="al-clave-a">De 4 a 12 letras o números. Identifica a la persona en el padrón; nunca es su contraseña.</span></div>
+      <div class="c-campo"><label for="al-nombre">Nombre completo</label><input id="al-nombre" required maxlength="80" autocomplete="off"></div>
+      <div class="c-campo"><label for="al-correo">Correo institucional</label>
+        <input id="al-correo" type="email" required maxlength="120" autocomplete="off" aria-describedby="al-correo-a"><span class="c-ayuda" id="al-correo-a">@udem.edu o @udem.edu.mx. Es el usuario con el que entrará y adonde llega la invitación.</span></div>
+      <div class="c-campo c-ancho"><label for="al-cargo">Cargo o área <span class="c-ayuda">(opcional)</span></label><input id="al-cargo" maxlength="80" autocomplete="off"></div>
+      <p class="c-ayuda c-ancho">Un colaborador de administración puede revisar solicitudes de acceso y suspender o reactivar cuentas de alumnos, ExLAED y profesores. No puede dar de alta cuentas, nombrar administradores ni ver el padrón o los contactos de los estudios.</p>
+      <div class="c-fila c-ancho"><button class="c-btn" type="submit" id="al-btn">Dar de alta y enviar invitación</button></div>
+      <p class="c-aviso c-ancho" id="a-alta" role="status" aria-live="polite" hidden></p>
+    </form>
+    <div class="c-fila c-barra">
+      <button class="c-btn sec" type="button" id="recargar">Actualizar lista</button>
+      <span class="c-ayuda" id="conteo"></span>
+    </div>
+    <h2 class="a-grupo">Profesores y colaboradores</h2>
+    <ul class="a-filas" id="lista"></ul>
+  </div>
+</main>
+<script src="../codigo/js/laed-firebase-config.js"></script>
+<script src="../codigo/js/comunidad/entorno.js"></script>
+<script type="module" src="../codigo/js/comunidad/cuentas.js"></script>
+</body>
+</html>

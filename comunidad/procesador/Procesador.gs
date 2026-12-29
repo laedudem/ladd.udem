@@ -96,12 +96,19 @@ function invitar_(padron, objetivo, aprobacion) {
     uid = crearCuenta(padron.correo, padron.nombre);
   }
   fsLote([
-    { ruta: 'miembros/' + uid, datos: { clave: normClave(padron.clave), rol: padron.rol, estado: 'invitada', creado: TS, actualizado: TS }, crear: true },
+    { ruta: 'miembros/' + uid, datos: fichaNueva(padron, TS), crear: true },
     { ruta: 'padron/' + normClave(padron.clave), datos: { uid: uid }, unir: true },
     { ruta: 'aprobaciones/apr_' + uid, datos: registroAprobacion(padron, uid, aprobacion, TS), crear: true },
     bitacora_('crear_cuenta', objetivo || ('padron/' + normClave(padron.clave)), 'Cuenta creada como ' + padron.rol + '; invitación enviada.')
   ]);
   return enviarEnlaceContrasena(padron.correo) ? 'invitada' : 'limite';
+}
+
+/* Reenvía el enlace para crear contraseña a una cuenta dada de alta desde el panel que todavía no lo usa. */
+function reenviarAlta_(pd) {
+  var ficha = fsObtener('miembros/' + pd.uid);
+  if (!ficha || ['suspendida', 'bloqueada', 'baja'].indexOf(ficha.estado) >= 0) return 'conflicto';
+  return enviarEnlaceContrasena(pd.correo) ? 'reenviada' : 'limite';
 }
 
 function cupoDisponible_() {
@@ -168,6 +175,17 @@ function padronActualizado_(desde) {
   var lista = fsConsultar('padron', [['actualizado', '>', desde]], 300), n = 0, inv = 0;
   var c = cfg_();
   lista.forEach(function (pd) {
+    var ruta = 'padron/' + pd.__id;
+    // Alta o reenvío pedidos por el propietario desde el panel (Cuentas): se atienden aunque INVITAR_PADRON = no.
+    if (pd.invitar === true && pd.origen === 'alta_manual' && pd.estado === 'activo') {
+      var r0 = pd.uid ? reenviarAlta_(pd) : invitar_(pd, ruta, { origen: 'alta_principal', aprobadoPor: pd.altaPor || null,
+        aprobadoPorNombre: pd.altaPor ? nombreDeAdmin_(pd.altaPor) : '' });
+      if (r0 === 'limite') return;                         // sin cupo de correos hoy: se intenta en el siguiente ciclo
+      fsLote([{ ruta: ruta, datos: { invitar: false, actualizado: TS }, unir: true },
+        bitacora_('invitar_cuenta', ruta, r0 === 'conflicto' ? 'No se invitó: el correo ya lo usa otra cuenta o la cuenta no está activa.' : 'Invitación para crear contraseña enviada (' + r0 + ').')]);
+      if (r0 === 'invitada') inv++;
+      return;
+    }
     if (pd.uid) { n += sincronizar_(pd.uid, pd); return; }
     // Invitaciones escalonadas del padrón: solo si INVITAR_PADRON = si. Si no, la persona entra por «Solicitar acceso».
     if (c.invitarPadron && pd.estado === 'activo' && cupoDisponible_()) {

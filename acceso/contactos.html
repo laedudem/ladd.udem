@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://www.google.com https://www.recaptcha.net; connect-src 'self' https://*.googleapis.com https://www.google.com https://www.recaptcha.net; frame-src https://www.google.com https://www.recaptcha.net https://comunidad-laed.firebaseapp.com https://comunidad-laed-pruebas.firebaseapp.com; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; base-uri 'none'; form-action 'self'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Contactos de estudios · Comunidad LAED</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500&display=swap">
+<link rel="stylesheet" href="../codigo/css/comunidad-acceso.css">
+<link rel="stylesheet" href="../codigo/css/laed-acceso.css">
+</head>
+<body>
+<header class="c-top">
+  <a class="c-marca" href="../index.html">Comunidad <span>LAED</span></a>
+  <nav class="c-nav" aria-label="Administración">
+    <a href="./">Inicio</a>
+    <a href="./solicitudes.html" data-solo-admin hidden>Solicitudes</a>
+    <a href="./historial.html" data-solo-admin hidden>Historial</a>
+    <a href="./cuentas.html" data-solo-propietario hidden>Cuentas</a>
+    <a href="./contactos.html" aria-current="page" data-solo-propietario hidden>Contactos</a>
+    <button class="c-salir" type="button" data-salir data-solo-admin hidden aria-label="Cerrar sesión"><span class="c-largo">Cerrar sesión</span><span class="c-corto" aria-hidden="true">Salir</span></button>
+  </nav>
+  <span class="c-prueba" id="c-prueba" hidden>Entorno de prueba</span>
+</header>
+<main class="c-main ancho">
+  <a class="c-volver" href="./">← Volver al inicio</a>
+  <p class="c-eye">Administrador propietario</p>
+  <h1>Contactos de <span>estudios con convenio</span></h1>
+  <p class="c-lead">Personas de contacto de cada estudio con convenio LAED. Los profesores los consultan para dar seguimiento a los casos de prácticas en los que un alumno escribió al estudio y no tuvo respuesta. Los alumnos no los ven. Un estudio puede tener varios contactos; un mismo correo no se registra dos veces en el mismo estudio.</p>
+  <p class="c-aviso" id="a-estado" role="status" aria-live="polite">Cargando…</p>
+  <div id="contenido" hidden>
+    <form class="a-form" id="f-contacto" novalidate>
+      <h2 id="fc-titulo">Agregar contacto</h2>
+      <div class="c-campo c-ancho"><label for="fc-estudio">Estudio con convenio</label><select id="fc-estudio" required></select></div>
+      <div class="c-campo"><label for="fc-nombre">Nombre del responsable o contacto</label><input id="fc-nombre" required maxlength="80" autocomplete="off"></div>
+      <div class="c-campo"><label for="fc-correo">Correo electrónico</label><input id="fc-correo" type="email" required maxlength="120" autocomplete="off"></div>
+      <div class="c-campo"><label for="fc-cargo">Cargo o departamento <span class="c-ayuda">(opcional)</span></label><input id="fc-cargo" maxlength="80" autocomplete="off"></div>
+      <div class="c-campo"><label for="fc-telefono">Teléfono <span class="c-ayuda">(opcional)</span></label><input id="fc-telefono" maxlength="40" inputmode="tel" autocomplete="off"></div>
+      <div class="c-campo c-ancho"><label for="fc-otros">Otros datos de contacto <span class="c-ayuda">(opcional: horario, extensión, preferencia de contacto)</span></label><input id="fc-otros" maxlength="300" autocomplete="off"></div>
+      <div class="c-campo"><label for="fc-relacion">Relación con el convenio</label>
+        <select id="fc-relacion"><option value="practicas">Contacto de prácticas</option><option value="responsable_convenio">Responsable del convenio</option><option value="reclutamiento">Reclutamiento o recursos humanos</option><option value="otro">Otro</option></select></div>
+      <div class="c-campo"><label for="fc-estado">Estado</label><select id="fc-estado"><option value="activo">Activo</option><option value="inactivo">Inactivo</option></select></div>
+      <div class="c-fila c-ancho"><button class="c-btn" type="submit" id="fc-btn">Guardar contacto</button><button class="c-btn sec" type="button" id="fc-cancelar" hidden>Cancelar edición</button></div>
+      <p class="c-aviso c-ancho" id="a-contacto" role="status" aria-live="polite" hidden></p>
+    </form>
+    <div class="c-fila c-barra">
+      <label class="sr-only" for="filtro">Filtrar por estudio</label><select id="filtro" class="c-auto"><option value="">Todos los estudios</option></select>
+      <span class="c-ayuda" id="conteo"></span>
+    </div>
+    <div id="lista"></div>
+  </div>
+</main>
+<script src="../codigo/js/laed-firebase-config.js"></script>
+<script src="../codigo/js/comunidad/entorno.js"></script>
+<script type="module" src="../codigo/js/comunidad/contactos.js"></script>
+</body>
+</html>

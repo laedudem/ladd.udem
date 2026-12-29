@@ -7,8 +7,9 @@ const ADMIN = ['principal', 'auxiliar'];
 export const esAdmin = (ficha) => Boolean(ficha && ficha.estado === 'activa' && ADMIN.includes(ficha.admin));
 
 // Muestra u oculta los enlaces que solo ve la administración y conecta «Cerrar sesión».
-export function mostrarMenu(admin) {
+export function mostrarMenu(admin, propietario = false) {
   document.querySelectorAll('[data-solo-admin]').forEach((el) => { el.hidden = !admin; });
+  document.querySelectorAll('[data-solo-propietario]').forEach((el) => { el.hidden = !(admin && propietario); });
 }
 document.querySelectorAll('[data-salir]').forEach((b) => b.addEventListener('click', async () => {
   try { await A.signOut(auth); } finally { location.href = './'; }
@@ -32,7 +33,20 @@ export function protegerAdmin(estado, alEntrar, alSalir) {
       aviso(estado, 'Esta sección es solo para la administración. Vuelve al inicio e inicia sesión con una cuenta de administración.', 'error');
       return;
     }
-    mostrarMenu(true);
+    mostrarMenu(true, ficha.admin === 'principal');
     alEntrar(user, ficha);
   });
+}
+
+// Protege una página que solo usa el administrador propietario (Cuentas, Contactos de estudios).
+// Las reglas de Firestore repiten esta restricción: aunque alguien abra la página, no puede leer ni escribir nada.
+export function protegerPropietario(estado, alEntrar, alSalir) {
+  protegerAdmin(estado, (user, ficha) => {
+    if (ficha.admin !== 'principal') {
+      if (alSalir) alSalir();
+      aviso(estado, 'Esta sección es solo para el administrador propietario de Comunidad LAED.', 'error');
+      return;
+    }
+    alEntrar(user, ficha);
+  }, alSalir);
 }

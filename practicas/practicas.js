@@ -100,7 +100,8 @@
         guardar(DEMO_KEY, a);
         return Promise.resolve();
       },
-      evidencia: function (app, eid) { return Promise.resolve(leer(DEMO_EV)[app.id + '/' + eid] || null); }
+      evidencia: function (app, eid) { return Promise.resolve(leer(DEMO_EV)[app.id + '/' + eid] || null); },
+      contactos: function () { return Promise.resolve(null); }   // en demostración y vista de prueba no se leen contactos reales
     };
   }
 
@@ -147,6 +148,14 @@
       evidencia: function (app, eid) {
         return LAEDAuth.firebase().then(function (fb) {
           return fb.fs.getDoc(fb.fs.doc(fb.db, 'practicas', app.id, 'evidencias', eid)).then(function (d) { return d.exists() ? d.data() : null; });
+        });
+      },
+      // Contactos activos del estudio con convenio (los administra el propietario; las reglas solo dejan leerlos a profesores).
+      contactos: function (estudioId) {
+        return LAEDAuth.firebase().then(function (fb) {
+          var f = fb.fs;
+          return f.getDocs(f.query(f.collection(fb.db, 'estudios_privado', estudioId, 'contactos'), f.where('estado', '==', 'activo')))
+            .then(function (q) { return q.docs.map(function (d) { return d.data(); }); });
         });
       }
     };
@@ -639,7 +648,35 @@
     $$('[data-acc]', $('#ddCuerpo')).forEach(function (b) { b.addEventListener('click', function () { accion(a, b.getAttribute('data-acc')); }); });
     $$('[data-ev]', $('#ddCuerpo')).forEach(function (b) { b.addEventListener('click', function () { verEvidencia(a, b.getAttribute('data-ev')); }); });
     var chk = $('#cotejo'); if (chk) chk.addEventListener('change', function () { $('[data-acc=validar]').disabled = !chk.checked; });
+    if (esProf() && conv && ['registrado', 'en_seguimiento'].indexOf(a.estado) >= 0 && a.estudio_id) pintarContactos(a);
     abrir($('#dDetalle'));
+  }
+
+  var REL = { practicas: 'Contacto de prácticas', responsable_convenio: 'Responsable del convenio', reclutamiento: 'Reclutamiento o RR. HH.', otro: 'Otro' };
+  function pintarContactos(a) {
+    var box = document.createElement('div'); box.className = 'pp-guard'; box.id = 'ddContactos';
+    box.innerHTML = '<b>Contactos del estudio para dar seguimiento</b><p class="pp-meta">Solo los ven los profesores. Los administra el administrador propietario.</p><p class="pp-meta">Cargando…</p>';
+    var ref = $('#ddCuerpo .pp-guard') || $('#ddCuerpo .pp-hist');
+    ref.parentNode.insertBefore(box, ref.nextSibling);
+    Store.contactos(a.estudio_id).then(function (lista) {
+      var p = box.lastChild;
+      if (lista === null) { p.textContent = 'En la vista de prueba o de demostración no se muestran los contactos reales.'; return; }
+      if (!lista.length) { p.textContent = 'Este estudio todavía no tiene contactos activos. Pide al administrador propietario que los registre en el panel.'; return; }
+      var ul = document.createElement('ul'); ul.className = 'pp-hist';
+      lista.forEach(function (c) {
+        var li = document.createElement('li');
+        var b = document.createElement('b'); b.textContent = c.nombre;
+        li.appendChild(b);
+        li.appendChild(document.createTextNode(' · ' + [REL[c.relacion], c.cargo].filter(Boolean).join(' · ')));
+        li.appendChild(document.createElement('br'));
+        var m = document.createElement('a'); m.href = 'mailto:' + encodeURIComponent(c.correo).replace('%40', '@'); m.textContent = c.correo;
+        li.appendChild(m);
+        if (c.telefono) li.appendChild(document.createTextNode(' · ' + c.telefono));
+        if (c.otros) { li.appendChild(document.createElement('br')); li.appendChild(document.createTextNode(c.otros)); }
+        ul.appendChild(li);
+      });
+      box.replaceChild(ul, p);
+    }).catch(function () { box.lastChild.textContent = 'No se pudieron cargar los contactos. Revisa tu conexión.'; });
   }
 
   function verEvidencia(a, eid) {

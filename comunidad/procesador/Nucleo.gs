@@ -337,7 +337,8 @@ var AUDIENCIA_CATALOGOS = {
 // Los genera otro proceso y no se cargan desde Drive: «vacantes» y «practicas-vacantes» los publica cada día el workflow de la bolsa.
 var CATALOGOS_RESERVADOS = {
   vacantes: 'lo publica cada día la actualización automática de la bolsa; las vacantes verificadas van en «vacantes-curadas.json»',
-  'practicas-vacantes': 'lo publica cada día la actualización automática de prácticas; las prácticas verificadas van en «practicas-curadas.json»'
+  'practicas-vacantes': 'lo publica cada día la actualización automática de prácticas; las prácticas verificadas van en «practicas-curadas.json»',
+  'practicas-descartes': 'es el registro interno de descartes que mantiene la actualización automática de prácticas'
 };
 var MAX_CATALOGO = 900000;   // bytes; el límite de un documento de Firestore es 1 MiB
 
@@ -413,6 +414,14 @@ function avisoPractica(d) {
   };
 }
 
+/* Ficha nueva de una cuenta. Solo una alta manual del propietario con nivel 'auxiliar' (y rol profesor)
+   crea un colaborador de administración; nunca se crea un 'principal' desde aquí. */
+function fichaNueva(padron, ahora) {
+  var f = { clave: normClave(padron.clave), rol: padron.rol, estado: 'invitada', creado: ahora, actualizado: ahora };
+  if (padron.origen === 'alta_manual' && padron.nivel === 'auxiliar' && padron.rol === 'profesor') f.admin = 'auxiliar';
+  return f;
+}
+
 if (typeof module !== 'undefined') {
   module.exports = { coincidePadron: coincidePadron, decidirSolicitud: decidirSolicitud, decidirAprobada: decidirAprobada,
     decidirSincronizacion: decidirSincronizacion, creoContrasena: creoContrasena, validarFilaPadron: validarFilaPadron,
@@ -421,5 +430,5 @@ if (typeof module !== 'undefined') {
     registroAprobacion: registroAprobacion,
     planearAvisos: planearAvisos, tocaResumenRafaga: tocaResumenRafaga, tocaResumenDiario: tocaResumenDiario,
     correoSolicitud: correoSolicitud, correoRafaga: correoRafaga, correoDiario: correoDiario, correoAlerta: correoAlerta,
-    prepararCatalogo: prepararCatalogo, prepararContactosEstudios: prepararContactosEstudios };
+    prepararCatalogo: prepararCatalogo, prepararContactosEstudios: prepararContactosEstudios, fichaNueva: fichaNueva };
 }

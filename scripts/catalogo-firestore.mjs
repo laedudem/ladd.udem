@@ -24,7 +24,9 @@ const TOKEN = process.env.ACCESS_TOKEN;
 // La bolsa es solo para ExLAED (decisión de la coordinación, 28 de diciembre de 2026).
 // Las vacantes de prácticas las ven alumnos (desde 7.º semestre, en la página de Prácticas) y profesores;
 // las prácticas verificadas a mano solo las necesita el workflow y la coordinación.
-const AUDIENCIA = { vacantes: ['exlaed'], 'vacantes-curadas': ['exlaed'], 'practicas-vacantes': ['alumno', 'profesor'], 'practicas-curadas': ['profesor'] };
+const AUDIENCIA = { vacantes: ['exlaed'], 'vacantes-curadas': ['exlaed'], 'practicas-vacantes': ['alumno', 'profesor'], 'practicas-curadas': ['profesor'],
+  // Registro interno de prácticas descartadas: ningún rol lo tiene en su audiencia, así que solo lo lee la administración.
+  'practicas-descartes': ['administracion'] };
 if (!['bajar', 'subir'].includes(accion) || !proyecto || !/^[a-z0-9-]{3,40}$/.test(catalogo || '') || !archivo) {
   console.error('Uso: catalogo-firestore.mjs bajar|subir <proyecto> <catálogo> <archivo>'); process.exit(2);
 }

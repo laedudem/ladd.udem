@@ -82,7 +82,7 @@ if (auth) A.onAuthStateChanged(auth, async (user) => {
   const admin = dentro && esAdmin(fichaVista);
   $('ir-historial').hidden = !admin;
   if (dentro) $('ir-solicitudes').hidden = !admin;
-  mostrarMenu(admin);
+  mostrarMenu(admin, admin && fichaVista.admin === 'principal');
   // Selector de vista por rol: solo para el administrador propietario y fuera de una simulación.
   $('prueba-roles').hidden = !(dentro && esPropietario(ficha) && !sim);
   if (sim) banda(sim, user, ficha);

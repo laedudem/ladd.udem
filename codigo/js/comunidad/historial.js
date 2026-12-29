@@ -14,14 +14,15 @@ const ORIGENES = {
   padron_solicitud: 'Pidió acceso y coincidió con el padrón',
   solicitud_aprobada: 'Pidió acceso y la administración la aprobó',
   invitacion_padron: 'Invitación desde el padrón',
-  alta_principal: 'Alta del administrador principal'
+  alta_principal: 'Alta directa del administrador propietario'
 };
 const ACCIONES = {
   aprobar_solicitud: 'Solicitud aprobada', revisar_solicitud: 'Enviada a revisión', rechazar_solicitud: 'Solicitud rechazada',
   bloquear_solicitud: 'Correo bloqueado', pedir_informacion: 'Se pidió más información', crear_cuenta: 'Cuenta creada e invitación enviada',
   reactivar: 'Cuenta activada o reactivada', suspender: 'Cuenta deshabilitada y sesiones cerradas', bloquear: 'Cuenta bloqueada',
   dar_baja: 'Baja', cambiar_rol: 'Cambio de rol o de correo', cambiar_admin: 'Cambio de permisos de administración',
-  cargar_padron: 'Alta o cambio en el padrón', reconstruir_historial: 'Registro del historial reconstruido'
+  cargar_padron: 'Alta o cambio en el padrón', reconstruir_historial: 'Registro del historial reconstruido',
+  alta_cuenta: 'Alta directa desde el panel', editar_cuenta: 'Datos de la cuenta actualizados', invitar_cuenta: 'Invitación para crear contraseña'
 };
 
 let registros = [], fichas = new Map(), nombres = new Map();

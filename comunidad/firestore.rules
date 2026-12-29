@@ -85,7 +85,8 @@ service cloud.firestore {
              'aprobar_solicitud', 'rechazar_solicitud', 'pedir_informacion', 'bloquear_solicitud', 'revisar_solicitud',
              'suspender', 'bloquear', 'reactivar', 'dar_baja', 'cambiar_rol', 'cambiar_admin',
              'cargar_padron', 'publicar_recurso', 'editar_recurso', 'archivar_recurso',
-             'publicar_aviso', 'editar_aviso', 'moderar_proyecto', 'consultar_contactos']
+             'publicar_aviso', 'editar_aviso', 'moderar_proyecto', 'consultar_contactos',
+             'alta_cuenta', 'editar_cuenta', 'invitar_cuenta', 'alta_contacto_estudio', 'editar_contacto_estudio', 'desactivar_contacto_estudio']
         && texto(request.resource.data.objetivo, 1, 128)
         && (!('detalle' in request.resource.data) || texto(request.resource.data.detalle, 0, 500));
       allow get, list: if esAdmin();
@@ -119,7 +120,13 @@ service cloud.firestore {
 
     // ── Padrón ─────────────────────────────────────────────────
     function validPadron(d, clave) {
-      return d.keys().hasOnly(['clave', 'nombre', 'rol', 'correo', 'generacion', 'estado', 'origen', 'uid', 'actualizado', 'ultimaAccion'])
+      return d.keys().hasOnly(['clave', 'nombre', 'rol', 'correo', 'generacion', 'estado', 'origen', 'uid', 'actualizado', 'ultimaAccion',
+                               'invitar', 'nivel', 'cargo', 'altaPor'])
+        // Alta desde el panel del propietario: el procesador invita si invitar == true; nivel 'auxiliar' = colaborador de administración.
+        && (!('invitar' in d) || d.invitar is bool)
+        && (!('nivel' in d) || d.nivel == null || (d.nivel == 'auxiliar' && d.rol == 'profesor'))
+        && (!('cargo' in d) || texto(d.cargo, 0, 80))
+        && (!('altaPor' in d) || d.altaPor == request.auth.uid)
         && d.clave == clave && clave.matches('^[A-Za-z0-9]{4,12}$')
         && nombreValido(d.nombre)
         && d.rol in roles()
@@ -134,10 +141,10 @@ service cloud.firestore {
       allow get, list: if esPrincipal();
       allow create: if esPrincipal() && validPadron(request.resource.data, clave)
         && !('uid' in request.resource.data)
-        && conBitacora(['cargar_padron']);
+        && conBitacora(['cargar_padron', 'alta_cuenta']);
       allow update: if esPrincipal() && validPadron(request.resource.data, clave)
         && request.resource.data.get('uid', null) == resource.data.get('uid', null)   // el uid lo pone el procesador
-        && conBitacora(['cargar_padron', 'dar_baja']);
+        && conBitacora(['cargar_padron', 'dar_baja', 'editar_cuenta', 'invitar_cuenta']);
       allow delete: if false;
     }
 
@@ -475,6 +482,35 @@ service cloud.firestore {
     }
     match /estudios_privado/{id} {
       allow read, write: if false;
+
+      /* Contactos de los estudios con convenio (uno por documento; varios por estudio).
+         Los administra solo el propietario desde el panel; los profesores los leen para dar seguimiento
+         a los casos de prácticas. Los alumnos nunca los ven. El id es el correo normalizado: sin duplicados. */
+      match /contactos/{cid} {
+        function validContacto(d) {
+          return d.keys().hasOnly(['estudio_id', 'estudio_nombre', 'nombre', 'correo', 'cargo', 'telefono', 'otros', 'estado', 'relacion',
+                                   'creado', 'creadoPor', 'actualizado', 'actualizadoPor', 'ultimaAccion'])
+            && d.estudio_id == id && id.matches('^[a-z0-9-]{1,60}$')
+            && texto(d.estudio_nombre, 2, 100)
+            && nombreValido(d.nombre)
+            && correoValido(d.correo) && cid == d.correo.lower().replace('[^a-z0-9._-]', '-')
+            && texto(d.cargo, 0, 80)
+            && texto(d.telefono, 0, 40) && d.telefono.matches('^[0-9+() .-]*$')
+            && texto(d.otros, 0, 300)
+            && d.estado in ['activo', 'inactivo']
+            && d.relacion in ['responsable_convenio', 'practicas', 'reclutamiento', 'otro']
+            && d.actualizado == request.time && d.actualizadoPor == request.auth.uid;
+        }
+        allow get, list: if esPrincipal() || esRol(['profesor']);
+        allow create: if esPrincipal() && validContacto(request.resource.data)
+          && request.resource.data.creado == request.time && request.resource.data.creadoPor == request.auth.uid
+          && conBitacora(['alta_contacto_estudio']);
+        allow update: if esPrincipal() && validContacto(request.resource.data)
+          && request.resource.data.creado == resource.data.creado && request.resource.data.creadoPor == resource.data.creadoPor
+          && request.resource.data.correo == resource.data.correo
+          && conBitacora(['editar_contacto_estudio', 'desactivar_contacto_estudio']);
+        allow delete: if false;
+      }
     }
 
     // Todo lo demás queda cerrado.
