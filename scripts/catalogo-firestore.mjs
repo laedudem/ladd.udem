@@ -13,7 +13,7 @@
        no hace nada (primera vez).
      node scripts/catalogo-firestore.mjs subir <proyecto> <catálogo> <archivo>
        Sube <archivo> a catalogos/<catálogo> si cambió, y deja constancia en
-       la bitácora. Solo la audiencia de la bolsa (ExLAED) lo lee.
+       la bitácora. Cada catálogo lo lee solo su audiencia (AUDIENCIA, abajo).
    ───────────────────────────────────────────────────────────── */
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
@@ -22,7 +22,9 @@ import { createHash } from 'node:crypto';
 const [accion, proyecto, catalogo, archivo] = process.argv.slice(2);
 const TOKEN = process.env.ACCESS_TOKEN;
 // La bolsa es solo para ExLAED (decisión de la coordinación, 28 de diciembre de 2026).
-const AUDIENCIA = { vacantes: ['exlaed'], 'vacantes-curadas': ['exlaed'] };
+// Las vacantes de prácticas las ven alumnos (desde 7.º semestre, en la página de Prácticas) y profesores;
+// las prácticas verificadas a mano solo las necesita el workflow y la coordinación.
+const AUDIENCIA = { vacantes: ['exlaed'], 'vacantes-curadas': ['exlaed'], 'practicas-vacantes': ['alumno', 'profesor'], 'practicas-curadas': ['profesor'] };
 if (!['bajar', 'subir'].includes(accion) || !proyecto || !/^[a-z0-9-]{3,40}$/.test(catalogo || '') || !archivo) {
   console.error('Uso: catalogo-firestore.mjs bajar|subir <proyecto> <catálogo> <archivo>'); process.exit(2);
 }
@@ -63,11 +65,11 @@ try {
     { update: { name: `projects/${proyecto}/databases/(default)/documents/catalogos/${catalogo}`, fields: {
       audiencia: { arrayValue: { values: aud.map((r) => ({ stringValue: r })) } },
       datos: { stringValue: datos }, huella: { stringValue: h }, bytes: { integerValue: String(bytes) },
-      archivo: { stringValue: 'GitHub Actions · actualizar-vacantes' }, version: { integerValue: String(version) } } },
+      archivo: { stringValue: 'GitHub Actions · ' + (catalogo.startsWith('practicas') ? 'actualizar-practicas' : 'actualizar-vacantes') }, version: { integerValue: String(version) } } },
       updateTransforms: [{ fieldPath: 'actualizado', setToServerValue: 'REQUEST_TIME' }] },
     { update: { name: `projects/${proyecto}/databases/(default)/documents/auditoria/${id}`, fields: {
-      accion: { stringValue: 'cargar_catalogo' }, actor: { stringValue: 'bolsa-github' }, objetivo: { stringValue: `catalogos/${catalogo}` },
-      detalle: { stringValue: `Actualización diaria de la bolsa: ${total ?? '?'} vacantes (${Math.round(bytes / 1024)} KB).` } } },
+      accion: { stringValue: 'cargar_catalogo' }, actor: { stringValue: catalogo.startsWith('practicas') ? 'practicas-github' : 'bolsa-github' }, objetivo: { stringValue: `catalogos/${catalogo}` },
+      detalle: { stringValue: `Actualización diaria de ${catalogo.startsWith('practicas') ? 'prácticas profesionales' : 'la bolsa'}: ${total ?? '?'} vacantes (${Math.round(bytes / 1024)} KB).` } } },
       updateTransforms: [{ fieldPath: 'fecha', setToServerValue: 'REQUEST_TIME' }], currentDocument: { exists: false } }
   ] }) });
   console.log(`Subido catalogos/${catalogo} versión ${version} a ${proyecto}: ${total ?? '?'} vacantes, ${Math.round(bytes / 1024)} KB.`);

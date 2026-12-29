@@ -151,15 +151,15 @@ function postedOn(t) {
   return null;
 }
 
-/* Lee todos los estudios. Un estudio que falla no detiene a los demás. */
-export async function leerEstudios() {
+/* Lee todos los estudios (o la lista que se le pase, como los programas de prácticas). Un estudio que falla no detiene a los demás. */
+export async function leerEstudios(lista = ESTUDIOS) {
   const estado = [];
   const vacantes = [];
-  for (const e of ESTUDIOS) {
+  for (const e of lista) {
     try {
-      const lista = await CONECTORES[e.tipo](e);
-      lista.forEach((v) => vacantes.push({ ...v, estudio: e.estudio, ats: e.tipo }));
-      estado.push({ estudio: e.estudio, ok: true, leidas: lista.length });
+      const leidas = await CONECTORES[e.tipo](e);
+      leidas.forEach((v) => vacantes.push({ ...v, estudio: e.estudio, ats: e.tipo }));
+      estado.push({ estudio: e.estudio, ok: true, leidas: leidas.length });
     } catch (err) {
       estado.push({ estudio: e.estudio, ok: false, error: err.message });
     }

@@ -35,7 +35,7 @@
    ───────────────────────────────────────────────────────────── */
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, join } from 'node:path';
 import { leerEstudios } from './fuentes-estudios.mjs';
 
@@ -283,7 +283,9 @@ function transformarEstudios(lista) {
 function clave(v) {
   const n = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
   // Misma URL y mismo inicio de título = misma vacante (algunos estudios usan una URL para varios puestos).
-  return v.url ? 'u:' + v.url.replace(/[?#].*$/, '').replace(/\/$/, '').toLowerCase() + '|' + n(v.puesto).split(' ').slice(0, 2).join(' ') : 'k:' + n(v.estudio) + '|' + n(v.puesto) + '|' + n(v.ciudad);
+  // Se conservan los parámetros que identifican la vacante (Indeed ?jk=, Greenhouse ?gh_jid=): sin ellos, dos vacantes distintas parecen la misma.
+  const ident = (u) => { const m = u.match(/[?&](jk|gh_jid|jid|jobid|job_id)=([^&#]+)/i); return m ? '?' + m[1].toLowerCase() + '=' + m[2] : ''; };
+  return v.url ? 'u:' + v.url.replace(/[?#].*$/, '').replace(/\/$/, '').toLowerCase() + ident(v.url) + '|' + n(v.puesto).split(' ').slice(0, 2).join(' ') : 'k:' + n(v.estudio) + '|' + n(v.puesto) + '|' + n(v.ciudad);
 }
 // Mismo estudio y mismo puesto en el mismo lugar = misma vacante aunque venga con otro enlace
 // (por ejemplo, la hoja comunitaria apunta a LinkedIn y el portal oficial a su propia página).
@@ -329,43 +331,51 @@ async function revisar(lista) {
 }
 
 /* ── Ejecutar ──────────────────────────────────────────────── */
-try {
-  const csv = await descargar();
-  const hoja = transformar(parseCSV(csv));
-  const curadas = existsSync(CURADAS) ? JSON.parse(readFileSync(CURADAS, 'utf8')).vacantes : [];
-  const previas = existsSync(SALIDA) ? (JSON.parse(readFileSync(SALIDA, 'utf8')).vacantes || []) : [];
-  let oficiales = [], estadoEstudios = [];
-  if (usarEstudios) {
-    const r = argEstudios ? JSON.parse(readFileSync(argEstudios, 'utf8')) : await leerEstudios();
-    oficiales = transformarEstudios(r.vacantes);
-    estadoEstudios = r.estado;
-    const ok = r.estado.filter((x) => x.ok).length;
-    console.log(`Portales de estudios: ${ok}/${r.estado.length} respondieron · ${r.vacantes.length} vacantes leídas · ${oficiales.length} aptas`);
-    r.estado.filter((x) => !x.ok).forEach((x) => console.warn(`  · ${x.estudio}: ${x.error}`));
-    // Un portal que hoy no respondió conserva las vacantes que tenía ayer (no se inventa ninguna).
-    for (const x of r.estado.filter((e) => !e.ok)) {
-      const suyas = previas.filter((v) => v.oficial && v.estudio === x.estudio).map((v) => ({ ...v, conservada: true }));
-      x.conservadas = suyas.length;
-      oficiales.push(...suyas);
-      if (suyas.length) console.log(`  · ${x.estudio}: se conservan ${suyas.length} vacantes de la actualización anterior`);
+/* El script de prácticas (scripts/actualizar-practicas.mjs) reutiliza la lectura de la
+   hoja y las reglas de clasificación; la bolsa solo se genera cuando este archivo se ejecuta directamente. */
+export { descargar, parseCSV, ENCABEZADOS, fechaISO, pais, modalidad, cierre, prueba, urlSegura, id, HOJA_NOMBRE, HOJA_URL, VENTANA_DIAS, SI_MX, NO_MX };
+
+async function main() {
+  try {
+    const csv = await descargar();
+    const hoja = transformar(parseCSV(csv));
+    const curadas = existsSync(CURADAS) ? JSON.parse(readFileSync(CURADAS, 'utf8')).vacantes : [];
+    const previas = existsSync(SALIDA) ? (JSON.parse(readFileSync(SALIDA, 'utf8')).vacantes || []) : [];
+    let oficiales = [], estadoEstudios = [];
+    if (usarEstudios) {
+      const r = argEstudios ? JSON.parse(readFileSync(argEstudios, 'utf8')) : await leerEstudios();
+      oficiales = transformarEstudios(r.vacantes);
+      estadoEstudios = r.estado;
+      const ok = r.estado.filter((x) => x.ok).length;
+      console.log(`Portales de estudios: ${ok}/${r.estado.length} respondieron · ${r.vacantes.length} vacantes leídas · ${oficiales.length} aptas`);
+      r.estado.filter((x) => !x.ok).forEach((x) => console.warn(`  · ${x.estudio}: ${x.error}`));
+      // Un portal que hoy no respondió conserva las vacantes que tenía ayer (no se inventa ninguna).
+      for (const x of r.estado.filter((e) => !e.ok)) {
+        const suyas = previas.filter((v) => v.oficial && v.estudio === x.estudio).map((v) => ({ ...v, conservada: true }));
+        x.conservadas = suyas.length;
+        oficiales.push(...suyas);
+        if (suyas.length) console.log(`  · ${x.estudio}: se conservan ${suyas.length} vacantes de la actualización anterior`);
+      }
     }
+    // Prioridad ante duplicados: verificadas por LAED > portal oficial > hoja comunitaria.
+    const vacantes = unir(curadas, [...oficiales, ...hoja]);
+    await revisar(vacantes);
+    vacantes.sort((a, b) => (b.pub || '').localeCompare(a.pub || ''));
+    const salida = {
+      generado: new Date().toISOString(),
+      ventana_dias: VENTANA_DIAS,
+      fuentes: [{ nombre: HOJA_NOMBRE, url: HOJA_URL }, { nombre: 'Vacantes verificadas por LAED', url: '' }, { nombre: 'Portales oficiales de estudios', url: 'scripts/fuentes-estudios.mjs' }],
+      estudios: estadoEstudios,
+      por_fuente: { verificadas: vacantes.filter((v) => v.verif).length, oficiales: vacantes.filter((v) => v.oficial).length, hoja: vacantes.filter((v) => !v.verif && !v.oficial).length },
+      total: vacantes.length,
+      vacantes
+    };
+    writeFileSync(SALIDA, JSON.stringify(salida, null, 1) + '\n');
+    console.log(`Listo: ${vacantes.length} vacantes en bolsa/vacantes.json`);
+  } catch (e) {
+    console.error(`ERROR: ${e.message}. No se modificó bolsa/vacantes.json.`);
+    process.exit(1);
   }
-  // Prioridad ante duplicados: verificadas por LAED > portal oficial > hoja comunitaria.
-  const vacantes = unir(curadas, [...oficiales, ...hoja]);
-  await revisar(vacantes);
-  vacantes.sort((a, b) => (b.pub || '').localeCompare(a.pub || ''));
-  const salida = {
-    generado: new Date().toISOString(),
-    ventana_dias: VENTANA_DIAS,
-    fuentes: [{ nombre: HOJA_NOMBRE, url: HOJA_URL }, { nombre: 'Vacantes verificadas por LAED', url: '' }, { nombre: 'Portales oficiales de estudios', url: 'scripts/fuentes-estudios.mjs' }],
-    estudios: estadoEstudios,
-    por_fuente: { verificadas: vacantes.filter((v) => v.verif).length, oficiales: vacantes.filter((v) => v.oficial).length, hoja: vacantes.filter((v) => !v.verif && !v.oficial).length },
-    total: vacantes.length,
-    vacantes
-  };
-  writeFileSync(SALIDA, JSON.stringify(salida, null, 1) + '\n');
-  console.log(`Listo: ${vacantes.length} vacantes en bolsa/vacantes.json`);
-} catch (e) {
-  console.error(`ERROR: ${e.message}. No se modificó bolsa/vacantes.json.`);
-  process.exit(1);
 }
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await main();

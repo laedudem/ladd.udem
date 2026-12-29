@@ -67,6 +67,7 @@ beforeEach(async () => {
     await d.doc('auditoria/viejo').set({ accion: 'reactivar', actor: 'principal', objetivo: 'alumno' });
     await d.doc('catalogos/referencias').set({ audiencia: ['alumno', 'exlaed', 'profesor'], version: 1, datos: '{}' });
     await d.doc('catalogos/solo-profes').set({ audiencia: ['profesor'], version: 1, datos: '{}' });
+    await d.doc('catalogos/practicas-vacantes').set({ audiencia: ['alumno', 'profesor'], version: 1, datos: '{}' });
     await d.doc('aprobaciones/apr_exlaed').set({ uid: 'exlaed', nombre: 'Ana Prueba', correo: 'ana@example.com', rol: 'exlaed', clave: '200001', origen: 'padron_solicitud', aprobadoPor: 'procesador', aprobadoPorNombre: 'Automática: coincidió con el padrón', aprobado: new Date('2026-12-26T14:00:00Z'), solicitud: null, registrado: new Date('2026-12-26T14:00:00Z') });
   });
 });
@@ -230,6 +231,11 @@ test('historial · un miembro no lee la bitácora de su propia cuenta', () =>
 test('catálogos · un alumno activo lee el catálogo de su audiencia', () => assertSucceeds(db('alumno').doc('catalogos/referencias').get()));
 test('catálogos · un ExLAED activo lee el catálogo de su audiencia', () => assertSucceeds(db('exlaed').doc('catalogos/referencias').get()));
 test('catálogos · un alumno no lee un catálogo solo para profesores', () => assertFails(db('alumno').doc('catalogos/solo-profes').get()));
+test('catálogos · alumnos y profesores leen las vacantes de prácticas; un ExLAED no', async () => {
+  await assertSucceeds(db('alumno').doc('catalogos/practicas-vacantes').get());
+  await assertSucceeds(db('profesor').doc('catalogos/practicas-vacantes').get());
+  await assertFails(db('exlaed').doc('catalogos/practicas-vacantes').get());
+});
 test('catálogos · un visitante sin sesión no lo lee', () => assertFails(db().doc('catalogos/referencias').get()));
 test('catálogos · nadie los lista salvo la administración', async () => {
   await assertFails(db('alumno').collection('catalogos').get());

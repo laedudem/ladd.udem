@@ -577,6 +577,14 @@ test('catálogos: «vacantes» no se carga desde Drive (la publica el workflow);
   assert.deepEqual([...en('catalogos/vacantes-curadas').audiencia], ['exlaed']);
 });
 
+test('catálogos: «practicas-vacantes» no se carga desde Drive; «practicas-curadas» sí, solo para profesores', () => {
+  props.set('CATALOGOS_CARPETA_ID', 'carpeta1');
+  drive.push({ nombre: 'practicas-vacantes.json', texto: '{"practicas":[]}' }, { nombre: 'practicas-curadas.json', texto: '{"practicas":[]}' });
+  cargar();
+  assert.equal(en('catalogos/practicas-vacantes'), undefined);
+  assert.deepEqual([...en('catalogos/practicas-curadas').audiencia], ['profesor']);
+});
+
 test('contactos de estudios: van a estudios_privado (nunca a catalogos) y quien sale del archivo queda inactivo', () => {
   props.set('CATALOGOS_CARPETA_ID', 'carpeta1');
   const arch = (lista) => JSON.stringify({ contactos: lista });

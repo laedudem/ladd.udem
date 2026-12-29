@@ -47,6 +47,7 @@
   <div class="wrap">
     <div class="pp-tabs" role="tablist" aria-label="Secciones de prácticas">
       <button role="tab" id="t-explorar" aria-controls="p-explorar" aria-selected="true">Estudios</button>
+      <button role="tab" id="t-vac" aria-controls="p-vac" aria-selected="false">Vacantes de prácticas</button>
       <button role="tab" id="t-mias" aria-controls="p-mias" aria-selected="false" data-rol="alumno">Mis solicitudes <i id="nMias"></i></button>
       <button role="tab" id="t-panel" aria-controls="p-panel" aria-selected="false" data-rol="profesor">Revisión de solicitudes <i id="nPanel"></i></button>
     </div>
@@ -63,6 +64,27 @@
       <div class="pp-grid" id="gConv"></div>
       <h2 class="pp-sub" id="hOtros">Otros estudios en México <small>sin convenio · la coordinación busca el contacto por ti</small></h2>
       <div class="pp-grid" id="gOtros"></div>
+    </section>
+
+    <section id="p-vac" role="tabpanel" aria-labelledby="t-vac" class="pp-panel" hidden>
+      <p class="vp-intro">Internships y prácticas de animación, VFX, videojuegos, motion design y producción digital publicados por estudios y agencias. Cada mañana se revisan los portales de los estudios y una hoja comunitaria de la industria, y se abre cada publicación original para leer si acepta candidatos desde México, si es pagada, cuándo cierra y qué pide. Primero aparecen las que aceptan candidatos en México y, entre ellas, las remotas.</p>
+      <p class="vp-intro vp-aviso"><b>Ubicación por confirmar</b> quiere decir que la publicación no dice si acepta residentes en México: escribe al estudio antes de postularte. Las que piden permiso de trabajo en otro país no aparecen aquí; están en la lista de descartadas, al final, con el motivo.</p>
+      <p class="pp-count" id="vpAct"></p>
+      <div class="pp-kpis vp-vistas" id="vpVistas" role="group" aria-label="Tipo de práctica"></div>
+      <div class="pp-filters vp-filtros">
+        <input id="vpQ" type="search" placeholder="Estudio, puesto, país o software" aria-label="Buscar prácticas">
+        <select id="vpDisc" aria-label="Disciplina"><option value="">Todas las disciplinas</option></select>
+        <select id="vpModo" aria-label="Modalidad"><option value="">Todas las modalidades</option></select>
+        <select id="vpPago" aria-label="Pago"><option value="">Pagadas y no pagadas</option><option>Pagada</option><option>No pagada</option><option value="No especificado">Pago no especificado</option></select>
+        <select id="vpOrden" aria-label="Orden"><option value="prioridad">Abiertas a México primero</option><option value="recientes">Más recientes</option><option value="cierre">Cierre más próximo</option></select>
+      </div>
+      <p class="pp-count" id="vpCuenta" aria-live="polite"></p>
+      <div class="vp-lista" id="vpLista"></div>
+      <details class="vp-desc" id="vpDesc" hidden>
+        <summary>Revisadas hoy y descartadas (<span id="vpDescN"></span>)</summary>
+        <p class="pp-meta">Prácticas que se encontraron pero no se muestran: piden permiso de trabajo o residencia en otro país, ya cerraron o su publicación ya no existe.</p>
+        <ul id="vpDescL"></ul>
+      </details>
     </section>
 
     <section id="p-mias" role="tabpanel" aria-labelledby="t-mias" class="pp-panel" hidden>
@@ -116,6 +138,7 @@
 <script src="../codigo/js/laed-firebase-config.js"></script>
 <script src="../codigo/js/laed-auth.js"></script>
 <script src="../codigo/js/laed-ui.js"></script>
+<script src="./vacantes-practicas.js"></script>
 <script src="./practicas.js"></script>
 </body>
 </html>

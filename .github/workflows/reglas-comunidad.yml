@@ -1,10 +1,11 @@
-# Pruebas de Comunidad LAED: reglas de Firestore (desde la Fase 2) y procesador (desde la Fase 3).
+# Pruebas de Comunidad LAED: reglas de Firestore (desde la Fase 2), procesador (desde la Fase 3)
+# y análisis de publicaciones de prácticas (scripts/practicas-analisis.mjs).
 # Solo corre el emulador local de Firebase: no usa ningún proyecto real,
 # no necesita secretos y no publica nada.
 name: Pruebas de reglas (Comunidad LAED)
 on:
   push:
-    paths: ['comunidad/firestore.rules', 'comunidad/test/**', 'comunidad/procesador/**', '.github/workflows/reglas-comunidad.yml']
+    paths: ['comunidad/firestore.rules', 'comunidad/test/**', 'comunidad/procesador/**', 'scripts/practicas-analisis.mjs', 'scripts/test/**', '.github/workflows/reglas-comunidad.yml']
   workflow_dispatch:
 jobs:
   reglas:
@@ -18,4 +19,5 @@ jobs:
         with: { distribution: temurin, java-version: 25 }
       - run: npm ci
       - run: node --test test/procesador.test.mjs
+      - run: node --test ../scripts/test/practicas.test.mjs
       - run: npx firebase emulators:exec --only firestore --project demo-laed "node --test test/reglas.test.mjs"

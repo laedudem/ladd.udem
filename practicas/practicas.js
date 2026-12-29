@@ -142,14 +142,18 @@
   function iniciar(sesion) {
     S = sesion;
     $('#who').textContent = S.correo + ' · ' + (esProf() ? 'Profesor' : 'Alumno');
+    // Las vacantes de prácticas no dependen de la clave del padrón: se pueden consultar aunque falte.
+    $$('.pp-tabs [role=tab]').forEach(function (b) { b.addEventListener('click', function () { tab(b.id); }); });
+    if (window.LAEDVacantesPracticas) LAEDVacantesPracticas.iniciar();
+    if ((location.hash || '') === '#vacantes') tab('t-vac');
     if (!S.clave) {
+      $$('[data-rol]').forEach(function (b) { b.hidden = true; });
       $('#gConv').innerHTML = '<p class="pp-empty">Tu cuenta no tiene clave asignada en el padrón, así que no puede mandar ni revisar solicitudes. Escribe a la coordinación de LAED.</p>';
       return;
     }
     $('#out').addEventListener('click', function () { LAEDAuth.signOut(); location.reload(); });
     $('#demoNote').hidden = !LAEDAuth.demo;
     $$('[data-rol]').forEach(function (b) { b.hidden = b.getAttribute('data-rol') !== S.perfil; });
-    $$('.pp-tabs [role=tab]').forEach(function (b) { b.addEventListener('click', function () { tab(b.id); }); });
     $$('[data-close]').forEach(function (b) { b.addEventListener('click', function () { cerrar(b.closest('dialog')); }); });
 
     LAEDAuth.catalogo('estudios', './estudios.json').then(function (d) {
@@ -157,7 +161,7 @@
       prepararFiltros();
       pintarEstudios();
       recargar().then(function () {
-        if (esProf()) tab('t-panel');
+        if (esProf() && location.hash !== '#vacantes') tab('t-panel');
         var h = (location.hash || '').slice(1);
         if (h === 'mis' && !esProf()) tab('t-mias');
         else if (h && estudio(h)) verEstudio(h);

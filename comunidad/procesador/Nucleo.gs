@@ -347,10 +347,14 @@ var AUDIENCIA_CATALOGOS = {
   referencias: ['alumno', 'exlaed', 'profesor'],
   biblioteca: ['alumno', 'exlaed', 'profesor'],
   'vacantes-curadas': ['exlaed'],
+  'practicas-curadas': ['profesor'],
   estudios: ['alumno', 'profesor']
 };
-// Los genera otro proceso y no se cargan desde Drive: «vacantes» lo publica cada día el workflow de la bolsa.
-var CATALOGOS_RESERVADOS = { vacantes: 'lo publica cada día la actualización automática de la bolsa; las vacantes verificadas van en «vacantes-curadas.json»' };
+// Los genera otro proceso y no se cargan desde Drive: «vacantes» y «practicas-vacantes» los publica cada día el workflow de la bolsa.
+var CATALOGOS_RESERVADOS = {
+  vacantes: 'lo publica cada día la actualización automática de la bolsa; las vacantes verificadas van en «vacantes-curadas.json»',
+  'practicas-vacantes': 'lo publica cada día la actualización automática de prácticas; las prácticas verificadas van en «practicas-curadas.json»'
+};
 var MAX_CATALOGO = 900000;   // bytes; el límite de un documento de Firestore es 1 MiB
 
 /** Valida y prepara un catálogo. Devuelve { nombre, audiencia, datos, bytes } o { error }. */
