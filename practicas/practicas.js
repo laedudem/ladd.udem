@@ -348,7 +348,7 @@
   function logo(e) {
     var src = e.logo || '../img/practicas/logos/' + e.id + '.svg';
     return '<span class="pp-logo' + (e.logo ? '' : ' ini') + '" data-ini="' + esc(iniciales(e.nombre)) + '">' +
-      '<img src="' + esc(src) + '" alt="" loading="lazy" decoding="async"' + (e.logo ? '' : ' data-auto="1"') + ' onload="LAEDLogoAjusta(this)" onerror="LAEDLogoFalla(this)"></span>';
+      '<img src="' + esc(src) + '" alt="" loading="lazy" decoding="async"' + (e.logo ? '' : ' data-auto="1"') + ' data-logo="1"></span>';
   }
   /* Tamaño óptico: cada logo ocupa ~70 % del área útil de su placa, sin deformarse ni salirse.
      Así un logo ancho (Wabisabi) y uno cuadrado (Mr. Machin) pesan lo mismo visualmente. */
@@ -367,6 +367,9 @@
     if (img.dataset.auto === '1') { img.dataset.auto = '2'; img.src = img.src.replace(/\.svg$/, '.png'); return; }
     var t = img.parentNode; t.classList.add('ini'); img.remove();
   };
+  // Sin manejadores en línea (CSP): load y error no burbujean, así que se escuchan en fase de captura.
+  document.addEventListener('load', function (e) { var i = e.target; if (i && i.matches && i.matches('img[data-logo]')) window.LAEDLogoAjusta(i); }, true);
+  document.addEventListener('error', function (e) { var i = e.target; if (i && i.matches && i.matches('img[data-logo]')) window.LAEDLogoFalla(i); }, true);
   function insignia(e) {
     var v = vigente(e);
     return v === 'vigente' ? '<span class="badge b-conv">Convenio LAED · vigente</span>'
