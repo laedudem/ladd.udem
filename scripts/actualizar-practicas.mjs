@@ -82,6 +82,8 @@ function claveURL(u) {
   } catch { return u.toLowerCase(); }
 }
 
+const normPais = (p) => (/^(usa|us|u\.s\.a?\.?|united states of america)$/i.test(p) ? 'Estados Unidos' : /^(uk|u\.k\.)$/i.test(p) ? 'Reino Unido' : p);
+
 /* ── 1. Fuentes ────────────────────────────────────────────── */
 function leerCuradas() {
   if (!existsSync(CURADAS)) return [];
@@ -154,7 +156,7 @@ function deHoja(filas) {
     const url = urlSegura(fuente.trim());
     const correo = !url && /^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(fuente.trim()) ? fuente.trim() : '';
     if (!url && !correo) continue;
-    const p = paisHoja(paisH);
+    const p = normPais(paisHoja(paisH));
     out.push({
       id: idDe(estudio, titulo, ciudad, url || correo), estudio: estudio.trim(), puesto: titulo.trim(), tipo, disc,
       pais: p, ciudad: [ciudad, region && !/kingdom/i.test(region) ? region : ''].filter(Boolean).join(', '),

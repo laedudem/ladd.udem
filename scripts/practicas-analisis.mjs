@@ -131,11 +131,14 @@ const NO_MX = [
   new RegExp(`(?:only|exclusively) (?:open|available) to (?:candidates|students|applicants|residents) (?:in|of|from|based in) ${PAIS_EXT}\\b`, 'i'),
   new RegExp(`(?:candidates|applicants|students) (?:must|need to) be (?:based|located|enrolled) in ${PAIS_EXT}\\b`, 'i'),
   /\bremote (?:within|in) (?:the )?(?:us|u\.s\.|united states|uk|canada|eu|europe)\b/i,
+  /(?:candidates|applicants|students) (?:living|residing|located|based) in (?:eligible |the following |one of the following |approved )?(?:u\.?s\.?|us|united states) states/i,
+  /open to (?:candidates|applicants) (?:across|in|from) (?:most |all |eligible |certain )?(?:u\.?s\.?|us) states/i,
+  /(?:must|need to) (?:reside|live|be located) in (?:one of )?(?:the following|these|an eligible|approved) (?:u\.?s\.? )?states/i,
   /\b(?:us|u\.s\.|uk|eu)[- ]based (?:candidates|applicants|students) only\b/i
 ];
 const SIN_VISA = /(not (?:be )?(?:eligible for|able to (?:offer|provide)|offering|provide|sponsor(?:ing)?)[^.\n]{0,25}visa|visa sponsorship (?:is )?not (?:available|offered|provided)|(?:does|do|will) not (?:offer |provide )?sponsor(?:ship)? (?:work )?visas?|no visa sponsorship)/i;
 const SI_MX = /\b(m[eé]xico|mexican|mexicanos?|latam|latin america|latinoam[eé]rica|the americas|north (?:and|or) south america|worldwide|anywhere in the world|from anywhere|any country|all countries|reside anywhere|located anywhere|international (?:applicants|students|candidates) (?:are )?(?:welcome|encouraged|eligible))\b/i;
-const CONTEXTO_ELEG = /(remote|remoto|eligib|candidat|applicant|student|estudiante|based|located|resid|work from|trabajar desde|open to|welcome|accept|acept|hire|contrat)/i;
+const CONTEXTO_ELEG = /(remote(?:ly)? (?:from|in|within)|remoto desde|eligib|candidates? (?:from|in|based|located|across)|applicants? (?:from|in|based|located|across)|students? (?:from|in|based)|estudiantes? (?:de|en)|(?:based|located|residing|living) (?:in|anywhere)|reside|work from|trabajar desde|open to (?:candidates|applicants|students|anyone|all)|we (?:accept|welcome|hire)|aceptamos|contratamos)/i;
 const PAIS_RESIDENCIA = /(?:eligible|authori[sz]ed|able) to work in the country (?:that |where |in which )?you (?:currently )?(?:reside|live|are based)/i;
 
 function fragmento(t, i, largo = 150) {
@@ -166,7 +169,9 @@ export function semaforoMX({ texto = '', ld = null, pais = '', modo = '', ciudad
   }
   for (const m of t.matchAll(new RegExp(SI_MX.source, 'gi'))) {
     const ventana = t.slice(Math.max(0, m.index - 120), m.index + 120);
-    if (CONTEXTO_ELEG.test(ventana) && !/office|oficina|studio in|estudio en|locations?:/i.test(t.slice(Math.max(0, m.index - 40), m.index))) {
+    const cerca = t.slice(Math.max(0, m.index - 60), m.index + m[0].length + 60);
+    // «worldwide» o «Mexico» cuentan solo si hablan de quién puede aplicar, no de jugadores, clientes u oficinas.
+    if (CONTEXTO_ELEG.test(cerca) && !/(players?|users?|fans?|audiences?|customers?|clients?|brands?|offices?|oficinas?|studios? in|estudios? en|locations?:|headquarter|games? (?:enjoyed|played)|millions)/i.test(cerca)) {
       return ['g', `La publicación dice: «${fragmento(t, m.index)}».`];
     }
   }
@@ -265,7 +270,7 @@ export function aceptaEstudiantes(texto) {
 }
 
 // ¿Exige título concluido o ser egresado? (solo cuenta si NO acepta también estudiantes inscritos)
-const TITULO = /((?:bachelor'?s|master'?s|university|college|undergraduate|bfa|ba|bs) degree (?:is )?(?:required|completed|in hand)|(?:must|should) (?:have|hold) (?:completed |obtained |earned )?(?:a |an |your )?(?:bachelor|master|university|college|bfa|ba\b|bs\b)\w*(?:'s)? degree|must have graduated|have (?:already )?graduated|completed (?:a |an |your )?(?:bachelor|undergraduate|university|bfa|ba\b)\w*(?:'s)? (?:degree|program|studies)|(?:open|available) (?:only )?to (?:recent )?graduates|recent graduates? only|graduates? (?:program|scheme) for|post-?graduate (?:internship|program)|graduated within the (?:last|past)|t[ií]tulo (?:universitario|profesional) (?:concluido|requerido|indispensable)|titulad[oa]s?\b|carrera (?:terminada|concluida)|egresad[oa]s? (?:titulad|de la carrera|de licenciatura)|solo egresad|ser egresad|reci[eé]n egresad[oa]s? \(indispensable\)|pasante titulad)/i;
+const TITULO = /((?:bachelor'?s|master'?s|university|college|undergraduate|bfa|ba|bs) degree (?:is )?(?:required|completed|in hand)|graduated from an? (?:college|university|accredited)[^\n.]{0,60}|recent (?:college |university )?graduates? (?:from|with|of)|(?:must|should) (?:have|hold) (?:completed |obtained |earned )?(?:a |an |your )?(?:bachelor|master|university|college|bfa|ba\b|bs\b)\w*(?:'s)? degree|must have graduated(?! (?:from )?high school)|have (?:already )?graduated(?! (?:from )?high school)|completed (?:a |an |your )?(?:bachelor|undergraduate|university|bfa|ba\b)\w*(?:'s)? (?:degree|program|studies)|(?:open|available) (?:only )?to (?:recent )?graduates|recent graduates? only|graduates? (?:program|scheme) for|post-?graduate (?:internship|program)|graduated within the (?:last|past)|t[ií]tulo (?:universitario|profesional) (?:concluido|requerido|indispensable)|titulad[oa]s?\b|carrera (?:terminada|concluida)|egresad[oa]s? (?:titulad|de la carrera|de licenciatura)|solo egresad|ser egresad|reci[eé]n egresad[oa]s? \(indispensable\)|pasante titulad)/i;
 export function exigeTitulo(texto) {
   const m = String(texto || '').match(TITULO);
   return m ? m[0] : null;
@@ -316,6 +321,8 @@ export function clasificar({ mx, mxn, texto = '', leida = false, verificada = fa
 
 export function modalidadTexto(texto, ld, modoBase) {
   if (ld && /TELECOMMUTE/i.test(ld.jobLocationType || '')) return modoBase && modoBase.startsWith('Remoto') ? modoBase : 'Remoto internacional';
+  // La publicación dice que es remota aunque la fuente la haya registrado en una ciudad.
+  if (!(modoBase || '').startsWith('Remoto') && /\((?:remote|remoto)(?: only)?\)|\bremote (?:only|program|internship|position|role)\b|\bfully remote\b|\b100% (?:remote|remoto)\b|\bthis (?:is a )?remote\b|pr[aá]cticas? (?:remotas?|a distancia|en l[ií]nea)|home office/i.test(texto || '')) return 'Remoto internacional';
   return modoBase;
 }
 

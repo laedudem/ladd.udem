@@ -190,3 +190,20 @@ test('clasificar: presencial en el extranjero sin aceptar México → NO ELEGIBL
   assert.match(c.motivos[0], /presencial en Francia/);
   assert.equal(clasificar({ mx: 'g', mxn: 'Acepta México.', texto: 'Currently enrolled students.', leida: true, hoyISO: HOY, modo: 'Presencial (extranjero)', pais: 'Canadá' }).estado, 'elegible');
 });
+
+test('casos reales auditados el 28/12/2026', () => {
+  // Crystal Dynamics: «Intern» para egresados 2026 que viven en ciertos estados de EE. UU.
+  const cd = 'Crystal Dynamics is now accepting applications for a remote spring internship, open to candidates across most U.S. states.\nGraduated from a college or university program in 2026 (Spring, Summer, Fall, or Winter).\nThis is a remote internship for candidates living in eligible US states.';
+  const [mx, mxn] = semaforoMX({ texto: cd, pais: 'Estados Unidos', modo: 'Remoto internacional' });
+  assert.equal(mx, 'r');
+  assert.ok(exigeTitulo(cd));
+  assert.equal(clasificar({ mx, mxn, texto: cd, leida: true, hoyISO: HOY }).estado, 'no_elegible');
+  // «worldwide» hablando de jugadores no es aceptar candidatos de todo el mundo.
+  assert.equal(semaforoMX({ texto: 'Our games are played by millions of players worldwide. Join our team in Bangalore.', pais: 'India', modo: 'Presencial (extranjero)' })[0], 'y');
+  // Riot: «(Remote Only)» en la publicación → remota aunque la fuente diga una ciudad.
+  const riot = analizar({ texto: '(Remote Only) The hourly rate for this internship is USD $40.34\nEligible to work in the country that you reside in during this remote program\nCurrently enrolled in a college, university or non degree program', titulo: 'Illustration Art Intern', pais: 'Estados Unidos', modo: 'Presencial (extranjero)', hoyISO: HOY });
+  assert.equal(riot.modo, 'Remoto internacional');
+  assert.equal(clasificar({ mx: riot.mx, mxn: riot.mxn, texto: riot.texto, leida: true, hoyISO: HOY, modo: riot.modo, pais: 'Estados Unidos' }).estado, 'por_confirmar');
+  // Haber terminado la preparatoria no es exigir título.
+  assert.equal(exigeTitulo('Must have graduated high school.'), null);
+});
