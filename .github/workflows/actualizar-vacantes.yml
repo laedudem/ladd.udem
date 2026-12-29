@@ -1,0 +1,75 @@
+# ─────────────────────────────────────────────────────────────
+# LAED · Actualización diaria de la bolsa de trabajo
+# Corre todos los días a las 6:17 a.m. de Monterrey (12:17 UTC) en los
+# servidores de GitHub: no necesita ninguna computadora encendida ni que
+# alguien abra la página. También se puede lanzar a mano desde Actions.
+#
+# Fuentes (las originales): la hoja comunitaria «Animation/VFX/Game Industry
+# Job Postings», los portales oficiales de 20 estudios (scripts/fuentes-estudios.mjs)
+# y las vacantes verificadas por LAED (catálogo «vacantes-curadas»).
+#
+# Resultado: catalogos/vacantes en Firestore (solo lo leen alumnos y ExLAED
+# con sesión). Ya no se guarda en el repositorio público.
+#
+# Sin llaves (probado el 28 de diciembre de 2026): Workload Identity Federation entrega un token de corta duración
+# a este repositorio; no hay ningún secreto guardado en GitHub.
+#
+# Si una fuente falla: la hoja → no se publica nada y se conserva la bolsa
+# anterior (el workflow queda en rojo y GitHub avisa por correo); un portal →
+# se conservan sus vacantes de la actualización anterior.
+# ─────────────────────────────────────────────────────────────
+name: Actualizar vacantes
+on:
+  schedule:
+    - cron: '17 12 * * *'
+  workflow_dispatch:
+  push:
+    branches: [comunidad-fase5]
+    paths: ['scripts/actualizar-vacantes.mjs', 'scripts/fuentes-estudios.mjs', 'scripts/catalogo-firestore.mjs', '.github/workflows/actualizar-vacantes.yml']
+permissions:
+  contents: read
+  id-token: write
+concurrency:
+  group: actualizar-vacantes
+  cancel-in-progress: false
+env:
+  PRINCIPAL: comunidad-laed
+  PROYECTOS: comunidad-laed comunidad-laed-pruebas
+jobs:
+  actualizar:
+    # En la rama de la Fase 5 solo corre con un commit marcado [probar-bolsa] (prueba antes de pasar a main).
+    if: github.event_name != 'push' || contains(github.event.head_commit.message, '[probar-bolsa]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Autenticarse en Google Cloud sin llaves
+        id: auth
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/266410677469/locations/global/workloadIdentityPools/github/providers/laed
+          service_account: bolsa-vacantes@comunidad-laed.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_lifetime: 1800s
+      - name: Descargar la bolsa anterior y las vacantes verificadas
+        env:
+          ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
+        run: |
+          node scripts/catalogo-firestore.mjs bajar "$PRINCIPAL" vacantes bolsa/vacantes.json
+          node scripts/catalogo-firestore.mjs bajar "$PRINCIPAL" vacantes-curadas bolsa/vacantes-curadas.json
+      - name: Leer las fuentes y generar la bolsa
+        run: node scripts/actualizar-vacantes.mjs
+      - name: Publicar la bolsa en Firestore
+        env:
+          ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
+        run: |
+          for p in $PROYECTOS; do node scripts/catalogo-firestore.mjs subir "$p" vacantes bolsa/vacantes.json; done
+      - name: Resumen
+        if: always()
+        run: |
+          if [ -f bolsa/vacantes.json ]; then
+            node -e "const d=require('./bolsa/vacantes.json');const s='Vacantes: '+d.total+' · hoja '+d.por_fuente.hoja+' · portales '+d.por_fuente.oficiales+' · verificadas '+d.por_fuente.verificadas+' · portales que respondieron: '+d.estudios.filter(e=>e.ok).length+'/'+d.estudios.length;console.log(s);require('fs').appendFileSync(process.env.GITHUB_STEP_SUMMARY,s+'\n')"
+          fi
