@@ -568,3 +568,22 @@ test('catálogos: en el ciclo se revisan cada 30 minutos y sin carpeta no hacen 
   vm.runInContext('catalogosSiToca_', ctx)(new Date(t0 + 31 * 60000));
   assert.equal(en('catalogos/referencias').version, 2);
 });
+
+test('catálogos: «vacantes» no se carga desde Drive (la publica el workflow); «vacantes-curadas» sí', () => {
+  props.set('CATALOGOS_CARPETA_ID', 'carpeta1');
+  drive.push({ nombre: 'vacantes.json', texto: '{"vacantes":[]}' }, { nombre: 'vacantes-curadas.json', texto: '{"vacantes":[]}' });
+  cargar();
+  assert.equal(en('catalogos/vacantes'), undefined);
+  assert.deepEqual([...en('catalogos/vacantes-curadas').audiencia], ['alumno', 'exlaed']);
+});
+
+test('avisos: si la bolsa lleva más de 36 horas sin actualizarse llega una alerta al día, sin tocar las vacantes', () => {
+  props.set('AVISOS', 'si');
+  db.set('catalogos/vacantes', { audiencia: ['alumno', 'exlaed'], datos: '{"total":45}', version: 3, actualizado: new Date('2027-01-08T12:20:00Z') });
+  avisosA(new Date('2027-01-09T23:00:00Z'));
+  assert.equal(avisos().length, 0, 'a las 34 horas todavía no');
+  avisosA(new Date('2027-01-10T01:00:00Z')); avisosA(new Date('2027-01-10T02:00:00Z'));
+  assert.equal(avisos().length, 1);
+  assert.match(avisos()[0].subject, /bolsa de trabajo no se ha actualizado/);
+  assert.equal(en('catalogos/vacantes').datos, '{"total":45}');
+});

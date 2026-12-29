@@ -49,10 +49,14 @@ export const ESTUDIOS = [
 const BUSQUEDAS = ['intern', 'artist', 'animator', 'junior', 'apprentice', 'trainee'];
 
 const UA = { 'User-Agent': 'LAED-UDEM-bolsa/1.0 (+https://laedudem.github.io/ladd.udem/)', Accept: 'application/json' };
+// Reintenta cuando el portal pide esperar (429) o falla temporalmente (5xx): Workday limita las consultas seguidas.
 async function getJSON(url, opt = {}) {
-  const r = await fetch(url, { ...opt, headers: { ...UA, ...(opt.headers || {}) }, signal: AbortSignal.timeout(30000) });
-  if (!r.ok) throw new Error(`HTTP ${r.status}`);
-  return r.json();
+  for (let intento = 1; ; intento++) {
+    const r = await fetch(url, { ...opt, headers: { ...UA, ...(opt.headers || {}) }, signal: AbortSignal.timeout(30000) });
+    if (r.ok) return r.json();
+    if ((r.status === 429 || r.status >= 500) && intento < 3) { await new Promise((ok) => setTimeout(ok, 15000 * intento)); continue; }
+    throw new Error(`HTTP ${r.status}`);
+  }
 }
 const iso = (d) => { const t = new Date(d); return isNaN(t) ? null : t.toISOString().slice(0, 10); };
 

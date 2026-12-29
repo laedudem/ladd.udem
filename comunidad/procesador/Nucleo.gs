@@ -325,6 +325,12 @@ function correoAlerta(tipo, datos, panel, prueba) {
       'Mientras siga fallando, las solicitudes pueden no procesarse. Revisa «Ejecuciones» en Apps Script.',
       'Si el problema sigue, este aviso se repite una vez al día.'].join('\n') + pie_(panel, prueba)
   };
+  if (tipo === 'vacantes') return {
+    subject: asunto_(prueba, 'ALERTA: la bolsa de trabajo no se ha actualizado'),
+    body: ['La actualización automática de la bolsa no ha publicado vacantes desde ' + fechaTexto_(datos.desde) + ' (' + (datos.horas || 0) + ' horas).', '',
+      'La plataforma sigue mostrando las vacantes de esa fecha; no se borra nada.',
+      'Revisa en GitHub → Actions → «Actualizar vacantes» la última ejecución y su error.'].join('\n') + pie_(panel, prueba)
+  };
   return {
     subject: asunto_(prueba, 'ALERTA: se agotó el cupo diario de invitaciones'),
     body: ['Hoy se enviaron las ' + (datos.cupo || 0) + ' invitaciones permitidas por día.', '',
@@ -340,9 +346,11 @@ function correoAlerta(tipo, datos, panel, prueba) {
 var AUDIENCIA_CATALOGOS = {
   referencias: ['alumno', 'exlaed', 'profesor'],
   biblioteca: ['alumno', 'exlaed', 'profesor'],
-  vacantes: ['alumno', 'exlaed'],
+  'vacantes-curadas': ['alumno', 'exlaed'],
   estudios: ['alumno', 'profesor']
 };
+// Los genera otro proceso y no se cargan desde Drive: «vacantes» lo publica cada día el workflow de la bolsa.
+var CATALOGOS_RESERVADOS = { vacantes: 'lo publica cada día la actualización automática de la bolsa; las vacantes verificadas van en «vacantes-curadas.json»' };
 var MAX_CATALOGO = 900000;   // bytes; el límite de un documento de Firestore es 1 MiB
 
 /** Valida y prepara un catálogo. Devuelve { nombre, audiencia, datos, bytes } o { error }. */
@@ -350,6 +358,7 @@ function prepararCatalogo(archivo, texto) {
   var m = /^([a-z0-9-]{3,40})\.json$/i.exec(String(archivo || ''));
   if (!m) return { error: 'El nombre del archivo debe ser algo como «referencias.json» (letras, números y guiones).' };
   var nombre = m[1].toLowerCase(), j;
+  if (CATALOGOS_RESERVADOS[nombre]) return { error: '«' + nombre + '» no se carga desde Drive: ' + CATALOGOS_RESERVADOS[nombre] + '.' };
   try { j = JSON.parse(String(texto || '').replace(/^\uFEFF/, '')); } catch (e) { return { error: 'No es un JSON válido: ' + String(e.message).slice(0, 120) }; }
   if (!j || typeof j !== 'object' || Array.isArray(j)) return { error: 'El archivo debe ser un objeto JSON ({ … }).' };
   var roles = ['alumno', 'exlaed', 'profesor'];

@@ -21,6 +21,13 @@
       marca como enlace caído (el portal la muestra como Vencida).
    6. Escribe bolsa/vacantes.json. Si la hoja no se pudo leer o cambió
       de formato, NO sobrescribe nada y termina con error.
+   7. Si un portal de estudio falla ese día, conserva las vacantes que ese
+      portal tenía en la actualización anterior (siguen sujetas a la ventana
+      de 30 días y a su fecha de cierre), para que un fallo temporal no las borre.
+
+   Desde la Fase 5 el archivo no se guarda en el repositorio: el workflow
+   descarga la versión anterior de Firestore (catalogos/vacantes), corre
+   este script y sube el resultado (scripts/catalogo-firestore.mjs).
 
    Uso local:
      node scripts/actualizar-vacantes.mjs
@@ -316,6 +323,7 @@ try {
   const csv = await descargar();
   const hoja = transformar(parseCSV(csv));
   const curadas = existsSync(CURADAS) ? JSON.parse(readFileSync(CURADAS, 'utf8')).vacantes : [];
+  const previas = existsSync(SALIDA) ? (JSON.parse(readFileSync(SALIDA, 'utf8')).vacantes || []) : [];
   let oficiales = [], estadoEstudios = [];
   if (usarEstudios) {
     const r = argEstudios ? JSON.parse(readFileSync(argEstudios, 'utf8')) : await leerEstudios();
@@ -324,6 +332,13 @@ try {
     const ok = r.estado.filter((x) => x.ok).length;
     console.log(`Portales de estudios: ${ok}/${r.estado.length} respondieron · ${r.vacantes.length} vacantes leídas · ${oficiales.length} aptas`);
     r.estado.filter((x) => !x.ok).forEach((x) => console.warn(`  · ${x.estudio}: ${x.error}`));
+    // Un portal que hoy no respondió conserva las vacantes que tenía ayer (no se inventa ninguna).
+    for (const x of r.estado.filter((e) => !e.ok)) {
+      const suyas = previas.filter((v) => v.oficial && v.estudio === x.estudio).map((v) => ({ ...v, conservada: true }));
+      x.conservadas = suyas.length;
+      oficiales.push(...suyas);
+      if (suyas.length) console.log(`  · ${x.estudio}: se conservan ${suyas.length} vacantes de la actualización anterior`);
+    }
   }
   // Prioridad ante duplicados: verificadas por LAED > portal oficial > hoja comunitaria.
   const vacantes = unir(curadas, [...oficiales, ...hoja]);
@@ -332,7 +347,7 @@ try {
   const salida = {
     generado: new Date().toISOString(),
     ventana_dias: VENTANA_DIAS,
-    fuentes: [{ nombre: HOJA_NOMBRE, url: HOJA_URL }, { nombre: 'Vacantes verificadas por LAED', url: 'bolsa/vacantes-curadas.json' }, { nombre: 'Portales oficiales de estudios', url: 'scripts/fuentes-estudios.mjs' }],
+    fuentes: [{ nombre: HOJA_NOMBRE, url: HOJA_URL }, { nombre: 'Vacantes verificadas por LAED', url: '' }, { nombre: 'Portales oficiales de estudios', url: 'scripts/fuentes-estudios.mjs' }],
     estudios: estadoEstudios,
     por_fuente: { verificadas: vacantes.filter((v) => v.verif).length, oficiales: vacantes.filter((v) => v.oficial).length, hoja: vacantes.filter((v) => !v.verif && !v.oficial).length },
     total: vacantes.length,

@@ -464,6 +464,13 @@ function avisos_(desde, ahora) {
     p.setProperty('ALERTA_CUPO_DIA', local.dia);
   }
 
+  // d2) Bolsa de trabajo sin actualizar en más de 36 horas (una vez al día).
+  var bolsa = fsObtener('catalogos/vacantes');
+  if (bolsa && bolsa.actualizado instanceof Date && t - bolsa.actualizado.getTime() > 36 * HORA_MS && p.getProperty('ALERTA_VACANTES_DIA') !== local.dia) {
+    enviarAviso_(c, correoAlerta('vacantes', { desde: bolsa.actualizado, horas: Math.round((t - bolsa.actualizado.getTime()) / HORA_MS) }, c.panel)); n.alertas++;
+    p.setProperty('ALERTA_VACANTES_DIA', local.dia);
+  }
+
   // e) Resumen diario de pendientes (solo si hay algo pendiente).
   if (tocaResumenDiario(p.getProperty('RESUMEN_DIARIO_ULTIMO'), local.dia, local.hora, c.resumenHora)) {
     var conteo = conteoPendientes_(ahora), total = conteo.pendiente + conteo.en_revision + conteo.info_solicitada;
