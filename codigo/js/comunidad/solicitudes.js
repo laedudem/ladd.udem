@@ -61,6 +61,11 @@ async function decidir(doc, accion, li) {
   const nota = li.querySelector('.s-nota').value.trim(), rol = li.querySelector('.s-rol').value;
   if (nota && (nota.length > 500 || /[<>{}\\]/.test(nota))) { alert('La nota no puede pasar de 500 caracteres ni llevar los signos < > { } \\.'); return; }
   if (!confirm(`${a.confirma} ${d.nombre} (${d.correo})${accion === 'aprobar' ? ' como ' + TIPOS[rol] : ''}. ¿Continuar?`)) return;
+  // Vista de prueba (Administración auxiliar simulada): se recorre el flujo, pero nada se guarda en Firestore.
+  if (window.LAEDPruebaSoloLectura) {
+    aviso($('a-estado'), `Vista de prueba: aquí una cuenta de administración ${accion === 'aprobar' ? 'aprobaría' : 'registraría la decisión sobre'} la solicitud de ${d.nombre}. No se guardó nada.`, 'ok');
+    return;
+  }
   li.querySelectorAll('button').forEach((b) => { b.disabled = true; });
   const id = 'acc_' + crypto.randomUUID().replace(/-/g, '').slice(0, 24);
   const lote = F.writeBatch(db);

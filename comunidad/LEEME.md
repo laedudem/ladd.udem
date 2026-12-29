@@ -119,3 +119,17 @@ Vista previa del sitio completo (desde la carpeta principal del repositorio, en 
 ```bash
 npx -y firebase-tools@latest deploy --only hosting --config firebase.vista.json --project comunidad-laed-pruebas
 ```
+
+## Vista de prueba por rol (solo el administrador propietario)
+
+En **Acceso** (`acceso/`), con la sesión del administrador propietario (`admin: "principal"`), aparece **Vista de prueba por rol**. Al elegir Alumno, ExLAED, Profesor o Administración auxiliar, el sitio se recorre como lo vería esa cuenta: navegación, pestañas, botones, páginas permitidas o bloqueadas y catálogos según su audiencia. Una banda naranja fija indica el rol simulado y permite cambiarlo, borrar los datos de prueba o **volver a la vista de propietario**.
+
+Seguridad:
+
+- Solo cambia lo que muestra el navegador del propietario. No modifica fichas, roles, permisos ni reglas de Firestore.
+- La marca de simulación (`sessionStorage` → `laed-simulacion`) solo se respeta si la ficha verificada en Firestore es la del propietario; cualquier otra cuenta la pierde al cargar la página.
+- Mientras se simula, las acciones (registros de prácticas, postulaciones, cartas) se guardan en un espacio de prueba del navegador y nunca se escriben en Firestore. En Solicitudes, la vista de Administración auxiliar es de solo lectura: ninguna decisión se guarda.
+- Los catálogos se leen de Firestore, pero solo se muestran los que la regla real dejaría leer a ese rol.
+- Lo que se ve son datos de prueba, no los registros reales de otras personas.
+
+Código: `codigo/js/laed-auth.js` (simAplicar, simulacion) y `codigo/js/comunidad/prueba.js` (panel y páginas de administración). En `localhost`, un correo con «propietario» entra como propietario de demostración para probarla sin servidor.

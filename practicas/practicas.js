@@ -168,7 +168,7 @@
     if (window.LAEDVacantesPracticas) LAEDVacantesPracticas.iniciar();
     if ((location.hash || '') === '#vacantes') tab('t-vac');
     $('#out').addEventListener('click', function () { LAEDAuth.signOut(); location.reload(); });
-    $('#demoNote').hidden = !LAEDAuth.demo;
+    $('#demoNote').hidden = !LAEDAuth.demo || !!LAEDAuth.prueba;   // en la vista de prueba del propietario ya hay una banda
     $$('[data-close]').forEach(function (b) { b.addEventListener('click', function () { cerrar(b.closest('dialog')); }); });
     if (!S.clave) {
       $$('[data-rol]').forEach(function (b) { b.hidden = true; });

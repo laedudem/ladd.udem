@@ -88,3 +88,9 @@ input[aria-invalid="true"],select[aria-invalid="true"],textarea[aria-invalid="tr
 .h-det{display:block;color:var(--muted);font-size:13px;overflow-wrap:anywhere}
 @media (max-width:900px){.h-filtros{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.h-buscar{grid-column:1/-1}.h-datos{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:520px){.h-filtros{grid-template-columns:minmax(0,1fr)}.h-datos{grid-template-columns:minmax(0,1fr)}}
+
+/* Vista de prueba por rol (panel del propietario) */
+.c-prueba-roles{margin-top:28px;padding:18px 20px;border:2px solid #ff6b35;border-radius:var(--radius);display:grid;gap:12px}
+.c-prueba-roles h2{font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:28px;letter-spacing:.03em;color:#ff6b35}
+.c-prueba-roles select{min-height:46px}
+body.c-solo-lectura [data-accion]{outline:2px dashed #ff6b35;outline-offset:2px}

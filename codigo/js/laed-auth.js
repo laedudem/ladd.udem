@@ -24,8 +24,20 @@
    - Persistencia de sesión solo por pestaña. App Check (reCAPTCHA Enterprise).
    - Firebase frena los intentos repetidos; aquí además se espera entre fallos.
 
+   VISTA DE PRUEBA POR ROL (solo administrador propietario, admin == 'principal'):
+   el propietario elige en el panel de administración uno de los roles que ya
+   existen (alumno, ExLAED, profesor o administración auxiliar) y recorre el
+   sitio como lo vería esa cuenta: navegación, secciones, botones y catálogos
+   según la audiencia de cada rol. La simulación SOLO cambia lo que ve este
+   navegador: no toca la ficha, los permisos ni las reglas de Firestore.
+   Mientras está activa, las acciones (registros, postulaciones, cartas…) se
+   guardan en un espacio de prueba de este navegador (LAEDAuth.demo = true) y
+   nunca se escriben en Firestore. Si la cuenta verificada no es la del
+   propietario, la simulación se descarta. Ver simAplicar().
+
    Interfaz pública (la usan las páginas y laed-ui.js):
-   LAEDAuth.signIn, signOut, current, guard, firebase(), catalogo(), demo, cerrado, perfiles
+   LAEDAuth.signIn, signOut, current, guard, firebase(), catalogo(), demo, prueba, cerrado, perfiles,
+   simulacion.{roles, activa(), iniciar(rol), salir(), borrarDatos()}
    Perfiles de sesión: 'alumno', 'egresado' (ExLAED), 'profesor'.
    ───────────────────────────────────────────────────────────── */
 (function (global) {
@@ -38,6 +50,34 @@
   var DE_ROL = { alumno: 'alumno', exlaed: 'egresado', profesor: 'profesor' };   // rol de la ficha → perfil de sesión
   var MIN_CLAVE = 15;
   var fails = 0;
+
+  /* ── Vista de prueba por rol (solo el propietario) ── */
+  var SIM_KEY = 'laed-simulacion';
+  // Los cuatro roles que existen en las fichas: tres roles y el nivel de administración auxiliar.
+  var ROLES_SIM = {
+    alumno:   { perfil: 'alumno',   admin: null,       nombre: 'Alumno',  rolFicha: 'alumno' },
+    exlaed:   { perfil: 'egresado', admin: null,       nombre: 'ExLAED',  rolFicha: 'exlaed' },
+    profesor: { perfil: 'profesor', admin: null,       nombre: 'Profesor', rolFicha: 'profesor' },
+    auxiliar: { perfil: 'profesor', admin: 'auxiliar', nombre: 'Administración auxiliar', rolFicha: 'profesor' }
+  };
+  // Datos de prueba que guardan las páginas en este navegador mientras se simula.
+  var SIM_DATOS = ['laed-practicas-demo-v2', 'laed-practicas-demo-ev-v2', 'laed-practicas-demo-v1'];
+  function simLeer() {
+    try { var x = JSON.parse(sessionStorage.getItem(SIM_KEY) || 'null'); return x && ROLES_SIM[x.rol] ? x : null; } catch (e) { return null; }
+  }
+  /* Convierte la sesión REAL en la sesión simulada. Solo si la sesión real es del propietario;
+     cualquier otra cuenta que tenga la marca la pierde. La sesión real nunca se modifica. */
+  function simAplicar(real) {
+    var sim = simLeer();
+    if (!real || !sim) return real;
+    if (real.admin !== 'principal') { try { sessionStorage.removeItem(SIM_KEY); } catch (e) {} return real; }
+    var r = ROLES_SIM[sim.rol];
+    return { uid: real.uid, correo: real.correo, perfil: r.perfil, clave: 'PRUEBA-' + sim.rol.toUpperCase(), admin: r.admin,
+      demo: true, prueba: true, simulacion: { rol: sim.rol, nombre: r.nombre, rolFicha: r.rolFicha }, desde: real.desde };
+  }
+  // Al cargar la página: ¿hay una simulación del propietario en curso? (se confirma otra vez en verify()).
+  var vistaInicial = CERRADO ? null : simAplicar(read());
+  var PRUEBA = !!(vistaInicial && vistaInicial.prueba);
 
   function E() { return (document.documentElement.lang || 'es').slice(0, 2) === 'en'; }
   function T(es, en) { return E() ? en : es; }
@@ -99,8 +139,10 @@
     if (DEMO) {
       if (password.length < MIN_CLAVE) return Promise.reject(new Error(T('Modo demostración: usa una contraseña de 15 caracteres o más.', 'Demo mode: use a password of 15 characters or more.')));
       return wait(350 + delay).then(function () {
-        var perfil = /profe/.test(correo) ? 'profesor' : /exlaed|egres/.test(correo) ? 'egresado' : 'alumno';
-        var s = { uid: 'demo', correo: correo, perfil: perfil, clave: 'DEMO-' + perfil.toUpperCase(), admin: null, demo: true, desde: Date.now() };
+        // «propietario» en el correo = propietario de demostración (solo localhost, sin servidor) para probar la vista por rol.
+        var duenio = /propietario/.test(correo);
+        var perfil = duenio || /profe/.test(correo) ? 'profesor' : /exlaed|egres/.test(correo) ? 'egresado' : 'alumno';
+        var s = { uid: 'demo', correo: correo, perfil: perfil, clave: 'DEMO-' + perfil.toUpperCase(), admin: duenio ? 'principal' : null, demo: true, desde: Date.now() };
         write(s);
         return s;
       });
@@ -132,21 +174,29 @@
   }
 
   function signOut() {
+    try { sessionStorage.removeItem(SIM_KEY); } catch (e) {}
     write(null);
     if (!DEMO && !CERRADO) firebase().then(function (fb) { fb && fb.authMod.signOut(fb.auth); });
   }
-  function current() { return CERRADO ? null : read(); }
+  function current() { return CERRADO ? null : simAplicar(read()); }
 
   /* En modo Firebase, confirma que la sesión guardada sigue viva y que la cuenta sigue activa. */
   function verify(s) {
     if (CERRADO) { write(null); return Promise.resolve(null); }
-    if (DEMO || !s) return Promise.resolve(s);
+    if (DEMO) return Promise.resolve(simAplicar(s));
+    if (!s) return Promise.resolve(null);
     return firebase().then(function (fb) {
       return new Promise(function (res) {
         var off = fb.authMod.onAuthStateChanged(fb.auth, function (u) {
           off();
           if (!u || u.uid !== s.uid) { write(null); res(null); return; }
-          sesionDe(fb, u).then(function (s2) { write(s2); res(s2); });
+          sesionDe(fb, u).then(function (s2) {
+            write(s2);
+            var vista = simAplicar(s2);
+            // La página se cargó en un modo distinto al que corresponde a la cuenta verificada: se vuelve a cargar.
+            if (!!(vista && vista.prueba) !== PRUEBA) { location.reload(); return; }
+            res(vista);
+          });
         });
       });
     }).catch(function () { return null; });
@@ -161,6 +211,13 @@
       return fb.fs.getDoc(fb.fs.doc(fb.db, 'catalogos', nombre));
     }).then(function (d) {
       if (!d.exists()) throw new Error('sin catálogo');
+      if (PRUEBA) {
+        var v = simAplicar(read());
+        // El propietario puede leer todos los catálogos; en la vista de prueba solo pasa lo que la regla real dejaría leer a ese rol.
+        if (!v || (!v.admin && (d.data().audiencia || []).indexOf(v.simulacion.rolFicha) < 0)) {
+          var e = new Error('Sin permiso para este rol'); e.code = 'permission-denied'; throw e;
+        }
+      }
       var x = d.data().datos;
       return typeof x === 'string' ? JSON.parse(x) : x;
     });
@@ -193,7 +250,7 @@
   var vigia = null;
   function cerrar(g) {
     if (!vigia) { vigia = new MutationObserver(function () { cerrar(g); }); vigia.observe(document.body, { childList: true }); }   // también lo que otros scripts agreguen después
-    [].forEach.call(document.body.children, function (e) { if (e !== g && !e.inert && !/^(SCRIPT|STYLE)$/.test(e.tagName)) { e.inert = true; e.setAttribute('data-laed-inerte', ''); } });
+    [].forEach.call(document.body.children, function (e) { if (e !== g && e.id !== 'laed-prueba' && !e.inert && !/^(SCRIPT|STYLE)$/.test(e.tagName)) { e.inert = true; e.setAttribute('data-laed-inerte', ''); } });
   }
 
   function raiz(opts) { return String(opts.volver || '../index.html').replace(/index\.html$/, ''); }
@@ -273,5 +330,42 @@
     new MutationObserver(pintar).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
   }
 
-  global.LAEDAuth = { signIn: signIn, signOut: signOut, current: current, guard: guard, firebase: firebase, catalogo: catalogo, demo: DEMO, cerrado: CERRADO, perfiles: PERFIL };
+  /* ── Banda de la vista de prueba: siempre visible mientras se simula ── */
+  var simulacion = {
+    roles: Object.keys(ROLES_SIM).map(function (k) { return { id: k, nombre: ROLES_SIM[k].nombre }; }),
+    activa: function () { var v = simAplicar(read()); return v && v.prueba ? v.simulacion : null; },
+    // Solo tiene efecto si la sesión real es del propietario; si no, simAplicar() la descarta.
+    iniciar: function (rol) {
+      var real = read();
+      if (!ROLES_SIM[rol] || !real || real.admin !== 'principal') return false;
+      sessionStorage.setItem(SIM_KEY, JSON.stringify({ rol: rol, desde: Date.now() }));
+      return true;
+    },
+    salir: function () { try { sessionStorage.removeItem(SIM_KEY); } catch (e) {} simulacion.borrarDatos(); },
+    borrarDatos: function () { SIM_DATOS.forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} }); }
+  };
+  function bandaPrueba() {
+    var v = simulacion.activa();
+    if (!v || document.getElementById('laed-prueba')) return;
+    var b = document.createElement('div');
+    b.id = 'laed-prueba'; b.className = 'laed-prueba'; b.setAttribute('role', 'region'); b.setAttribute('aria-label', 'Vista de prueba por rol');
+    b.innerHTML = '<span class="laed-prueba-k">Vista de prueba</span>' +
+      '<label class="laed-prueba-rol">Viendo como <select aria-label="Rol simulado">' + simulacion.roles.map(function (r) {
+        return '<option value="' + r.id + '"' + (r.id === v.rol ? ' selected' : '') + '>' + esc(r.nombre) + '</option>'; }).join('') + '</select></label>' +
+      '<span class="laed-prueba-n">Nada de lo que hagas aquí cambia datos reales.</span>' +
+      '<button type="button" data-p="borrar">Borrar datos de prueba</button>' +
+      '<button type="button" data-p="salir" class="laed-prueba-salir">Volver a mi vista de propietario</button>';
+    document.body.appendChild(b);
+    document.documentElement.classList.add('laed-en-prueba');
+    b.querySelector('select').addEventListener('change', function () { if (simulacion.iniciar(this.value)) location.reload(); });
+    b.querySelector('[data-p=borrar]').addEventListener('click', function () {
+      if (window.confirm('¿Borrar los registros de prueba guardados en este navegador?')) { simulacion.borrarDatos(); location.reload(); }
+    });
+    b.querySelector('[data-p=salir]').addEventListener('click', function () { simulacion.salir(); location.reload(); });
+  }
+  if (PRUEBA) {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bandaPrueba); else bandaPrueba();
+  }
+
+  global.LAEDAuth = { signIn: signIn, signOut: signOut, current: current, guard: guard, firebase: firebase, catalogo: catalogo, demo: DEMO || PRUEBA, prueba: PRUEBA, cerrado: CERRADO, perfiles: PERFIL, simulacion: simulacion };
 })(window);

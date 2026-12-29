@@ -11,6 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500&display=swap">
 <link rel="stylesheet" href="../codigo/css/comunidad-acceso.css">
+<link rel="stylesheet" href="../codigo/css/laed-acceso.css">
 </head>
 <body>
 <header class="c-top">
@@ -54,6 +55,16 @@
         <a class="c-btn sec" id="ir-historial" href="./historial.html" hidden>Historial de aprobaciones</a>
         <button class="c-btn sec" type="button" id="salir">Cerrar sesión</button>
       </div>
+      <section class="c-prueba-roles" id="prueba-roles" aria-labelledby="prueba-t" hidden>
+        <h2 id="prueba-t">Vista de prueba por rol</h2>
+        <p>Recorre la plataforma como la vería cada tipo de cuenta: navegación, secciones, botones y contenido según sus permisos. Solo cambia lo que ves en este navegador. Tu cuenta, los roles reales y los datos de los demás no se modifican, y las acciones que hagas se guardan como datos de prueba que no llegan a la plataforma.</p>
+        <div class="c-fila">
+          <div class="c-campo c-m0"><label for="prueba-rol">Ver como</label>
+            <select id="prueba-rol"><option value="alumno">Alumno</option><option value="exlaed">ExLAED</option><option value="profesor">Profesor</option><option value="auxiliar">Administración auxiliar</option></select></div>
+          <button class="c-btn" type="button" id="prueba-ir">Entrar en vista de prueba</button>
+        </div>
+        <p class="c-ayuda">Solo tu cuenta de administrador propietario ve esta opción. Para terminar, usa «Volver a mi vista de propietario» en la banda naranja.</p>
+      </section>
     </div>
   </section>
 

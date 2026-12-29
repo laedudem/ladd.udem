@@ -6,6 +6,7 @@
 // - Olvidé mi contraseña: correo de Firebase para restablecer; mismo mensaje y mismo tiempo en todos los casos.
 import { configurado, auth, db, A, F, conTiempoFijo, conLimite, sha256, valida, miFicha, aviso } from './comun.js';
 import { mostrarMenu, esAdmin } from './admin.js';
+import { esPropietario, simulacionActiva, banda, iniciar as iniciarPrueba } from './prueba.js';
 
 const $ = (id) => document.getElementById(id);
 const NEUTRO_SOLICITUD = 'Recibimos tu solicitud. Si tus datos corresponden a la comunidad LAED, en los próximos minutos te llegará un correo con las instrucciones para crear tu contraseña. Si no llega, revisa tu carpeta de correo no deseado. Si la coordinación necesita revisar tu solicitud, puede tardar algunos días.';
@@ -76,9 +77,16 @@ if (auth) A.onAuthStateChanged(auth, async (user) => {
     $('a-sesion').textContent = `Sesión iniciada como ${user.email}${rol ? ' · ' + rol : ''}${ficha.admin ? ' · Administración ' + ficha.admin : ''}.`;
     $('ir-solicitudes').hidden = !['principal', 'auxiliar'].includes(ficha.admin);
   }
-  const admin = dentro && esAdmin(ficha);
+  const sim = dentro ? simulacionActiva(ficha) : null;
+  const fichaVista = sim ? { ...ficha, admin: sim.rol === 'auxiliar' ? 'auxiliar' : null } : ficha;
+  const admin = dentro && esAdmin(fichaVista);
   $('ir-historial').hidden = !admin;
+  if (dentro) $('ir-solicitudes').hidden = !admin;
   mostrarMenu(admin);
+  // Selector de vista por rol: solo para el administrador propietario y fuera de una simulación.
+  $('prueba-roles').hidden = !(dentro && esPropietario(ficha) && !sim);
+  if (sim) banda(sim, user, ficha);
+  $('prueba-ir').onclick = () => { if (dentro && esPropietario(ficha)) iniciarPrueba($('prueba-rol').value, user, ficha); };
 });
 $('salir').addEventListener('click', () => A.signOut(auth));
 
