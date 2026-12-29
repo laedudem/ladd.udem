@@ -285,9 +285,19 @@ function clave(v) {
   // Misma URL y mismo inicio de título = misma vacante (algunos estudios usan una URL para varios puestos).
   return v.url ? 'u:' + v.url.replace(/[?#].*$/, '').replace(/\/$/, '').toLowerCase() + '|' + n(v.puesto).split(' ').slice(0, 2).join(' ') : 'k:' + n(v.estudio) + '|' + n(v.puesto) + '|' + n(v.ciudad);
 }
+// Mismo estudio y mismo puesto en el mismo lugar = misma vacante aunque venga con otro enlace
+// (por ejemplo, la hoja comunitaria apunta a LinkedIn y el portal oficial a su propia página).
+function clave2(v) {
+  const n = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+  return n(v.estudio) + '|' + n(v.puesto) + '|' + n(v.pais);
+}
 function unir(curadas, hoja) {
-  const vistas = new Map();
-  for (const v of [...curadas, ...hoja]) { const k = clave(v); if (!vistas.has(k)) vistas.set(k, v); }
+  const vistas = new Map(), segundas = new Set();
+  for (const v of [...curadas, ...hoja]) {
+    const k = clave(v), k2 = clave2(v);
+    if (vistas.has(k) || segundas.has(k2)) continue;
+    vistas.set(k, v); segundas.add(k2);
+  }
   const hoyISO = hoy.toISOString().slice(0, 10);
   const limite = new Date(hoy.getTime() - VENTANA_DIAS * 864e5).toISOString().slice(0, 10);
   return [...vistas.values()].filter((v) => {

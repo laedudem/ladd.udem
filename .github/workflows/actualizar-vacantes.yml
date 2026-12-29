@@ -5,7 +5,7 @@
 # alguien abra la página. También se puede lanzar a mano desde Actions.
 #
 # Fuentes (las originales): la hoja comunitaria «Animation/VFX/Game Industry
-# Job Postings», los portales oficiales de 20 estudios (scripts/fuentes-estudios.mjs)
+# Job Postings», los portales oficiales de 41 estudios (scripts/fuentes-estudios.mjs)
 # y las vacantes verificadas por LAED (catálogo «vacantes-curadas»).
 #
 # Resultado: catalogos/vacantes en Firestore (solo lo leen ExLAED

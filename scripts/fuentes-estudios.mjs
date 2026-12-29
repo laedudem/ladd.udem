@@ -22,19 +22,42 @@ export const ESTUDIOS = [
   { estudio: '2K', tipo: 'greenhouse', id: '2k' },
   { estudio: 'Rockstar Games', tipo: 'greenhouse', id: 'rockstargames' },
   { estudio: 'Crystal Dynamics', tipo: 'greenhouse', id: 'crystaldynamics' },
+  // Agregados el 28/12/2026 tras sondear sus portales en vivo (scripts/sondear-fuentes.mjs).
+  // Algunos publican poco, pero cuando abren prácticas o puestos junior aparecen aquí.
+  { estudio: 'PlayStation Studios', tipo: 'greenhouse', id: 'sonyinteractiveentertainmentglobal' },
+  { estudio: 'Insomniac Games', tipo: 'greenhouse', id: 'insomniac' },
+  { estudio: 'Naughty Dog', tipo: 'greenhouse', id: 'naughtydog' },
+  { estudio: 'Epic Games', tipo: 'greenhouse', id: 'epicgames' },
+  { estudio: 'Bungie', tipo: 'greenhouse', id: 'bungie' },
+  { estudio: 'Firaxis Games', tipo: 'greenhouse', id: 'firaxis' },
+  { estudio: 'Hangar 13', tipo: 'greenhouse', id: 'hangar13' },
+  { estudio: 'Wizards of the Coast / Hasbro', tipo: 'greenhouse', id: 'hasbro' },
+  { estudio: 'Sony Pictures Animation', tipo: 'greenhouse', id: 'sonypicturesanimation' },
+  { estudio: 'Atomic Cartoons', tipo: 'greenhouse', id: 'atomiccartoons' },
+  { estudio: 'LAIKA', tipo: 'greenhouse', id: 'laika' },
   // Ashby: jobs.ashbyhq.com/<id>
   { estudio: 'ArenaNet', tipo: 'ashby', id: 'arenanet' },
   { estudio: 'Glitch Productions', tipo: 'ashby', id: 'glitch' },
   { estudio: 'Voldex', tipo: 'ashby', id: 'voldex' },
+  { estudio: 'Voodoo', tipo: 'ashby', id: 'voodoo' },
+  { estudio: 'Supercell', tipo: 'ashby', id: 'supercell' },
   // SmartRecruiters: jobs.smartrecruiters.com/<id>
   { estudio: 'DreamWorks Animation', tipo: 'smartrecruiters', id: 'NBCUniversal3', q: 'DreamWorks' },
   { estudio: 'Ubisoft', tipo: 'smartrecruiters', id: 'Ubisoft2' },
   { estudio: 'Rodeo FX', tipo: 'smartrecruiters', id: 'RodeoFX' },
   { estudio: 'Outpost VFX', tipo: 'smartrecruiters', id: 'OutpostVFX' },
+  { estudio: 'CD PROJEKT RED', tipo: 'smartrecruiters', id: 'CDPROJEKTRED' },
   // Recruitee: <id>.recruitee.com
   { estudio: 'Framestore', tipo: 'recruitee', id: 'framestore' },
   // Lever: jobs.lever.co/<id>
   { estudio: 'Skydance Animation', tipo: 'lever', id: 'skydance' },
+  { estudio: 'Larian Studios', tipo: 'lever', id: 'larian' },
+  { estudio: 'Jam City', tipo: 'lever', id: 'jamcity' },
+  { estudio: 'Kabam', tipo: 'lever', id: 'kabam' },
+  { estudio: 'Blackbird Interactive', tipo: 'lever', id: 'blackbirdinteractive' },
+  { estudio: 'Peak Games', tipo: 'lever', id: 'peakgames' },
+  { estudio: 'Cypher Games', tipo: 'lever', id: 'cypher-games' },
+  { estudio: 'Loop Games', tipo: 'lever', id: 'loopgames' },
   // Workable: apply.workable.com/<id>
   { estudio: 'Keywords Studios', tipo: 'workable', id: 'keywords-intl1' },
   // Eightfold
