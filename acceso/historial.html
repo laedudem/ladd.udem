@@ -45,6 +45,17 @@
   </form>
   <p class="c-ayuda h-conteo" id="conteo" aria-live="polite"></p>
   <ul class="s-lista" id="lista"></ul>
+  <section class="h-actividad" id="actividad" hidden aria-labelledby="t-act">
+    <h2 class="a-grupo" id="t-act">Actividad administrativa</h2>
+    <p class="c-ayuda">Todos los cambios hechos desde el panel y los materiales de los líderes de academia: qué se hizo, quién lo hizo y cuándo. Nadie puede editar ni borrar estos registros.</p>
+    <div class="c-fila c-barra">
+      <label class="sr-only" for="act-tipo">Tipo de actividad</label>
+      <select id="act-tipo" class="c-auto"><option value="">Toda la actividad</option></select>
+      <button class="c-btn sec" type="button" id="act-cargar">Ver actividad</button>
+      <span class="c-ayuda" id="act-conteo" aria-live="polite"></span>
+    </div>
+    <ol class="h-eventos h-act" id="act-lista"></ol>
+  </section>
 </main>
 <template id="tpl">
   <li class="s-item">

@@ -103,7 +103,11 @@
     if (/[<>{}]/.test(v.titulo + v.resumen)) { m.textContent = 'El texto no puede llevar < > { }.'; return; }
     var f = FB.fs, ahora = f.serverTimestamp();
     var doc = Object.assign(v, { audiencia: aud, estado: estado, autor: S.uid, creado: ahora, actualizado: ahora });
-    f.addDoc(f.collection(FB.db, 'recursos'), doc).then(function () {
+    var ref = f.doc(f.collection(FB.db, 'recursos'));
+    conBitacora(estado === 'publicado' ? 'publicar_recurso' : 'editar_recurso', ref.id,
+      (estado === 'publicado' ? 'Material publicado: ' : 'Borrador guardado: ') + v.titulo + ' (' + nombre(v.academia) + ').', function (lote, id) {
+        doc.ultimaAccion = id; lote.set(ref, doc);
+      }).then(function () {
       fm.reset(); m.className = 'aca-msg ancho'; m.textContent = estado === 'publicado' ? 'Material publicado.' : 'Borrador guardado.';
       return Promise.all([cargar(), misMateriales()]);
     }).catch(function () { m.textContent = 'No se pudo guardar. Revisa los datos y tu conexión.'; });
@@ -122,12 +126,23 @@
       [].forEach.call($('aca-mios').querySelectorAll('[data-rec]'), function (b) {
         b.addEventListener('click', function () {
           b.disabled = true;
-          f.updateDoc(f.doc(FB.db, 'recursos', b.getAttribute('data-rec')), { estado: b.getAttribute('data-est'), actualizado: f.serverTimestamp() })
+          var rid = b.getAttribute('data-rec'), est = b.getAttribute('data-est'), x = l.filter(function (r) { return r.id === rid; })[0] || {};
+          conBitacora(est === 'archivado' ? 'archivar_recurso' : 'publicar_recurso', rid, (est === 'archivado' ? 'Material archivado: ' : 'Material publicado: ') + (x.titulo || ''),
+            function (lote, id) { lote.update(f.doc(FB.db, 'recursos', rid), { estado: est, actualizado: f.serverTimestamp(), ultimaAccion: id }); })
             .then(function () { return Promise.all([cargar(), misMateriales()]); })
             .catch(function () { b.disabled = false; $('aca-m').className = 'aca-msg ancho err'; $('aca-m').textContent = 'No se pudo cambiar el estado.'; });
         });
       });
     });
+  }
+
+  // Cada publicación o cambio de estado queda en la bitácora de la administración, en la misma escritura.
+  function conBitacora(accion, rid, detalle, cambios) {
+    var f = FB.fs, lote = f.writeBatch(FB.db);
+    var id = 'acc_' + (crypto.randomUUID ? crypto.randomUUID().replace(/-/g, '').slice(0, 24) : Date.now().toString(36) + Math.random().toString(36).slice(2, 12));
+    lote.set(f.doc(FB.db, 'auditoria', id), { accion: accion, actor: S.uid, objetivo: 'recursos/' + rid, detalle: String(detalle).slice(0, 500), fecha: f.serverTimestamp() });
+    cambios(lote, id);
+    return lote.commit();
   }
 
   window.LAEDAcademias = { iniciar: iniciar };

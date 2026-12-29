@@ -11,7 +11,7 @@ const PLAZO = 5;   // días hábiles para cotejar un registro nuevo (decisión d
 const ESTADOS = { registrado: 'Por revisar', devuelta: 'Devuelto al alumno', en_seguimiento: 'En seguimiento', cerrada: 'Cerrado', no_valida: 'Evidencia no válida', retirada: 'Retirado por el alumno' };
 const RESULTADOS = { respondio: 'El estudio respondió', entrevista: 'Entrevista', aceptada: 'Aceptado en prácticas', no_seleccionada: 'No seleccionado', sin_respuesta: 'Sin respuesta del estudio' };
 const MEDIOS = { correo: 'Correo electrónico', plataforma: 'Plataforma o portal de empleo', formulario: 'Formulario del estudio o empresa', otro: 'Otro' };
-let yo = null, regs = [], periodos = new Map(), porClave = new Map(), porUid = new Map(), perfiles = new Map(), academias = new Map(), filtroKpi = '';
+let yo = null, actual = null, regs = [], periodos = new Map(), porClave = new Map(), porUid = new Map(), perfiles = new Map(), academias = new Map(), filtroKpi = '';
 
 protegerPropietario($('a-estado'), (user) => { yo = user; $('contenido').hidden = false; cargar(); }, () => { $('contenido').hidden = true; });
 
@@ -28,14 +28,16 @@ const quien = (clave, r) => clave === r.matricula ? r.nombre + ' (alumno)' : (po
 async function cargar() {
   aviso($('a-estado'), 'Cargando registros…');
   try {
-    const [pr, pe, mi, pa, pf, ac] = await Promise.all([
+    const [pr, pe, mi, pa, pf, ac, sa] = await Promise.all([
       F.getDocs(F.query(F.collection(db, 'practicas'), F.orderBy('actualizado', 'desc'), F.limit(1000))),
       F.getDocs(F.collection(db, 'periodos')),
       F.getDocs(F.query(F.collection(db, 'miembros'), F.where('rol', '==', 'profesor'))),
       F.getDocs(F.query(F.collection(db, 'padron'), F.where('rol', '==', 'profesor'))),
       F.getDocs(F.collection(db, 'perfiles_docentes')),
-      F.getDocs(F.collection(db, 'academias'))
+      F.getDocs(F.collection(db, 'academias')),
+      F.getDoc(F.doc(db, 'sistema', 'periodo_practicas'))
     ]);
+    actual = sa.exists() ? sa.data().id : null;
     const nombres = new Map(pa.docs.map((d) => [d.id.toUpperCase(), d.data().nombre]));
     mi.docs.forEach((d) => {
       const x = d.data(), p = { uid: d.id, clave: x.clave, nombre: nombres.get(String(x.clave || '').toUpperCase()) || 'Clave ' + x.clave };
@@ -61,10 +63,13 @@ function analizar(r) {
   r._atrasado = r._v2 && r.estado === 'registrado' && r._dias > PLAZO;
   r._pendienteAlumno = r._v2 && r.estado === 'devuelta';
   const p = r.periodo ? periodos.get(r.periodo) : null;
-  r._responsables = p ? p.responsables || [] : [];
+  r._responsables = p && p.responsable ? [p.responsable] : [];
+  // Lo atiende el responsable del semestre en curso si es de ese semestre o sigue abierto (aunque venga de otro).
+  const pa = actual ? periodos.get(actual) : null;
+  r._atiende = r._v2 && pa && pa.responsable && (r.periodo === actual || ['registrado', 'devuelta', 'en_seguimiento'].includes(r.estado)) ? pa.responsable : '';
   // Profesores relacionados: responsables del semestre y quienes actuaron en el historial.
   const actores = h.map((x) => porClave.get(String(x.por).toUpperCase())).filter(Boolean).map((x) => x.uid);
-  r._profes = [...new Set([...r._responsables, ...actores])];
+  r._profes = [...new Set([...r._responsables, ...(r._atiende ? [r._atiende] : []), ...actores])];
   r._academias = [...new Set(r._profes.flatMap((u) => (perfiles.get(u) || {}).academias || []))];
   r._ultimo = h[h.length - 1] || null;
   return r;
@@ -72,7 +77,7 @@ function analizar(r) {
 
 function filtros() {
   const llenar = (sel, ops) => { const v = $(sel).value; $(sel).replaceChildren(new Option(sel === 'f-academia' ? 'Todas' : 'Todos', ''), ...ops); $(sel).value = v; };
-  llenar('f-periodo', [...[...periodos.values()].sort((a, b) => b.inicio.localeCompare(a.inicio)).map((p) => new Option(p.nombre, p.id)), new Option('Sin semestre (registros anteriores)', '_sin')]);
+  llenar('f-periodo', [...[...periodos.values()].filter((p) => !p.migradoA).sort(porSemestre).map((p) => new Option(etiqueta(p.id), p.id)), new Option('Sin semestre (registros anteriores)', '_sin')]);
   llenar('f-profesor', [...porUid.values()].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')).map((p) => new Option(p.nombre, p.uid)));
   llenar('f-academia', [...academias.entries()].map(([id, n]) => new Option(n, id)));
   llenar('f-estado', [...Object.entries(ESTADOS).map(([k, v]) => new Option(v, k)), new Option(`Atrasados (más de ${PLAZO} días hábiles)`, '_atrasado')]);
@@ -112,7 +117,6 @@ function pintar() {
   const l = lista();
   $('conteo').textContent = `${l.length} de ${regs.length} registros`;
   $('lista').replaceChildren(...(l.length ? l.map(fila) : [Object.assign(document.createElement('p'), { className: 'c-ayuda', textContent: 'Ningún registro coincide con estos filtros.' })]));
-  tablaResponsables();
 }
 
 function fila(r) {
@@ -123,9 +127,11 @@ function fila(r) {
   e.textContent = r._v2 ? (ESTADOS[r.estado] || r.estado) + (r.estado === 'cerrada' && r.resultado ? ': ' + RESULTADOS[r.resultado] : '') : 'Formato anterior';
   cab.append(n, e);
   const m = document.createElement('div'); m.className = 's-meta';
-  const per = r.periodo ? (periodos.get(r.periodo) || { nombre: r.periodo }).nombre : 'Sin semestre';
+  const nom = (u) => (porUid.get(u) || { nombre: '?' }).nombre;
   m.textContent = [r._v2 ? (r.modalidad === 'convenio' ? 'Convenio LAED' : 'Aplicación externa') : '', (r.empresa || r.estudio_nombre || '') + (r.puesto ? ' · ' + r.puesto : ''),
-    per, 'Responsables: ' + (r._responsables.map((u) => (porUid.get(u) || { nombre: '?' }).nombre).join(', ') || 'ninguno')].filter(Boolean).join(' · ');
+    r.periodo ? etiqueta(r.periodo) : 'Sin semestre',
+    r._atiende ? 'Lo atiende: ' + nom(r._atiende) + (r.periodo !== actual ? ' (sigue abierto de ' + (r.periodo || 'un registro anterior') + ')' : '')
+      : 'Responsable del semestre: ' + (r._responsables.map(nom).join(', ') || 'ninguno')].filter(Boolean).join(' · ');
   const u = document.createElement('div'); u.className = 'c-ayuda';
   u.textContent = r._ultimo ? `Último movimiento: ${ESTADOS[r._ultimo.estado] || r._ultimo.estado} · ${quien(r._ultimo.por, r)} · ${fecha(r._ultimo.fecha)}` : '';
   li.append(cab, m, u);
@@ -137,20 +143,11 @@ function fila(r) {
   return li;
 }
 
-function tablaResponsables() {
-  const t = $('responsables');
-  const cab = document.createElement('tr');
-  ['Semestre', 'Responsables actuales', 'Cambios de responsables', 'Registros', 'Por revisar', 'Atrasados'].forEach((x) => { const th = document.createElement('th'); th.textContent = x; cab.append(th); });
-  const filas = [...periodos.values()].sort((a, b) => b.inicio.localeCompare(a.inicio)).map((p) => {
-    const tr = document.createElement('tr');
-    const rs = regs.filter((r) => r.periodo === p.id);
-    const anteriores = [...new Set((p.historial || []).flatMap((h) => h.responsables || []))].filter((u) => !(p.responsables || []).includes(u));
-    [p.nombre, ((p.responsables || []).map((u) => (porUid.get(u) || { nombre: '?' }).nombre).join(', ') || 'ninguno') + (anteriores.length ? ' · antes: ' + anteriores.map((u) => (porUid.get(u) || { nombre: '?' }).nombre).join(', ') : ''),
-      Math.max(0, (p.historial || []).length - 1), rs.length, rs.filter((r) => r.estado === 'registrado').length, rs.filter((r) => r._atrasado).length]
-      .forEach((x) => { const td = document.createElement('td'); td.textContent = x; tr.append(td); });
-    return tr;
-  });
-  t.replaceChildren(cab, ...filas);
+const porSemestre = (a, b) => orden(b.id) - orden(a.id);
+function orden(id) { const m = /^(PR|OT)(\d{2})$/.exec(id || ''); return m ? parseInt(m[2], 10) * 2 + (m[1] === 'OT' ? 1 : 0) : -1; }
+function etiqueta(id) {
+  const m = /^(PR|OT)(\d{2})$/.exec(id || '');
+  return m ? (m[1] === 'PR' ? 'Primavera 20' : 'Otoño 20') + m[2] + ' (' + id + ')' : ((periodos.get(id) || {}).nombre || id) + ' · formato anterior';
 }
 
 /* ── Detalle (solo lectura) ── */
@@ -161,11 +158,12 @@ function detalle(r) {
   const h = document.createElement('h2'); h.id = 'dt-titulo'; h.textContent = r.nombre;
   const dl = document.createElement('dl'); dl.className = 'h-datos';
   const dato = (k, v) => { if (!v && v !== 0) return; const d = document.createElement('div'); const dt = document.createElement('dt'); dt.textContent = k; const dd = document.createElement('dd'); dd.textContent = v; d.append(dt, dd); dl.append(d); };
-  dato('Correo UDEM', r.correo); dato('Semestre de la carrera', r.semestre ? r.semestre + '.º' : '');
+  dato('Correo UDEM', r.correo); dato('Semestre que cursa', r.semestre ? r.semestre + '.º' : '');
   dato('Modalidad', r._v2 ? (r.modalidad === 'convenio' ? 'Convenio LAED · escribió y no tuvo respuesta' : 'Aplicación externa') : 'Formato anterior');
   dato(r.modalidad === 'convenio' ? 'Estudio' : 'Empresa', r.empresa || r.estudio_nombre); dato('Puesto o vacante', r.puesto); dato('Enlace de la vacante', r.vacante_url);
   dato(r.modalidad === 'convenio' ? 'Escribió a' : 'Aplicó en', r.contacto); dato('Medio', MEDIOS[r.medio]); dato('Fecha de envío', r.fecha_envio ? fecha(r.fecha_envio).split(',')[0] : '');
-  dato('Portafolio', r.portafolio); dato('Semestre de prácticas', r.periodo ? (periodos.get(r.periodo) || { nombre: r.periodo }).nombre : 'Sin semestre');
+  dato('Portafolio', r.portafolio); dato('Periodo de prácticas', r.periodo ? etiqueta(r.periodo) : 'Sin semestre');
+  dato('Lo atiende', r._atiende ? (porUid.get(r._atiende) || { nombre: '?' }).nombre + ' (responsable del semestre en curso)' : '');
   dato('Estado', (ESTADOS[r.estado] || r.estado) + (r.resultado ? ': ' + RESULTADOS[r.resultado] : '')); dato('Cotejó', r.revisor ? quien(r.revisor, r) : '');
   const ev = document.createElement('div'); ev.className = 'c-fila';
   (r.evidencias || []).forEach((eid, i) => {
@@ -204,7 +202,7 @@ async function verEvidencia(r, eid, visor) {
 function ligar(r) {
   const box = document.createElement('div'); box.className = 'c-fila';
   const sel = document.createElement('select'); sel.className = 'c-auto'; sel.setAttribute('aria-label', 'Semestre');
-  [...periodos.values()].forEach((p) => sel.add(new Option(p.nombre, p.id)));
+  [...periodos.values()].filter((p) => /^(PR|OT)\d{2}$/.test(p.id)).sort(porSemestre).forEach((p) => sel.add(new Option(etiqueta(p.id), p.id)));
   const b = document.createElement('button'); b.type = 'button'; b.className = 'c-btn'; b.textContent = 'Ligar a este semestre';
   const msg = document.createElement('p'); msg.className = 'c-aviso'; msg.hidden = true;
   b.addEventListener('click', async () => {

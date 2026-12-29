@@ -22,13 +22,28 @@ const ACCIONES = {
   reactivar: 'Cuenta activada o reactivada', suspender: 'Cuenta deshabilitada y sesiones cerradas', bloquear: 'Cuenta bloqueada',
   dar_baja: 'Baja', cambiar_rol: 'Cambio de rol o de correo', cambiar_admin: 'Cambio de permisos de administración',
   cargar_padron: 'Alta o cambio en el padrón', reconstruir_historial: 'Registro del historial reconstruido',
-  alta_cuenta: 'Alta directa desde el panel', editar_cuenta: 'Datos de la cuenta actualizados', invitar_cuenta: 'Invitación para crear contraseña'
+  alta_cuenta: 'Alta directa desde el panel', editar_cuenta: 'Datos de la cuenta actualizados', invitar_cuenta: 'Invitación para crear contraseña',
+  publicar_recurso: 'Material publicado', editar_recurso: 'Material editado', archivar_recurso: 'Material archivado',
+  publicar_aviso: 'Aviso publicado', editar_aviso: 'Aviso editado', moderar_proyecto: 'Proyecto revisado', consultar_contactos: 'Consulta de contactos',
+  alta_contacto_estudio: 'Contacto de estudio agregado', editar_contacto_estudio: 'Contacto de estudio actualizado', desactivar_contacto_estudio: 'Contacto de estudio desactivado',
+  editar_academia: 'Academia creada o actualizada', asignar_academias: 'Academias y liderazgo de un profesor',
+  crear_periodo: 'Semestre creado', asignar_responsables: 'Responsable de prácticas asignado', periodo_actual: 'Semestre en curso',
+  asignar_periodo: 'Registro anterior ligado a un semestre', migrar_periodo: 'Semestre convertido a PR/OT'
+};
+// Grupos para filtrar la actividad administrativa.
+const GRUPOS = {
+  'Cuentas y accesos': ['aprobar_solicitud', 'revisar_solicitud', 'rechazar_solicitud', 'bloquear_solicitud', 'pedir_informacion', 'crear_cuenta', 'reactivar', 'suspender',
+    'bloquear', 'dar_baja', 'cambiar_rol', 'cambiar_admin', 'cargar_padron', 'alta_cuenta', 'editar_cuenta', 'invitar_cuenta'],
+  'Semestres y responsables de prácticas': ['crear_periodo', 'asignar_responsables', 'periodo_actual', 'asignar_periodo', 'migrar_periodo'],
+  'Academias y subroles': ['editar_academia', 'asignar_academias'],
+  'Contactos de estudios': ['alta_contacto_estudio', 'editar_contacto_estudio', 'desactivar_contacto_estudio', 'consultar_contactos'],
+  'Materiales, avisos y proyectos': ['publicar_recurso', 'editar_recurso', 'archivar_recurso', 'publicar_aviso', 'editar_aviso', 'moderar_proyecto']
 };
 
 let registros = [], fichas = new Map(), nombres = new Map();
 
-protegerAdmin($('a-estado'), () => { $('filtros').hidden = false; cargar(); },
-  () => { registros = []; $('lista').replaceChildren(); $('filtros').hidden = true; $('conteo').textContent = ''; });
+protegerAdmin($('a-estado'), (user) => { miUid = user && user.uid; $('filtros').hidden = false; $('actividad').hidden = false; cargar(); },
+  () => { registros = []; $('lista').replaceChildren(); $('filtros').hidden = true; $('actividad').hidden = true; $('conteo').textContent = ''; });
 
 $('recargar').addEventListener('click', () => cargar());
 $('filtros').addEventListener('submit', (e) => e.preventDefault());
@@ -38,7 +53,8 @@ const fecha = (v) => {
   try { const d = v && v.toDate ? v.toDate() : v; return d ? d.toLocaleString('es-MX', { dateStyle: 'medium', timeStyle: 'short' }) : ''; }
   catch (e) { return ''; }
 };
-const quien = (actor) => actor === 'procesador' ? 'Procesador (automático)'
+let miUid = null;
+const quien = (actor) => actor === 'procesador' ? 'Procesador (automático)' : actor && actor === miUid ? 'ti'
   : nombres.get(actor) || (actor ? 'Administración (cuenta ' + String(actor).slice(0, 6) + '…)' : '');
 
 async function cargar() {
@@ -120,4 +136,25 @@ function evento(linea, detalle) {
   p.className = 'h-ev'; p.textContent = linea; li.append(p);
   if (detalle) { const d = document.createElement('span'); d.className = 'h-det'; d.textContent = detalle; li.append(d); }
   return li;
+}
+
+/* ── Actividad administrativa (bitácora completa, solo lectura) ── */
+const ACT_LIMITE = 300;
+let actividad = [];
+$('act-tipo').append(...Object.keys(GRUPOS).map((g) => new Option(g, g)));
+$('act-cargar').addEventListener('click', cargarActividad);
+$('act-tipo').addEventListener('change', () => { if (actividad.length) pintarActividad(); });
+async function cargarActividad() {
+  $('act-conteo').textContent = 'Cargando…';
+  try {
+    const s = await F.getDocs(F.query(F.collection(db, 'auditoria'), F.orderBy('fecha', 'desc'), F.limit(ACT_LIMITE)));
+    actividad = s.docs.map((d) => d.data());
+    pintarActividad();
+  } catch (e) { $('act-conteo').textContent = 'No se pudo cargar la actividad. Vuelve a intentarlo.'; }
+}
+function pintarActividad() {
+  const g = $('act-tipo').value, l = actividad.filter((e) => !g || GRUPOS[g].includes(e.accion));
+  $('act-lista').replaceChildren(...(l.length ? l.map((e) => evento([fecha(e.fecha), ACCIONES[e.accion] || e.accion, 'por ' + quien(e.actor)].filter(Boolean).join(' · '),
+    [e.detalle, e.objetivo].filter(Boolean).join(' · '))) : [evento('Sin actividad de este tipo.')]));
+  $('act-conteo').textContent = `${l.length} de ${actividad.length === ACT_LIMITE ? 'los ' + ACT_LIMITE + ' más recientes' : actividad.length}`;
 }

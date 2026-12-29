@@ -16,7 +16,7 @@ const NOMBRE = /^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ' .-]{2,80}$/;
 const CLAVE = /^[A-Za-z0-9]{4,12}$/;
 const CORREO_UDEM = /^[^@\s]+@udem\.edu(\.mx)?$/i;
 const SIN_SIMBOLOS = /[<>{}\\]/;
-let yo = null, personas = [], academias = [], perfiles = new Map(), periodos = [];
+let yo = null, personas = [], academias = [], perfiles = new Map(), periodos = [], enCurso = null;
 // Academias iniciales que propuso la coordinación (29/12/2026). Se pueden agregar, renombrar o desactivar desde aquí.
 const INICIALES = ['Fundamentos', 'Animación 2D', 'Animación 3D', 'Personajes', 'Escenarios', 'VFX', 'Videojuegos', 'Integración Profesional', 'Tronco', 'Programas Externos / Cine'];
 const idAcademia = (n) => n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
@@ -38,16 +38,18 @@ async function conBitacora(accion, objetivo, detalle, cambios) {
 async function cargar() {
   aviso($('a-estado'), 'Cargando cuentas…');
   try {
-    const [pad, mie, aca, pers, per] = await Promise.all([
+    const [pad, mie, aca, pers, per, sis] = await Promise.all([
       F.getDocs(F.query(F.collection(db, 'padron'), F.where('rol', '==', 'profesor'))),
       F.getDocs(F.query(F.collection(db, 'miembros'), F.where('rol', '==', 'profesor'))),
       F.getDocs(F.collection(db, 'academias')),
       F.getDocs(F.collection(db, 'perfiles_docentes')),
-      F.getDocs(F.collection(db, 'periodos'))
+      F.getDocs(F.collection(db, 'periodos')),
+      F.getDoc(F.doc(db, 'sistema', 'periodo_practicas')).catch(() => null)
     ]);
     academias = aca.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (a.orden ?? 99) - (b.orden ?? 99) || a.nombre.localeCompare(b.nombre, 'es'));
     perfiles = new Map(pers.docs.map((d) => [d.id, d.data()]));
-    periodos = per.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => b.id.localeCompare(a.id));
+    periodos = per.docs.map((d) => ({ id: d.id, ...d.data() }));
+    enCurso = sis && sis.exists() ? sis.data().id : null;
     pintarAcademias();
     const fichas = new Map();
     mie.docs.forEach((d) => { const x = d.data(); if (x.clave) fichas.set(String(x.clave).toUpperCase(), { uid: d.id, ...x }); });
@@ -101,7 +103,8 @@ function fila(p) {
     const e = document.createElement('span'); e.className = 's-meta'; e.textContent = nombreAcademia(a) + ((pf.lider || []).includes(a) ? ' · líder' : '');
     tipo.append(e);
   });
-  if (f) periodos.filter((x) => (x.responsables || []).includes(f.uid)).forEach((x) => {
+  // Solo la responsabilidad del semestre en curso (el historial completo está en «Responsable de prácticas»).
+  if (f) periodos.filter((x) => x.id === enCurso && x.responsable === f.uid).forEach((x) => {
     const e = document.createElement('span'); e.className = 'a-nivel'; e.textContent = 'Prácticas · ' + x.nombre; tipo.append(e);
   });
   li.append(cab, meta, tipo);
