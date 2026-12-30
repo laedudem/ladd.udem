@@ -68,6 +68,11 @@ a{color:var(--accent)}
 .c-btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}
 
 
+/* Navegación a las herramientas de una sección (Bolsa, Festivales): botones de contorno debajo del encabezado */
+.herr-nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.herr-nav a{font-family:'DM Mono',monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--white);border:1px solid var(--rule);border-radius:var(--radius);padding:10px 14px;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+.herr-nav a:hover{border-color:var(--accent);color:var(--accent)}
+
 /* Pie compartido */
 .c-foot{border-top:1px solid var(--rule);padding:32px var(--gutter);align-items:center;display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between;font-size:13px;color:var(--muted)}
 .c-foot a{display:inline-flex;align-items:center;min-height:44px;color:var(--muted);text-decoration:none}

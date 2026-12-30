@@ -580,7 +580,7 @@
       (f.actividad === 'no_confirmado' ? '<p class="fx-aviso">No encontramos una edición reciente confirmada. Revisa el sitio oficial antes de planear con este registro.</p>' : '') +
       '<div class="fx-ficha-p"><span class="fx-pill ' + ev.prio[1] + '">Prioridad ' + ev.prio[0].toLowerCase() + ' para «' + esc(p.nombre || 'tu proyecto') + '»</span>' +
       (ev.razones.length ? '<ul class="fx-razones">' + ev.razones.map(function (z) { return '<li>' + esc(z) + '</li>'; }).join('') + '</ul>' : '') + '</div>' +
-      '<h3 class="fx-h3">Cómo participar</h3><ol class="fx-pasos">' + pasos.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ol>' +
+      '<h3 class="fx-h3">Cómo participar</h3><ol class="fx-pasos">' + pasos.map(function (x) { return '<li><span>' + x + '</span></li>'; }).join('') + '</ol>' +
       '<div class="fx-acciones">' + (post && post.estado !== 'planeada' && post.estado !== 'retirada' ? '<span class="fx-ficha-est">Tu postulación: ' + pill(post.estado) + '</span>' : botonRuta(f)) +
       estrella(f) + (f.url ? '<a class="fx-btn fx-ghost" href="' + esc(f.url) + '" target="_blank" rel="noopener noreferrer">Sitio oficial ↗</a>' : '') + '</div>';
     var d = $('fx-ficha'); d._origen = origen || document.activeElement;

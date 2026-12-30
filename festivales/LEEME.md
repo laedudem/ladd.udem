@@ -135,3 +135,14 @@ Con el perfil se calculan dos cosas:
 - **Módulos:** cada uno abre en una ventana con objetivos, lecciones con fuentes, casos, ejercicio, recursos y plantillas. El ejercicio tiene botones que llevan a la herramienta correspondiente: dossier, perfil, itinerario, postulaciones, fechas o calendario.
 - **Plantillas:** `dossier` y `presupuesto` se calculan con los datos del proyecto. Las demás son texto con `{{campos}}` del proyecto activo.
 - **Casos:** usan el visor de la galería de reels de Bolsa (`laed-visor.css`), con el color de festivales. El reproductor es de YouTube (sin cookies) o de Vimeo, como permite la CSP. Solo se inserta un video cuando lo publicaron los creadores, la escuela, la distribuidora o un medio curado; si no, se enlaza la fuente.
+
+## Diseño: homologado con Comunidad LAED
+
+Festivales usa los mismos componentes que el resto de Comunidad y solo conserva su paleta.
+
+- Encabezado: `c-head`, `c-eye`, `c-title`, `c-sub` y `herr-nav` (la barra de botones vive en `codigo/css/laed-comunidad.css` y la comparte Bolsa). Ya no lleva logotipos institucionales, insignia ni cifras grandes: la barra superior de la Comunidad ya identifica el sitio.
+- Secciones: línea superior, ceja (`c-eye`) y título `fx-h2` con la misma escala que Bolsa (34–54 px). Sin franjas de fondo alternas ni numeración «NN —».
+- Pie: `c-foot`, igual que en las demás páginas.
+- Fichas y ventanas (`.fx-ficha`, `.fx-lector`): mismas medidas que la ventana de Prácticas (`pp-dlg`): 760 px, borde superior de 3 px, cierre de 44 px sin recuadro.
+- Filtros, etiquetas, barras y botones: radio de 3 px, DM Mono 12 px, mínimo 44 px de alto. Cifras del panel como `mp-resumen` de Bolsa.
+- Color: dentro de `body.fx` las variables de Comunidad (`--accent`, `--card`, `--rule`, `--muted`, `--white`) se redirigen a la paleta de festivales (violeta, superficies azul noche), así que los componentes compartidos toman los colores de Festivales sin duplicar reglas.
