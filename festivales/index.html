@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="../codigo/css/laed-comunidad.css">
 <link rel="stylesheet" href="../codigo/css/laed-acceso.css">
 <link rel="stylesheet" href="../codigo/css/laed-ui.css">
+<link rel="stylesheet" href="../codigo/css/laed-visor.css">
 <link rel="stylesheet" href="./festivales.css">
 </head>
 <body class="fx">
@@ -48,6 +49,8 @@
       <li><a href="#ejemplos">Ejemplos</a></li>
       <li><a href="#checklist">Checklist</a></li>
       <li><a href="#cal">Calendario</a></li>
+      <li><a href="#curso">Curso</a></li>
+      <li><a href="#casos">Casos</a></li>
     </ul>
     <button class="fx-btn fx-pdf" type="button" data-imprimir>↓ Descargar PDF</button>
   </div>
@@ -70,7 +73,7 @@
     <h1 class="fx-h1"><span class="fx-g1">Ruta de</span> Festivales <span class="fx-g2">de Animación</span></h1>
     <p class="fx-lead">Guía completa y profesional para que lleves tu cortometraje desde el aula hasta los festivales más importantes del mundo. Estrategia, materiales, timing y recursos reales.</p>
     <dl class="fx-stats">
-      <div><dt id="fx-n-fest">70</dt><dd>Festivales en el calendario</dd></div>
+      <div><dt id="fx-n-fest">215</dt><dd>Festivales y oportunidades en el directorio</dd></div>
       <div><dt>4</dt><dd>Rutas por tipo de proyecto</dd></div>
       <div><dt>6</dt><dd>Fases de la ruta crítica</dd></div>
       <div><dt>30</dt><dd>Puntos en el checklist</dd></div>
@@ -118,12 +121,18 @@
       </section>
     </div>
 
+    <section class="fx-itin" aria-labelledby="h-itin">
+      <h3 class="fx-h3" id="h-itin">Mi itinerario razonado</h3>
+      <p class="fx-ayuda" id="fx-itin-perfil"></p>
+      <ol class="fx-etapas" id="fx-itin"></ol>
+      <div class="fx-acciones"><button class="fx-btn fx-ghost" type="button" data-exportar="itinerario">↓ Itinerario .TXT</button><button class="fx-btn fx-ghost" type="button" data-ir-sec="checklist">Ajustar perfil y objetivos</button></div>
+    </section>
+
     <section class="fx-reco" aria-labelledby="h-reco">
       <h3 class="fx-h3" id="h-reco">Recomendados para <span id="fx-reco-proy">tu proyecto</span></h3>
-      <p class="fx-ayuda">Se ordenan con la tabla de priorización de esta guía: técnica de tu corto, categoría para estudiantes, costo de inscripción, región y nivel del festival según tu historial de selecciones. Usa solo los datos del calendario: confirma siempre en la convocatoria.</p>
+      <p class="fx-ayuda">Se ordenan con la tabla de priorización de esta guía y el perfil de tu proyecto: tipo de obra, técnica, perfil, objetivos, presupuesto, posibilidad de viajar, categoría para estudiantes, región y nivel según tu historial. Usa solo los datos del directorio: confirma siempre en la convocatoria.</p>
       <form class="fx-form fx-pref" id="fx-pref">
         <label>Región<select name="region"><option value="todas">Todas</option><option value="mexico">Prioriza México</option><option value="latam">Prioriza México y Latinoamérica</option><option value="internacional">Prioriza internacionales</option></select></label>
-        <label>Costo de inscripción<select name="presupuesto"><option value="cualquiera">Cualquiera</option><option value="bajo">Gratis o hasta 25</option><option value="gratis">Solo gratuitos</option></select></label>
       </form>
       <div class="fx-cgrid" id="fx-reco"></div>
     </section>
@@ -695,6 +704,7 @@
     <div class="fx-tabs fx-tabs-line" role="tablist" aria-label="Checklist del cortometraje">
       <button type="button" role="tab" id="t-proy" aria-controls="p-proy" aria-selected="true">📋 Mi proyecto</button>
       <button type="button" role="tab" id="t-mat" aria-controls="p-mat" aria-selected="false" tabindex="-1">✅ Materiales</button>
+      <button type="button" role="tab" id="t-dos" aria-controls="p-dos" aria-selected="false" tabindex="-1">📝 Dossier</button>
     </div>
     <div class="fx-card" role="tabpanel" id="p-proy" aria-labelledby="t-proy">
       <h3>Datos del proyecto</h3>
@@ -703,6 +713,20 @@
         <label>Duración<input name="duracion" maxlength="40" placeholder="Ej: 7 min 30 seg" autocomplete="off"></label>
         <label>País / Idioma<input name="idioma" maxlength="60" placeholder="Ej: México / Español" autocomplete="off"></label>
         <label>Técnica<select name="tecnica"><option>2D</option><option>3D</option><option>Stop Motion</option><option>Experimental</option><option>Mixta</option><option>Motion Design</option><option>VFX</option><option>Realtime</option></select></label>
+        <label>Tipo de obra<select name="tipoObra"><option value="corto">Cortometraje</option><option value="largo">Largometraje</option><option value="serie">Serie o episodio piloto</option><option value="videoclip">Videoclip</option><option value="motion">Motion graphics</option><option value="documental">Documental animado</option><option value="videojuego">Videojuego</option><option value="xr">XR / experiencia inmersiva</option></select></label>
+        <label>Perfil de quien dirige<select name="perfil"><option value="estudiante">Estudiante</option><option value="egresado">Egresado o nuevo realizador</option><option value="profesional">Profesional con trayectoria</option></select></label>
+        <label>Género<input name="genero" maxlength="60" placeholder="Ej: drama, comedia, terror, infantil" autocomplete="off"></label>
+        <label>Estilo visual y enfoque<input name="estilo" maxlength="80" placeholder="Ej: 2D a mano, narrativa sin diálogos" autocomplete="off"></label>
+        <label>Presupuesto para inscripciones<select name="presupuesto"><option value="gratis">Solo gratuitos</option><option value="bajo">Bajo (hasta 150 USD en total)</option><option value="medio">Medio (hasta 400 USD)</option><option value="alto">Sin límite fijo</option></select></label>
+        <label>¿Pueden viajar si los seleccionan?<select name="viaje"><option value="quizas">Depende del apoyo</option><option value="si">Sí</option><option value="no">No</option></select></label>
+        <fieldset class="fx-ancho fx-objs"><legend>Objetivos de la ruta</legend>
+          <label class="fx-check-sola"><input type="checkbox" name="obj" value="exhibicion"> Que se vea: exhibición y público</label>
+          <label class="fx-check-sola"><input type="checkbox" name="obj" value="reconocimiento"> Reconocimiento y premios</label>
+          <label class="fx-check-sola"><input type="checkbox" name="obj" value="distribucion"> Distribución o venta</label>
+          <label class="fx-check-sola"><input type="checkbox" name="obj" value="networking"> Contactos y networking</label>
+          <label class="fx-check-sola"><input type="checkbox" name="obj" value="desarrollo"> Desarrollo de un nuevo proyecto (labs, residencias)</label>
+          <label class="fx-check-sola"><input type="checkbox" name="obj" value="industria"> Entrar a la industria (estudios, publishers)</label>
+        </fieldset>
         <label>Estatus del corto<select name="estado"><option value="en-produccion">En producción</option><option value="en-postproduccion">En post-producción</option><option value="listo">Listo para inscribir</option><option value="en-ruta">En ruta de festivales</option><option value="cerrada">Ruta cerrada</option></select></label>
       </form>
       <div class="fx-acciones">
@@ -714,6 +738,15 @@
     <div class="fx-card" role="tabpanel" id="p-mat" aria-labelledby="t-mat" hidden>
       <div id="fx-checks"></div>
       <div class="fx-acciones"><button class="fx-btn fx-ghost" type="button" data-exportar="resumen">↓ Exportar checklist completo</button></div>
+    </div>
+    <div class="fx-card" role="tabpanel" id="p-dos" aria-labelledby="t-dos" hidden>
+      <h3>Dossier del proyecto</h3>
+      <p class="fx-ayuda">Los textos que te piden casi todas las convocatorias. Escríbelos una vez, revísalos con tu profesor y cópialos en cada inscripción. Las extensiones sugeridas vienen de las guías del módulo 8 del curso.</p>
+      <form class="fx-form fx-dossier" id="fx-dossier" novalidate></form>
+      <div class="fx-acciones">
+        <button class="fx-btn fx-ghost" type="button" data-exportar="dossier">↓ Dossier .TXT</button>
+        <button class="fx-btn fx-ghost" type="button" data-ir-sec="curso">Ver el módulo del curso</button>
+      </div>
     </div>
     <div class="fx-card fx-recom">
       <h4>📌 Recomendaciones finales</h4>
@@ -749,6 +782,8 @@
     </div>
     <div class="fx-barra-cal">
       <label class="fx-buscar"><span class="sr-only">Buscar festival</span><input type="search" id="fx-q" placeholder="Buscar festival, país, categoría…" autocomplete="off"></label>
+      <label class="fx-campo fx-fsel"><span class="sr-only">Tipo de oportunidad</span><select id="fx-f-tipo"><option value="">Todo tipo de oportunidad</option><option value="festival">Festivales y premios</option><option value="industria">Mercados, labs, residencias y pitching</option><option value="juegos">Showcases, competencias y game jams</option><option value="plataforma">Plataformas</option></select></label>
+      <label class="fx-campo fx-fsel"><span class="sr-only">Tipo de obra</span><select id="fx-f-obra"><option value="">Cualquier tipo de obra</option><option value="corto">Cortometraje</option><option value="largo">Largometraje</option><option value="serie">Serie</option><option value="videoclip">Videoclip</option><option value="motion">Motion graphics</option><option value="documental">Documental animado</option><option value="videojuego">Videojuego</option><option value="xr">XR / inmersivo</option></select></label>
       <div class="fx-vistas" role="group" aria-label="Vista">
         <button type="button" data-vista="grid" aria-pressed="true">⊞ Cuadrícula</button>
         <button type="button" data-vista="list" aria-pressed="false">☰ Lista</button>
@@ -759,6 +794,7 @@
       <label><input type="checkbox" id="fx-cb-fav"> Solo favoritos</label>
       <label><input type="checkbox" id="fx-cb-open"> Solo sin fecha fija</label>
       <label><input type="checkbox" id="fx-cb-st"> Con categoría student</label>
+      <label><input type="checkbox" id="fx-cb-act"> Solo con actividad confirmada</label>
     </div>
     <div class="fx-filtros" id="fx-filtros" role="group" aria-label="Filtrar por técnica o región"></div>
     <dl class="fx-cal-stats" aria-live="polite">
@@ -771,6 +807,48 @@
     <div id="fx-out"></div>
   </div>
 </section>
+
+<!-- ── 12 Curso ── -->
+<section class="fx-sec fx-alt" id="curso" aria-labelledby="h-curso">
+  <div class="fx-wrap">
+    <div class="fx-tit"><span class="fx-num">12 —</span><h2 id="h-curso">Programa: pensar tu obra como director</h2></div>
+    <p class="fx-intro" id="fx-curso-intro"></p>
+    <div class="fx-card fx-progreso">
+      <div class="fx-progreso-h"><b>Tu avance en el programa</b><span id="fx-curso-pct">0%</span></div>
+      <div class="fx-barra" role="progressbar" aria-label="Módulos completados" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="fx-curso-barra"><i></i></div>
+    </div>
+    <ol class="fx-modulos" id="fx-modulos"></ol>
+    <h3 class="fx-h3">Plantillas descargables</h3>
+    <p class="fx-ayuda">Se llenan con los datos del proyecto que tienes seleccionado en Mi panel; lo que falta queda marcado para completar.</p>
+    <div class="fx-chips fx-plantillas" id="fx-plantillas"></div>
+  </div>
+</section>
+
+<!-- ── 13 Casos de estudio ── -->
+<section class="fx-sec fx-casos" id="casos" aria-labelledby="h-casos">
+  <div class="fx-wrap">
+    <div class="fx-tit"><span class="fx-num">13 —</span><h2 id="h-casos">Casos de estudio</h2></div>
+    <p class="fx-intro" id="fx-casos-intro"></p>
+    <div class="fx-filtros gr-filtros" id="fx-casos-filtros" role="group" aria-label="Filtrar casos por técnica"></div>
+    <p class="gr-cuenta" id="fx-casos-cuenta" aria-live="polite"></p>
+    <div class="gr-lista" id="fx-casos-lista"></div>
+    <h3 class="fx-h3" id="h-tray">Trayectorias de directores y creadores</h3>
+    <p class="fx-ayuda" id="fx-tray-intro"></p>
+    <div class="gr-lista" id="fx-tray-lista"></div>
+  </div>
+</section>
+
+<dialog class="gr-visor" id="gr-visor" aria-labelledby="gr-v-nombre">
+  <div class="gr-v-caja">
+    <button type="button" class="gr-v-cerrar" id="gr-v-cerrar" aria-label="Cerrar">✕</button>
+    <div class="gr-v-marco" id="gr-v-marco"></div>
+    <div class="gr-v-info" id="gr-v-info"></div>
+  </div>
+</dialog>
+
+<dialog class="fx-ficha fx-lector" id="fx-modulo" aria-labelledby="fx-mod-t">
+  <div class="fx-ficha-in" id="fx-modulo-in"></div>
+</dialog>
 
 <dialog class="fx-ficha" id="fx-ficha" aria-labelledby="fx-ficha-t">
   <div class="fx-ficha-in" id="fx-ficha-in"></div>
@@ -800,6 +878,8 @@
 <script src="../codigo/js/laed-auth.js"></script>
 <script src="../codigo/js/laed-ui.js"></script>
 <script src="./festivales-datos.js"></script>
+<script src="./festivales-curso.js"></script>
+<script src="./festivales-casos.js"></script>
 <script src="./festivales.js"></script>
 </body>
 </html>

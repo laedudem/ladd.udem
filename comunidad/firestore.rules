@@ -370,7 +370,7 @@ service cloud.firestore {
       // v2 (panel personal): proyectos (hasta 6 cortos), activo, postulaciones (hasta 150) y preferencias.
       // «proyecto» y «checks» reflejan el proyecto activo; «propios» y «ruta» quedan vacíos tras convertir la v1.
       return d.keys().hasOnly(['proyecto', 'checks', 'propios', 'favoritos', 'ruta', 'actualizado',
-                               'v', 'proyectos', 'activo', 'postulaciones', 'preferencias'])
+                               'v', 'proyectos', 'activo', 'postulaciones', 'preferencias', 'curso'])
         && d.keys().hasAll(['proyecto', 'checks', 'propios', 'favoritos', 'ruta', 'actualizado'])
         && p is map && p.keys().hasOnly(['nombre', 'tecnica', 'duracion', 'idioma', 'estado'])
         && texto(p.nombre, 0, 120) && texto(p.duracion, 0, 40) && texto(p.idioma, 0, 60)
@@ -384,6 +384,7 @@ service cloud.firestore {
         && (!('proyectos' in d) || (d.proyectos is list && d.proyectos.size() >= 1 && d.proyectos.size() <= 6))
         && (!('activo' in d) || texto(d.activo, 1, 24))
         && (!('postulaciones' in d) || (d.postulaciones is list && d.postulaciones.size() <= 150))
+        && (!('curso' in d) || (d.curso is list && d.curso.size() <= 40))   // módulos y ejercicios del curso completados
         && (!('preferencias' in d) || (d.preferencias is map && d.preferencias.keys().hasOnly(['region', 'presupuesto'])
               && d.preferencias.get('region', 'todas') in ['todas', 'mexico', 'latam', 'internacional']
               && d.preferencias.get('presupuesto', 'cualquiera') in ['cualquiera', 'bajo', 'gratis']))
@@ -399,12 +400,23 @@ service cloud.firestore {
     function festivalCatalogoValido(d, id) {
       return d.keys().hasOnly(['num', 'n', 'co', 'ci', 'cat', 'tags', 'lv', 'status', 'dl', 'month', 'fee', 'st', 'url', 'note',
                                'edicion', 'deadline', 'fuente', 'verificado', 'estado',
+                               'tipo', 'obras', 'periodicidad', 'ultima', 'actividad', 'estreno', 'calificador', 'consultado',
                                'creado', 'creadoPor', 'actualizado', 'actualizadoPor', 'ultimaAccion'])
         && d.num is int && d.num >= 1 && d.num <= 9999 && id == 'f' + string(d.num)
         && texto(d.n, 2, 100) && texto(d.co, 2, 60) && texto(d.ci, 0, 60)
-        && d.cat in ['Animación', 'Cine', 'Arte Digital', 'Estudiantil', 'Videojuegos', 'Plataforma']
+        && d.cat in ['Animación', 'Cine', 'Arte Digital', 'Estudiantil', 'Videojuegos', 'Plataforma', 'Inmersivo', 'Industria']
         && d.tags is list && d.tags.size() <= 8
-        && d.tags.toSet().difference(['2D', '3D', 'Experimental', 'Latinoamérica', 'Arte Digital', 'Estudiantil', 'México', 'Videojuegos'].toSet()).size() == 0
+        && d.tags.toSet().difference(['2D', '3D', 'Experimental', 'Latinoamérica', 'Arte Digital', 'Estudiantil', 'México', 'Videojuegos', 'Stop Motion', 'XR'].toSet()).size() == 0
+        // Campos del directorio ampliado (opcionales): tipo de oportunidad, obras que recibe y datos de actividad
+        && (!('tipo' in d) || d.tipo in ['festival', 'premio', 'mercado', 'laboratorio', 'residencia', 'pitching', 'showcase', 'competencia', 'jam', 'plataforma'])
+        && (!('obras' in d) || (d.obras is list && d.obras.size() <= 8
+              && d.obras.toSet().difference(['corto', 'largo', 'serie', 'videoclip', 'motion', 'videojuego', 'xr', 'documental'].toSet()).size() == 0))
+        && (!('periodicidad' in d) || texto(d.periodicidad, 0, 40))
+        && (!('ultima' in d) || texto(d.ultima, 0, 80))
+        && (!('actividad' in d) || d.actividad in ['activo', 'abierta', 'no_confirmado'])
+        && (!('estreno' in d) || texto(d.estreno, 0, 120))
+        && (!('calificador' in d) || texto(d.calificador, 0, 160))
+        && (!('consultado' in d) || fechaIsoOVacia(d.consultado))
         && d.lv in ['S', 'A', 'B', 'C']
         && d.status in ['open', 'check', 'confirmada']
         && texto(d.dl, 1, 40) && d.month is int && d.month >= 0 && d.month <= 12

@@ -752,3 +752,16 @@ test('festivales · v2: respeta límites y valores', async () => {
   await mal({ activo: '' });
   await assertSucceeds(db('alumno').doc('festivales/alumno').set(v2({ postulaciones: Array.from({ length: 150 }, (_, i) => postFest(i)) })));
 });
+
+test('festivales · v2: guarda el avance del curso (lista acotada)', async () => {
+  await assertSucceeds(db('alumno').doc('festivales/alumno').set(v2({ curso: ['m1', 'm1-e1', 'm2'] })));
+  await assertFails(db('alumno').doc('festivales/alumno').set(v2({ curso: Array.from({ length: 41 }, (_, i) => 'm' + i) })));
+  await assertFails(db('alumno').doc('festivales/alumno').set(v2({ curso: 'm1' })));
+});
+test('festivales · calendario: acepta los campos del directorio ampliado y valida sus valores', async () => {
+  const amp = { cat: 'Industria', tags: ['XR', 'Stop Motion'], tipo: 'mercado', obras: ['serie', 'largo'], periodicidad: 'Anual', ultima: '2026 (edición 12)',
+    actividad: 'activo', estreno: 'No aplica', calificador: '', consultado: '2026-12-30' };
+  await assertSucceeds(conBitacora('principal', 'alta_festival', FC, (d, b, id) => b.set(d.doc(FC), { ...festCat('principal', amp), ultimaAccion: id })));
+  for (const x of [{ tipo: 'fiesta' }, { obras: ['podcast'] }, { actividad: 'quizá' }, { consultado: '30/12/2026' }, { cat: 'Música' }])
+    await assertFails(conBitacora('principal', 'editar_festival', FC, (d, b, id) => b.update(d.doc(FC), { ...x, actualizado: TS(), actualizadoPor: 'principal', ultimaAccion: id })));
+});

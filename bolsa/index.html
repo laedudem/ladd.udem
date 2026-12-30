@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="../codigo/css/laed-comunidad.css">
 <link rel="stylesheet" href="../codigo/css/laed-acceso.css">
 <link rel="stylesheet" href="../codigo/css/laed-ui.css">
+<link rel="stylesheet" href="../codigo/css/laed-visor.css">
 <style>
 /* ── BOLSA DE TRABAJO ── */
 .stats{display:flex;gap:28px;margin-top:28px;flex-wrap:wrap}
@@ -168,38 +169,6 @@ dt{color:var(--muted)}
 .guia a{color:var(--accent)}
 .reels-ir{max-width:860px;margin:0 0 16px;padding:12px 16px;border:1px solid var(--rule);border-radius:var(--radius);line-height:1.55;color:var(--muted)}
 .reels-ir b{color:var(--white);font-weight:500}
-.gr-filtros{padding-top:4px}
-.gr-cuenta{font-family:'DM Mono',monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:8px 0 14px}
-.gr-lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
-.gr-card{background:var(--card);border:1px solid var(--rule);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column}
-.gr-mini{position:relative;aspect-ratio:16/9;background:#141414;overflow:hidden}
-.gr-mini img{width:100%;height:100%;object-fit:cover;display:block}
-.gr-mini.vacia::before{content:attr(data-ini);position:absolute;inset:0;display:grid;place-items:center;font-family:'Bebas Neue',sans-serif;font-size:56px;letter-spacing:.06em;color:var(--accent);opacity:.55}
-.gr-mini[data-video]::after{content:"▶";position:absolute;right:10px;bottom:10px;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:rgba(10,10,10,.72);color:var(--accent);font-size:13px}
-.gr-nivel{position:absolute;left:10px;top:10px;background:rgba(10,10,10,.78);color:var(--accent);border:1px solid rgba(255,224,51,.35);border-radius:999px;padding:4px 10px;font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;max-width:calc(100% - 20px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.gr-cuerpo{padding:14px 16px 16px;display:flex;flex-direction:column;gap:4px;flex:1}
-.gr-cuerpo h4{margin:0;font-size:17px;font-weight:500;line-height:1.3}
-.gr-rol{margin:0;color:var(--accent);font-family:'DM Mono',monospace;font-size:12px;letter-spacing:.04em}
-.gr-meta{margin:0;color:var(--muted);font-size:13px}
-.gr-obs{margin:6px 0 10px;color:var(--muted);font-size:14px;line-height:1.55;flex:1}
-.gr-acc{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}
-.gr-ver{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--accent);border-radius:var(--radius);background:transparent;color:var(--accent);font-family:'DM Mono',monospace;font-size:12px;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;text-decoration:none}
-.gr-ver:hover,.gr-ver:focus-visible{background:var(--accent);color:var(--dark)}
-.gr-fuente{display:inline-flex;align-items:center;min-height:44px;color:var(--muted);font-size:13px}
-.gr-fuente:hover{color:var(--white)}
-.gr-visor{border:0;padding:0;margin:auto;background:transparent;max-width:min(1000px,94vw);width:100%;max-height:94vh;overflow:auto;color:var(--white)}
-.gr-visor::backdrop{background:rgba(0,0,0,.82)}
-.gr-v-caja{position:relative;background:var(--card);border:1px solid var(--rule);border-radius:var(--radius);overflow:hidden}
-.gr-v-marco{aspect-ratio:16/9;background:#000}
-.gr-v-marco iframe{width:100%;height:100%;border:0;display:block}
-.gr-v-info{padding:16px 20px 20px}
-.gr-v-info h3{margin:0 0 4px;font-size:20px;font-weight:500}
-.gr-v-meta{margin:0 0 8px;color:var(--accent);font-family:'DM Mono',monospace;font-size:12px}
-.gr-v-info p{line-height:1.55}
-.gr-v-enlaces{display:flex;flex-wrap:wrap;gap:4px 18px}
-.gr-v-enlaces a{display:inline-flex;align-items:center;min-height:44px;color:var(--accent)}
-.gr-v-cerrar{position:absolute;top:8px;right:8px;z-index:2;width:44px;height:44px;border-radius:50%;border:1px solid var(--rule);background:rgba(10,10,10,.8);color:var(--white);font-size:16px;cursor:pointer}
-@media(max-width:599px){.gr-lista{grid-template-columns:1fr}.gr-v-info{padding:14px 16px 16px}}
 </style>
 </head>
 <body>

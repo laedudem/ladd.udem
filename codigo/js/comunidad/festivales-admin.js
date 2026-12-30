@@ -18,13 +18,17 @@ const URL_OK = /^https:\/\/[A-Za-z0-9.-]+\.[A-Za-z]{2,}(\/[^\s<>]*)?$/;
 const ESTADO = { publicado: 'Publicado', borrador: 'Borrador', archivado: 'Archivado' };
 const CONV = { open: 'Sin fecha fija', check: 'Ver convocatoria', confirmada: 'Fecha confirmada' };
 const MES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+// Campos del directorio ampliado: solo se copian si el registro base los trae
+const AMPLIADOS = ['tipo', 'obras', 'periodicidad', 'ultima', 'actividad', 'estreno', 'calificador', 'consultado'];
+const ampliados = (b) => Object.fromEntries(AMPLIADOS.filter((k) => b[k] != null && b[k] !== '').map((k) => [k, b[k]]));
 const fecha = (iso) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); return m ? `${+m[3]} ${MES[+m[2] - 1]} ${m[1]}` : ''; };
 let yo = null, festivales = [], editando = null;
-// Registros del calendario base que faltan en Firestore. Solo se ofrecen mientras todo lo que hay sea del calendario base
-// (primera importación, o una importación que se cortó a la mitad).
+// Registros del calendario base que faltan en Firestore: la primera importación, una que se cortó a la mitad
+// o las ampliaciones del directorio que llegan con el código (números 1001–4999).
+// Lo archivado también cuenta como «ya está»: no se vuelve a importar.
+// Los festivales que da de alta el propietario usan 5001 en adelante, para no chocar con el calendario base.
 function faltantes() {
-  const base = new Set(BASE.map((b) => b.id)), hay = new Set(festivales.map((x) => x.num));
-  if (festivales.some((x) => !base.has(x.num))) return [];
+  const hay = new Set(festivales.map((x) => x.num));
   return BASE.filter((b) => !hay.has(b.id));
 }
 
@@ -96,12 +100,17 @@ function leerFormulario() {
     status: $('ff-status').value, deadline: $('ff-deadline').value, dl: $('ff-dl').value.trim(), month: Number($('ff-month').value),
     fee: $('ff-fee').value.trim(), edicion: $('ff-edicion').value.trim(), st: $('ff-st').checked,
     url: $('ff-url').value.trim(), fuente: $('ff-fuente').value.trim(), verificado: $('ff-verificado').value,
-    estado: $('ff-estado').value, note: $('ff-note').value.trim()
+    estado: $('ff-estado').value, note: $('ff-note').value.trim(),
+    tipo: $('ff-tipo').value, actividad: $('ff-actividad').value,
+    obras: [...document.querySelectorAll('input[name=obra]:checked')].map((c) => c.value),
+    periodicidad: $('ff-periodicidad').value.trim(), ultima: $('ff-ultima').value.trim(), estreno: $('ff-estreno').value.trim(),
+    calificador: $('ff-calificador').value.trim(), consultado: $('ff-consultado').value
   };
 }
 function validar(d) {
   const textos = [['n', 'El nombre', 2, 100], ['co', 'El país', 2, 60], ['ci', 'La ciudad', 0, 60], ['dl', 'El deadline como texto', 1, 40],
-    ['fee', 'El costo', 1, 40], ['edicion', 'La edición', 0, 20], ['note', 'La nota', 0, 400]];
+    ['fee', 'El costo', 1, 40], ['edicion', 'La edición', 0, 20], ['note', 'La nota', 0, 400],
+    ['periodicidad', 'La periodicidad', 0, 40], ['ultima', 'La última edición', 0, 80], ['estreno', 'El requisito de estreno', 0, 120], ['calificador', 'La calificación', 0, 160]];
   for (const [k, nom, min, max] of textos) {
     if (d[k].length < min || d[k].length > max) return `${nom} debe tener entre ${min} y ${max} caracteres.`;
     if (SIN_SIMBOLOS.test(d[k])) return `${nom} no puede llevar < > { } ni \\.`;
@@ -121,6 +130,10 @@ function editar(x) {
   $('ff-fee').value = x.fee; $('ff-edicion').value = x.edicion || ''; $('ff-st').checked = !!x.st;
   $('ff-url').value = x.url || ''; $('ff-fuente').value = x.fuente || ''; $('ff-verificado').value = x.verificado || '';
   $('ff-estado').value = x.estado; $('ff-note').value = x.note || '';
+  $('ff-tipo').value = x.tipo || 'festival'; $('ff-actividad').value = x.actividad || 'activo';
+  document.querySelectorAll('input[name=obra]').forEach((c) => { c.checked = (x.obras || []).includes(c.value); });
+  $('ff-periodicidad').value = x.periodicidad || ''; $('ff-ultima').value = x.ultima || ''; $('ff-estreno').value = x.estreno || '';
+  $('ff-calificador').value = x.calificador || ''; $('ff-consultado').value = x.consultado || '';
   $('ff-cancelar').hidden = false; $('a-fest').hidden = true;
   $('f-fest').scrollIntoView({ behavior: 'smooth', block: 'start' }); $('ff-n').focus();
 }
@@ -147,7 +160,7 @@ $('f-fest').addEventListener('submit', async (ev) => {
       await conBitacora(accionPorEstado(editando.estado, d.estado), ruta, `${d.n} actualizado.`, (lote, id) =>
         lote.update(F.doc(db, ruta), { ...d, actualizado: F.serverTimestamp(), actualizadoPor: yo.uid, ultimaAccion: id }));
     } else {
-      const num = Math.max(0, ...festivales.map((x) => x.num), ...USADOS) + 1;
+      const num = Math.max(5000, ...festivales.map((x) => x.num), ...USADOS) + 1;
       const ruta = 'festivales_catalogo/f' + num;
       await conBitacora('alta_festival', ruta, `${d.n} agregado al calendario (${ESTADO[d.estado].toLowerCase()}).`, (lote, id) =>
         lote.set(F.doc(db, ruta), { num, ...d, creado: F.serverTimestamp(), creadoPor: yo.uid, actualizado: F.serverTimestamp(), actualizadoPor: yo.uid, ultimaAccion: id }));
@@ -183,6 +196,7 @@ $('imp-btn').addEventListener('click', async () => {
           num: b.id, n: b.n, co: b.co, ci: b.ci || '', cat: b.cat, tags: b.tags || [], lv: b.lv, status: b.status, dl: b.dl, month: b.month,
           fee: b.fee, st: !!b.st, url: b.url || '', note: b.note || '', edicion: b.edicion || '', deadline: b.deadline || '', fuente: b.fuente || '',
           verificado: b.verificado || '', estado: 'publicado',
+          ...ampliados(b),
           creado: F.serverTimestamp(), creadoPor: yo.uid, actualizado: F.serverTimestamp(), actualizadoPor: yo.uid, ultimaAccion: id }));
       });
       aviso(msg, `Importados ${Math.min(i + 25, pendientes.length)} de ${pendientes.length}…`);

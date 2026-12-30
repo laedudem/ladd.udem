@@ -9,6 +9,9 @@ Guía de festivales de animación integrada en Comunidad LAED. Viene del reposit
 | `index.html` | Mi panel (00), guía (01–09), checklist (10), calendario (11) y ficha de festival |
 | `festivales.css` | Estilos con la paleta original de la guía, bajo `body.fx` |
 | `festivales.js` | Mi panel (proyectos, postulaciones, fechas, avisos, recomendaciones), ficha de festival, checklist, calendario, exportaciones y guardado |
+| `festivales-curso.js` | Programa de 13 módulos (objetivos, lecciones con fuentes, casos, ejercicio con acciones en la plataforma, recursos) y plantillas descargables |
+| `festivales-casos.js` | 10 casos de cortometrajes estudiantiles y trayectorias de directores, con ruta documentada, fuentes y video solo cuando es público y autorizado |
+| `../codigo/css/laed-visor.css` | Visor compartido con «Reels de quienes van empezando» (Bolsa): tarjetas 16:9 y ventana con reproductor |
 | `festivales-datos.js` | Calendario base (70 registros, con correcciones comprobadas que se describen en su encabezado), los 30 puntos de la checklist y los festivales clave |
 | `../acceso/festivales.html` y `../codigo/js/comunidad/festivales-admin.js` | Administración del calendario (solo el propietario) |
 
@@ -79,3 +82,56 @@ Para que la sección funcione en un proyecto, primero despliega las reglas y des
 ```
 cd ~/ladd.udem/comunidad && npx -y firebase-tools@latest deploy --only firestore --project <proyecto>
 ```
+
+## Plataforma de formación (diciembre de 2026)
+
+### Directorio ampliado
+
+- **Rangos de números:**
+  - 1–72: calendario original;
+  - 1001–4999: ampliaciones que llegan con el código;
+  - 5001 en adelante: altas del administrador desde el panel.
+- **Campos nuevos (opcionales):**
+
+  | Campo | Valores |
+  | --- | --- |
+  | `tipo` | festival, premio, mercado, laboratorio, residencia, pitching, showcase, competencia, jam, plataforma |
+  | `obras` | corto, largo, serie, videoclip, motion, videojuego, xr, documental |
+  | `periodicidad` | Texto libre |
+  | `ultima` | Última edición confirmada |
+  | `actividad` | activo, abierta, no_confirmado |
+  | `estreno` | Requisito de estreno |
+  | `calificador` | Calificación al Óscar, BAFTA u otros, solo con fuente |
+  | `consultado` | Fecha en que se revisó la fuente |
+
+  Las categorías nuevas son «Inmersivo» e «Industria»; las etiquetas nuevas, «Stop Motion» y «XR».
+- **Importación:** el panel de administración ofrece importar los registros del calendario base que aún no están en Firestore. Lo archivado no se vuelve a importar.
+- **Fechas:** los registros nuevos traen `deadline` y `verificado` vacíos. Las fechas se confirman en la convocatoria antes de marcarlas.
+
+### Perfil del proyecto y rutas
+
+Cada proyecto guarda su perfil y su dossier:
+
+- **Perfil:** `tipoObra`, `perfil` (estudiante, egresado, profesional), `objetivos` (exhibición, reconocimiento, distribución, networking, desarrollo, industria), `presupuesto` (gratis, bajo, medio, alto), `viaje`, `genero` y `estilo`.
+- **Dossier:** logline, sinopsis corta, sinopsis larga, statement, biografía, ficha técnica y enlaces.
+
+Con el perfil se calculan dos cosas:
+
+- **Recomendaciones:** solo registros que reciben el tipo de obra y caben en el presupuesto. La prioridad suma técnica, estudiantes, costo, región, nivel según el historial, objetivos, viaje y actividad confirmada.
+- **Itinerario razonado:** las etapas de la «Ruta crítica» de la guía, con opciones principales, alternativas y motivos. Las etapas son:
+  1. preparación;
+  2. estreno y prestigio (si el objetivo o el historial lo justifican);
+  3. nacional y latinoamericano;
+  4. estudiantil;
+  5. especializados;
+  6. industria (si los objetivos lo piden);
+  7. cierre y publicación.
+
+  En videojuegos, las etapas son festivales, premios y showcases de videojuegos.
+
+### Curso y casos
+
+- **Avance del curso:** se guarda en `curso` (lista de módulos completados, hasta 40) dentro de `festivales/{uid}`.
+- **Módulos:** cada uno abre en una ventana con objetivos, lecciones con fuentes, casos, ejercicio, recursos y plantillas. El ejercicio tiene botones que llevan a la herramienta correspondiente: dossier, perfil, itinerario, postulaciones, fechas o calendario.
+- **Plantillas:** `dossier` y `presupuesto` se calculan con los datos del proyecto. Las demás son texto con `{{campos}}` del proyecto activo.
+- **Casos:** usan el visor de la galería de reels de Bolsa (`laed-visor.css`), con el color de festivales. El reproductor es de YouTube (sin cookies) o de Vimeo, como permite la CSP. Solo se inserta un video cuando lo publicaron los creadores, la escuela, la distribuidora o un medio curado; si no, se enlaza la fuente.

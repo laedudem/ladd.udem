@@ -35,11 +35,12 @@
   var TECNICAS = ['2D', '3D', 'Stop Motion', 'Experimental', 'Mixta', 'Motion Design', 'VFX', 'Realtime'];
   var ESTADOS_CORTO = { 'en-produccion': 'En producción', 'en-postproduccion': 'En post-producción', listo: 'Listo para inscribir', 'en-ruta': 'En ruta de festivales', cerrada: 'Ruta cerrada' };
   var FILTROS = [['todo', 'Todos', '#7c3aed'], ['2D', '2D', '#7c3aed'], ['3D', '3D', '#2563eb'], ['Experimental', 'Experimental', '#f43f5e'], ['Arte Digital', 'Arte Digital', '#f59e0b'],
-    ['Videojuegos', 'Videojuegos', '#10b981'], ['Estudiantil', 'Estudiantil', '#34d399'], ['Latinoamérica', 'LATAM', '#60a5fa'], ['México', 'México', '#fb7185']];
+    ['Stop Motion', 'Stop motion', '#fb7185'], ['Videojuegos', 'Videojuegos', '#10b981'], ['XR', 'XR', '#60a5fa'], ['Estudiantil', 'Estudiantil', '#34d399'], ['Latinoamérica', 'LATAM', '#60a5fa'], ['México', 'México', '#fb7185']];
   var LV = { S: '#f43f5e', A: '#f59e0b', B: '#60a5fa', C: '#a78bfa' };
   var LV_BG = { S: 'rgba(244,63,94,.1)', A: 'rgba(245,158,11,.1)', B: 'rgba(37,99,235,.1)', C: 'rgba(109,40,217,.1)' };
   var LV_TXT = { S: 'Nivel S · máximo prestigio internacional', A: 'Nivel A · prestigio alto', B: 'Nivel B · buena visibilidad', C: 'Nivel C · primeras selecciones' };
   var TAG_C = { '2D': ['rgba(109,40,217,.2)', '#a78bfa'], '3D': ['rgba(37,99,235,.2)', '#60a5fa'], 'Experimental': ['rgba(244,63,94,.2)', '#fb7185'], 'Arte Digital': ['rgba(245,158,11,.2)', '#fbbf24'],
+    'Stop Motion': ['rgba(244,63,94,.16)', '#fb7185'], 'XR': ['rgba(37,99,235,.2)', '#60a5fa'],
     'Videojuegos': ['rgba(16,185,129,.2)', '#34d399'], 'Estudiantil': ['rgba(16,185,129,.14)', '#34d399'], 'Latinoamérica': ['rgba(96,165,250,.14)', '#60a5fa'], 'México': ['rgba(244,63,94,.14)', '#fb7185'] };
   var ST = { open: ['Sin fecha fija', 'fx-st-open'], check: ['Ver convocatoria', 'fx-st-check'], confirmada: ['Fecha confirmada', 'fx-st-conf'] };
   var MES_CORTO = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
@@ -68,8 +69,27 @@
   function nuevoId(pre) { return pre + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
 
   /* ── Estado personal ── */
-  function proyectoVacio(id) { return { id: id || 'p1', nombre: '', tecnica: '2D', duracion: '', idioma: 'Español / Spanish', estado: 'en-produccion', checks: [] }; }
-  function vacio() { return { v: 2, proyectos: [proyectoVacio()], activo: 'p1', postulaciones: [], favoritos: [], preferencias: { region: 'todas', presupuesto: 'cualquiera' } }; }
+  /* Perfil del proyecto (rutas personalizadas) y dossier (entregables de texto) */
+  var TIPOS_OBRA = { corto: 'Cortometraje', largo: 'Largometraje', serie: 'Serie o piloto', videoclip: 'Videoclip', motion: 'Motion graphics', documental: 'Documental animado', videojuego: 'Videojuego', xr: 'XR / inmersivo' };
+  var PERFILES = { estudiante: 'Estudiante', egresado: 'Egresado o nuevo realizador', profesional: 'Profesional con trayectoria' };
+  var OBJETIVOS = { exhibicion: 'Exhibición y público', reconocimiento: 'Reconocimiento y premios', distribucion: 'Distribución o venta', networking: 'Contactos y networking', desarrollo: 'Desarrollo de un nuevo proyecto', industria: 'Entrar a la industria' };
+  var PRESUP = { gratis: 'Solo gratuitos', bajo: 'Bajo (hasta 150 USD)', medio: 'Medio (hasta 400 USD)', alto: 'Sin límite fijo' };
+  var VIAJE = { quizas: 'Depende del apoyo', si: 'Sí', no: 'No' };
+  var DOSSIER = [
+    ['logline', 'Logline', 300, 'Una o dos frases: quién, qué quiere y qué se lo impide.'],
+    ['sinopsisCorta', 'Sinopsis corta', 600, 'Unas 50 palabras para catálogos y plataformas.'],
+    ['sinopsis', 'Sinopsis larga', 2000, 'Entre 150 y 300 palabras: la historia completa sin revelar el final.'],
+    ['statement', 'Statement de dirección', 2500, 'Por qué hiciste esta obra y cómo lo cuenta tu propuesta visual.'],
+    ['bio', 'Biografía del director o del equipo', 1500, 'En tercera persona: formación, obras y selecciones.'],
+    ['creditos', 'Ficha técnica y créditos', 1500, 'Duración, técnica, formato, idioma, país, año y créditos principales.'],
+    ['enlaces', 'Enlaces (screener, tráiler, press kit)', 300, 'Screener privado con contraseña y tráiler público.']
+  ];
+  function proyectoVacio(id) {
+    var d = {}; DOSSIER.forEach(function (x) { d[x[0]] = ''; });
+    return { id: id || 'p1', nombre: '', tecnica: '2D', duracion: '', idioma: 'Español / Spanish', estado: 'en-produccion', checks: [],
+      tipoObra: 'corto', perfil: 'estudiante', objetivos: ['exhibicion'], presupuesto: 'bajo', viaje: 'quizas', genero: '', estilo: '', dossier: d };
+  }
+  function vacio() { return { v: 2, proyectos: [proyectoVacio()], activo: 'p1', postulaciones: [], favoritos: [], curso: [], preferencias: { region: 'todas', presupuesto: 'cualquiera' } }; }
   var E = vacio(), S = null, listo = false;
   var V = { vista: 'grid', filtros: [], rutaAbierta: false, pf: '', pver: 'activo' };
   function act() { for (var i = 0; i < E.proyectos.length; i++) if (E.proyectos[i].id === E.activo) return E.proyectos[i]; return E.proyectos[0]; }
@@ -92,7 +112,7 @@
     guardar: function (x) {
       var a = act();
       var d = { v: 2, proyecto: { nombre: a.nombre, tecnica: a.tecnica, duracion: a.duracion, idioma: a.idioma, estado: a.estado }, checks: a.checks.slice(),
-        propios: [], ruta: [], favoritos: x.favoritos, proyectos: x.proyectos, activo: x.activo, postulaciones: x.postulaciones, preferencias: x.preferencias };
+        propios: [], ruta: [], favoritos: x.favoritos, proyectos: x.proyectos, activo: x.activo, postulaciones: x.postulaciones, preferencias: x.preferencias, curso: x.curso };
       if (S.demo) { try { sessionStorage.setItem('laed-festivales-demo', JSON.stringify(d)); } catch (e) {} return Promise.resolve(); }
       d.actualizado = Store.fb.fs.serverTimestamp();
       return Store.fb.fs.setDoc(Store.ref, d);
@@ -108,7 +128,8 @@
         FESTS = r.docs.map(function (d) {
           var x = d.data();
           return { id: x.num, n: x.n, co: x.co, ci: x.ci, cat: x.cat, tags: x.tags || [], lv: x.lv, status: x.status, dl: x.dl, month: x.month,
-            fee: x.fee, st: !!x.st, url: x.url || '', note: x.note || '', edicion: x.edicion || '', deadline: x.deadline || '', fuente: x.fuente || '', verificado: x.verificado || '' };
+            fee: x.fee, st: !!x.st, url: x.url || '', note: x.note || '', edicion: x.edicion || '', deadline: x.deadline || '', fuente: x.fuente || '', verificado: x.verificado || '',
+            tipo: x.tipo || '', obras: x.obras || [], periodicidad: x.periodicidad || '', ultima: x.ultima || '', actividad: x.actividad || '', estreno: x.estreno || '', calificador: x.calificador || '', consultado: x.consultado || '' };
         }).sort(function (a, b) { return a.id - b.id; });
         ORIGEN = 'cuenta';
       });
@@ -117,7 +138,8 @@
   function pintarOrigen() {
     var fest = FESTS.filter(function (f) { return !plataforma(f); }).length, plat = FESTS.length - fest;
     $('fx-n-fest').textContent = fest;
-    $('fx-cal-n').textContent = fest + (fest === 1 ? ' festival' : ' festivales') + (plat ? ' y ' + plat + (plat === 1 ? ' plataforma' : ' plataformas') : '');
+    var ind = FESTS.filter(function (f) { return INDUSTRIA.indexOf(tipoDe(f)) >= 0; }).length;
+    $('fx-cal-n').textContent = (fest - ind) + ' festivales, premios y showcases' + (ind ? ', ' + ind + ' mercados, laboratorios y foros de pitching' : '') + (plat ? ' y ' + plat + (plat === 1 ? ' plataforma' : ' plataformas') : '');
     var ver = FESTS.filter(function (f) { return f.verificado; }).length;
     $('fx-cal-origen').textContent = ORIGEN === 'cuenta'
       ? 'Calendario mantenido por la coordinación LAED · ' + ver + ' de ' + FESTS.length + ' con datos verificados.'
@@ -150,7 +172,12 @@
     var ids = CHECKS.map(function (c) { return c.id; });
     return { id: limpio(p.id, 24) || id, nombre: limpio(p.nombre, 120), tecnica: TECNICAS.indexOf(p.tecnica) >= 0 ? p.tecnica : '2D', duracion: limpio(p.duracion, 40),
       idioma: limpio(p.idioma, 60), estado: ESTADOS_CORTO[p.estado] ? p.estado : 'en-produccion',
-      checks: (p.checks || []).filter(function (c, i, a) { return ids.indexOf(c) >= 0 && a.indexOf(c) === i; }) };
+      checks: (p.checks || []).filter(function (c, i, a) { return ids.indexOf(c) >= 0 && a.indexOf(c) === i; }),
+      tipoObra: TIPOS_OBRA[p.tipoObra] ? p.tipoObra : 'corto', perfil: PERFILES[p.perfil] ? p.perfil : 'estudiante',
+      objetivos: (p.objetivos || ['exhibicion']).filter(function (o, i, a) { return OBJETIVOS[o] && a.indexOf(o) === i; }),
+      presupuesto: PRESUP[p.presupuesto] ? p.presupuesto : 'bajo', viaje: VIAJE[p.viaje] ? p.viaje : 'quizas',
+      genero: limpio(p.genero, 60), estilo: limpio(p.estilo, 80),
+      dossier: DOSSIER.reduce(function (o, x) { o[x[0]] = String((p.dossier || {})[x[0]] || '').replace(/[<>{}\\]/g, '').slice(0, x[2]); return o; }, {}) };
   }
   function postNormal(x, pids, activo) {
     x = x || {};
@@ -178,6 +205,7 @@
     }
     var pids = n.proyectos.map(function (p) { return p.id; });
     n.activo = pids.indexOf(x.activo) >= 0 ? x.activo : pids[0];
+    n.curso = (x.curso || []).filter(function (c, i, a) { return /^[a-z0-9-]{1,16}$/.test(c) && a.indexOf(c) === i; }).slice(0, 40);
     var fidOk = function (v) { v = ALIAS[v] || v; return festival(v) ? v : 0; };
     n.favoritos = (x.favoritos || []).map(fidOk).filter(function (v, i, a) { return v && a.indexOf(v) === i; }).slice(0, 100);
     var pr = x.preferencias || {};
@@ -253,35 +281,100 @@
     if (['Experimental', 'Arte Digital', 'Videojuegos'].some(function (t) { return f.tags.indexOf(t) >= 0; })) return 'Fase 5 · Nicho';
     return '';
   }
+  /* Lo que recibe cada registro. Los del calendario original no traen «obras» ni «tipo»: se infieren de su categoría */
+  function obrasDe(f) { return f.obras && f.obras.length ? f.obras : f.cat === 'Videojuegos' ? ['videojuego'] : plataforma(f) ? ['corto', 'videoclip', 'motion'] : ['corto']; }
+  function tipoDe(f) { return f.tipo || (plataforma(f) ? 'plataforma' : 'festival'); }
+  var INDUSTRIA = ['mercado', 'laboratorio', 'residencia', 'pitching'];
+  var TIPOS_OP = { festival: 'Festival', premio: 'Premio', mercado: 'Mercado', laboratorio: 'Laboratorio', residencia: 'Residencia', pitching: 'Pitching', showcase: 'Showcase', competencia: 'Competencia', jam: 'Game jam', plataforma: 'Plataforma' };
+  var TOPE = { gratis: 0, bajo: 25, medio: 60, alto: Infinity };   // costo por inscripción, según la «Tabla de priorización» (sección 06)
+  function cabe(f, p) { var c = costoDe(f); return p.presupuesto === 'alto' || c === 0 || (c != null && c <= TOPE[p.presupuesto]) || (c == null && p.presupuesto !== 'gratis'); }
   function evaluar(f, p) {
-    var r = [], pts = 0, c = costoDe(f), pref = E.preferencias;
+    var r = [], pts = 0, c = costoDe(f), pref = E.preferencias, tipo = tipoDe(f), obj = p.objetivos || [];
     var logros = delProyecto(p.id).filter(function (x) { return LOGRO.indexOf(x.estado) >= 0; }).length;
     var tec = TEC_TAGS[p.tecnica] || [];
-    if (tec.some(function (t) { return f.tags.indexOf(t) >= 0; })) { pts += 3; r.push('Programa ' + p.tecnica); }
-    if (f.st) { pts += 2; r.push('Acepta estudiantes'); }
+    if (p.tecnica === 'Stop Motion' && f.tags.indexOf('Stop Motion') >= 0) { pts += 3; r.push('Programa stop motion'); }
+    else if (tec.some(function (t) { return f.tags.indexOf(t) >= 0; })) { pts += 3; r.push('Programa ' + p.tecnica); }
+    if (f.obras && f.obras.indexOf(p.tipoObra) >= 0 && p.tipoObra !== 'corto') { pts += 2; r.push('Recibe ' + TIPOS_OBRA[p.tipoObra].toLowerCase()); }
+    if (f.st && p.perfil !== 'profesional') { pts += 2; r.push('Acepta estudiantes'); }
     if (c === 0) { pts += 2; r.push('Gratis'); } else if (c != null && c <= 25) { pts += 1; r.push('Costo bajo (' + f.fee + ')'); } else if (c != null && c > 60) pts -= 2; else if (c != null && c > 30) pts -= 1;
     var mx = f.tags.indexOf('México') >= 0, la = mx || f.tags.indexOf('Latinoamérica') >= 0;
     if (pref.region === 'mexico' && mx) { pts += 2; r.push('En México'); }
     if (pref.region === 'latam' && la) { pts += 2; r.push(mx ? 'En México' : 'Latinoamérica'); }
     if (pref.region === 'internacional' && !la) { pts += 1; r.push('Internacional'); }
-    if (!logros && (f.lv === 'C' || f.lv === 'B')) { pts += 1; r.push('Bueno para primeras selecciones'); }
-    if (logros && (f.lv === 'S' || f.lv === 'A')) { pts += 1; r.push('Ya tienes ' + logros + (logros === 1 ? ' selección' : ' selecciones')); }
+    var nuevo = p.perfil === 'estudiante' || (p.perfil === 'egresado' && !logros);
+    if (nuevo && !logros && (f.lv === 'C' || f.lv === 'B')) { pts += 1; r.push('Bueno para primeras selecciones'); }
+    if ((logros || p.perfil === 'profesional') && (f.lv === 'S' || f.lv === 'A')) { pts += 1; r.push(logros ? 'Ya tienes ' + logros + (logros === 1 ? ' selección' : ' selecciones') : 'Acorde a tu trayectoria'); }
+    if (obj.indexOf('reconocimiento') >= 0) { if (f.lv === 'S' || f.lv === 'A') { pts += 2; r.push('Prestigio alto'); } if (f.calificador) { pts += 2; r.push('Califica: ' + f.calificador); } }
+    if (obj.indexOf('exhibicion') >= 0 && tipo === 'festival') pts += 1;
+    if ((obj.indexOf('networking') >= 0 || obj.indexOf('industria') >= 0) && (INDUSTRIA.indexOf(tipo) >= 0 || tipo === 'showcase')) { pts += 2; r.push(tipo === 'showcase' ? 'Vitrina ante la industria' : 'Encuentro profesional'); }
+    if (obj.indexOf('distribucion') >= 0 && tipo === 'mercado') { pts += 2; r.push('Mercado: compradores y distribuidores'); }
+    if (obj.indexOf('desarrollo') >= 0 && (tipo === 'laboratorio' || tipo === 'residencia' || tipo === 'pitching')) { pts += 2; r.push('Desarrollo de proyectos'); }
+    if (p.viaje === 'no' && INDUSTRIA.indexOf(tipo) >= 0 && !mx) { pts -= 2; r.push('Requiere viajar'); }
+    if (f.actividad === 'no_confirmado') { pts -= 2; r.push('Actividad no confirmada'); }
+    if (f.actividad === 'abierta') { pts += 1; r.push('Convocatoria abierta'); }
     if (f.deadline && dias(f.deadline) >= 0 && dias(f.deadline) <= 60) { pts += 1; r.push('Cierra ' + cuenta(dias(f.deadline))); }
     var prio = pts >= 6 ? ['Alta', 'fx-pr-alta'] : pts >= 3 ? ['Media', 'fx-pr-media'] : ['Baja', 'fx-pr-baja'];
     return { pts: pts, razones: r, prio: prio };
   }
-  function recomendados(p) {
-    var pref = E.preferencias;
+  /* Registros que tienen sentido para el proyecto: reciben su tipo de obra, caben en su presupuesto
+     y su deadline verificado no ha pasado */
+  function candidatos(p, conRuta) {
     return FESTS.filter(function (f) {
-      if (plataforma(f) || postDe(f.id, p.id)) return false;
+      if (!conRuta && postDe(f.id, p.id)) return false;
+      if (obrasDe(f).indexOf(p.tipoObra) < 0) return false;
       if (f.deadline && dias(f.deadline) < 0) return false;
-      var c = costoDe(f);
-      if (pref.presupuesto === 'gratis' && c !== 0) return false;
-      if (pref.presupuesto === 'bajo' && !(c === 0 || (c != null && c <= 25))) return false;
-      return true;
-    }).map(function (f) { return { f: f, ev: evaluar(f, p) }; })
-      .sort(function (a, b) { return b.ev.pts - a.ev.pts || ({ S: 0, A: 1, B: 2, C: 3 }[a.f.lv] - { S: 0, A: 1, B: 2, C: 3 }[b.f.lv]) || a.f.n.localeCompare(b.f.n); })
-      .slice(0, 6);
+      return cabe(f, p);
+    });
+  }
+  var ORDEN_LV = { S: 0, A: 1, B: 2, C: 3 };
+  function ordenar(l, p) {
+    return l.map(function (f) { return { f: f, ev: evaluar(f, p) }; })
+      .sort(function (a, b) { return b.ev.pts - a.ev.pts || ORDEN_LV[a.f.lv] - ORDEN_LV[b.f.lv] || a.f.n.localeCompare(b.f.n); });
+  }
+  function recomendados(p) { return ordenar(candidatos(p).filter(function (f) { return !plataforma(f); }), p).slice(0, 6); }
+
+  /* ── Itinerario razonado: etapas de la «Ruta crítica» de la guía (sección 04) aplicadas al perfil del proyecto ── */
+  function itinerario(p) {
+    var base = candidatos(p, true), usados = {};
+    var pct = Math.round(p.checks.length / CHECKS.length * 100), dos = DOSSIER.filter(function (x) { return (p.dossier[x[0]] || '').trim(); }).length;
+    var obj = p.objetivos || [], estudiante = p.perfil !== 'profesional';
+    function tomar(filtro, n) {
+      var l = ordenar(base.filter(function (f) { return !usados[f.id] && filtro(f); }), p);
+      var sel = l.slice(0, n + 3); sel.forEach(function (x) { usados[x.f.id] = 1; });
+      return { principales: sel.slice(0, n), alternativas: sel.slice(n) };
+    }
+    var festival = function (f) { return tipoDe(f) === 'festival' || tipoDe(f) === 'premio' || tipoDe(f) === 'competencia' || tipoDe(f) === 'showcase'; };
+    var et = [];
+    et.push({ id: 'prep', titulo: 'Prepara el paquete de inscripción', cuando: '1–2 meses antes de inscribir',
+      porque: 'Ninguna convocatoria revisa una obra sin materiales completos. Tus materiales van en ' + pct + '% y tu dossier tiene ' + dos + ' de ' + DOSSIER.length + ' textos.',
+      accion: pct < 80 || dos < 5 ? 'Completa materiales y dossier en la sección 10 antes de pagar una inscripción.' : 'Tu paquete está listo: revisa los requisitos técnicos de cada convocatoria.' });
+    if (p.tipoObra === 'videojuego') {
+      et.push(Object.assign({ id: 'show', titulo: 'Festivales, premios y showcases de videojuegos', cuando: 'Según la convocatoria de cada evento',
+        porque: 'En videojuegos se inscribe una versión jugable (demo o vertical slice) con tráiler y press kit; las vitrinas de estudiantes y las competencias regionales son la puerta de entrada.' },
+        tomar(function (f) { return festival(f); }, 3)));
+    } else {
+      var top = obj.indexOf('reconocimiento') >= 0 || p.perfil !== 'estudiante' || delProyecto(p.id).some(function (x) { return LOGRO.indexOf(x.estado) >= 0; });
+      if (top) et.push(Object.assign({ id: 'estreno', titulo: 'Estreno y prestigio internacional', cuando: 'Primeros meses después de terminar la obra',
+        porque: 'Los festivales de mayor nivel suelen pedir estreno mundial o internacional: decide cuál será tu primera opción y no publiques la obra en línea mientras esperas respuesta.' },
+        tomar(function (f) { return festival(f) && (f.lv === 'S' || f.lv === 'A'); }, 2)));
+      et.push(Object.assign({ id: 'regional', titulo: 'Circuito nacional y latinoamericano', cuando: 'En paralelo o después del estreno',
+        porque: 'Posiciona la obra en México y Latinoamérica, genera prensa y contactos cercanos, y muchos de estos festivales aceptan estrenos nacionales o regionales.' },
+        tomar(function (f) { return festival(f) && (f.tags.indexOf('México') >= 0 || f.tags.indexOf('Latinoamérica') >= 0); }, 3)));
+      if (estudiante) et.push(Object.assign({ id: 'estudiantil', titulo: 'Festivales y categorías estudiantiles', cuando: 'Mientras seas estudiante o recién egresado (revisa la antigüedad que acepta cada uno)',
+        porque: 'Compites con obras hechas en condiciones parecidas a las tuyas: son las primeras selecciones más alcanzables y construyen historial.' },
+        tomar(function (f) { return festival(f) && (f.cat === 'Estudiantil' || f.st); }, 3)));
+      et.push(Object.assign({ id: 'nicho', titulo: 'Festivales especializados en tu técnica o enfoque', cuando: 'A lo largo de la ruta',
+        porque: 'Cuando la técnica o el tema coinciden con la línea del festival, aumenta la afinidad con su selección.' },
+        tomar(function (f) { var t = TEC_TAGS[p.tecnica] || []; return festival(f) && ['Experimental', 'Arte Digital', 'Stop Motion', 'XR', 'Videojuegos'].some(function (k) { return f.tags.indexOf(k) >= 0 && (t.indexOf(k) >= 0 || (p.tecnica === k) || (k === 'Experimental' && p.tecnica === 'Experimental')); }) || (festival(f) && t.some(function (k) { return f.tags.indexOf(k) >= 0; })); }, 3)));
+    }
+    if (obj.some(function (o) { return ['networking', 'industria', 'distribucion', 'desarrollo'].indexOf(o) >= 0; }))
+      et.push(Object.assign({ id: 'industria', titulo: 'Mercados, laboratorios y encuentros profesionales', cuando: 'Cuando tengas obra terminada que mostrar o un proyecto nuevo en desarrollo',
+        porque: 'Aquí no se exhibe la obra: se presentan proyectos y se conoce a productores, distribuidores, estudios y publishers. Revisa la etapa de proyecto que pide cada convocatoria.' },
+        tomar(function (f) { return INDUSTRIA.indexOf(tipoDe(f)) >= 0 || tipoDe(f) === 'showcase'; }, 3)));
+    et.push(Object.assign({ id: 'cierre', titulo: 'Cierre y publicación', cuando: 'Al terminar la ruta (suele ser entre 12 y 18 meses)',
+      porque: 'Publica la obra completa con créditos, genera breakdown y making of, y actualiza CV, portafolio y LinkedIn con tus selecciones (exportación «Selecciones y premios»).' },
+      { principales: ordenar(FESTS.filter(function (f) { return plataforma(f) && obrasDe(f).indexOf(p.tipoObra) >= 0; }), p).slice(0, 2), alternativas: [] }));
+    return et;
   }
 
   /* ── Alertas automáticas (estreno, fechas vencidas, resultados, presupuesto) ── */
@@ -302,7 +395,9 @@
     var sinFecha = l.filter(function (x) { return x.estado === 'planeada' && !x.deadline; }).length;
     if (sinFecha) out.push(['violet', sinFecha + (sinFecha === 1 ? ' festival de tu ruta no tiene' : ' festivales de tu ruta no tienen') + ' deadline registrado. Consulta la convocatoria y escríbelo para recibir recordatorios en «Próximas fechas».']);
     var usd = l.reduce(function (s, x) { return s + (x.costoUsd || 0); }, 0);
-    if (usd > PRESUPUESTO_GUIA[1]) out.push(['gold', 'Llevas ' + usd + ' USD en inscripciones de este proyecto; la guía sugiere un máximo de ' + PRESUPUESTO_GUIA[0] + '–' + PRESUPUESTO_GUIA[1] + ' USD. Prioriza festivales gratuitos o con exención para estudiantes.']);
+    var tope = { gratis: 0, bajo: 150, medio: 400 }[p.presupuesto];
+    if (tope != null && usd > tope) out.push(['gold', 'Llevas ' + usd + ' USD en inscripciones de este proyecto y tu presupuesto es «' + PRESUP[p.presupuesto] + '». La guía sugiere ' + PRESUPUESTO_GUIA[0] + '–' + PRESUPUESTO_GUIA[1] + ' USD por proyecto: prioriza gratuitos o con exención para estudiantes.']);
+    else if (tope == null && usd > PRESUPUESTO_GUIA[1]) out.push(['gold', 'Llevas ' + usd + ' USD en inscripciones de este proyecto; la guía sugiere ' + PRESUPUESTO_GUIA[0] + '–' + PRESUPUESTO_GUIA[1] + ' USD por proyecto.']);
     var pct = Math.round(p.checks.length / CHECKS.length * 100);
     if (activas.some(function (x) { return x.estado === 'planeada'; }) && pct < 50) out.push(['violet', 'Tus materiales van en ' + pct + '%. Completa el paquete de inscripción (sección 10) antes de inscribirte.']);
     return out;
@@ -395,7 +490,7 @@
       : '<li class="fx-vacio-s">Todo en orden: no hay fechas vencidas, conflictos de estreno ni resultados pendientes de registrar.</li>';
   }
   function pintarReco() {
-    var f = $('fx-pref'); f.region.value = E.preferencias.region; f.presupuesto.value = E.preferencias.presupuesto;
+    var f = $('fx-pref'); f.region.value = E.preferencias.region;
     var l = recomendados(act());
     $('fx-reco').innerHTML = l.length ? l.map(function (r) {
       var f = r.f;
@@ -436,7 +531,26 @@
         '</form><div class="fx-hist"><p class="fx-mini">Historial</p><ol>' + x.historial.map(function (h) { return '<li>' + fecha(h.f) + ' · ' + EST[h.e][0] + '</li>'; }).join('') + '</ol></div></details></li>';
     }).join('') : '<li class="fx-vacio"><big aria-hidden="true">🎬</big>' + (base.length ? 'Ninguna postulación en ese estado.' : 'Aún no tienes festivales en tu ruta.<br><small>Agrégalos desde «Recomendados», desde el calendario (sección 11) o regístralos abajo.</small>') + '</li>';
   }
-  function pintarPanel() { pintarProyectos(); pintarKpis(); pintarFechas(); pintarAlertas(); pintarReco(); pintarPostulaciones(); }
+  function pintarItinerario() {
+    var p = act();
+    $('fx-itin-perfil').textContent = 'Para «' + (p.nombre || 'tu proyecto') + '»: ' + [TIPOS_OBRA[p.tipoObra], p.tecnica, PERFILES[p.perfil], 'presupuesto ' + PRESUP[p.presupuesto].toLowerCase(),
+      'viajar: ' + VIAJE[p.viaje].toLowerCase()].join(' · ') + '. Objetivos: ' + (p.objetivos.length ? p.objetivos.map(function (o) { return OBJETIVOS[o].toLowerCase(); }).join(', ') : 'sin definir') +
+      '. Cada etapa propone opciones principales y alternativas con sus motivos; las que ya están en tu ruta muestran su estado.';
+    $('fx-itin').innerHTML = itinerario(p).map(function (e, i) {
+      var item = function (x, alt) {
+        var f = x.f, post = postDe(f.id), req = [tipoDe(f) !== 'festival' ? TIPOS_OP[tipoDe(f)] : '', f.estreno ? 'Estreno: ' + f.estreno : '', 'Costo: ' + f.fee, f.deadline ? 'Deadline ' + fecha(f.deadline) : 'Fecha: ' + f.dl].filter(Boolean).join(' · ');
+        return '<li class="' + (alt ? 'alt' : '') + '"><div class="fx-et-f"><button class="fx-titulo" type="button" data-ficha="' + f.id + '">' + esc(f.n) + '</button>' + nivel(f) +
+          '<span class="fx-pill ' + x.ev.prio[1] + '">' + x.ev.prio[0] + '</span></div><small>' + esc(f.co) + ' · ' + esc(req) + '</small>' +
+          (x.ev.razones.length ? '<small class="fx-et-r">' + esc(x.ev.razones.slice(0, 4).join(' · ')) + '</small>' : '') + botonRuta(f) + '</li>';
+      };
+      var tiene = e.principales || e.alternativas;
+      return '<li class="fx-etapa"><div class="fx-et-h"><span class="fx-et-n">' + String(i + 1).padStart(2, '0') + '</span><div><b>' + esc(e.titulo) + '</b><small>' + esc(e.cuando) + '</small></div></div>' +
+        '<p>' + esc(e.porque) + '</p>' + (e.accion ? '<p class="fx-et-acc">→ ' + esc(e.accion) + '</p>' : '') +
+        (tiene ? (e.principales.length ? '<p class="fx-mini">Opciones principales</p><ul class="fx-et-l">' + e.principales.map(function (x) { return item(x); }).join('') + '</ul>' : '<p class="fx-vacio-s">No hay registros del directorio que cumplan tu perfil en esta etapa. Ajusta presupuesto o tipo de obra, o busca en el calendario.</p>') +
+          (e.alternativas.length ? '<details class="fx-et-alt"><summary>Alternativas (' + e.alternativas.length + ')</summary><ul class="fx-et-l">' + e.alternativas.map(function (x) { return item(x, true); }).join('') + '</ul></details>' : '') : '') + '</li>';
+    }).join('');
+  }
+  function pintarPanel() { pintarProyectos(); pintarKpis(); pintarFechas(); pintarAlertas(); pintarItinerario(); pintarReco(); pintarPostulaciones(); }
 
   /* ── Ficha del festival ── */
   function abrirFicha(id, origen) {
@@ -459,7 +573,11 @@
       (f.note ? '<p class="fx-ficha-nota">' + esc(f.note) + '</p>' : '') +
       '<dl class="fx-ficha-d"><div><dt>Nivel</dt><dd>' + LV_TXT[f.lv] + '</dd></div>' + (fase(f) ? '<div><dt>En la ruta de la guía</dt><dd>' + esc(fase(f)) + '</dd></div>' : '') +
       '<div><dt>Deadline</dt><dd>' + esc(fecha(f.deadline) || f.dl) + '</dd></div><div><dt>Costo</dt><dd>' + esc(f.fee) + '</dd></div>' +
-      '<div><dt>Edición de los datos</dt><dd>' + esc(f.edicion || '—') + '</dd></div><div><dt>Verificación</dt><dd>' + (f.verificado ? 'Verificado el ' + esc(fecha(f.verificado)) : 'Por verificar') + '</dd></div></dl>' +
+      '<div><dt>Tipo</dt><dd>' + esc(TIPOS_OP[tipoDe(f)]) + '</dd></div><div><dt>Recibe</dt><dd>' + esc(obrasDe(f).map(function (o) { return TIPOS_OBRA[o]; }).join(', ')) + '</dd></div>' +
+      (f.periodicidad ? '<div><dt>Periodicidad</dt><dd>' + esc(f.periodicidad) + '</dd></div>' : '') + (f.ultima ? '<div><dt>Última edición confirmada</dt><dd>' + esc(f.ultima) + '</dd></div>' : '') +
+      (f.estreno ? '<div><dt>Requisito de estreno</dt><dd>' + esc(f.estreno) + '</dd></div>' : '') + (f.calificador ? '<div><dt>Califica para</dt><dd>' + esc(f.calificador) + '</dd></div>' : '') +
+      '<div><dt>Edición de los datos</dt><dd>' + esc(f.edicion || '—') + '</dd></div><div><dt>Verificación</dt><dd>' + (f.verificado ? 'Verificado el ' + esc(fecha(f.verificado)) : f.consultado ? 'Fuente consultada el ' + esc(fecha(f.consultado)) + '; fechas por confirmar' : 'Por verificar') + '</dd></div></dl>' +
+      (f.actividad === 'no_confirmado' ? '<p class="fx-aviso">No encontramos una edición reciente confirmada. Revisa el sitio oficial antes de planear con este registro.</p>' : '') +
       '<div class="fx-ficha-p"><span class="fx-pill ' + ev.prio[1] + '">Prioridad ' + ev.prio[0].toLowerCase() + ' para «' + esc(p.nombre || 'tu proyecto') + '»</span>' +
       (ev.razones.length ? '<ul class="fx-razones">' + ev.razones.map(function (z) { return '<li>' + esc(z) + '</li>'; }).join('') + '</ul>' : '') + '</div>' +
       '<h3 class="fx-h3">Cómo participar</h3><ol class="fx-pasos">' + pasos.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ol>' +
@@ -471,10 +589,127 @@
   }
   function cerrarFicha() { var d = $('fx-ficha'); if (d.open) d.close(); }
 
+
+  /* ── Programa: módulos del curso (festivales-curso.js) ── */
+  var CURSO = window.LAEDFestivalesCurso || { modulos: [], intro: '' };
+  function pintarCurso() {
+    var m = CURSO.modulos, hechos = m.filter(function (x) { return E.curso.indexOf(x.id) >= 0; }).length, pct = m.length ? Math.round(hechos / m.length * 100) : 0;
+    $('fx-curso-intro').textContent = CURSO.intro || '';
+    $('fx-curso-pct').textContent = hechos + ' de ' + m.length + ' módulos · ' + pct + '%';
+    var b = $('fx-curso-barra'); b.setAttribute('aria-valuenow', pct); b.firstElementChild.style.width = pct + '%';
+    $('fx-modulos').innerHTML = m.map(function (x) {
+      var ok = E.curso.indexOf(x.id) >= 0;
+      return '<li class="fx-mod' + (ok ? ' hecho' : '') + '"><span class="fx-mod-n">' + esc(x.num) + '</span><div><h3>' + esc(x.titulo) + '</h3><p>' + esc(x.resumen) + '</p>' +
+        '<small>' + x.lecciones.length + (x.lecciones.length === 1 ? ' lección' : ' lecciones') + ' · ejercicio aplicado' + (ok ? ' · <b>completado</b>' : '') + '</small></div>' +
+        '<button class="fx-btn' + (ok ? ' fx-ghost' : '') + '" type="button" data-modulo="' + esc(x.id) + '">' + (ok ? 'Repasar' : 'Abrir módulo') + '</button></li>';
+    }).join('');
+    $('fx-plantillas').innerHTML = (CURSO.plantillas || []).map(function (t) { return '<button type="button" class="fx-btn fx-ghost" data-plantilla="' + esc(t.id) + '">↓ ' + esc(t.titulo) + '</button>'; }).join('');
+  }
+  function enlaces(l) { return (l || []).map(function (r) { return '<li><a href="' + esc(r.url) + '" target="_blank" rel="noopener noreferrer">' + esc(r.t) + ' ↗</a>' + (r.nota ? '<small>' + esc(r.nota) + '</small>' : '') + '</li>'; }).join(''); }
+  function abrirModulo(id, origen) {
+    var m = CURSO.modulos, i = -1; m.forEach(function (x, k) { if (x.id === id) i = k; }); if (i < 0) return;
+    var x = m[i], ok = E.curso.indexOf(x.id) >= 0; V.modulo = x.id;
+    var casos = (x.casos || []).map(function (c) { var d = casoPorId(c); return d ? '<li><button class="fx-titulo" type="button" data-caso="' + esc(c) + '">' + esc(d.titulo || d.nombre) + '</button><small>' + esc(d.resumen || d.meta || '') + '</small></li>' : ''; }).join('');
+    var ej = x.ejercicio || {};
+    $('fx-modulo-in').innerHTML =
+      '<div class="fx-ficha-h"><div><p class="fx-mini">Módulo ' + esc(x.num) + ' de ' + m.length + '</p><h2 id="fx-mod-t">' + esc(x.titulo) + '</h2></div><button class="fx-x" type="button" data-cerrar-mod aria-label="Cerrar módulo">×</button></div>' +
+      '<h3 class="fx-h3">Objetivos</h3><ul class="fx-ok">' + x.objetivos.map(function (o) { return '<li>' + esc(o) + '</li>'; }).join('') + '</ul>' +
+      x.lecciones.map(function (l, k) { return '<section class="fx-leccion"><h3 class="fx-h3">Lección ' + (k + 1) + ' · ' + esc(l.t) + '</h3>' + l.p.map(function (q) { return '<p>' + esc(q) + '</p>'; }).join('') +
+        (l.lista ? '<ul class="fx-lista">' + l.lista.map(function (q) { return '<li>' + esc(q) + '</li>'; }).join('') + '</ul>' : '') + (l.fuentes ? '<p class="fx-fuentes">Fuentes: ' + l.fuentes.map(function (f) { return '<a href="' + esc(f.url) + '" target="_blank" rel="noopener noreferrer">' + esc(f.t) + ' ↗</a>'; }).join(' · ') + '</p>' : '') + '</section>'; }).join('') +
+      (casos ? '<h3 class="fx-h3">Casos para estudiar</h3><ul class="fx-mod-casos">' + casos + '</ul>' : '') +
+      '<div class="fx-ejercicio"><h3 class="fx-h3 fx-coral">Ejercicio con tu proyecto · ' + esc(ej.titulo || '') + '</h3><ol class="fx-pasos">' + (ej.pasos || []).map(function (q) { return '<li>' + esc(q) + '</li>'; }).join('') + '</ol>' +
+      ((ej.acciones || []).length ? '<div class="fx-acciones">' + ej.acciones.map(function (a) { return '<button class="fx-btn fx-ghost" type="button" data-accion-curso="' + esc(a.ir) + '">' + esc(a.t) + '</button>'; }).join('') + '</div>' : '') + '</div>' +
+      ((x.recursos || []).length ? '<h3 class="fx-h3">Recursos y referencias</h3><ul class="fx-refs">' + enlaces(x.recursos) + '</ul>' : '') +
+      ((x.plantillas || []).length ? '<h3 class="fx-h3">Plantillas</h3><div class="fx-acciones">' + x.plantillas.map(function (t) { var d = (CURSO.plantillas || []).filter(function (y) { return y.id === t; })[0]; return d ? '<button class="fx-btn fx-ghost" type="button" data-plantilla="' + esc(t) + '">↓ ' + esc(d.titulo) + '</button>' : ''; }).join('') + '</div>' : '') +
+      '<div class="fx-mod-nav">' + (i > 0 ? '<button class="fx-btn fx-ghost" type="button" data-modulo="' + esc(m[i - 1].id) + '">← Módulo ' + esc(m[i - 1].num) + '</button>' : '<span></span>') +
+      '<button class="fx-btn" type="button" data-completar="' + esc(x.id) + '" aria-pressed="' + ok + '">' + (ok ? '✓ Completado' : 'Marcar como completado') + '</button>' +
+      (i < m.length - 1 ? '<button class="fx-btn fx-ghost" type="button" data-modulo="' + esc(m[i + 1].id) + '">Módulo ' + esc(m[i + 1].num) + ' →</button>' : '<span></span>') + '</div>';
+    var d = $('fx-modulo'); if (!d._origen || !d.open) d._origen = origen || document.activeElement;
+    if (!d.open) d.showModal();
+    d.querySelector('.fx-ficha-in').scrollTop = 0; d.scrollTop = 0;
+    var t = $('fx-mod-t'); t.tabIndex = -1; t.focus();
+  }
+  function accionCurso(ir) {
+    var d = $('fx-modulo'); if (d.open) d.close();
+    var mapa = { dossier: ['checklist', 't-dos'], proyecto: ['checklist', 't-proy'], materiales: ['checklist', 't-mat'], itinerario: ['panel', null, 'h-itin'], postulaciones: ['panel', null, 'h-post'],
+      fechas: ['panel', null, 'h-fechas'], calendario: ['cal'], casos: ['casos'], estrategia: ['estrategia'], ruta: ['ruta'], preparacion: ['preparacion'] };
+    var m = mapa[ir] || [ir];
+    if (m[1]) irATab(m[1]);
+    var dest = $(m[2] || m[0]); if (!dest) return;
+    dest.scrollIntoView({ behavior: reducido() ? 'auto' : 'smooth', block: 'start' });
+    dest.tabIndex = -1; dest.focus({ preventScroll: true });
+  }
+
+  /* ── Casos de estudio (festivales-casos.js) con el visor de las galerías de Comunidad (laed-visor.css) ── */
+  var CASOS = window.LAEDFestivalesCasos || { cortos: [], trayectorias: [] };
+  var VC = { tec: '' };
+  function casoPorId(id) { return (CASOS.cortos || []).concat(CASOS.trayectorias || []).filter(function (c) { return c.id === id; })[0] || null; }
+  function miniatura(c) {
+    var img = c.img || (c.video && c.video.p === 'youtube' ? 'https://i.ytimg.com/vi/' + c.video.id + '/mqdefault.jpg' : '');
+    var ini = ((c.titulo || c.nombre || '?').replace(/\(.*?\)/g, ' ').match(/[A-Za-zÀ-ÿ0-9]+/g) || ['?']).slice(0, 2).map(function (w) { return w.charAt(0); }).join('').toUpperCase();
+    return '<div class="gr-mini' + (img ? '' : ' vacia') + '" data-ini="' + esc(ini) + '"' + (c.video ? ' data-video' : '') + '>' + (img ? '<img src="' + esc(img) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">' : '') +
+      '<span class="gr-nivel">' + esc(c.etiqueta) + '</span></div>';
+  }
+  function pintarCasos() {
+    $('fx-casos-intro').textContent = CASOS.intro || ''; $('fx-tray-intro').textContent = CASOS.introTrayectorias || '';
+    var tecs = []; (CASOS.cortos || []).forEach(function (c) { if (tecs.indexOf(c.grupo) < 0) tecs.push(c.grupo); });
+    $('fx-casos-filtros').innerHTML = ['<button type="button" data-casos-tec="" aria-pressed="' + !VC.tec + '">Todos</button>'].concat(tecs.map(function (t) {
+      return '<button type="button" data-casos-tec="' + esc(t) + '" aria-pressed="' + (VC.tec === t) + '">' + esc(t) + '</button>'; })).join('');
+    var l = (CASOS.cortos || []).filter(function (c) { return !VC.tec || c.grupo === VC.tec; });
+    $('fx-casos-cuenta').textContent = l.length + (l.length === 1 ? ' caso' : ' casos');
+    $('fx-casos-lista').innerHTML = l.map(function (c) {
+      return '<article class="gr-card">' + miniatura(c) + '<div class="gr-cuerpo"><h4>' + esc(c.titulo) + '</h4><p class="gr-rol">' + esc(c.tecnica) + '</p>' +
+        '<p class="gr-meta">' + esc([c.creadores, c.escuela, c.pais, c.anio].filter(Boolean).join(' · ')) + '</p><p class="gr-obs">' + esc(c.resumen) + '</p>' +
+        '<div class="gr-acc"><button type="button" class="gr-ver" data-caso="' + esc(c.id) + '">Estudiar el caso</button>' + (c.video ? '' : '<span class="gr-fuente">Sin video público autorizado</span>') + '</div></div></article>';
+    }).join('');
+    $('fx-tray-lista').innerHTML = (CASOS.trayectorias || []).map(function (c) {
+      return '<article class="gr-card">' + miniatura(c) + '<div class="gr-cuerpo"><h4>' + esc(c.nombre) + '</h4><p class="gr-rol">' + esc(c.rol) + '</p><p class="gr-meta">' + esc(c.meta) + '</p>' +
+        '<p class="gr-obs">' + esc(c.resumen) + '</p><div class="gr-acc"><button type="button" class="gr-ver" data-caso="' + esc(c.id) + '">Ver trayectoria</button></div></div></article>';
+    }).join('');
+  }
+  function abrirCaso(id, origen) {
+    var c = casoPorId(id); if (!c) return;
+    var d = $('gr-visor'), marco = $('gr-v-marco');
+    if (c.video) {
+      var src = c.video.p === 'vimeo' ? 'https://player.vimeo.com/video/' + encodeURIComponent(c.video.id) + '?dnt=1' : 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(c.video.id) + '?rel=0';
+      marco.hidden = false;
+      marco.innerHTML = '<iframe src="' + src + '" title="' + esc((c.video.tipo || 'Cortometraje') + ': ' + (c.titulo || c.nombre)) + '" allow="fullscreen; picture-in-picture; encrypted-media" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';
+    } else { marco.hidden = true; marco.innerHTML = ''; }
+    var lista = function (t, l) { return l && l.length ? '<div class="gr-v-sec"><h4>' + esc(t) + '</h4><ul>' + l.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' : ''; };
+    var ruta = (c.ruta || []).length ? '<div class="gr-v-sec"><h4>' + (c.nombre ? 'Recorrido documentado' : 'Trayectoria de festivales') + '</h4><ol class="gr-v-linea">' + c.ruta.map(function (r) {
+      return '<li><b>' + esc(r.cuando) + '</b><span>' + esc(r.que) + (r.fuente ? ' <a href="' + esc(r.fuente) + '" target="_blank" rel="noopener noreferrer">fuente ↗</a>' : '') + '</span></li>'; }).join('') + '</ol></div>' : '';
+    var ficha = (c.ficha || []).length ? '<dl class="gr-v-ficha">' + c.ficha.map(function (f) { return '<div><dt>' + esc(f[0]) + '</dt><dd>' + esc(f[1]) + '</dd></div>'; }).join('') + '</dl>' : '';
+    $('gr-v-info').innerHTML = '<h3 id="gr-v-nombre">' + esc(c.titulo || c.nombre) + '</h3><p class="gr-v-meta">' + esc(c.nombre ? c.rol + ' · ' + c.meta : [c.tecnica, c.creadores, c.escuela, c.anio].filter(Boolean).join(' · ')) + '</p>' +
+      (c.video && c.video.nota ? '<p class="gr-v-nota">' + esc(c.video.nota) + '</p>' : '') + (c.propuesta ? '<p>' + esc(c.propuesta) + '</p>' : '') + ficha + ruta +
+      lista('Selecciones, premios y oportunidades', c.logros) + lista('Qué decisiones parecen haber contribuido (interpretación)', c.decisiones) + lista('Aprendizajes para tu proyecto', c.aprendizajes) +
+      (c.pendientes && c.pendientes.length ? lista('Datos sin verificar', c.pendientes) : '') +
+      '<div class="gr-v-sec"><h4>Fuentes</h4><div class="gr-v-enlaces">' + (c.fuentes || []).map(function (f) { return '<a href="' + esc(f.url) + '" target="_blank" rel="noopener noreferrer">' + esc(f.t) + ' ↗</a>'; }).join('') +
+      (c.video ? '<a href="' + esc(c.video.p === 'vimeo' ? 'https://vimeo.com/' + c.video.id : 'https://www.youtube.com/watch?v=' + c.video.id) + '" target="_blank" rel="noopener noreferrer">Abrir en ' + (c.video.p === 'vimeo' ? 'Vimeo' : 'YouTube') + ' ↗</a>' : '') + '</div></div>';
+    d._origen = origen || document.activeElement;
+    // Si el caso se abrió desde un módulo, al cerrarlo se vuelve al módulo
+    d._modulo = null;
+    if ($('fx-modulo').open) { d._modulo = V.modulo; var m = $('fx-modulo'); m._volver = true; m.close(); }
+    if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+    $('gr-v-cerrar').focus();
+  }
+  function cerrarCaso() { var d = $('gr-visor'); if (d.open) d.close(); $('gr-v-marco').innerHTML = ''; }
+
   /* ── Checklist del cortometraje (proyecto activo) ── */
   function pintarProyecto() {
     var f = $('fx-proy'), p = act();
     f.nombre.value = p.nombre; f.duracion.value = p.duracion; f.idioma.value = p.idioma; f.tecnica.value = p.tecnica; f.estado.value = p.estado;
+    f.tipoObra.value = p.tipoObra; f.perfil.value = p.perfil; f.genero.value = p.genero; f.estilo.value = p.estilo; f.presupuesto.value = p.presupuesto; f.viaje.value = p.viaje;
+    [].forEach.call(f.querySelectorAll('[name=obj]'), function (c) { c.checked = p.objetivos.indexOf(c.value) >= 0; });
+    pintarDossier();
+  }
+  function pintarDossier() {
+    var p = act();
+    $('fx-dossier').innerHTML = DOSSIER.map(function (x) {
+      var v = p.dossier[x[0]] || '', largo = x[2] > 300;
+      return '<label class="fx-ancho">' + esc(x[1]) + ' <span class="fx-cuenta" data-cuenta="' + x[0] + '">' + v.length + '/' + x[2] + '</span>' +
+        (largo ? '<textarea name="' + x[0] + '" maxlength="' + x[2] + '" rows="' + (x[2] > 1500 ? 6 : 3) + '">' + esc(v) + '</textarea>' : '<input name="' + x[0] + '" maxlength="' + x[2] + '" value="' + esc(v) + '" autocomplete="off">') +
+        '<span class="fx-pista">' + esc(x[3]) + '</span></label>';
+    }).join('');
   }
   function pintarResumen() {
     var p = act(), hechos = p.checks.length, pct = Math.round(hechos / CHECKS.length * 100);
@@ -504,12 +739,17 @@
   /* ── Calendario de festivales ── */
   function filtrados() {
     var q = $('fx-q').value.trim().toLowerCase(), fav = $('fx-cb-fav').checked, abiertos = $('fx-cb-open').checked, st = $('fx-cb-st').checked;
+    var ft = $('fx-f-tipo').value, fo = $('fx-f-obra').value, act2 = $('fx-cb-act').checked;
+    var GRUPO = { festival: ['festival', 'premio'], industria: INDUSTRIA, juegos: ['showcase', 'competencia', 'jam'], plataforma: ['plataforma'] };
     return FESTS.filter(function (f) {
+      if (ft && GRUPO[ft].indexOf(tipoDe(f)) < 0) return false;
+      if (fo && obrasDe(f).indexOf(fo) < 0) return false;
+      if (act2 && f.actividad === 'no_confirmado') return false;
       if (fav && E.favoritos.indexOf(f.id) < 0) return false;
       if (abiertos && f.status !== 'open') return false;
       if (st && !f.st) return false;
       if (V.filtros.length && !V.filtros.some(function (k) { return f.tags.indexOf(k) >= 0; })) return false;
-      if (q && (f.n + ' ' + f.co + ' ' + f.ci + ' ' + f.cat + ' ' + f.tags.join(' ')).toLowerCase().indexOf(q) < 0) return false;
+      if (q && (f.n + ' ' + f.co + ' ' + f.ci + ' ' + f.cat + ' ' + f.tags.join(' ') + ' ' + (TIPOS_OP[tipoDe(f)] || '') + ' ' + (f.note || '')).toLowerCase().indexOf(q) < 0) return false;
       return true;
     });
   }
@@ -529,14 +769,19 @@
     var st = ST[f.status] || ST.check;
     return '<article class="fx-ccard' + (E.favoritos.indexOf(f.id) >= 0 ? ' fav' : '') + '" id="fest-' + f.id + '">' +
       '<div class="fx-ccard-h">' + nombre(f) + estrella(f) + '</div>' +
-      '<div class="fx-meta"><span class="fx-pill ' + st[1] + '">' + st[0] + '</span>' + nivel(f) + (f.st ? '<span class="fx-pill fx-stud">✓ Student</span>' : '') + '</div>' +
+      '<div class="fx-meta"><span class="fx-pill ' + st[1] + '">' + st[0] + '</span>' + nivel(f) + (f.st ? '<span class="fx-pill fx-stud">✓ Student</span>' : '') + extras(f) + '</div>' +
       (f.tags.length ? '<div class="fx-meta">' + f.tags.slice(0, 3).map(function (t) { var c = TAG_C[t] || ['rgba(255,255,255,.07)', '#c4c4dc']; return '<span class="fx-tag" style="--bg:' + c[0] + ';--c:' + c[1] + '">' + esc(t) + '</span>'; }).join('') + '</div>' : '') +
       '<div class="fx-ccard-f"><div class="fx-dl">' + (plataforma(f) ? 'Plataforma' : 'Deadline: ' + esc(fecha(f.deadline) || f.dl)) + '<small>' + esc(f.co) + ' · ' + esc(f.fee) + (f.edicion ? ' · ' + esc(f.edicion) : '') + '</small></div>' + botonRuta(f) + '</div>' +
       (f.note && !compacta ? '<p class="fx-note">' + esc(f.note) + '</p>' : '') + verificacion(f, compacta) + '</article>';
   }
+  function extras(f) {
+    var t = tipoDe(f);
+    return (t !== 'festival' && t !== 'plataforma' ? '<span class="fx-pill fx-tipo">' + TIPOS_OP[t] + '</span>' : '') +
+      (f.actividad === 'abierta' ? '<span class="fx-pill fx-st-conf">Convocatoria abierta</span>' : f.actividad === 'no_confirmado' ? '<span class="fx-pill fx-st-nc">Actividad no confirmada</span>' : '');
+  }
   function verificacion(f, compacta) {
-    if (compacta || (!f.verificado && !f.fuente)) return '';
-    return '<p class="fx-verif">' + (f.verificado ? '✓ Verificado el ' + esc(fecha(f.verificado)) : 'Por verificar') +
+    if (compacta || (!f.verificado && !f.fuente && !f.consultado)) return '';
+    return '<p class="fx-verif">' + (f.verificado ? '✓ Verificado el ' + esc(fecha(f.verificado)) : f.consultado ? 'Fuente consultada el ' + esc(fecha(f.consultado)) + ' · fechas por confirmar' : 'Por verificar') +
       (f.fuente ? ' · <a href="' + esc(f.fuente) + '" target="_blank" rel="noopener noreferrer">Convocatoria ↗</a>' : '') + '</p>';
   }
   function fila(f) {
@@ -586,7 +831,7 @@
   }
   /* Lleva a la tarjeta del festival (el original solo bajaba al calendario) */
   function irAFestival(id) {
-    V.filtros = []; $('fx-cb-fav').checked = $('fx-cb-open').checked = $('fx-cb-st').checked = false; $('fx-q').value = '';
+    V.filtros = []; $('fx-cb-fav').checked = $('fx-cb-open').checked = $('fx-cb-st').checked = $('fx-cb-act').checked = false; $('fx-q').value = ''; $('fx-f-tipo').value = $('fx-f-obra').value = '';
     pintarFiltros(); pintarCalendario();
     var c = $('fest-' + id); if (!c) return;
     c.scrollIntoView({ behavior: reducido() ? 'auto' : 'smooth', block: 'center' });
@@ -654,6 +899,15 @@
           return ['BEGIN:VEVENT', 'UID:' + e[0] + '@comunidad-laed', 'DTSTAMP:' + sello, 'DTSTART;VALUE=DATE:' + dia(e[1]), 'DTEND;VALUE=DATE:' + sig(e[1]),
             'SUMMARY:' + icsTexto(e[2]), 'DESCRIPTION:' + icsTexto(e[3]), 'BEGIN:VALARM', 'TRIGGER:-P7D', 'ACTION:DISPLAY', 'DESCRIPTION:' + icsTexto(e[2]), 'END:VALARM', 'END:VEVENT'];
         })), ['END:VCALENDAR']).join('\r\n') + '\r\n', 'text/calendar');
+    } else if (tipo === 'dossier') {
+      bajar('dossier-' + base() + '.txt', textoDossier(p), 'text/plain');
+    } else if (tipo === 'itinerario') {
+      bajar('itinerario-' + base() + '.txt', 'ITINERARIO DE FESTIVALES — ' + (p.nombre || 'Proyecto sin nombre').toUpperCase() + '\n' + $('fx-itin-perfil').textContent + '\nGenerado el ' + fecha(hoy()) + ' con el directorio de la Ruta de festivales LAED. Confirma cada dato en la convocatoria oficial.\n\n' +
+        itinerario(p).map(function (e, i) {
+          var l = function (x) { var f = x.f; return '   · ' + f.n + ' (' + f.co + ') — nivel ' + f.lv + ' · prioridad ' + x.ev.prio[0].toLowerCase() + ' · costo ' + f.fee + ' · ' + (f.deadline ? 'deadline ' + fecha(f.deadline) : 'fecha ' + f.dl) + (f.estreno ? ' · estreno: ' + f.estreno : '') + (x.ev.razones.length ? '\n     Motivos: ' + x.ev.razones.join(', ') : '') + (f.url ? '\n     ' + f.url : ''); };
+          return (i + 1) + '. ' + e.titulo.toUpperCase() + ' — ' + e.cuando + '\n   ' + e.porque + (e.accion ? '\n   → ' + e.accion : '') +
+            (e.principales && e.principales.length ? '\n  Principales:\n' + e.principales.map(l).join('\n') : '') + (e.alternativas && e.alternativas.length ? '\n  Alternativas:\n' + e.alternativas.map(l).join('\n') : '');
+        }).join('\n\n'), 'text/plain');
     } else if (tipo === 'calendario') {
       bajar('festivales-laed-udem.csv', 'Nombre,País,Ciudad,Categoría,Técnica,Nivel,Status,Deadline,Fee,Student,URL\n' + filtrados().map(function (f) {
         return [f.n, f.co, f.ci, f.cat, f.tags.join('|'), f.lv, f.status, f.dl, f.fee, f.st ? 'Sí' : 'No', f.url || ''].map(csv).join(',');
@@ -665,6 +919,33 @@
       }).join('\n\n'), 'text/plain');
       else bajar('mi-ruta.csv', 'Nombre,País,Nivel,Status,Deadline,Fee,URL\n' + items.map(function (f) { return [f.n, f.co, f.lv, f.status, f.dl, f.fee, f.url || ''].map(csv).join(','); }).join('\n'), 'text/csv');
     }
+  }
+
+  function textoDossier(p) {
+    var linea = function (t) { return t + '\n' + new Array(t.length + 1).join('─'); };
+    return ['DOSSIER — ' + (p.nombre || 'PROYECTO SIN NOMBRE').toUpperCase(),
+      [TIPOS_OBRA[p.tipoObra], p.tecnica, p.duracion, p.genero, p.idioma].filter(Boolean).join(' · '), ''].concat(DOSSIER.map(function (x) {
+        return linea(x[1].toUpperCase()) + '\n' + ((p.dossier[x[0]] || '').trim() || '[Pendiente: ' + x[3] + ']') + '\n';
+      })).join('\n');
+  }
+  /* Plantillas del curso: texto con {{campos}} del proyecto activo; «presupuesto» y «dossier» se calculan */
+  function plantilla(id) {
+    var t = (CURSO.plantillas || []).filter(function (x) { return x.id === id; })[0]; if (!t) return;
+    var p = act();
+    if (id === 'dossier') { bajar('dossier-' + base() + '.txt', textoDossier(p), 'text/plain'); return; }
+    if (id === 'presupuesto') {
+      var l = delProyecto(p.id);
+      bajar('presupuesto-festivales-' + base() + '.csv', ['Festival,País,Estado,Deadline,Costo de referencia,Costo pagado USD,Viaje y acreditación USD (estimado),Notas'].concat(l.map(function (x) {
+        var f = x.festival ? festival(x.festival) : null;
+        return [x.nombre, x.pais, EST[x.estado][0], x.deadline, f ? f.fee : x.costo, x.costoUsd || '', '', x.notas].map(csv).join(',');
+      }), ['"TOTAL","","","","",' + l.reduce(function (a, x) { return a + (x.costoUsd || 0); }, 0) + ',"",' + csv('Guía LAED: ' + PRESUPUESTO_GUIA[0] + '–' + PRESUPUESTO_GUIA[1] + ' USD por proyecto en inscripciones')]).join('\n'), 'text/csv');
+      return;
+    }
+    var datos = { proyecto: p.nombre || '[Nombre del proyecto]', tecnica: p.tecnica, tipo: TIPOS_OBRA[p.tipoObra], duracion: p.duracion || '[Duración]', genero: p.genero || '[Género]',
+      estilo: p.estilo || '[Estilo visual]', idioma: p.idioma || '[Idioma]', fecha: fecha(hoy()) };
+    DOSSIER.forEach(function (x) { datos[x[0]] = (p.dossier[x[0]] || '').trim() || '[' + x[1] + ': pendiente]'; });
+    var txt = String(t.texto || '').replace(/\{\{(\w+)\}\}/g, function (m, k) { return datos[k] != null ? datos[k] : m; });
+    bajar(t.archivo || (id + '.txt'), txt, 'text/plain');
   }
 
   /* ── Eventos (delegados) ── */
@@ -683,6 +964,18 @@
       if (t.hasAttribute('data-ir-post')) { irAPostulacion(t.getAttribute('data-ir-post')); return; }
       if (t.hasAttribute('data-ficha')) { abrirFicha(+t.getAttribute('data-ficha'), t); return; }
       if (t.hasAttribute('data-cerrar')) { cerrarFicha(); return; }
+      if (t.hasAttribute('data-modulo')) { abrirModulo(t.getAttribute('data-modulo'), t); return; }
+      if (t.hasAttribute('data-cerrar-mod')) { $('fx-modulo').close(); return; }
+      if (t.hasAttribute('data-accion-curso')) { accionCurso(t.getAttribute('data-accion-curso')); return; }
+      if (t.hasAttribute('data-plantilla')) { plantilla(t.getAttribute('data-plantilla')); return; }
+      if (t.hasAttribute('data-completar')) {
+        var mid = t.getAttribute('data-completar'), k2 = E.curso.indexOf(mid);
+        if (k2 < 0) E.curso.push(mid); else E.curso.splice(k2, 1);
+        pintarCurso(); guardar(); abrirModulo(mid); var b2 = document.querySelector('[data-completar="' + mid + '"]'); if (b2) b2.focus(); return;
+      }
+      if (t.hasAttribute('data-caso')) { abrirCaso(t.getAttribute('data-caso'), t); return; }
+      if (t.id === 'gr-v-cerrar') { cerrarCaso(); return; }
+      if (t.hasAttribute('data-casos-tec')) { VC.tec = t.getAttribute('data-casos-tec'); pintarCasos(); var b3 = document.querySelector('[data-casos-tec="' + VC.tec + '"]'); if (b3) b3.focus(); return; }
       if (t.hasAttribute('data-filtro')) {
         var k = t.getAttribute('data-filtro');
         if (k === 'todo') V.filtros = []; else { var i = V.filtros.indexOf(k); if (i < 0) V.filtros.push(k); else V.filtros.splice(i, 1); }
@@ -712,6 +1005,19 @@
         var pid = t.getAttribute('data-quitar'), x = E.postulaciones.filter(function (y) { return y.id === pid; })[0];
         if (x && confirm('¿Quitar «' + x.nombre + '» de tus postulaciones? Se borran también sus fechas, notas e historial. Si ya te inscribiste y no quieres seguir, mejor cambia el estado a «Retirada».')) { quitarPostulacion(pid); repintar(null); }
       }
+    });
+    // Módulo y visor de casos: cerrar con clic fuera, detener el video y devolver el foco
+    $('fx-modulo').addEventListener('click', function (e) { if (e.target === this) this.close(); });
+    $('fx-modulo').addEventListener('close', function () {
+      if (this._volver) { this._volver = false; return; }   // se cerró para mostrar un caso: el foco lo toma el visor
+      var o = this._origen; this._origen = null; if (o && document.contains(o)) o.focus({ preventScroll: true });
+    });
+    $('gr-visor').addEventListener('click', function (e) { if (e.target === this) cerrarCaso(); });
+    $('gr-visor').addEventListener('close', function () {
+      $('gr-v-marco').innerHTML = '';
+      if (this._modulo) { var mid = this._modulo, cid = this._origen && this._origen.getAttribute('data-caso'); this._modulo = null; abrirModulo(mid);
+        var b = cid && document.querySelector('#fx-modulo [data-caso="' + cid + '"]'); if (b) b.focus(); return; }
+      var o = this._origen; if (o && document.contains(o)) o.focus({ preventScroll: true });
     });
     // Ficha: cerrar con clic fuera y devolver el foco
     $('fx-ficha').addEventListener('click', function (e) { if (e.target === this) cerrarFicha(); });
@@ -775,10 +1081,20 @@
     // Datos del proyecto
     $('fx-proy').addEventListener('input', function (e) {
       var c = e.target.name; if (!c) return;
-      var max = { nombre: 120, duracion: 40, idioma: 60 }[c];
-      act()[c] = max ? limpio(e.target.value, max) : e.target.value;
-      pintarResumen(); pintarProyectos(); if (c === 'tecnica') pintarReco(); guardar();
+      var p = act();
+      if (c === 'obj') p.objetivos = [].map.call(this.querySelectorAll('[name=obj]:checked'), function (x) { return x.value; });
+      else { var max = { nombre: 120, duracion: 40, idioma: 60, genero: 60, estilo: 80 }[c]; p[c] = max ? limpio(e.target.value, max) : e.target.value; }
+      pintarResumen(); pintarProyectos();
+      if (['tecnica', 'tipoObra', 'perfil', 'presupuesto', 'viaje', 'obj'].indexOf(c) >= 0) { pintarReco(); pintarItinerario(); pintarAlertas(); }
+      guardar();
     });
+    $('fx-dossier').addEventListener('input', function (e) {
+      var c = e.target.name, x = DOSSIER.filter(function (d) { return d[0] === c; })[0]; if (!x) return;
+      act().dossier[c] = e.target.value.replace(/[<>{}\\]/g, '').slice(0, x[2]);
+      var k = this.querySelector('[data-cuenta="' + c + '"]'); if (k) k.textContent = act().dossier[c].length + '/' + x[2];
+      guardar();
+    });
+    $('fx-dossier').addEventListener('submit', function (e) { e.preventDefault(); });
     $('fx-proy').addEventListener('submit', function (e) { e.preventDefault(); });
     $('fx-reiniciar').addEventListener('click', function () {
       if (!confirm('¿Reiniciar los datos y materiales de este proyecto? Tus postulaciones, favoritos y otros proyectos se conservan.')) return;
@@ -795,14 +1111,14 @@
     });
     // Calendario
     var tq; $('fx-q').addEventListener('input', function () { clearTimeout(tq); tq = setTimeout(pintarCalendario, 150); });
-    ['fx-cb-fav', 'fx-cb-open', 'fx-cb-st'].forEach(function (id) { $(id).addEventListener('change', pintarCalendario); });
+    ['fx-cb-fav', 'fx-cb-open', 'fx-cb-st', 'fx-cb-act', 'fx-f-tipo', 'fx-f-obra'].forEach(function (id) { $(id).addEventListener('change', pintarCalendario); });
     $('fx-ruta-btn').addEventListener('click', function () {
       V.rutaAbierta = !V.rutaAbierta; $('fx-ruta').hidden = !V.rutaAbierta; this.setAttribute('aria-expanded', String(V.rutaAbierta)); pintarRuta();
     });
   }
 
   /* ── Arranque ── */
-  function pintarTodo() { pintarProyecto(); pintarChecks(); pintarResumen(); pintarPanel(); pintarFiltros(); pintarUrgentes(); pintarCalendario(); pintarRuta(); }
+  function pintarTodo() { pintarProyecto(); pintarChecks(); pintarResumen(); pintarPanel(); pintarFiltros(); pintarUrgentes(); pintarCalendario(); pintarRuta(); pintarCurso(); }
   function iniciar(s) {
     S = s;
     $('who').textContent = s.correo + ' · ' + LAEDAuth.perfiles[s.perfil];
@@ -824,7 +1140,7 @@
     }, function () { listo = false; aviso('No se pudo cargar tu avance. Recarga la página; mientras tanto, los cambios no se guardan.', true); });
   }
 
-  subnav(); tabs(); puntos(); eventos();
+  subnav(); tabs(); puntos(); eventos(); pintarCasos();
   LAEDAuth.guard({
     titulo: 'Ruta de <span>festivales</span>',
     texto: 'Entra con tu cuenta de Comunidad LAED para consultar la guía de festivales, organizar las postulaciones de tus cortometrajes y armar tu ruta. Disponible para alumnos, ExLAED y profesores.',
