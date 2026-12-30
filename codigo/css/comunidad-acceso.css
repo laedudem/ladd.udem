@@ -159,3 +159,12 @@ body.c-solo-lectura [data-accion]{outline:2px dashed #ff6b35;outline-offset:2px}
   .a-tabla-resp td{border:0;padding:2px 0}
   .a-tabla-resp td:first-child{font-weight:500}
 }
+
+/* Calendario de festivales (Administración › Festivales) */
+.ff-tags{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:4px 18px}
+.ff-tags legend{padding:0;margin-bottom:8px}
+.ff-tags .a-check-sola{min-height:44px;align-items:center;margin:0}
+.ff-tags .a-check-sola input{margin-top:0}
+.s-estado[data-estado="publicado"]{color:var(--ok);border-color:var(--ok)}
+.s-estado[data-estado="borrador"]{color:var(--accent);border-color:var(--accent)}
+.s-estado[data-estado="archivado"]{color:var(--muted)}

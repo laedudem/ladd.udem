@@ -88,7 +88,7 @@ service cloud.firestore {
              'publicar_aviso', 'editar_aviso', 'moderar_proyecto', 'consultar_contactos',
              'alta_cuenta', 'editar_cuenta', 'invitar_cuenta', 'alta_contacto_estudio', 'editar_contacto_estudio', 'desactivar_contacto_estudio',
              'editar_academia', 'asignar_academias', 'crear_periodo', 'asignar_responsables', 'periodo_actual', 'asignar_periodo',
-             'migrar_periodo']
+             'migrar_periodo', 'alta_festival', 'editar_festival', 'publicar_festival', 'archivar_festival', 'importar_festivales']
         && texto(request.resource.data.objetivo, 1, 128)
         && (!('detalle' in request.resource.data) || texto(request.resource.data.detalle, 0, 500));
       // Líder de academia: solo deja constancia de sus propios materiales (publicar, editar, archivar).
@@ -379,6 +379,45 @@ service cloud.firestore {
         && d.ruta is list && d.ruta.size() <= 100
         && d.actualizado == request.time;
     }
+    // ── Calendario de la Ruta de festivales ──────────────────
+    // Un documento por festival externo (id f<num>). Lo administra solo el propietario desde
+    // Administración › Festivales, con bitácora. Alumnos, ExLAED y profesores leen solo lo publicado;
+    // los borradores y los archivados solo los ve administración.
+    function lectorFestivales() { return activo() && yo().rol in ['alumno', 'exlaed', 'profesor']; }
+    function fechaIsoOVacia(v) { return v is string && (v == '' || v.matches('^20[0-9]{2}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$')); }
+    function urlOVacia(v) { return v == '' || urlHttps(v); }
+    function festivalCatalogoValido(d, id) {
+      return d.keys().hasOnly(['num', 'n', 'co', 'ci', 'cat', 'tags', 'lv', 'status', 'dl', 'month', 'fee', 'st', 'url', 'note',
+                               'edicion', 'deadline', 'fuente', 'verificado', 'estado',
+                               'creado', 'creadoPor', 'actualizado', 'actualizadoPor', 'ultimaAccion'])
+        && d.num is int && d.num >= 1 && d.num <= 9999 && id == 'f' + string(d.num)
+        && texto(d.n, 2, 100) && texto(d.co, 2, 60) && texto(d.ci, 0, 60)
+        && d.cat in ['Animación', 'Cine', 'Arte Digital', 'Estudiantil', 'Videojuegos', 'Plataforma']
+        && d.tags is list && d.tags.size() <= 8
+        && d.tags.toSet().difference(['2D', '3D', 'Experimental', 'Latinoamérica', 'Arte Digital', 'Estudiantil', 'México', 'Videojuegos'].toSet()).size() == 0
+        && d.lv in ['S', 'A', 'B', 'C']
+        && d.status in ['open', 'check', 'confirmada']
+        && texto(d.dl, 1, 40) && d.month is int && d.month >= 0 && d.month <= 12
+        && texto(d.fee, 1, 40) && d.st is bool
+        && urlOVacia(d.url) && texto(d.note, 0, 400)
+        && texto(d.edicion, 0, 20) && fechaIsoOVacia(d.deadline) && urlOVacia(d.fuente) && fechaIsoOVacia(d.verificado)
+        && (d.status != 'confirmada' || (d.deadline != '' && d.verificado != ''))
+        && d.estado in ['borrador', 'publicado', 'archivado']
+        && d.actualizado == request.time && d.actualizadoPor == request.auth.uid;
+    }
+    match /festivales_catalogo/{id} {
+      allow get: if esAdmin() || (lectorFestivales() && resource.data.estado == 'publicado');
+      allow list: if esAdmin() || (lectorFestivales() && resource.data.estado == 'publicado');
+      allow create: if esPrincipal() && festivalCatalogoValido(request.resource.data, id)
+        && request.resource.data.creado == request.time && request.resource.data.creadoPor == request.auth.uid
+        && conBitacora(['alta_festival', 'importar_festivales']);
+      allow update: if esPrincipal() && festivalCatalogoValido(request.resource.data, id)
+        && request.resource.data.num == resource.data.num
+        && request.resource.data.creado == resource.data.creado && request.resource.data.creadoPor == resource.data.creadoPor
+        && conBitacora(['editar_festival', 'publicar_festival', 'archivar_festival']);
+      allow delete: if false;
+    }
+
     match /festivales/{uid} {
       allow get: if duenoFestivales(uid);
       allow create, update: if duenoFestivales(uid) && festivalesValido(request.resource.data);

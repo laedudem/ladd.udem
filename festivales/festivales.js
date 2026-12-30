@@ -9,11 +9,14 @@
      En demostración y en la vista de prueba vive solo en esta pestaña.
    - Si en este navegador hay avance de la guía original (mismo sitio,
      laedudem.github.io), se importa una vez a la cuenta.
+   - El calendario se lee de Firestore (festivales_catalogo, solo lo publicado), que el
+     administrador mantiene en Administración › Festivales. Si aún no hay nada publicado,
+     o en la demostración, se usa el calendario base (festivales-datos.js).
    - Sin manejadores en línea (CSP): todo con delegación de eventos.
    ───────────────────────────────────────────────────────────── */
 (function () {
   'use strict';
-  var D = window.LAEDFestivalesDatos, FESTS = D.festivales, CHECKS = D.checks;
+  var D = window.LAEDFestivalesDatos, FESTS = D.festivales, CHECKS = D.checks, ALIAS = D.alias || {}, ORIGEN = 'base';
   var $ = function (id) { return document.getElementById(id); };
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function limpio(s, max) { return String(s || '').replace(/[<>{}\\]/g, '').trim().slice(0, max); }
@@ -28,7 +31,10 @@
   var LV_BG = { S: 'rgba(244,63,94,.1)', A: 'rgba(245,158,11,.1)', B: 'rgba(37,99,235,.1)', C: 'rgba(109,40,217,.1)' };
   var TAG_C = { '2D': ['rgba(109,40,217,.2)', '#a78bfa'], '3D': ['rgba(37,99,235,.2)', '#60a5fa'], 'Experimental': ['rgba(244,63,94,.2)', '#fb7185'], 'Arte Digital': ['rgba(245,158,11,.2)', '#fbbf24'],
     'Videojuegos': ['rgba(16,185,129,.2)', '#34d399'], 'Estudiantil': ['rgba(16,185,129,.14)', '#34d399'], 'Latinoamérica': ['rgba(96,165,250,.14)', '#60a5fa'], 'México': ['rgba(244,63,94,.14)', '#fb7185'] };
-  var ST = { open: ['Abierto', 'fx-st-open'], check: ['Ver convocatoria', 'fx-st-check'] };
+  var ST = { open: ['Sin fecha fija', 'fx-st-open'], check: ['Ver convocatoria', 'fx-st-check'], confirmada: ['Fecha confirmada', 'fx-st-conf'] };
+  var MES_CORTO = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+  function fecha(iso) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); return m ? (+m[3]) + ' ' + MES_CORTO[+m[2] - 1] + ' ' + m[1] : ''; }
+  function plataforma(f) { return f.cat === 'Plataforma'; }
   var MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
 
   /* ── Estado personal ── */
@@ -55,6 +61,31 @@
       return Store.fb.fs.setDoc(Store.ref, d);
     }
   };
+  /* ── Calendario: lo publicado en Firestore o, si no hay, el calendario base ── */
+  function cargarCatalogo(s) {
+    if (s.demo) return Promise.resolve();
+    return LAEDAuth.firebase().then(function (fb) {
+      var q = fb.fs.query(fb.fs.collection(fb.db, 'festivales_catalogo'), fb.fs.where('estado', '==', 'publicado'));
+      return fb.fs.getDocs(q).then(function (r) {
+        if (r.empty) return;
+        FESTS = r.docs.map(function (d) {
+          var x = d.data();
+          return { id: x.num, n: x.n, co: x.co, ci: x.ci, cat: x.cat, tags: x.tags || [], lv: x.lv, status: x.status, dl: x.dl, month: x.month,
+            fee: x.fee, st: !!x.st, url: x.url || '', note: x.note || '', edicion: x.edicion || '', deadline: x.deadline || '', fuente: x.fuente || '', verificado: x.verificado || '' };
+        }).sort(function (a, b) { return a.id - b.id; });
+        ORIGEN = 'cuenta';
+      });
+    }).catch(function () { /* sin conexión o sin permiso: se queda el calendario base */ });
+  }
+  function pintarOrigen() {
+    var fest = FESTS.filter(function (f) { return !plataforma(f); }).length, plat = FESTS.length - fest;
+    $('fx-n-fest').textContent = fest;
+    $('fx-cal-n').textContent = fest + (fest === 1 ? ' festival' : ' festivales') + (plat ? ' y ' + plat + (plat === 1 ? ' plataforma' : ' plataformas') : '');
+    var ver = FESTS.filter(function (f) { return f.verificado; }).length;
+    $('fx-cal-origen').textContent = ORIGEN === 'cuenta'
+      ? 'Calendario mantenido por la coordinación LAED · ' + ver + ' de ' + FESTS.length + ' con datos verificados.'
+      : 'Calendario base de la edición 2025–2026 · datos por verificar en cada convocatoria.';
+  }
   var tGuardar = null;
   function guardar() {
     if (!listo) return;
@@ -80,7 +111,7 @@
         premiere: !!f.premiere, notas: limpio(f.notas, 300), estado: ESTADOS[f.estado] ? f.estado : 'pendiente' };
     }).filter(function (f) { return f.nombre; });
     var fid = FESTS.map(function (f) { return f.id; });
-    var lista = function (l) { return (l || []).filter(function (v, i, a) { return fid.indexOf(v) >= 0 && a.indexOf(v) === i; }).slice(0, 100); };
+    var lista = function (l) { return (l || []).map(function (v) { return ALIAS[v] || v; }).filter(function (v, i, a) { return fid.indexOf(v) >= 0 && a.indexOf(v) === i; }).slice(0, 100); };
     n.favoritos = lista(x.favoritos); n.ruta = lista(x.ruta);
     return n;
   }
@@ -216,13 +247,18 @@
       '<div class="fx-ccard-h">' + nombre(f) + estrella(f) + '</div>' +
       '<div class="fx-meta"><span class="fx-pill ' + st[1] + '">' + st[0] + '</span>' + nivel(f) + (f.st ? '<span class="fx-pill fx-stud">✓ Student</span>' : '') + '</div>' +
       (f.tags.length ? '<div class="fx-meta">' + f.tags.slice(0, 3).map(function (t) { var c = TAG_C[t] || ['rgba(255,255,255,.07)', '#c4c4dc']; return '<span class="fx-tag" style="--bg:' + c[0] + ';--c:' + c[1] + '">' + esc(t) + '</span>'; }).join('') + '</div>' : '') +
-      '<div class="fx-ccard-f"><div class="fx-dl">Deadline: ' + esc(f.dl) + '<small>' + esc(f.co) + ' · ' + esc(f.fee) + '</small></div>' + botonRuta(f) + '</div>' +
-      (f.note && !compacta ? '<p class="fx-note">' + esc(f.note) + '</p>' : '') + '</article>';
+      '<div class="fx-ccard-f"><div class="fx-dl">' + (plataforma(f) ? 'Plataforma' : 'Deadline: ' + esc(fecha(f.deadline) || f.dl)) + '<small>' + esc(f.co) + ' · ' + esc(f.fee) + (f.edicion ? ' · ' + esc(f.edicion) : '') + '</small></div>' + botonRuta(f) + '</div>' +
+      (f.note && !compacta ? '<p class="fx-note">' + esc(f.note) + '</p>' : '') + verificacion(f, compacta) + '</article>';
+  }
+  function verificacion(f, compacta) {
+    if (compacta || (!f.verificado && !f.fuente)) return '';
+    return '<p class="fx-verif">' + (f.verificado ? '✓ Verificado el ' + esc(fecha(f.verificado)) : 'Por verificar') +
+      (f.fuente ? ' · <a href="' + esc(f.fuente) + '" target="_blank" rel="noopener noreferrer">Convocatoria ↗</a>' : '') + '</p>';
   }
   function fila(f) {
     var st = ST[f.status] || ST.check;
     return '<div class="fx-crow" id="fest-' + f.id + '">' + nivel(f) + '<div class="fx-ccard-h">' + nombre(f) + '</div><small class="fx-cpais">' + esc(f.co) + '</small>' +
-      '<span class="fx-pill ' + st[1] + '">' + st[0] + '</span><small>' + esc(f.dl) + '</small><span>' + estrella(f) + botonRuta(f, true) + '</span></div>';
+      '<span class="fx-pill ' + st[1] + '">' + st[0] + '</span><small>' + esc(plataforma(f) ? 'Plataforma' : (fecha(f.deadline) || f.dl)) + '</small><span>' + estrella(f) + botonRuta(f, true) + '</span></div>';
   }
   function pintarCalendario() {
     var l = filtrados();
@@ -393,10 +429,9 @@
     S = s;
     $('who').textContent = s.correo + ' · ' + LAEDAuth.perfiles[s.perfil];
     $('out').addEventListener('click', function () { LAEDAuth.signOut(); location.reload(); });
-    $('fx-n-fest').textContent = FESTS.length; $('fx-cal-n').textContent = FESTS.length;
-    pintarTodo();
+    pintarOrigen(); pintarTodo();
     aviso('Cargando tu avance…');
-    Store.iniciar(s).then(function (guardado) {
+    cargarCatalogo(s).then(function () { pintarOrigen(); pintarTodo(); return Store.iniciar(s); }).then(function (guardado) {
       if (guardado) { E = normal(guardado); listo = true; pintarTodo(); aviso(s.demo ? 'Vista de demostración: tu avance se queda en esta pestaña.' : 'Tu avance está guardado en tu cuenta.'); return; }
       var previo = !s.demo && delNavegador();
       listo = true;

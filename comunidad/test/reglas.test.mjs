@@ -668,3 +668,61 @@ test('festivales · el avance solo acepta los campos y límites de la guía', as
   await assertFails(db('alumno').doc('festivales/alumno').set(avanceFest({ actualizado: AHORA() })));
   await assertFails(db('alumno').doc('festivales/otro-uid').set(avanceFest()));
 });
+
+/* ── Ruta de festivales: calendario administrable (festivales_catalogo) ── */
+const festCat = (uid, x = {}) => ({ num: 12, n: 'Student Academy Awards (AMPAS)', co: '🇺🇸 EUA', ci: 'Los Ángeles', cat: 'Estudiantil', tags: ['Estudiantil', '2D', '3D'],
+  lv: 'S', status: 'open', dl: 'variable', month: 0, fee: 'gratis', st: true, url: 'https://www.oscars.org/saa', note: 'Premio estudiantil.',
+  edicion: '2025–2026', deadline: '', fuente: '', verificado: '', estado: 'borrador',
+  creado: TS(), creadoPor: uid, actualizado: TS(), actualizadoPor: uid, ...x });
+const FC = 'festivales_catalogo/f12';
+test('festivales · calendario: el propietario da de alta, edita, publica y archiva con bitácora; no se borra', async () => {
+  await assertSucceeds(conBitacora('principal', 'alta_festival', FC, (d, b, id) => b.set(d.doc(FC), { ...festCat('principal'), ultimaAccion: id })));
+  await assertSucceeds(conBitacora('principal', 'editar_festival', FC, (d, b, id) =>
+    b.update(d.doc(FC), { note: 'Premio de la Academia para estudiantes.', actualizado: TS(), actualizadoPor: 'principal', ultimaAccion: id })));
+  await assertSucceeds(conBitacora('principal', 'publicar_festival', FC, (d, b, id) =>
+    b.update(d.doc(FC), { estado: 'publicado', actualizado: TS(), actualizadoPor: 'principal', ultimaAccion: id })));
+  await assertSucceeds(conBitacora('principal', 'archivar_festival', FC, (d, b, id) =>
+    b.update(d.doc(FC), { estado: 'archivado', actualizado: TS(), actualizadoPor: 'principal', ultimaAccion: id })));
+  await assertFails(db('principal').doc(FC).update({ estado: 'publicado', actualizado: TS(), actualizadoPor: 'principal' }));   // sin bitácora
+  await assertFails(conBitacora('principal', 'editar_festival', FC, (d, b, id) =>
+    b.update(d.doc(FC), { num: 13, actualizado: TS(), actualizadoPor: 'principal', ultimaAccion: id })));
+  await assertFails(db('principal').doc(FC).delete());
+});
+test('festivales · calendario: solo el propietario escribe; auxiliar y miembros no', async () => {
+  for (const quien of ['auxiliar', 'profesor', 'alumno', 'exlaed'])
+    await assertFails(conBitacora(quien, 'alta_festival', FC, (d, b, id) => b.set(d.doc(FC), { ...festCat(quien), ultimaAccion: id })));
+});
+test('festivales · calendario: alumnos, ExLAED y profesores leen solo lo publicado', async () => {
+  await conBitacora('principal', 'alta_festival', FC, (d, b, id) => b.set(d.doc(FC), { ...festCat('principal'), ultimaAccion: id }));
+  const F2 = 'festivales_catalogo/f14';
+  await conBitacora('principal', 'alta_festival', F2, (d, b, id) => b.set(d.doc(F2), { ...festCat('principal', { num: 14, n: 'Pixelatl', estado: 'publicado' }), ultimaAccion: id }));
+  for (const quien of ['alumno', 'exlaed', 'profesor']) {
+    await assertSucceeds(db(quien).collection('festivales_catalogo').where('estado', '==', 'publicado').get());
+    await assertSucceeds(db(quien).doc(F2).get());
+    await assertFails(db(quien).doc(FC).get());                                  // borrador
+    await assertFails(db(quien).collection('festivales_catalogo').get());        // sin filtro de publicados
+  }
+  await assertSucceeds(db('principal').collection('festivales_catalogo').get());
+  await assertSucceeds(db('auxiliar').collection('festivales_catalogo').get());
+  await assertFails(db(null).collection('festivales_catalogo').where('estado', '==', 'publicado').get());
+});
+test('festivales · calendario: valida campos, id, fechas y que «confirmada» lleve fecha verificada', async () => {
+  const mal = async (x, ruta = FC) => assertFails(conBitacora('principal', 'alta_festival', ruta, (d, b, id) => b.set(d.doc(ruta), { ...festCat('principal', x), ultimaAccion: id })));
+  await mal({}, 'festivales_catalogo/f13');                  // el id no corresponde al número
+  await mal({ extra: 1 });
+  await mal({ cat: 'Música' });
+  await mal({ tags: ['Acuarela'] });
+  await mal({ url: 'http://inseguro.com' });
+  await mal({ deadline: '31/01/2027' });
+  await mal({ status: 'confirmada' });                        // sin deadline ni verificado
+  await mal({ status: 'confirmada', deadline: '2027-01-31' });
+  await mal({ estado: 'oculto' });
+  await mal({ n: '<b>x</b>' });
+  await assertSucceeds(conBitacora('principal', 'alta_festival', FC, (d, b, id) =>
+    b.set(d.doc(FC), { ...festCat('principal', { status: 'confirmada', deadline: '2027-01-31', verificado: '2026-12-29', fuente: 'https://www.oscars.org/saa/rules' }), ultimaAccion: id })));
+});
+test('festivales · calendario: importa el calendario base en lotes con una sola entrada de bitácora', async () => {
+  await assertSucceeds(conBitacora('principal', 'importar_festivales', 'festivales_catalogo', (d, b, id) => {
+    for (let n = 1; n <= 25; n++) b.set(d.doc('festivales_catalogo/f' + n), { ...festCat('principal', { num: n, n: 'Festival ' + n }), ultimaAccion: id });
+  }));
+});

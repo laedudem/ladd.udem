@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://www.google.com https://www.recaptcha.net; connect-src 'self' https://*.googleapis.com https://www.google.com https://www.recaptcha.net; frame-src https://www.google.com https://www.recaptcha.net https://comunidad-laed.firebaseapp.com https://comunidad-laed-pruebas.firebaseapp.com; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; base-uri 'none'; form-action 'self'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Calendario de festivales · Comunidad LAED</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500&display=swap">
+<link rel="stylesheet" href="../codigo/css/comunidad-acceso.css">
+<link rel="stylesheet" href="../codigo/css/laed-acceso.css">
+</head>
+<body>
+<header class="c-top">
+  <a class="c-marca" href="../index.html">Comunidad <span>LAED</span></a>
+  <nav class="c-nav" aria-label="Administración">
+    <a href="./">Inicio</a>
+    <a href="./solicitudes.html" data-solo-admin hidden>Solicitudes</a>
+    <a href="./historial.html" data-solo-admin hidden>Historial</a>
+    <a href="./cuentas.html" data-solo-propietario hidden>Cuentas</a>
+    <a href="./contactos.html" data-solo-propietario hidden>Contactos</a>
+    <a href="./semestres.html" data-solo-propietario hidden>Responsables</a>
+    <a href="./supervision.html" data-solo-propietario hidden>Supervisión</a>
+    <a href="./festivales.html" aria-current="page" data-solo-propietario hidden>Festivales</a>
+    <button class="c-salir" type="button" data-salir data-solo-admin hidden aria-label="Cerrar sesión"><span class="c-largo">Cerrar sesión</span><span class="c-corto" aria-hidden="true">Salir</span></button>
+  </nav>
+  <span class="c-prueba" id="c-prueba" hidden>Entorno de prueba</span>
+</header>
+<main class="c-main ancho">
+  <a class="c-volver" href="./">← Volver al inicio</a>
+  <p class="c-eye">Administrador propietario</p>
+  <h1>Calendario de <span>festivales</span></h1>
+  <p class="c-lead">Festivales externos que ven alumnos, ExLAED y profesores en la Ruta de festivales. Aquí das de alta festivales, actualizas cada edición y marcas qué datos ya verificaste en la convocatoria oficial. Solo lo publicado aparece en la Ruta; los borradores y los archivados se quedan aquí. Cada cambio queda en el Historial, en «Actividad administrativa».</p>
+  <p class="c-aviso" id="a-estado" role="status" aria-live="polite">Cargando…</p>
+  <div id="contenido" hidden>
+    <section class="a-form" id="importar" hidden aria-labelledby="imp-t">
+      <h2 id="imp-t">Primer paso: importar el calendario base</h2>
+      <p class="c-ayuda c-ancho">Faltan <span id="imp-n">70</span> registros del calendario base (festivales y plataformas de la edición 2025–2026). Mientras el calendario no esté en Firestore, la Ruta muestra el calendario base. Al importarlo, cada registro queda publicado tal como se ve hoy y desde ese momento lo editas aquí.</p>
+      <div class="c-fila c-ancho"><button class="c-btn" type="button" id="imp-btn">Importar calendario base</button></div>
+      <p class="c-aviso c-ancho" id="a-importar" role="status" aria-live="polite" hidden></p>
+    </section>
+    <form class="a-form" id="f-fest" novalidate>
+      <h2 id="ff-titulo">Agregar festival</h2>
+      <div class="c-campo c-ancho"><label for="ff-n">Nombre del festival</label><input id="ff-n" required maxlength="100" autocomplete="off"></div>
+      <div class="c-campo"><label for="ff-co">País <span class="c-ayuda">(con bandera, como en la Ruta: 🇲🇽 México)</span></label><input id="ff-co" required maxlength="60" autocomplete="off"></div>
+      <div class="c-campo"><label for="ff-ci">Ciudad <span class="c-ayuda">(opcional)</span></label><input id="ff-ci" maxlength="60" autocomplete="off"></div>
+      <div class="c-campo"><label for="ff-cat">Categoría</label><select id="ff-cat"><option>Animación</option><option>Cine</option><option>Arte Digital</option><option>Estudiantil</option><option>Videojuegos</option><option>Plataforma</option></select></div>
+      <div class="c-campo"><label for="ff-lv">Nivel</label><select id="ff-lv"><option value="S">S · Máximo prestigio</option><option value="A">A · Alto</option><option value="B" selected>B · Medio</option><option value="C">C · Primeros pasos</option></select></div>
+      <fieldset class="c-campo c-ancho ff-tags"><legend>Etiquetas para los filtros</legend><label class="a-check-sola c-m0"><input type="checkbox" name="tag" value="2D"> 2D</label><label class="a-check-sola c-m0"><input type="checkbox" name="tag" value="3D"> 3D</label><label class="a-check-sola c-m0"><input type="checkbox" name="tag" value="Experimental"> Experimental</label><label class="a-check-sola c-m0"><input type="checkbox" name="tag" value="Latinoamérica"> Latinoamérica</label><label class="a-check-sola c-m0"><input type="checkbox" name="tag" value="Arte Digital"> Arte Digital</label><label class="a-check-sola c-m0"><input type="checkbox" name="tag" value="Estudiantil"> Estudiantil</label><label class="a-check-sola c-m0"><input type="checkbox" name="tag" value="México"> México</label><label class="a-check-sola c-m0"><input type="checkbox" name="tag" value="Videojuegos"> Videojuegos</label></fieldset>
+      <div class="c-campo"><label for="ff-status">Convocatoria</label><select id="ff-status"><option value="check">Ver convocatoria</option><option value="open">Sin fecha fija</option><option value="confirmada">Fecha confirmada</option></select></div>
+      <div class="c-campo"><label for="ff-deadline">Deadline verificado <span class="c-ayuda">(obligatorio si la fecha está confirmada)</span></label><input id="ff-deadline" type="date"></div>
+      <div class="c-campo"><label for="ff-dl">Deadline como texto <span class="c-ayuda">(p. ej. «ene-feb» o «variable»)</span></label><input id="ff-dl" required maxlength="40" autocomplete="off" value="variable"></div>
+      <div class="c-campo"><label for="ff-month">Mes en la vista «Por mes»</label><select id="ff-month"><option value="0">Variable</option><option value="1">Enero</option><option value="2">Febrero</option><option value="3">Marzo</option><option value="4">Abril</option><option value="5">Mayo</option><option value="6">Junio</option><option value="7">Julio</option><option value="8">Agosto</option><option value="9">Septiembre</option><option value="10">Octubre</option><option value="11">Noviembre</option><option value="12">Diciembre</option></select></div>
+      <div class="c-campo"><label for="ff-fee">Costo de inscripción <span class="c-ayuda">(«gratis», «variable» o monto con moneda: «€15-20»)</span></label><input id="ff-fee" required maxlength="40" autocomplete="off" value="variable"></div>
+      <div class="c-campo"><label for="ff-edicion">Edición de los datos <span class="c-ayuda">(p. ej. 2026–2027)</span></label><input id="ff-edicion" maxlength="20" autocomplete="off"></div>
+      <label class="a-check-sola c-ancho"><input type="checkbox" id="ff-st"> Tiene categoría o acepta obras de estudiantes</label>
+      <div class="c-campo c-ancho"><label for="ff-url">Sitio oficial <span class="c-ayuda">(https://)</span></label><input id="ff-url" type="url" maxlength="300" autocomplete="off"></div>
+      <div class="c-campo c-ancho"><label for="ff-fuente">Convocatoria o bases consultadas <span class="c-ayuda">(https://, de donde salen fecha y costo)</span></label><input id="ff-fuente" type="url" maxlength="300" autocomplete="off"></div>
+      <div class="c-campo"><label for="ff-verificado">Fecha de verificación <span class="c-ayuda">(cuando revisaste la convocatoria)</span></label><input id="ff-verificado" type="date"></div>
+      <div class="c-campo"><label for="ff-estado">Estado</label><select id="ff-estado"><option value="borrador">Borrador (no se muestra)</option><option value="publicado">Publicado en la Ruta</option><option value="archivado">Archivado</option></select></div>
+      <div class="c-campo c-ancho"><label for="ff-note">Nota para el alumno <span class="c-ayuda">(qué aporta a la ruta de un corto LAED; máx. 400)</span></label><textarea id="ff-note" maxlength="400"></textarea></div>
+      <div class="c-fila c-ancho"><button class="c-btn" type="submit" id="ff-btn">Guardar festival</button><button class="c-btn sec" type="button" id="ff-cancelar" hidden>Cancelar edición</button></div>
+      <p class="c-aviso c-ancho" id="a-fest" role="status" aria-live="polite" hidden></p>
+    </form>
+    <div class="c-fila c-barra">
+      <label class="sr-only" for="filtro">Filtrar por estado</label>
+      <select id="filtro" class="c-auto"><option value="">Todos los estados</option><option value="publicado">Publicados</option><option value="borrador">Borradores</option><option value="archivado">Archivados</option><option value="sinverificar">Publicados sin verificar</option></select>
+      <label class="sr-only" for="buscar">Buscar festival</label><input id="buscar" class="c-auto" type="search" placeholder="Buscar por nombre o país" autocomplete="off">
+      <span class="c-ayuda" id="conteo"></span>
+    </div>
+    <ul class="a-filas" id="lista"></ul>
+  </div>
+</main>
+<script src="../festivales/festivales-datos.js"></script>
+<script src="../codigo/js/laed-firebase-config.js"></script>
+<script src="../codigo/js/comunidad/entorno.js"></script>
+<script type="module" src="../codigo/js/comunidad/festivales-admin.js"></script>
+</body>
+</html>

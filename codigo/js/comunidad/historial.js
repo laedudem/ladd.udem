@@ -29,7 +29,9 @@ const ACCIONES = {
   editar_academia: 'Academia creada o actualizada', asignar_academias: 'Academias y liderazgo de un profesor',
   crear_periodo: 'Semestre creado', asignar_responsables: 'Responsable de prácticas asignado', periodo_actual: 'Semestre en curso',
   asignar_periodo: 'Registro anterior ligado a un semestre', migrar_periodo: 'Semestre convertido a PR/OT',
-  restaurar_respaldo: 'Restauración desde el respaldo administrativo', cargar_catalogo: 'Catálogo actualizado automáticamente'
+  restaurar_respaldo: 'Restauración desde el respaldo administrativo', cargar_catalogo: 'Catálogo actualizado automáticamente',
+  alta_festival: 'Festival agregado al calendario', editar_festival: 'Festival del calendario editado', publicar_festival: 'Festival publicado en el calendario',
+  archivar_festival: 'Festival archivado', importar_festivales: 'Calendario base de festivales importado'
 };
 // Grupos para filtrar la actividad administrativa.
 const GRUPOS = {
@@ -39,7 +41,8 @@ const GRUPOS = {
   'Respaldo y catálogos': ['restaurar_respaldo', 'cargar_catalogo'],
   'Academias y subroles': ['editar_academia', 'asignar_academias'],
   'Contactos de estudios': ['alta_contacto_estudio', 'editar_contacto_estudio', 'desactivar_contacto_estudio', 'consultar_contactos'],
-  'Materiales, avisos y proyectos': ['publicar_recurso', 'editar_recurso', 'archivar_recurso', 'publicar_aviso', 'editar_aviso', 'moderar_proyecto']
+  'Materiales, avisos y proyectos': ['publicar_recurso', 'editar_recurso', 'archivar_recurso', 'publicar_aviso', 'editar_aviso', 'moderar_proyecto'],
+  'Calendario de festivales': ['alta_festival', 'editar_festival', 'publicar_festival', 'archivar_festival', 'importar_festivales']
 };
 
 let registros = [], fichas = new Map(), nombres = new Map();
