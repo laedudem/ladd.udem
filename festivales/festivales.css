@@ -16,8 +16,11 @@ body.fx{
   --g-violet:linear-gradient(135deg,#6d28d9,#2563eb);--g-coral:linear-gradient(135deg,#f43f5e,#f59e0b);
   background:var(--void);color:var(--t1);
 }
-body.fx :focus-visible{outline:2px solid var(--violet-soft);outline-offset:2px}
-body.fx a{color:var(--violet-soft)}
+body.fx main :focus-visible,body.fx .fx-sub :focus-visible,body.fx .fx-foot :focus-visible{outline:2px solid var(--violet-soft);outline-offset:2px}
+body.fx main a,body.fx .fx-foot a{color:var(--violet-soft)}
+/* Enlace para saltar al contenido: igual que en Prácticas */
+.skip{position:absolute;left:-9999px}
+.skip:focus{left:12px;top:12px;z-index:99;background:var(--accent);color:var(--dark);padding:8px 12px}
 .fx-wrap{padding:0 var(--gutter)}
 
 /* ── Subnavegación de la guía (debajo de la barra de Comunidad) ── */
@@ -29,11 +32,12 @@ body.fx a{color:var(--violet-soft)}
 .fx-f{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#6d28d9,#f43f5e);font-family:'Bebas Neue',sans-serif;font-size:22px;color:#fff;line-height:1}
 .fx-sub-links{display:flex;gap:2px;list-style:none;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0}
 .fx-sub-links::-webkit-scrollbar{display:none}
+.fx-sub-links li{flex:none}
 .fx-sub-links a{display:flex;align-items:center;min-height:44px;padding:0 11px;border-radius:7px;color:var(--t2)!important;text-decoration:none;font-size:14px;font-weight:500;white-space:nowrap}
 .fx-sub-links a:hover{color:var(--t1)!important;background:rgba(255,255,255,.05)}
 .fx-sub-links a[aria-current=true]{color:var(--t1)!important;background:rgba(109,40,217,.28)}
 .fx-pdf{flex-shrink:0}
-@media(max-width:959px){.fx-pdf{display:none}}
+@media(max-width:959px){.fx-btn.fx-pdf{display:none}}
 @media(max-width:599px){.fx-sub{top:56px}.fx-marca span:last-child{display:none}.fx-sub-in{gap:8px}}
 
 /* ── Botones ── */
@@ -338,3 +342,10 @@ body.fx a{color:var(--violet-soft)}
   [role=tabpanel][hidden]{display:block!important}
   .fx-inst img{filter:invert(1)}
 }
+
+/* Objetivos táctiles de 44 px (auditoría RES-08) sin cambiar la composición */
+.fx-rec a{min-height:44px}
+.fx-ccard-h a,.fx-ccard-h b{display:inline-flex;align-items:center;min-height:44px;margin:-10px 0}
+.fx-ruta-l li{padding:2px 12px}
+.fx-ruta-l a,.fx-ruta-l b{display:inline-flex;align-items:center;min-height:44px}
+.fx-ruta-l span{padding-bottom:8px}

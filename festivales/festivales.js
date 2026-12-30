@@ -108,7 +108,12 @@
         if (!e.isIntersecting) return;
         links.forEach(function (a) {
           var on = a.getAttribute('href') === '#' + e.target.id;
-          if (on) { a.setAttribute('aria-current', 'true'); a.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } else a.removeAttribute('aria-current');
+          if (on) {
+            a.setAttribute('aria-current', 'true');
+            // Solo se desplaza la barra horizontal (scrollIntoView movería también la página)
+            var ul = a.closest('.fx-sub-links'), l = a.offsetLeft - ul.offsetLeft, d = l + a.offsetWidth;
+            if (l < ul.scrollLeft) ul.scrollLeft = l - 8; else if (d > ul.scrollLeft + ul.clientWidth) ul.scrollLeft = d - ul.clientWidth + 8;
+          } else a.removeAttribute('aria-current');
         });
       });
     }, { rootMargin: '-45% 0px -50% 0px' });
