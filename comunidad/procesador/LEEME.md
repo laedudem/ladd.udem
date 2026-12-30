@@ -51,6 +51,8 @@ Crea una hoja de cálculo **privada** en tu Drive institucional, compartida solo
 - Para pasar a alguien de **Alumno a ExLAED**, cambia su `rol` a `exlaed`, su `correo` al personal, agrega su `generacion` y vuelve a cargar: el procesador cambia el rol y le manda el enlace al correo nuevo.
 - El ID de la hoja es la parte de la dirección entre `/d/` y `/edit`.
 
+El ciclo solo revisa las filas del padrón que cambiaron desde el ciclo anterior. **Si cambias `INVITAR_PADRON` a `si` después de cargar el padrón, vuelve a ejecutar `cargarPadron`**: así las filas cuentan como cambiadas y el siguiente ciclo manda las invitaciones (respetando `INVITACIONES_DIA`).
+
 Primero ejecuta **`revisarPadron`**: muestra cuántas filas son válidas, por rol, y los errores, sin escribir nada. Si todo está bien, ejecuta **`cargarPadron`**. La hoja nunca se sube al repositorio.
 
 ## Catálogos de consulta (Fase 5)
