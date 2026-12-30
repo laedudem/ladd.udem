@@ -726,3 +726,29 @@ test('festivales · calendario: importa el calendario base en lotes con una sola
     for (let n = 1; n <= 25; n++) b.set(d.doc('festivales_catalogo/f' + n), { ...festCat('principal', { num: n, n: 'Festival ' + n }), ultimaAccion: id });
   }));
 });
+
+/* ── Ruta de festivales v2: panel personal (proyectos, postulaciones y preferencias) ── */
+const postFest = (i) => ({ id: 'r' + i, proyecto: 'p1', festival: 12, nombre: 'Student Academy Awards', pais: 'EUA', url: '', categoria: '', plataforma: 'filmfreeway',
+  estado: 'inscrita', deadline: '2027-01-31', aviso: '', enviado: '2026-12-29', costo: '', costoUsd: 0, estreno: 'mundial', notas: '', historial: [{ e: 'planeada', f: '2026-12-20' }, { e: 'inscrita', f: '2026-12-29' }] });
+const v2 = (x = {}) => avanceFest({ propios: [], ruta: [], v: 2, activo: 'p1',
+  proyectos: [{ id: 'p1', nombre: 'Corto', tecnica: '3D', duracion: '', idioma: '', estado: 'listo', checks: ['c1'] }],
+  postulaciones: [postFest(1)], preferencias: { region: 'latam', presupuesto: 'bajo' }, ...x });
+test('festivales · v2: guarda proyectos, postulaciones y preferencias de la persona dueña', async () => {
+  for (const quien of ['alumno', 'exlaed', 'profesor']) {
+    await assertSucceeds(db(quien).doc('festivales/' + quien).set(v2()));
+    await assertSucceeds(db(quien).doc('festivales/' + quien).get());
+  }
+  await assertFails(db('exlaed').doc('festivales/alumno').get());
+  await assertFails(db('profesor').doc('festivales/alumno').set(v2()));
+});
+test('festivales · v2: respeta límites y valores', async () => {
+  const mal = (x) => assertFails(db('alumno').doc('festivales/alumno').set(v2(x)));
+  await mal({ v: 3 });
+  await mal({ proyectos: [] });
+  await mal({ proyectos: Array.from({ length: 7 }, (_, i) => ({ id: 'p' + i })) });
+  await mal({ postulaciones: Array.from({ length: 151 }, (_, i) => postFest(i)) });
+  await mal({ preferencias: { region: 'europa', presupuesto: 'bajo' } });
+  await mal({ preferencias: { region: 'latam', presupuesto: 'bajo', extra: 1 } });
+  await mal({ activo: '' });
+  await assertSucceeds(db('alumno').doc('festivales/alumno').set(v2({ postulaciones: Array.from({ length: 150 }, (_, i) => postFest(i)) })));
+});

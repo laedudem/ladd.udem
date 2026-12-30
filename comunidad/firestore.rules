@@ -367,7 +367,10 @@ service cloud.firestore {
     function duenoFestivales(uid) { return esYo(uid) && activo() && yo().rol in ['alumno', 'exlaed', 'profesor']; }
     function festivalesValido(d) {
       let p = d.proyecto;
-      return d.keys().hasOnly(['proyecto', 'checks', 'propios', 'favoritos', 'ruta', 'actualizado'])
+      // v2 (panel personal): proyectos (hasta 6 cortos), activo, postulaciones (hasta 150) y preferencias.
+      // «proyecto» y «checks» reflejan el proyecto activo; «propios» y «ruta» quedan vacíos tras convertir la v1.
+      return d.keys().hasOnly(['proyecto', 'checks', 'propios', 'favoritos', 'ruta', 'actualizado',
+                               'v', 'proyectos', 'activo', 'postulaciones', 'preferencias'])
         && d.keys().hasAll(['proyecto', 'checks', 'propios', 'favoritos', 'ruta', 'actualizado'])
         && p is map && p.keys().hasOnly(['nombre', 'tecnica', 'duracion', 'idioma', 'estado'])
         && texto(p.nombre, 0, 120) && texto(p.duracion, 0, 40) && texto(p.idioma, 0, 60)
@@ -377,6 +380,13 @@ service cloud.firestore {
         && d.propios is list && d.propios.size() <= 60
         && d.favoritos is list && d.favoritos.size() <= 100
         && d.ruta is list && d.ruta.size() <= 100
+        && (!('v' in d) || d.v == 2)
+        && (!('proyectos' in d) || (d.proyectos is list && d.proyectos.size() >= 1 && d.proyectos.size() <= 6))
+        && (!('activo' in d) || texto(d.activo, 1, 24))
+        && (!('postulaciones' in d) || (d.postulaciones is list && d.postulaciones.size() <= 150))
+        && (!('preferencias' in d) || (d.preferencias is map && d.preferencias.keys().hasOnly(['region', 'presupuesto'])
+              && d.preferencias.get('region', 'todas') in ['todas', 'mexico', 'latam', 'internacional']
+              && d.preferencias.get('presupuesto', 'cualquiera') in ['cualquiera', 'bajo', 'gratis']))
         && d.actualizado == request.time;
     }
     // ── Calendario de la Ruta de festivales ──────────────────

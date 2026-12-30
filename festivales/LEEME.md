@@ -6,9 +6,9 @@ Guía de festivales de animación integrada en Comunidad LAED. Viene del reposit
 
 | Archivo | Contenido |
 | --- | --- |
-| `index.html` | Guía (secciones 01–09), checklist (10) y calendario (11) |
+| `index.html` | Mi panel (00), guía (01–09), checklist (10), calendario (11) y ficha de festival |
 | `festivales.css` | Estilos con la paleta original de la guía, bajo `body.fx` |
-| `festivales.js` | Checklist, calendario, filtros, favoritos, ruta, exportaciones y guardado |
+| `festivales.js` | Mi panel (proyectos, postulaciones, fechas, avisos, recomendaciones), ficha de festival, checklist, calendario, exportaciones y guardado |
 | `festivales-datos.js` | Calendario base (70 registros, con correcciones comprobadas que se describen en su encabezado), los 30 puntos de la checklist y los festivales clave |
 | `../acceso/festivales.html` y `../codigo/js/comunidad/festivales-admin.js` | Administración del calendario (solo el propietario) |
 
@@ -30,12 +30,43 @@ Guía de festivales de animación integrada en Comunidad LAED. Viene del reposit
 - **Primera vez:** el panel ofrece «Importar calendario base». Copia `festivales-datos.js` a Firestore, ya publicado, en lotes de 25 con una entrada de bitácora por lote.
 - **Calendario base:** mientras no haya nada publicado en Firestore, y en la demostración, la Ruta usa `festivales-datos.js`.
 
-### Avance personal
+### Avance personal (versión 2: Mi panel)
 
-- El avance de cada persona se guarda en `festivales/{uid}`. Solo la persona dueña lo lee o lo escribe.
-- El documento guarda `proyecto`, `checks`, `propios`, `favoritos`, `ruta` y `actualizado`. Las reglas limitan cuántos elementos y caracteres admite cada uno.
-- La primera vez, si no hay documento, se importa una sola vez el avance que la guía original dejó en el navegador (`festivalProjectV2`, `cal2_starred`, `cal2_route`).
-- En la demostración y en la simulación de rol, el avance se queda solo en la pestaña (`sessionStorage`).
+`festivales/{uid}` guarda el avance de cada persona. Solo la persona dueña lo lee o lo escribe.
+
+| Campo | Contenido |
+| --- | --- |
+| `v` | 2 |
+| `proyectos` | Hasta 6 cortometrajes. Cada uno lleva sus datos y sus 30 materiales |
+| `activo` | Id del proyecto que se está trabajando |
+| `postulaciones` | Hasta 150, una por festival y proyecto (ver abajo) |
+| `preferencias` | `region` (todas, mexico, latam, internacional) y `presupuesto` (cualquiera, bajo, gratis) para las recomendaciones |
+| `favoritos` | Números de festival marcados con estrella |
+| `proyecto`, `checks` | Reflejan el proyecto activo, para compatibilidad con la versión 1 |
+| `propios`, `ruta` | Quedan vacíos después de convertir la versión 1 |
+
+**Campos de cada postulación:** `id`, `proyecto`, `festival` (número del calendario, o 0 si se registró a mano), `nombre`, `pais`, `url`, `categoria`, `plataforma`, `estado`, `deadline`, `enviado`, `aviso` (fecha de resultados), `costo`, `costoUsd`, `estreno` (requisito de estreno), `notas` e `historial` (`[{e, f}]`, hasta 30).
+
+**Estados:** planeada (por inscribir), inscrita, seleccionada, finalista, premiada, no_seleccionada y retirada. Se tomaron de los estados que usan las plataformas de inscripción, como FilmFreeway.
+
+**Conversión de la versión 1.** Se hace una sola vez, al abrir la página:
+
+- la ruta pasa a postulaciones «por inscribir»;
+- los festivales propios pasan a postulaciones con su estado: pendiente → planeada, enviado → inscrita, seleccionado → seleccionada, rechazado → no_seleccionada;
+- el deadline escrito como texto se conserva en las notas.
+
+El avance que la guía original dejó en el navegador se importa una vez con la misma conversión.
+
+**Lo que hace el panel con estos datos:**
+
+- **Próximas fechas:** deadlines de lo que falta inscribir y fechas de resultados de lo inscrito, con cuenta regresiva. Se exportan a `.ics` con un aviso 7 días antes.
+- **Revisa esto:** conflictos de estreno mundial, deadlines vencidos o en menos de 7 días, resultados que ya debieron publicarse, postulaciones sin deadline, gasto mayor al presupuesto de la guía (150–200 USD) y materiales por debajo de 50 %.
+- **Recomendados:** aplica la «Tabla de priorización» y las fases de la guía (secciones 04 y 06) solo con datos del calendario: técnica del corto, categoría estudiantil, costo, región y nivel según las selecciones del proyecto. Excluye lo que ya está en la ruta y los deadlines verificados que ya pasaron.
+- **Ficha de cada festival:** se abre al tocar el nombre. Muestra todos los datos, la prioridad para el proyecto activo y los pasos para participar.
+- **Exportaciones:** las del original (resumen TXT, ruta TXT/CSV y calendario CSV), más postulaciones CSV, selecciones y premios TXT (para CV o portafolio) y fechas `.ics`.
+- **Guardado:** tras 0.7 s sin cambios, o en ese momento si la página se cierra o se recarga.
+
+En la demostración y en la simulación de rol, el avance se queda solo en la pestaña (`sessionStorage`).
 
 ### Respaldo
 

@@ -36,6 +36,7 @@
   <div class="fx-sub-in">
     <a class="fx-marca" href="#inicio"><span class="fx-f" aria-hidden="true">F</span><span><b>Ruta de Festivales</b><small>UDEM · LAED</small></span></a>
     <ul class="fx-sub-links">
+      <li><a href="#panel">Mi panel</a></li>
       <li><a href="#intro">Introducción</a></li>
       <li><a href="#tipos">Tipos</a></li>
       <li><a href="#criterios">Criterios</a></li>
@@ -76,10 +77,86 @@
     </dl>
     <div class="fx-acciones">
       <a class="fx-btn" href="#intro">Comenzar guía →</a>
-      <a class="fx-btn fx-ghost" href="#checklist">Ir al checklist interactivo</a>
+      <a class="fx-btn fx-ghost" href="#panel">Ir a mi panel</a>
     </div>
   </div>
 </header>
+
+<!-- ── 00 Mi panel ── -->
+<section class="fx-sec fx-panel" id="panel" aria-labelledby="h-panel">
+  <div class="fx-wrap">
+    <div class="fx-tit"><span class="fx-num">00 —</span><h2 id="h-panel">Mi panel de festivales</h2></div>
+    <p class="fx-intro">Aquí organizas la ruta de cada uno de tus cortometrajes: qué festivales te convienen, a cuáles ya te inscribiste, qué fechas vienen y qué resultados obtuviste. Todo se guarda en tu cuenta de Comunidad LAED y solo tú lo ves.</p>
+    <p class="fx-guardado" id="fx-guardado" role="status" aria-live="polite"></p>
+
+    <div class="fx-pbar">
+      <label class="fx-campo fx-proy-sel">Proyecto<select id="fx-proy-sel"></select></label>
+      <div class="fx-pbar-acc">
+        <button class="fx-btn fx-ghost" type="button" data-ir-sec="checklist">Datos y materiales</button>
+        <button class="fx-btn fx-ghost" type="button" id="fx-nproy-btn" aria-expanded="false" aria-controls="fx-nproy">+ Nuevo proyecto</button>
+        <button class="fx-btn fx-ghost fx-peligro" type="button" id="fx-borrar-proy">Eliminar proyecto</button>
+      </div>
+      <form class="fx-form fx-nproy" id="fx-nproy" hidden novalidate>
+        <label>Nombre del nuevo proyecto *<input name="nombre" maxlength="120" placeholder="Ej: La Sombra de Sofía" autocomplete="off"></label>
+        <label>Técnica<select name="tecnica"><option>2D</option><option>3D</option><option>Stop Motion</option><option>Experimental</option><option>Mixta</option><option>Motion Design</option><option>VFX</option><option>Realtime</option></select></label>
+        <p class="fx-err" id="fx-nproy-err" role="alert"></p>
+        <div class="fx-fila"><button class="fx-btn" type="submit">Crear proyecto</button></div>
+      </form>
+    </div>
+
+    <dl class="fx-kpis" id="fx-kpis" aria-live="polite"></dl>
+
+    <div class="fx-pgrid">
+      <section class="fx-card fx-bloque" aria-labelledby="h-fechas">
+        <h3 class="fx-h3" id="h-fechas">Próximas fechas</h3>
+        <ul class="fx-fechas" id="fx-fechas"></ul>
+        <div class="fx-acciones"><button class="fx-btn fx-ghost" type="button" data-exportar="ics">↓ Agregar a mi calendario (.ics)</button></div>
+      </section>
+      <section class="fx-card fx-bloque" aria-labelledby="h-alertas">
+        <h3 class="fx-h3 fx-coral" id="h-alertas">Revisa esto</h3>
+        <ul class="fx-alertas" id="fx-alertas"></ul>
+      </section>
+    </div>
+
+    <section class="fx-reco" aria-labelledby="h-reco">
+      <h3 class="fx-h3" id="h-reco">Recomendados para <span id="fx-reco-proy">tu proyecto</span></h3>
+      <p class="fx-ayuda">Se ordenan con la tabla de priorización de esta guía: técnica de tu corto, categoría para estudiantes, costo de inscripción, región y nivel del festival según tu historial de selecciones. Usa solo los datos del calendario: confirma siempre en la convocatoria.</p>
+      <form class="fx-form fx-pref" id="fx-pref">
+        <label>Región<select name="region"><option value="todas">Todas</option><option value="mexico">Prioriza México</option><option value="latam">Prioriza México y Latinoamérica</option><option value="internacional">Prioriza internacionales</option></select></label>
+        <label>Costo de inscripción<select name="presupuesto"><option value="cualquiera">Cualquiera</option><option value="bajo">Gratis o hasta 25</option><option value="gratis">Solo gratuitos</option></select></label>
+      </form>
+      <div class="fx-cgrid" id="fx-reco"></div>
+    </section>
+
+    <section class="fx-post" aria-labelledby="h-post">
+      <h3 class="fx-h3" id="h-post">Mis postulaciones</h3>
+      <div class="fx-post-barra">
+        <div class="fx-filtros fx-pf" id="fx-pf" role="group" aria-label="Filtrar por estado"></div>
+        <label class="fx-campo fx-pver">Ver<select id="fx-pver"><option value="activo">Solo este proyecto</option><option value="todos">Todos mis proyectos (historial)</option></select></label>
+      </div>
+      <ul class="fx-postl" id="fx-post"></ul>
+      <details class="fx-card fx-nuevo">
+        <summary>Registrar un festival que no está en el calendario</summary>
+        <form class="fx-form" id="fx-nuevo" novalidate>
+          <label>Nombre del festival *<input name="nombre" maxlength="120" placeholder="Ej: Festival de Cortometrajes de Monterrey" autocomplete="off"></label>
+          <label>País<input name="pais" maxlength="60" placeholder="Ej: México" autocomplete="off"></label>
+          <label>Sitio o convocatoria<input name="url" type="url" maxlength="300" placeholder="https://…" autocomplete="off"></label>
+          <label>Deadline<input name="deadline" type="date"></label>
+          <label>Requisito de estreno<select name="estreno"><option value="">No pide estreno / no sé</option><option value="mundial">Estreno mundial</option><option value="internacional">Estreno internacional</option><option value="nacional">Estreno nacional</option><option value="regional">Estreno regional</option><option value="requerido">Pide estreno (sin especificar)</option></select></label>
+          <label>Categoría o sección<input name="categoria" maxlength="80" placeholder="Ej: Cortometraje estudiantil" autocomplete="off"></label>
+          <label class="fx-ancho">Notas<input name="notas" maxlength="600" placeholder="Requisitos, contacto, materiales que piden…" autocomplete="off"></label>
+          <p class="fx-err" id="fx-nuevo-err" role="alert"></p>
+          <div class="fx-fila"><button class="fx-btn" type="submit">Agregar a mi ruta</button></div>
+        </form>
+      </details>
+      <div class="fx-acciones">
+        <button class="fx-btn fx-ghost" type="button" data-exportar="propios">↓ Postulaciones .CSV</button>
+        <button class="fx-btn fx-ghost" type="button" data-exportar="palmares">↓ Selecciones y premios .TXT</button>
+        <button class="fx-btn fx-ghost" type="button" data-exportar="resumen">↓ Resumen del proyecto .TXT</button>
+      </div>
+    </section>
+  </div>
+</section>
 
 <!-- ── 01 Introducción ── -->
 <section class="fx-sec" id="intro" aria-labelledby="h-intro">
@@ -603,23 +680,21 @@
 <section class="fx-sec fx-alt" id="checklist" aria-labelledby="h-check">
   <div class="fx-wrap">
     <div class="fx-tit"><span class="fx-num">10 —</span><h2 id="h-check">Checklist interactiva de tu cortometraje</h2></div>
-    <p class="fx-intro">Registra tu proyecto, gestiona festivales, marca tareas y exporta tu ruta personalizada. Tu avance se guarda en tu cuenta de Comunidad LAED: solo tú lo ves y lo encuentras en cualquier dispositivo.</p>
+    <p class="fx-intro">Datos y materiales del proyecto que elegiste en <a href="#panel">Mi panel</a>: <b id="fx-check-proy">tu proyecto</b>. Las inscripciones y los resultados se registran en el panel.</p>
     <p class="fx-mono">30 puntos de verificación · Basado en la checklist institucional LAED · UDEM</p>
-    <p class="fx-guardado" id="fx-guardado" role="status" aria-live="polite"></p>
     <div class="fx-card fx-progreso">
       <div class="fx-progreso-h"><b id="fx-proy-nombre">Sin nombre — Preparación de materiales</b><span id="fx-pct">0%</span></div>
       <div class="fx-barra" role="progressbar" aria-label="Materiales completados" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="fx-barra"><i></i></div>
       <ul class="fx-progreso-d">
         <li>✓ <b id="fx-hechos">0</b> completados</li>
         <li>○ <b id="fx-pend">30</b> pendientes</li>
-        <li>🎬 <b id="fx-nfest">0</b> festivales en ruta</li>
+        <li>🎬 <b id="fx-nfest">0</b> postulaciones</li>
         <li class="fx-ok-c">🎉 <b id="fx-nsel">0</b> selecciones</li>
       </ul>
     </div>
     <div class="fx-tabs fx-tabs-line" role="tablist" aria-label="Checklist del cortometraje">
       <button type="button" role="tab" id="t-proy" aria-controls="p-proy" aria-selected="true">📋 Mi proyecto</button>
       <button type="button" role="tab" id="t-mat" aria-controls="p-mat" aria-selected="false" tabindex="-1">✅ Materiales</button>
-      <button type="button" role="tab" id="t-fes" aria-controls="p-fes" aria-selected="false" tabindex="-1">🎬 Festivales</button>
     </div>
     <div class="fx-card" role="tabpanel" id="p-proy" aria-labelledby="t-proy">
       <h3>Datos del proyecto</h3>
@@ -633,27 +708,12 @@
       <div class="fx-acciones">
         <button class="fx-btn" type="button" data-ir="t-mat">Ir a materiales →</button>
         <button class="fx-btn fx-ghost" type="button" data-exportar="resumen">↓ Exportar resumen .TXT</button>
-        <button class="fx-btn fx-ghost" type="button" data-exportar="propios">↓ Exportar festivales .CSV</button>
-        <button class="fx-btn fx-ghost fx-peligro" type="button" id="fx-reiniciar">↺ Reiniciar proyecto</button>
+        <button class="fx-btn fx-ghost fx-peligro" type="button" id="fx-reiniciar">↺ Reiniciar datos y materiales</button>
       </div>
     </div>
     <div class="fx-card" role="tabpanel" id="p-mat" aria-labelledby="t-mat" hidden>
       <div id="fx-checks"></div>
       <div class="fx-acciones"><button class="fx-btn fx-ghost" type="button" data-exportar="resumen">↓ Exportar checklist completo</button></div>
-    </div>
-    <div role="tabpanel" id="p-fes" aria-labelledby="t-fes" hidden>
-      <button class="fx-btn" type="button" id="fx-agregar" aria-expanded="false" aria-controls="fx-nuevo">+ Agregar festival</button>
-      <form class="fx-card fx-form fx-nuevo" id="fx-nuevo" hidden novalidate>
-        <h4>Nuevo festival</h4>
-        <label>Nombre del festival *<input name="nombre" maxlength="120" placeholder="Ej: Annecy IAFF" autocomplete="off"></label>
-        <label>Deadline<input name="deadline" maxlength="40" placeholder="Ej: 15 octubre 2026" autocomplete="off"></label>
-        <label>Fee de inscripción<input name="fee" maxlength="40" placeholder="Ej: €25 o Gratis" autocomplete="off"></label>
-        <label>Notas<input name="notas" maxlength="300" placeholder="Categoría, nivel, requisitos..." autocomplete="off"></label>
-        <label class="fx-check-sola"><input type="checkbox" name="premiere"> ¿Requiere premiere (mundial / regional / nacional)?</label>
-        <p class="fx-err" id="fx-nuevo-err" role="alert"></p>
-        <button class="fx-btn" type="submit">Agregar a mi ruta</button>
-      </form>
-      <ul class="fx-propios" id="fx-propios"></ul>
     </div>
     <div class="fx-card fx-recom">
       <h4>📌 Recomendaciones finales</h4>
@@ -678,7 +738,7 @@
     <p class="fx-mini" id="fx-cal-origen" role="status"></p>
     <div class="fx-urg" id="fx-urg"></div>
     <div class="fx-cal-acc">
-      <button class="fx-btn" type="button" id="fx-ruta-btn" aria-expanded="false" aria-controls="fx-ruta">⭐ Mi ruta (<span id="fx-ruta-n">0</span>)</button>
+      <button class="fx-btn" type="button" id="fx-ruta-btn" aria-expanded="false" aria-controls="fx-ruta"><span>⭐ Mi ruta (<span id="fx-ruta-n">0</span>)</span></button>
       <button class="fx-btn fx-ghost" type="button" data-exportar="calendario">↓ CSV</button>
       <button class="fx-btn fx-ghost" type="button" data-imprimir>↓ PDF</button>
     </div>
@@ -712,6 +772,9 @@
   </div>
 </section>
 
+<dialog class="fx-ficha" id="fx-ficha" aria-labelledby="fx-ficha-t">
+  <div class="fx-ficha-in" id="fx-ficha-in"></div>
+</dialog>
 </main>
 
 <footer class="fx-foot">
