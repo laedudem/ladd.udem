@@ -640,3 +640,31 @@ test('Guías · el líder publica con bitácora materiales de su academia; no de
   await assertFails(lider('profesor2', 'editar_recurso', 'r-lider', (r, b, id) => b.update(r, { academia: 'vfx', actualizado: TS(), ultimaAccion: id })));
   await assertFails(lider('profesor2', 'suspender', 'r-lider', (r, b, id) => b.update(r, { estado: 'publicado', actualizado: TS(), ultimaAccion: id })));   // acción ajena a materiales
 });
+
+/* ── Ruta de festivales: avance personal (29/12/2026) ── */
+const avanceFest = (x = {}) => ({ proyecto: { nombre: 'La Sombra de Sofía', tecnica: '3D', duracion: '7 min', idioma: 'México / Español', estado: 'en-produccion' },
+  checks: ['c1', 'c2'], propios: [{ id: '1', nombre: 'Annecy IAFF', deadline: '', fee: '', premiere: true, notas: '', estado: 'pendiente' }], favoritos: [1, 14], ruta: [14], actualizado: TS(), ...x });
+test('festivales · alumno, ExLAED y profesor guardan y leen solo su propio avance', async () => {
+  for (const [u, otro] of [['alumno', 'exlaed'], ['exlaed', 'profesor'], ['profesor', 'alumno']]) {
+    await assertSucceeds(db(u).doc('festivales/' + u).set(avanceFest()));
+    await assertSucceeds(db(u).doc('festivales/' + u).get());
+    await assertSucceeds(db(u).doc('festivales/' + u).set(avanceFest({ checks: ['c1', 'c2', 'c3'] })));
+    await assertFails(db(otro).doc('festivales/' + u).get());
+    await assertFails(db(otro).doc('festivales/' + u).set(avanceFest()));
+  }
+  await assertFails(db('principal').doc('festivales/alumno').get());          // ni la administración
+  await assertFails(db('auxiliar').doc('festivales/alumno').get());
+  await assertFails(db(null).doc('festivales/alumno').get());
+  await assertFails(db('alumno').collection('festivales').get());              // no se listan los de otros
+  await assertSucceeds(db('alumno').doc('festivales/alumno').delete());
+});
+test('festivales · el avance solo acepta los campos y límites de la guía', async () => {
+  await assertFails(db('alumno').doc('festivales/alumno').set(avanceFest({ extra: 1 })));
+  await assertFails(db('alumno').doc('festivales/alumno').set(avanceFest({ proyecto: { nombre: 'x', tecnica: 'Acuarela', duracion: '', idioma: '', estado: 'en-produccion' } })));
+  await assertFails(db('alumno').doc('festivales/alumno').set(avanceFest({ proyecto: { nombre: 'x', tecnica: '2D', duracion: '', idioma: '', estado: 'publicado' } })));
+  await assertFails(db('alumno').doc('festivales/alumno').set(avanceFest({ proyecto: { nombre: '<script>', tecnica: '2D', duracion: '', idioma: '', estado: 'en-produccion' } })));
+  await assertFails(db('alumno').doc('festivales/alumno').set(avanceFest({ checks: Array.from({ length: 31 }, (_, i) => 'c' + i) })));
+  await assertFails(db('alumno').doc('festivales/alumno').set(avanceFest({ propios: Array.from({ length: 61 }, (_, i) => ({ id: String(i) })) })));
+  await assertFails(db('alumno').doc('festivales/alumno').set(avanceFest({ actualizado: AHORA() })));
+  await assertFails(db('alumno').doc('festivales/otro-uid').set(avanceFest()));
+});

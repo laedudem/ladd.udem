@@ -59,13 +59,14 @@
      Para encenderlas: publicar esas carpetas (rama comunidad-laed), activar Firebase
      (laed-firebase-config.js) y cambiar esto a true. */
   var COMUNIDAD_ACTIVA = false;
-  var RUTA_PRIVADA = /(^|\/)(alumnos|bolsa|practicas|exlaed|actualiza)\/(index\.html)?(#.*)?$/;
+  var RUTA_PRIVADA = /(^|\/)(alumnos|bolsa|practicas|festivales|exlaed|actualiza)\/(index\.html)?(#.*)?$/;
 
   /* 6.º dato true = página publicada: se enlaza aunque COMUNIDAD_ACTIVA sea false (el acceso lo cierra laed-auth.js) */
   var COMUNIDAD = [
     ['alumnos/', 'Guías y herramientas', 'Guides & tools', 'Alumnos'],
     ['alumnos/referencias/', 'Referencias de VFX', 'VFX references', 'Requiere cuenta', '', true],
     ['practicas/', 'Prácticas profesionales', 'Internships', 'Alumnos desde 7.º semestre'],
+    ['festivales/', 'Ruta de festivales', 'Festival route', 'Alumnos, ExLAED y profesores'],
     ['bolsa/', 'Bolsa de trabajo', 'Job board', 'Solo ExLAED', 'egresado'],
     ['exlaed/', 'ExLAED', 'ExLAED', 'Egresados'],
     ['actualiza/', 'Actualiza tus datos', 'Update your details', 'Solo ExLAED', 'egresado']

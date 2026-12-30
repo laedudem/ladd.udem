@@ -361,6 +361,30 @@ service cloud.firestore {
         && d.historial is list && d.historial.size() >= 1 && d.historial.size() <= 60
         && d.actualizado == request.time;
     }
+    /* Ruta de festivales (29/12/2026): avance personal de la guía de festivales (datos del cortometraje,
+       checklist de 30 puntos, festivales propios, favoritos y mi ruta). Un documento por persona;
+       solo la persona dueña lo lee y lo escribe (ni otros miembros ni la administración). */
+    function duenoFestivales(uid) { return esYo(uid) && activo() && yo().rol in ['alumno', 'exlaed', 'profesor']; }
+    function festivalesValido(d) {
+      let p = d.proyecto;
+      return d.keys().hasOnly(['proyecto', 'checks', 'propios', 'favoritos', 'ruta', 'actualizado'])
+        && d.keys().hasAll(['proyecto', 'checks', 'propios', 'favoritos', 'ruta', 'actualizado'])
+        && p is map && p.keys().hasOnly(['nombre', 'tecnica', 'duracion', 'idioma', 'estado'])
+        && texto(p.nombre, 0, 120) && texto(p.duracion, 0, 40) && texto(p.idioma, 0, 60)
+        && p.tecnica in ['2D', '3D', 'Stop Motion', 'Experimental', 'Mixta', 'Motion Design', 'VFX', 'Realtime']
+        && p.estado in ['en-produccion', 'en-postproduccion', 'listo', 'en-ruta', 'cerrada']
+        && d.checks is list && d.checks.size() <= 30
+        && d.propios is list && d.propios.size() <= 60
+        && d.favoritos is list && d.favoritos.size() <= 100
+        && d.ruta is list && d.ruta.size() <= 100
+        && d.actualizado == request.time;
+    }
+    match /festivales/{uid} {
+      allow get: if duenoFestivales(uid);
+      allow create, update: if duenoFestivales(uid) && festivalesValido(request.resource.data);
+      allow delete: if duenoFestivales(uid);
+    }
+
     match /postulaciones/{uid}/items/{id} {
       allow get, list: if duenoExlaed(uid);
       allow create: if duenoExlaed(uid) && id.matches('^[a-z0-9_-]{6,64}$')
