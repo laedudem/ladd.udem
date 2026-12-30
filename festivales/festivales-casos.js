@@ -1,7 +1,9 @@
 /*
  * festivales-casos.js — Datos de la sección «Casos de estudio» de la plataforma de festivales LAED (UDEM).
- * Contiene diez cortometrajes de escuela o programas formativos con ruta de festivales verificable
- * y quince trayectorias de directores, estudios y creadores de videojuegos.
+ * Contiene diez cortometrajes de escuela, becas o programas formativos con ruta de festivales verificable
+ * y dieciséis trayectorias de directores, estudios y creadores de videojuegos.
+ * Selección revisada el 30 de diciembre de 2026: entran Nube, La Bestia y Balam; salen Inanimate, Hermana y El festín
+ * de las bestias (siguen citados en las lecciones del programa). Retratos: ver img/trayectorias/CREDITOS.md.
  * Cada dato procede de las fuentes citadas en el propio registro, revisadas el 29 y 30 de diciembre de 2026.
  * Lo marcado «(fuente secundaria)» se apoya solo en Wikipedia; «pendientes» reúne lo no verificado o contradictorio.
  * Las «decisiones» son interpretación editorial, no relaciones causales demostradas.
@@ -9,8 +11,8 @@
  * o una plataforma curada reconocida; en los demás casos video es null y el enlace, si existe, va en fuentes.
  */
 window.LAEDFestivalesCasos = {
- "intro": "Diez cortometrajes hechos en escuelas o programas formativos cuya ruta de festivales puede comprobarse con fuentes públicas. No se eligieron por popularidad, sino porque su recorrido está documentado: dónde se estrenaron, qué premios obtuvieron y cuándo llegaron al público. Estúdialos como mapas: compara técnica, estreno, circuito y publicación en línea, y distingue los hechos de las interpretaciones.",
- "introTrayectorias": "Quince trayectorias de directores, estudios y creadores de videojuegos que muestran cómo un corto, un premio estudiantil o un prototipo se convirtió en carrera. Abarcan las etapas de estudiante, independiente y consolidada; las lecciones son interpretación.",
+ "intro": "Diez cortometrajes hechos en escuelas, becas o programas formativos, equilibrados entre 2D, 3D, stop motion y obra híbrida, cuya ruta de festivales puede comprobarse con fuentes públicas. No se eligieron por popularidad, sino porque su recorrido está documentado: dónde se estrenaron, qué premios obtuvieron y cuándo llegaron al público. Estúdialos como mapas: compara técnica, estreno, circuito y publicación en línea, y distingue los hechos de las interpretaciones.",
+ "introTrayectorias": "Dieciséis trayectorias de directores, estudios y creadores de videojuegos que muestran cómo un corto, un premio estudiantil o un prototipo se convirtió en carrera. Abarcan las etapas de estudiante, independiente y consolidada; las lecciones son interpretación.",
  "cortos": [
   {
    "id": "c-daughter",
@@ -125,191 +127,327 @@ window.LAEDFestivalesCasos = {
    ]
   },
   {
-   "id": "c-sister",
-   "titulo": "Hermana (Sister)",
-   "creadores": "Siqi Song (dirección, producción, guion y animación)",
-   "escuela": "CalArts, programa de Animación Experimental",
-   "pais": "EE. UU. / China",
-   "anio": "2018",
-   "grupo": "Stop motion",
-   "etiqueta": "Graduación · CalArts",
-   "tecnica": "Stop motion con fieltro",
-   "resumen": "Película de graduación hecha prácticamente por una sola persona que, con un material poco común y un tema político íntimo, acumuló premios calificadores y llegó a la nominación al Oscar.",
-   "propuesta": "Un hombre recuerda a la hermana menor que lo fastidiaba en la China de los años noventa y se pregunta cómo habría sido su vida; el trasfondo es la política del hijo único. La textura suave del fieltro contrasta con la dureza del tema y vuelve tangible la memoria. Con 8 minutos, la producción es de escala realista para una persona.",
+   "id": "c-persona",
+   "titulo": "Persona",
+   "creadores": "Sujin Moon (dirección y animación)",
+   "escuela": "Korea National University of Arts (K-Arts), Departamento de Animación",
+   "pais": "Corea del Sur",
+   "anio": "2022",
+   "grupo": "2D",
+   "etiqueta": "Graduación · K-Arts",
+   "tecnica": "2D digital",
+   "resumen": "Corto 2D animado por una sola persona durante unos tres años que ganó el Cristal de graduación en Annecy y esperó casi tres años antes de publicarse en línea.",
+   "propuesta": "La piel exterior de una joven se derrite hasta dejar ver quién es en realidad. Con una metáfora corporal directa, el corto aborda los estándares de belleza, la identidad y la presión social que llega a través del celular, los espejos y los encuentros con otros. Su duración contenida (6 min 45 s) hizo viable que una sola animadora lo sacara adelante.",
    "video": null,
    "ficha": [
     [
      "Duración",
-     "8 min"
+     "6 min 45 s"
     ],
     [
      "Año",
-     "2018"
+     "2022"
     ],
     [
      "Técnica",
-     "Stop motion con fieltro"
+     "2D digital"
     ],
     [
      "Escuela",
-     "CalArts"
+     "K-Arts"
     ],
     [
      "País",
-     "EE. UU. / China"
+     "Corea del Sur"
     ]
    ],
    "ruta": [
     {
-     "cuando": "Jun 2018",
-     "que": "Annecy — estreno (fuente secundaria)",
-     "fuente": "https://en.wikipedia.org/wiki/Sister_(2018_film)"
+     "cuando": "2022",
+     "que": "Annecy — Cristal al cortometraje de graduación",
+     "fuente": "https://skwigly.co.uk/annecy-2022-award-winners-in-full"
     },
     {
-     "cuando": "2018",
-     "que": "BAFTA Student Film Awards — lista corta (fuente secundaria)",
-     "fuente": "https://en.wikipedia.org/wiki/Sister_(2018_film)"
+     "cuando": "2022",
+     "que": "Animafest Zagreb — competencia estudiantil",
+     "fuente": "https://animafest.hr/arhiva/en/2022/film/read/persona.html"
     },
     {
-     "cuando": "Fecha no indicada",
-     "que": "Sundance y Palm Springs ShortFest — selección",
-     "fuente": "https://www.shortoftheweek.com/2019/11/21/sister/"
+     "cuando": "2023",
+     "que": "76.º Festival de Cannes — invitación oficial, la primera para una película animada coreana según K-Arts",
+     "fuente": "https://karts.ac.kr/en/news/newsRoom_view.do?BB_SEQ=839"
     },
     {
-     "cuando": "Fecha no indicada",
-     "que": "Premios en HollyShorts, Aspen Shortsfest, Austin Film Festival y Foyle Film Festival; cuatro de ellos calificadores al Oscar (fuente secundaria)",
-     "fuente": "https://en.wikipedia.org/wiki/Sister_(2018_film)"
-    },
-    {
-     "cuando": "Nov 2019",
-     "que": "Short of the Week — publicación en línea",
-     "fuente": "https://www.shortoftheweek.com/2019/11/21/sister/"
-    },
-    {
-     "cuando": "Ene 2020",
-     "que": "92.º Oscar — nominación a Mejor Cortometraje Animado",
-     "fuente": "https://songsiqi.com/sister"
+     "cuando": "Feb 2025",
+     "que": "Short of the Week — publicación en línea como Selección Oficial",
+     "fuente": "https://www.shortoftheweek.com/2025/02/11/persona"
     }
    ],
    "logros": [
-    "Nominación al Oscar a Mejor Cortometraje Animado (92.ª edición)",
-    "Nominación al Annie (fuente secundaria)",
-    "13 premios en festivales de siete países, según el sitio de la directora",
-    "Cuatro premios calificadores al Oscar (fuente secundaria)"
+    "Cristal al cortometraje de graduación, Annecy 2022",
+    "Invitación al Festival de Cannes 2023"
    ],
    "decisiones": [
-    "Estrenar en Annecy y priorizar festivales cuyos premios califican al Oscar (interpretación)",
-    "Publicar en línea solo cuando terminó el circuito, en plena campaña de Oscar (interpretación)"
+    "Usar el máximo premio de graduación de Annecy como plataforma de lanzamiento (interpretación)",
+    "Sostener un circuito largo (2022–2025) antes de liberar el corto en línea (interpretación)"
    ],
    "aprendizajes": [
-    "Combina un material inusual con una historia personal concreta: la textura también cuenta la historia.",
-    "Dimensiona tu corto a tu equipo real; 8 minutos bien resueltos valen más que 15 inconclusos.",
-    "Revisa qué festivales califican al Oscar y dales prioridad en tu calendario.",
-    "Mantén el corto fuera de línea mientras dure la ventana de festivales."
+    "Elige un tema contemporáneo y tradúcelo en una metáfora visual fuerte.",
+    "Si trabajas en solitario, planea con años de anticipación y limita la duración.",
+    "Retrasar la publicación en línea protege tu elegibilidad en festivales."
    ],
    "pendientes": [
-    "Año exacto de las selecciones en Sundance y Palm Springs no indicado en la fuente.",
-    "Premios, lista corta BAFTA y nominación al Annie se apoyan en Wikipedia.",
-    "No se identificó una subida del corto en YouTube o Vimeo hecha por la autora; Short of the Week lo presenta vía Shortverse."
+    "Sección exacta en Cannes 2023 no especificada por la fuente.",
+    "Selecciones en Manchester Animation Festival 2022, MIFF y BIAF 2022 vistas solo en resultados de búsqueda.",
+    "Short of the Week lo presenta vía Shortverse; sin subida autorizada identificada en YouTube o Vimeo."
    ],
    "fuentes": [
     {
-     "t": "Sitio de Siqi Song",
-     "url": "https://songsiqi.com/sister"
+     "t": "K-Arts: nota de prensa",
+     "url": "https://karts.ac.kr/en/news/newsRoom_view.do?BB_SEQ=839"
+    },
+    {
+     "t": "Skwigly: premiados Annecy 2022",
+     "url": "https://skwigly.co.uk/annecy-2022-award-winners-in-full"
+    },
+    {
+     "t": "Animafest Zagreb 2022: ficha",
+     "url": "https://animafest.hr/arhiva/en/2022/film/read/persona.html"
+    },
+    {
+     "t": "Zippy Frames: ficha",
+     "url": "https://www.zippyframes.com/shorts/persona-sujin-moon"
     },
     {
      "t": "Short of the Week (ver vía Shortverse)",
-     "url": "https://www.shortoftheweek.com/2019/11/21/sister/"
-    },
-    {
-     "t": "Wikipedia: Sister (fuente secundaria)",
-     "url": "https://en.wikipedia.org/wiki/Sister_(2018_film)"
-    },
-    {
-     "t": "IndieWire vía Yahoo: entrevista",
-     "url": "https://www.yahoo.com/entertainment/stop-motion-short-sister-director-195828616.html"
+     "url": "https://www.shortoftheweek.com/2025/02/11/persona"
     }
    ]
   },
   {
-   "id": "c-inanimate",
-   "titulo": "Inanimate",
-   "creadores": "Lucia Bulgheroni (dirección)",
-   "escuela": "NFTS (National Film and Television School)",
-   "pais": "Reino Unido / Italia",
-   "anio": "2018",
-   "grupo": "Stop motion",
-   "etiqueta": "Graduación · NFTS",
-   "tecnica": "Stop motion con títeres de Super Sculpey",
-   "resumen": "Comedia en stop motion premiada en la competencia de escuelas de Cannes y en los BAFTA estudiantiles: prueba que la animación tiene lugar en las secciones estudiantiles de los grandes festivales de cine.",
-   "propuesta": "Katrine lleva una vida corriente —trabajo, novio, departamento— hasta que su mundo empieza a desmoronarse de forma literal. El corto juega con un giro metaficcional que aprovecha la naturaleza misma del stop motion. Los títeres, de unos 20 cm y modelados en Super Sculpey, muestran que un material accesible puede sostener una producción de escuela con acabado profesional.",
+   "id": "c-nube",
+   "titulo": "Nube",
+   "creadores": "Christian Arredondo Narváez y Diego Alonso Sánchez de la Barquera Estrada (dirección y guion)",
+   "escuela": "Gobelins (beca ANIMEXICO), con Avec ou Sans Vous y CUB Animation",
+   "pais": "Francia / México / Hungría",
+   "anio": "2023",
+   "grupo": "2D",
+   "etiqueta": "Beca ANIMEXICO · Gobelins",
+   "tecnica": "2D digital con fondos pictóricos",
+   "resumen": "Corto 2D sin diálogos de dos egresados mexicanos de Gobelins que ganó el Ojo al mejor corto de animación en Morelia, lo que lo calificó al Óscar, y después premios infantiles en Monstra y Animafest Zagreb.",
+   "propuesta": "Noma, una nube blanca, ve morir a una nube vieja y teme que su hija Mixtli, una nube de tormenta, llueva antes de tiempo. La historia sobre la pérdida y el ciclo de la vida se cuenta sin palabras, con personajes antropomorfos y fondos pictóricos, lo que le permitió circular en secciones para público infantil y juvenil de todo el mundo.",
    "video": null,
    "ficha": [
     [
+     "Duración",
+     "7 min 31 s"
+    ],
+    [
      "Año",
-     "2018"
+     "2023"
     ],
     [
      "Técnica",
-     "Stop motion con títeres"
+     "2D digital, sin diálogos"
     ],
     [
-     "Escuela",
-     "NFTS"
+     "Producción",
+     "Gobelins, Avec ou Sans Vous (Francia), CUB Animation (Hungría)"
+    ],
+    [
+     "Distribución",
+     "Pentacle Distribution (fuente secundaria)"
     ],
     [
      "País",
-     "Reino Unido / Italia"
+     "Francia / México / Hungría"
     ]
    ],
    "ruta": [
     {
-     "cuando": "May 2018",
-     "que": "Cannes, Cinéfondation — Tercer Premio (7 500 €)",
-     "fuente": "https://zippyframes.com/festivals/inanimate-by-lucia-bulgheroni-wins-at-2018-cinefondation-cannes"
+     "cuando": "Oct 2023",
+     "que": "Festival Internacional de Cine de Morelia — estreno en México y Ojo al mejor cortometraje de animación",
+     "fuente": "https://moreliafilmfest.com/en/23rd-ficm-celebrates-young-creativity-first-edition-animexico-short-film-program"
     },
     {
-     "cuando": "Jun 2018",
-     "que": "Annecy — competencia de cortometrajes de graduación",
-     "fuente": "https://zippyframes.com/festivals/inanimate-by-lucia-bulgheroni-wins-at-2018-cinefondation-cannes"
+     "cuando": "2024",
+     "que": "Clermont-Ferrand — sección para público joven (fuente secundaria)",
+     "fuente": "https://www.shortshorts.org/2024/program/curious/nube"
     },
     {
-     "cuando": "Jun 2018",
-     "que": "BAFTA Student Film Awards (Los Ángeles) — Premio Especial del Jurado",
-     "fuente": "https://www.awn.com/news/heartbeat-inanimate-win-2018-bafta-student-film-awards"
+     "cuando": "2024",
+     "que": "Monstra (Lisboa) — Gran Premio Monstrinha (fuente secundaria)",
+     "fuente": "https://en.wikipedia.org/wiki/Nube_(film)"
+    },
+    {
+     "cuando": "Jun 2024",
+     "que": "Animafest Zagreb — ganador de la competencia infantil y juvenil",
+     "fuente": "https://cineuropa.org/en/newsdetail/464052"
+    },
+    {
+     "cuando": "2024–2025",
+     "que": "Calificado para el Óscar 2025 gracias al premio de Morelia",
+     "fuente": "https://www.cartoonbrew.com/awards/2025-oscars-short-film-contenders-nube-directors-christian-arredondo-and-diego-alonso-sanchez-de-la-barquera-estrada-244396.html"
+    },
+    {
+     "cuando": "Fecha no indicada",
+     "que": "Nominación al Ariel, según el FICM",
+     "fuente": "https://moreliafilmfest.com/en/23rd-ficm-celebrates-young-creativity-first-edition-animexico-short-film-program"
     }
    ],
    "logros": [
-    "Tercer Premio de la Cinéfondation, Cannes 2018",
-    "Premio Especial del Jurado, BAFTA Student Film Awards 2018",
-    "Selección en la competencia de graduación de Annecy 2018"
+    "Ojo al mejor cortometraje de animación, FICM 2023",
+    "Ganador de la competencia infantil y juvenil, Animafest Zagreb 2024",
+    "Calificado para el Óscar 2025"
    ],
    "decisiones": [
-    "Entrar el mismo año en la sección de escuelas de Cannes y en Annecy (interpretación)",
-    "Sumar los BAFTA estudiantiles para ganar visibilidad en el mercado anglosajón (interpretación)"
+    "Coproducir entre la escuela y dos productoras de Francia y Hungría para terminar el corto después de la beca (interpretación)",
+    "Estrenar en México, en un festival calificador al Óscar, antes del circuito europeo (interpretación)"
    ],
    "aprendizajes": [
-    "Considera la competencia de escuelas de Cannes (hoy La Cinef): acepta animación.",
-    "El humor con un giro formal es una combinación que el stop motion potencia.",
-    "Títeres pequeños de material accesible abaratan la producción sin restar calidad."
+    "Una beca de posgrado en el extranjero puede convertirse en coproducción si planeas el corto desde el programa.",
+    "Un festival nacional calificador te abre la puerta al Óscar sin competir primero en Europa.",
+    "Una historia sin diálogos viaja a secciones infantiles y juveniles de todo el mundo."
    ],
    "pendientes": [
-    "Duración no confirmada en las fuentes abiertas.",
-    "La URL del archivo de Annecy 2018 sugiere un premio, no verificado.",
-    "Sin enlace autorizado confirmado: la directora tiene perfil en Vimeo, pero no se identificó el corto subido por ella."
+    "Lista completa de festivales y fecha exacta de la nominación al Ariel no consultadas en fuente primaria.",
+    "Sin publicación autorizada del corto en línea identificada."
    ],
    "fuentes": [
     {
-     "t": "Zippy Frames: premio en Cinéfondation",
-     "url": "https://zippyframes.com/festivals/inanimate-by-lucia-bulgheroni-wins-at-2018-cinefondation-cannes"
+     "t": "FICM: programa ANIMEXICO (beca, técnica, premios)",
+     "url": "https://moreliafilmfest.com/en/23rd-ficm-celebrates-young-creativity-first-edition-animexico-short-film-program"
     },
     {
-     "t": "AWN: BAFTA Student Film Awards 2018",
-     "url": "https://www.awn.com/news/heartbeat-inanimate-win-2018-bafta-student-film-awards"
+     "t": "Cartoon Brew: contendiente al Óscar 2025",
+     "url": "https://www.cartoonbrew.com/awards/2025-oscars-short-film-contenders-nube-directors-christian-arredondo-and-diego-alonso-sanchez-de-la-barquera-estrada-244396.html"
     },
     {
-     "t": "Annecy 2018: ficha en archivo (no abierta)",
-     "url": "https://www.annecyfestival.com/about/archives/2018/award-winners/film-index:film-20182651"
+     "t": "Cineuropa: reseña tras Animafest Zagreb 2024",
+     "url": "https://cineuropa.org/en/newsdetail/464052"
+    },
+    {
+     "t": "Animafest Zagreb: ficha y biografías",
+     "url": "https://animafest.hr/en/2025/film/read/nube"
+    },
+    {
+     "t": "Unifrance: ficha técnica",
+     "url": "https://es.unifrance.org/pelicula/58894/nube"
+    },
+    {
+     "t": "Wikipedia: Nube (fuente secundaria)",
+     "url": "https://en.wikipedia.org/wiki/Nube_(film)"
+    }
+   ]
+  },
+  {
+   "id": "c-la-bestia",
+   "titulo": "La Bestia",
+   "creadores": "Marlijn van Nuenen, Ram Tamez y Alfredo Gerard Kuttikatt (dirección, guion y animación)",
+   "escuela": "Gobelins, l'école de l'image (París)",
+   "pais": "Francia",
+   "anio": "2020",
+   "grupo": "2D",
+   "etiqueta": "Graduación · Gobelins",
+   "tecnica": "2D digital (TVPaint, layouts en Maya y Photoshop, composición en After Effects)",
+   "resumen": "Corto de graduación codirigido por el mexicano Ram Tamez, becado por Guillermo del Toro, que ganó el Annie al mejor corto estudiantil y entró a la consideración del Óscar.",
+   "propuesta": "Un joven contrabandista mexicano y una niña viajan sobre el tren de carga conocido como La Bestia rumbo a Estados Unidos; una herida cambia cómo él percibe el viaje. La idea nació de lo que Tamez vio en México y el equipo la desarrolló como tesis; el foco está en el viaje interior del personaje, no en el espectáculo del tren.",
+   "video": {
+    "p": "youtube",
+    "id": "JMfUdb9QUpM",
+    "tipo": "Cortometraje completo",
+    "nota": "Publicado por GOBELINS Paris en su canal oficial."
+   },
+   "ficha": [
+    [
+     "Duración",
+     "7 min 41 s"
+    ],
+    [
+     "Año",
+     "2020"
+    ],
+    [
+     "Técnica",
+     "2D digital"
+    ],
+    [
+     "Producción",
+     "11 meses, tres directores y colaboradores"
+    ],
+    [
+     "Escuela",
+     "Gobelins (París)"
+    ],
+    [
+     "Distribución",
+     "Miyu Distribution"
+    ]
+   ],
+   "ruta": [
+    {
+     "cuando": "2020",
+     "que": "Gobelins — uno de los 12 cortos de fin de estudios de la generación",
+     "fuente": "https://www.cci-paris-idf.fr/newsroom/presse/cp/gobelins-annie-awards-2021"
+    },
+    {
+     "cuando": "Abr 2021",
+     "que": "48.º Annie Awards — Mejor corto estudiantil",
+     "fuente": "https://www.cci-paris-idf.fr/newsroom/presse/cp/gobelins-annie-awards-2021"
+    },
+    {
+     "cuando": "Jun 2021",
+     "que": "Animafest Zagreb — competencia de cortos estudiantiles",
+     "fuente": "https://www.animafest.hr/en/2021/film/read/la_bestia"
+    },
+    {
+     "cuando": "Dic 2021",
+     "que": "En consideración para el 94.º Óscar al cortometraje animado",
+     "fuente": "https://animationmagazine.net/?p=294260"
+    },
+    {
+     "cuando": "Jun 2023",
+     "que": "Annecy — panorama del homenaje a México",
+     "fuente": "https://variety.com/2023/film/news/rene-castillo-rita-basulto-ram-tamez-1235638423"
+    }
+   ],
+   "logros": [
+    "Annie al mejor corto estudiantil 2021",
+    "Primer filme de Gobelins en español, según Variety"
+   ],
+   "decisiones": [
+    "Contar una historia de migración que el equipo conocía de primera mano (interpretación)",
+    "Economizar con un equipo pequeño sin recortar la historia (declaración de los directores)"
+   ],
+   "aprendizajes": [
+    "Un premio estudiantil de la industria, como el Annie, multiplica la visibilidad del corto.",
+    "Con un equipo pequeño, decide pronto qué simplificar sin tocar el corazón de la historia.",
+    "Una beca para estudiar fuera también puede ser el inicio de una ruta de festivales."
+   ],
+   "pendientes": [
+    "Fecha y sección de estreno mundial no verificadas.",
+    "El resultado ante la lista corta del Óscar no se consultó."
+   ],
+   "fuentes": [
+    {
+     "t": "Gobelins / CCI París: comunicado del Annie",
+     "url": "https://www.cci-paris-idf.fr/newsroom/presse/cp/gobelins-annie-awards-2021"
+    },
+    {
+     "t": "Animation Magazine: entrevista con los directores",
+     "url": "https://animationmagazine.net/?p=294260"
+    },
+    {
+     "t": "Annecy: ficha (técnica, duración, créditos)",
+     "url": "https://annecyfestival.com/about/archives/2023/programme/2023-programme-index:film_pps-20211130"
+    },
+    {
+     "t": "Animafest Zagreb 2021: ficha",
+     "url": "https://www.animafest.hr/en/2021/film/read/la_bestia"
+    },
+    {
+     "t": "Variety: México en Annecy 2023",
+     "url": "https://variety.com/2023/film/news/rene-castillo-rita-basulto-ram-tamez-1235638423"
     }
    ]
   },
@@ -542,100 +680,207 @@ window.LAEDFestivalesCasos = {
    ]
   },
   {
-   "id": "c-persona",
-   "titulo": "Persona",
-   "creadores": "Sujin Moon (dirección y animación)",
-   "escuela": "Korea National University of Arts (K-Arts), Departamento de Animación",
-   "pais": "Corea del Sur",
-   "anio": "2022",
-   "grupo": "2D",
-   "etiqueta": "Graduación · K-Arts",
-   "tecnica": "2D digital",
-   "resumen": "Corto 2D animado por una sola persona durante unos tres años que ganó el Cristal de graduación en Annecy y esperó casi tres años antes de publicarse en línea.",
-   "propuesta": "La piel exterior de una joven se derrite hasta dejar ver quién es en realidad. Con una metáfora corporal directa, el corto aborda los estándares de belleza, la identidad y la presión social que llega a través del celular, los espejos y los encuentros con otros. Su duración contenida (6 min 45 s) hizo viable que una sola animadora lo sacara adelante.",
+   "id": "c-balam",
+   "titulo": "Balam",
+   "creadores": "Guillermo Casarín (dirección y guion); producción de Guillermo Casarín, Joshua Powell y Julia M. Quiceno",
+   "escuela": "USC (University of Southern California), animado y coproducido por Magic Hammer (Mérida)",
+   "pais": "México / EE. UU.",
+   "anio": "2023",
+   "grupo": "3D",
+   "etiqueta": "Tesis USC · estudio yucateco",
+   "tecnica": "Animación 3D",
+   "resumen": "Proyecto estudiantil de USC animado en 3D por Magic Hammer, estudio de Mérida: unas 60 personas, 26 del estudio, en unos tres meses y medio, con un circuito centrado en festivales familiares y escolares.",
+   "propuesta": "Itzel, una niña de ascendencia maya, acampa con su padre en la selva; libera a un jaguar cautivo, huye de un cazador y descubre una ciudad maya perdida guiada por Balam. Con diálogos en maya y español, el corto pone la cultura yucateca en el centro de una aventura para toda la familia.",
    "video": null,
    "ficha": [
     [
      "Duración",
-     "6 min 45 s"
+     "10 min aprox."
     ],
     [
      "Año",
-     "2022"
+     "2023"
     ],
     [
      "Técnica",
-     "2D digital"
+     "3D"
+    ],
+    [
+     "Idiomas",
+     "maya y español"
+    ],
+    [
+     "Animación",
+     "Magic Hammer (Mérida, Yucatán)"
     ],
     [
      "Escuela",
-     "K-Arts"
-    ],
-    [
-     "País",
-     "Corea del Sur"
+     "USC"
     ]
    ],
    "ruta": [
     {
-     "cuando": "2022",
-     "que": "Annecy — Cristal al cortometraje de graduación",
-     "fuente": "https://skwigly.co.uk/annecy-2022-award-winners-in-full"
-    },
-    {
-     "cuando": "2022",
-     "que": "Animafest Zagreb — competencia estudiantil",
-     "fuente": "https://animafest.hr/arhiva/en/2022/film/read/persona.html"
+     "cuando": "2021",
+     "que": "Sloan Grant de USC (premio de animación) en etapa de preproducción",
+     "fuente": "https://sloanfilmsummit.org/films/balam/"
     },
     {
      "cuando": "2023",
-     "que": "76.º Festival de Cannes — invitación oficial, la primera para una película animada coreana según K-Arts",
-     "fuente": "https://karts.ac.kr/en/news/newsRoom_view.do?BB_SEQ=839"
+     "que": "Estreno local en Cines Siglo XXI (Mérida); más de 15 festivales según la prensa local",
+     "fuente": "https://notirasa.com/noticia/balam-cortometraje-yucateco-animado-en-3d-participa-en-festivales-de-cine-internacionales/41971"
     },
     {
-     "cuando": "Feb 2025",
-     "que": "Short of the Week — publicación en línea como Selección Oficial",
-     "fuente": "https://www.shortoftheweek.com/2025/02/11/persona"
+     "cuando": "Fecha no indicada",
+     "que": "Chicago — programas de animación para familias",
+     "fuente": "https://chicagofilmfestival.com/film/balam"
+    },
+    {
+     "cuando": "Fecha no indicada",
+     "que": "RiverRun — programa Films with Class para primaria",
+     "fuente": "https://riverrunfilm.com/events/balam/"
+    },
+    {
+     "cuando": "2024",
+     "que": "Borrego Springs Film Festival; el director reporta más de 40 festivales",
+     "fuente": "https://www.borregospringsfilmfestival.org/2024_film_entires/20231120rl2gdae23c3wijua3mjnihf8hswja0"
     }
    ],
    "logros": [
-    "Cristal al cortometraje de graduación, Annecy 2022",
-    "Invitación al Festival de Cannes 2023"
+    "Sloan Grant de USC, 2021",
+    "Más de 15 festivales en 2023 (prensa local); más de 40 según el director"
    ],
    "decisiones": [
-    "Usar el máximo premio de graduación de Annecy como plataforma de lanzamiento (interpretación)",
-    "Sostener un circuito largo (2022–2025) antes de liberar el corto en línea (interpretación)"
+    "Producir la animación con un estudio mexicano en lugar de hacerla solo en la escuela (interpretación)",
+    "Orientar el circuito a secciones familiares y educativas (interpretación)"
    ],
    "aprendizajes": [
-    "Elige un tema contemporáneo y tradúcelo en una metáfora visual fuerte.",
-    "Si trabajas en solitario, planea con años de anticipación y limita la duración.",
-    "Retrasar la publicación en línea protege tu elegibilidad en festivales."
+    "Un estudio local puede coproducir tu tesis y convertirla en portafolio para ambos.",
+    "Planea el calendario: un 3D de 10 minutos con 60 personas tomó unos tres meses y medio de animación.",
+    "Las secciones familiares y escolares son un circuito propio, con públicos que buscan historias culturales."
    ],
    "pendientes": [
-    "Sección exacta en Cannes 2023 no especificada por la fuente.",
-    "Selecciones en Manchester Animation Festival 2022, MIFF y BIAF 2022 vistas solo en resultados de búsqueda.",
-    "Short of the Week lo presenta vía Shortverse; sin subida autorizada identificada en YouTube o Vimeo."
+    "Premios no verificados en fuente independiente.",
+    "Año y sección de Chicago y RiverRun no indicados en sus fichas.",
+    "Sin publicación abierta del corto identificada."
    ],
    "fuentes": [
     {
-     "t": "K-Arts: nota de prensa",
-     "url": "https://karts.ac.kr/en/news/newsRoom_view.do?BB_SEQ=839"
+     "t": "Notirasa: Magic Hammer y Balam",
+     "url": "https://notirasa.com/noticia/balam-cortometraje-yucateco-animado-en-3d-participa-en-festivales-de-cine-internacionales/41971"
     },
     {
-     "t": "Skwigly: premiados Annecy 2022",
-     "url": "https://skwigly.co.uk/annecy-2022-award-winners-in-full"
+     "t": "Sloan Film Summit: ficha",
+     "url": "https://sloanfilmsummit.org/films/balam/"
     },
     {
-     "t": "Animafest Zagreb 2022: ficha",
-     "url": "https://animafest.hr/arhiva/en/2022/film/read/persona.html"
+     "t": "Borrego Springs Film Festival: ficha y biografía",
+     "url": "https://www.borregospringsfilmfestival.org/2024_film_entires/20231120rl2gdae23c3wijua3mjnihf8hswja0"
     },
     {
-     "t": "Zippy Frames: ficha",
-     "url": "https://www.zippyframes.com/shorts/persona-sujin-moon"
+     "t": "Chicago Film Festival: ficha",
+     "url": "https://chicagofilmfestival.com/film/balam"
     },
     {
-     "t": "Short of the Week (ver vía Shortverse)",
-     "url": "https://www.shortoftheweek.com/2025/02/11/persona"
+     "t": "RiverRun: ficha",
+     "url": "https://riverrunfilm.com/events/balam/"
+    },
+    {
+     "t": "Magic Hammer: sitio del estudio",
+     "url": "https://magichammer.com.mx/"
+    }
+   ]
+  },
+  {
+   "id": "c-teatro-secreto",
+   "titulo": "Teatro secreto",
+   "creadores": "Diego Martínez Gutiérrez (dirección)",
+   "escuela": "Residencia «Fotogramas vivos», Taller del Chucho (Guadalajara)",
+   "pais": "México / España",
+   "anio": "2025",
+   "grupo": "Stop motion",
+   "etiqueta": "Residencia · Guadalajara",
+   "tecnica": "Títeres, pixilación y efectos especiales",
+   "resumen": "Corto mexicano producido en una residencia de stop motion de Guadalajara y aceptado en la competencia de graduación de Annecy: una ruta formativa alternativa a la escuela universitaria.",
+   "propuesta": "Una mujer entrega un mechón de su cabello a su teatro de títeres mágico; al girar la manivela, el teatro la absorbe en un sueño donde títeres e insectos actúan y su presencia ilumina sus vidas. En 13 minutos combina títeres, pixilación y efectos especiales, una escala posible gracias al equipo y la mentoría de un programa de residencia.",
+   "video": null,
+   "ficha": [
+    [
+     "Duración",
+     "13 min 25 s"
+    ],
+    [
+     "Año",
+     "2024–2025"
+    ],
+    [
+     "Técnica",
+     "Títeres, pixilación y efectos especiales"
+    ],
+    [
+     "Escuela",
+     "Taller del Chucho (residencia)"
+    ],
+    [
+     "País",
+     "México / España"
+    ]
+   ],
+   "ruta": [
+    {
+     "cuando": "Jun 2025",
+     "que": "Annecy — Competencia Oficial de Cortometrajes de Graduación",
+     "fuente": "https://www.annecyfestival.com/en/archives/2025/the-festival/2025-official-selection/2025-graduation-films/secret-theatre"
+    },
+    {
+     "cuando": "Oct 2025",
+     "que": "Festival Internacional de Cine de Morelia — selección",
+     "fuente": "https://moreliafilmfest.com/en/peliculas/secret-theatre"
+    }
+   ],
+   "logros": [
+    "Selección en la competencia de graduación de Annecy 2025",
+    "Selección en el FICM 2025",
+    "Uno de 2 proyectos elegidos para producción entre 15 en la primera generación de residencias del Taller del Chucho"
+   ],
+   "decisiones": [
+    "Producir dentro de un programa formativo con mentores y equipo amplio, lo que hizo viable un stop motion de 13 minutos (interpretación)",
+    "Estreno internacional en Annecy y, después, nacional en Morelia (interpretación)"
+   ],
+   "aprendizajes": [
+    "Las residencias y talleres especializados son una vía real para producir y llegar a Annecy.",
+    "Reserva el estreno internacional y lleva después el corto a festivales nacionales.",
+    "Lee las bases: Annecy aceptó como película de graduación una obra de un programa no universitario."
+   ],
+   "pendientes": [
+    "No es una película de escuela universitaria clásica, sino de un programa de residencia.",
+    "Sección del FICM no indicada en la ficha.",
+    "No se encontraron premios documentados.",
+    "Aparece en LaboCine, sin verificar si es una publicación autorizada."
+   ],
+   "fuentes": [
+    {
+     "t": "Annecy 2025: ficha oficial",
+     "url": "https://www.annecyfestival.com/en/archives/2025/the-festival/2025-official-selection/2025-graduation-films/secret-theatre"
+    },
+    {
+     "t": "FICM: ficha",
+     "url": "https://moreliafilmfest.com/en/peliculas/secret-theatre"
+    },
+    {
+     "t": "UdeG: residencias del Taller del Chucho",
+     "url": "https://comsoc.udg.mx/print/88216"
+    },
+    {
+     "t": "UNIVA: participación de su comunidad",
+     "url": "https://www.univa.mx/guadalajara/comunidad-de-univa-guadalajara-destacan-en-festivales-internacionales-de-animacion-stop-motion/"
+    },
+    {
+     "t": "Dessignare: animación mexicana en Annecy",
+     "url": "https://www.dessignare.com/2025/05/la-animacion-mexicana-brilla-en-annecy.html"
+    },
+    {
+     "t": "LaboCine (no verificado)",
+     "url": "https://www.labocine.com/films/teatro-secreto-secret-theatre"
     }
    ]
   },
@@ -767,175 +1012,6 @@ window.LAEDFestivalesCasos = {
     {
      "t": "Tráiler en Vimeo (subida no confirmada)",
      "url": "https://vimeo.com/565049225"
-    }
-   ]
-  },
-  {
-   "id": "c-festin-bestias",
-   "titulo": "El festín de las bestias",
-   "creadores": "Simón Bucher, Amanda Rivera y Claudia Saldivia",
-   "escuela": "Facultad de Comunicaciones, Pontificia Universidad Católica de Chile",
-   "pais": "Chile",
-   "anio": "2022",
-   "grupo": "Experimental",
-   "etiqueta": "Título · UC Chile",
-   "tecnica": "Pixilación (stop motion con actores)",
-   "resumen": "Proyecto de título de una escuela de comunicación, no de animación, que llegó a la competencia de graduación de Annecy como único corto latinoamericano de su categoría con una técnica de bajo costo.",
-   "propuesta": "Una criatura asiste a un banquete servido por un refrigerador mágico y el festín se convierte en un atracón fuera de control. La pixilación —animar cuadro a cuadro a actores reales— da al cuerpo y a la comida una presencia extraña y grotesca. El equipo cita como referente a Jan Švankmajer, lo que ayuda a ubicar la propuesta dentro de una tradición reconocible.",
-   "video": null,
-   "ficha": [
-    [
-     "Duración",
-     "Aprox. 8 min"
-    ],
-    [
-     "Año",
-     "2022"
-    ],
-    [
-     "Técnica",
-     "Pixilación"
-    ],
-    [
-     "Escuela",
-     "Pontificia Universidad Católica de Chile"
-    ],
-    [
-     "País",
-     "Chile"
-    ]
-   ],
-   "ruta": [
-    {
-     "cuando": "Jul 2022",
-     "que": "Exhibición en el cine UC",
-     "fuente": "https://www.uc.cl/noticias/el-festin-de-las-bestias-cortometraje-de-direccion-audiovisual-fcom-es-seleccionado-para-competir-en-el-festival-de-annecy/"
-    },
-    {
-     "cuando": "Jun 2023",
-     "que": "Annecy — competencia de cortometrajes de graduación; único latinoamericano entre 47 películas",
-     "fuente": "https://www.uc.cl/noticias/el-festin-de-las-bestias-cortometraje-de-direccion-audiovisual-fcom-es-seleccionado-para-competir-en-el-festival-de-annecy/"
-    },
-    {
-     "cuando": "2023",
-     "que": "Catálogo de Prisma",
-     "fuente": "https://www.uc.cl/noticias/el-festin-de-las-bestias-cortometraje-de-direccion-audiovisual-fcom-es-seleccionado-para-competir-en-el-festival-de-annecy/"
-    }
-   ],
-   "logros": [
-    "Selección en la competencia de cortometrajes de graduación de Annecy 2023"
-   ],
-   "decisiones": [
-    "Llevar a un festival de animación una propuesta experimental de bajo costo nacida fuera de una escuela de animación (interpretación)",
-    "Distinguirse con la pixilación en una competencia dominada por el 2D y el 3D (interpretación)"
-   ],
-   "aprendizajes": [
-    "La pixilación es una vía de bajo presupuesto con identidad fuerte.",
-    "Nombra tus referentes en tu dossier: ayudan a los programadores a ubicar tu corto.",
-    "Una selección en Annecy ya es un logro de trayectoria, aunque no haya premio."
-   ],
-   "pendientes": [
-    "No se encontraron premios documentados ni la ruta posterior a Annecy.",
-    "Sin enlace público autorizado identificado."
-   ],
-   "fuentes": [
-    {
-     "t": "UC Chile: selección en Annecy",
-     "url": "https://www.uc.cl/noticias/el-festin-de-las-bestias-cortometraje-de-direccion-audiovisual-fcom-es-seleccionado-para-competir-en-el-festival-de-annecy/"
-    }
-   ]
-  },
-  {
-   "id": "c-teatro-secreto",
-   "titulo": "Teatro secreto",
-   "creadores": "Diego Martínez Gutiérrez (dirección)",
-   "escuela": "Residencia «Fotogramas vivos», Taller del Chucho (Guadalajara)",
-   "pais": "México / España",
-   "anio": "2025",
-   "grupo": "Stop motion",
-   "etiqueta": "Residencia · Guadalajara",
-   "tecnica": "Títeres, pixilación y efectos especiales",
-   "resumen": "Corto mexicano producido en una residencia de stop motion de Guadalajara y aceptado en la competencia de graduación de Annecy: una ruta formativa alternativa a la escuela universitaria.",
-   "propuesta": "Una mujer entrega un mechón de su cabello a su teatro de títeres mágico; al girar la manivela, el teatro la absorbe en un sueño donde títeres e insectos actúan y su presencia ilumina sus vidas. En 13 minutos combina títeres, pixilación y efectos especiales, una escala posible gracias al equipo y la mentoría de un programa de residencia.",
-   "video": null,
-   "ficha": [
-    [
-     "Duración",
-     "13 min 25 s"
-    ],
-    [
-     "Año",
-     "2024–2025"
-    ],
-    [
-     "Técnica",
-     "Títeres, pixilación y efectos especiales"
-    ],
-    [
-     "Escuela",
-     "Taller del Chucho (residencia)"
-    ],
-    [
-     "País",
-     "México / España"
-    ]
-   ],
-   "ruta": [
-    {
-     "cuando": "Jun 2025",
-     "que": "Annecy — Competencia Oficial de Cortometrajes de Graduación",
-     "fuente": "https://www.annecyfestival.com/en/archives/2025/the-festival/2025-official-selection/2025-graduation-films/secret-theatre"
-    },
-    {
-     "cuando": "Oct 2025",
-     "que": "Festival Internacional de Cine de Morelia — selección",
-     "fuente": "https://moreliafilmfest.com/en/peliculas/secret-theatre"
-    }
-   ],
-   "logros": [
-    "Selección en la competencia de graduación de Annecy 2025",
-    "Selección en el FICM 2025",
-    "Uno de 2 proyectos elegidos para producción entre 15 en la primera generación de residencias del Taller del Chucho"
-   ],
-   "decisiones": [
-    "Producir dentro de un programa formativo con mentores y equipo amplio, lo que hizo viable un stop motion de 13 minutos (interpretación)",
-    "Estreno internacional en Annecy y, después, nacional en Morelia (interpretación)"
-   ],
-   "aprendizajes": [
-    "Las residencias y talleres especializados son una vía real para producir y llegar a Annecy.",
-    "Reserva el estreno internacional y lleva después el corto a festivales nacionales.",
-    "Lee las bases: Annecy aceptó como película de graduación una obra de un programa no universitario."
-   ],
-   "pendientes": [
-    "No es una película de escuela universitaria clásica, sino de un programa de residencia.",
-    "Sección del FICM no indicada en la ficha.",
-    "No se encontraron premios documentados.",
-    "Aparece en LaboCine, sin verificar si es una publicación autorizada."
-   ],
-   "fuentes": [
-    {
-     "t": "Annecy 2025: ficha oficial",
-     "url": "https://www.annecyfestival.com/en/archives/2025/the-festival/2025-official-selection/2025-graduation-films/secret-theatre"
-    },
-    {
-     "t": "FICM: ficha",
-     "url": "https://moreliafilmfest.com/en/peliculas/secret-theatre"
-    },
-    {
-     "t": "UdeG: residencias del Taller del Chucho",
-     "url": "https://comsoc.udg.mx/print/88216"
-    },
-    {
-     "t": "UNIVA: participación de su comunidad",
-     "url": "https://www.univa.mx/guadalajara/comunidad-de-univa-guadalajara-destacan-en-festivales-internacionales-de-animacion-stop-motion/"
-    },
-    {
-     "t": "Dessignare: animación mexicana en Annecy",
-     "url": "https://www.dessignare.com/2025/05/la-animacion-mexicana-brilla-en-annecy.html"
-    },
-    {
-     "t": "LaboCine (no verificado)",
-     "url": "https://www.labocine.com/films/teatro-secreto-secret-theatre"
     }
    ]
   },
@@ -1112,7 +1188,17 @@ window.LAEDFestivalesCasos = {
      "t": "Wikipedia: Guillermo del Toro (fuente secundaria)",
      "url": "https://en.wikipedia.org/wiki/Guillermo_del_Toro"
     }
-   ]
+   ],
+   "obra": "Guillermo del Toro's Pinocchio · 2022",
+   "disciplina": "Stop motion · largometraje",
+   "retrato": {
+    "img": "img/trayectorias/t-del-toro.jpg",
+    "quien": "Guillermo del Toro",
+    "autor": "Gabriel Brooks",
+    "licencia": "CC BY 4.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "fuente": "https://commons.wikimedia.org/wiki/File:Guillermo_del_Toro_at_the_2026_Sundance_Film_Festival_01_%28cropped%29.jpg"
+   }
   },
   {
    "id": "t-gutierrez",
@@ -1181,7 +1267,17 @@ window.LAEDFestivalesCasos = {
      "t": "Wikipedia: Jorge R. Gutiérrez (fuente secundaria)",
      "url": "https://en.wikipedia.org/wiki/Jorge_R._Gutierrez"
     }
-   ]
+   ],
+   "obra": "The Book of Life · 2014",
+   "disciplina": "3D · series y largometraje",
+   "retrato": {
+    "img": "img/trayectorias/t-gutierrez.jpg",
+    "quien": "Jorge R. Gutiérrez",
+    "autor": "Rosiestep",
+    "licencia": "CC BY-SA 4.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "fuente": "https://commons.wikimedia.org/wiki/File:Jorge_Gutierrez_at_Comic_Con_Oakland_2026.jpg"
+   }
   },
   {
    "id": "t-osorio",
@@ -1249,7 +1345,17 @@ window.LAEDFestivalesCasos = {
      "t": "Wikipedia: Bear Story (fuente secundaria)",
      "url": "https://en.wikipedia.org/wiki/Bear_Story"
     }
-   ]
+   ],
+   "obra": "Historia de un oso · 2014",
+   "disciplina": "3D · cortometraje",
+   "retrato": {
+    "img": "img/trayectorias/t-osorio.jpg",
+    "quien": "Gabriel Osorio",
+    "autor": "Gobierno de Chile",
+    "licencia": "CC BY 3.0 CL",
+    "licenciaUrl": "https://creativecommons.org/licenses/by/3.0/cl/",
+    "fuente": "https://commons.wikimedia.org/wiki/File:Gabriel_Osorio.jpg"
+   }
   },
   {
    "id": "t-covarrubias",
@@ -1339,7 +1445,10 @@ window.LAEDFestivalesCasos = {
      "t": "Wikipedia: Bestia (fuente secundaria)",
      "url": "https://en.wikipedia.org/wiki/Bestia_(2021_film)"
     }
-   ]
+   ],
+   "obra": "Bestia · 2021",
+   "disciplina": "Stop motion · cortometraje",
+   "retrato": null
   },
   {
    "id": "t-leon-cocina",
@@ -1403,7 +1512,17 @@ window.LAEDFestivalesCasos = {
      "t": "Wikipedia: The Wolf House (fuente secundaria)",
      "url": "https://en.wikipedia.org/wiki/The_Wolf_House"
     }
-   ]
+   ],
+   "obra": "La casa lobo · 2018",
+   "disciplina": "Stop motion · largometraje",
+   "retrato": {
+    "img": "img/trayectorias/t-leon-cocina.jpg",
+    "quien": "Cristóbal León y Joaquín Cociña",
+    "autor": "Kevin Payravi",
+    "licencia": "CC BY-SA 4.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "fuente": "https://commons.wikimedia.org/wiki/File:Cristobal_Le%C3%B3n_%26_Joaqu%C3%ADn_Coci%C3%B1a_at_2024_Cannes_Film_Festival.jpg"
+   }
   },
   {
    "id": "t-abreu",
@@ -1474,7 +1593,17 @@ window.LAEDFestivalesCasos = {
      "t": "Wikipedia: Boy and the World (fuente secundaria)",
      "url": "https://en.wikipedia.org/wiki/Boy_and_the_World"
     }
-   ]
+   ],
+   "obra": "O menino e o mundo · 2013",
+   "disciplina": "2D · largometraje",
+   "retrato": {
+    "img": "img/trayectorias/t-abreu.jpg",
+    "quien": "Alê Abreu",
+    "autor": "Boungawa",
+    "licencia": "CC BY-SA 4.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "fuente": "https://commons.wikimedia.org/wiki/File:Al%C3%AA_Abreu.jpg"
+   }
   },
   {
    "id": "t-zaramella",
@@ -1541,7 +1670,17 @@ window.LAEDFestivalesCasos = {
      "t": "Wikipedia: Luminaris (fuente secundaria)",
      "url": "https://en.wikipedia.org/wiki/Luminaris"
     }
-   ]
+   ],
+   "obra": "Luminaris · 2011",
+   "disciplina": "Pixilación · cortometraje",
+   "retrato": {
+    "img": "img/trayectorias/t-zaramella.jpg",
+    "quien": "Juan Pablo Zaramella",
+    "autor": "Juan Pablo Zaramella",
+    "licencia": "CC BY-SA 3.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "fuente": "https://commons.wikimedia.org/wiki/File:Director_Photo-J.P.Zaramella.jpg"
+   }
   },
   {
    "id": "t-dudok",
@@ -1613,7 +1752,17 @@ window.LAEDFestivalesCasos = {
      "t": "Wikipedia: Michaël Dudok de Wit (fuente secundaria)",
      "url": "https://en.wikipedia.org/wiki/Michael_Dudok_de_Wit"
     }
-   ]
+   ],
+   "obra": "Father and Daughter · 2000",
+   "disciplina": "2D · corto y largometraje",
+   "retrato": {
+    "img": "img/trayectorias/t-dudok.jpg",
+    "quien": "Michaël Dudok de Wit",
+    "autor": "Simon Dall'Aglio",
+    "licencia": "CC BY-SA 4.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "fuente": "https://commons.wikimedia.org/wiki/File:Michael_Dudok_de_Wit_2019.jpg"
+   }
   },
   {
    "id": "t-hertzfeldt",
@@ -1691,7 +1840,17 @@ window.LAEDFestivalesCasos = {
      "t": "Wikipedia: Bitter Films (fuente secundaria)",
      "url": "https://en.wikipedia.org/wiki/Bitter_Films"
     }
-   ]
+   ],
+   "obra": "World of Tomorrow · 2015",
+   "disciplina": "2D · cortometraje",
+   "retrato": {
+    "img": "img/trayectorias/t-hertzfeldt.jpg",
+    "quien": "Don Hertzfeldt",
+    "autor": "D. Ebner",
+    "licencia": "CC BY-SA 4.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "fuente": "https://commons.wikimedia.org/wiki/File:Don_Hertzfeldt_in_2015_%28cropped%29.jpg"
+   }
   },
   {
    "id": "t-zilbalodis",
@@ -1772,7 +1931,100 @@ window.LAEDFestivalesCasos = {
      "t": "Wikipedia: Gints Zilbalodis (fuente secundaria)",
      "url": "https://en.wikipedia.org/wiki/Gints_Zilbalodis"
     }
-   ]
+   ],
+   "obra": "Flow · 2024",
+   "disciplina": "3D en Blender · largometraje",
+   "retrato": {
+    "img": "img/trayectorias/t-zilbalodis.jpg",
+    "quien": "Gints Zilbalodis",
+    "autor": "Raph_PH",
+    "licencia": "CC BY 2.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by/2.0/",
+    "fuente": "https://commons.wikimedia.org/wiki/File:Gints_Zilbalodis_in_February_2%2C_2025.jpg"
+   }
+  },
+  {
+   "id": "t-vallade-han",
+   "nombre": "Maïlys Vallade y Liane-Cho Han",
+   "rol": "Directores · Francia",
+   "meta": "Gobelins → storyboard → primer largometraje · 2007–2026",
+   "etiqueta": "Annecy → Óscar",
+   "resumen": "Egresados de Gobelins que se conocieron estudiando, trabajaron como storyboardistas en largometrajes y dirigieron su primer largo, Amélie y los secretos de la lluvia: Cannes, premio del público en Annecy y nominación al Óscar.",
+   "video": null,
+   "ruta": [
+    {
+     "cuando": "2007 y 2009",
+     "que": "Egresan de la maestría de animación de personajes de Gobelins (Han en 2007, Vallade en 2009)",
+     "fuente": "https://alumni.gobelins.fr/en/news/two-gobelins-feature-films-in-special-screening-at-cannes-2025-519"
+    },
+    {
+     "cuando": "2015–2020",
+     "que": "Storyboard en El principito, Tout en haut du monde y Calamity",
+     "fuente": "https://www.festival-cannes.com/2025/amelie-et-la-metaphysique-des-tubes-le-best-seller-damelie-nothomb-prend-vie-en-animation/"
+    },
+    {
+     "cuando": "Jun 2023",
+     "que": "Annecy — presentan la película como work in progress",
+     "fuente": "https://www.annecyfestival.com/about/archives/2023/official-selection/film-index:film-20238213"
+    },
+    {
+     "cuando": "May 2025",
+     "que": "Cannes — sesión especial",
+     "fuente": "https://www.festival-cannes.com/en/f/amelie-et-la-metaphysique-des-tubes/"
+    },
+    {
+     "cuando": "Jun 2025",
+     "que": "Annecy — competencia de largometrajes y Premio del Público",
+     "fuente": "https://www.annecyfestival.com/en/news/2025-full-report"
+    },
+    {
+     "cuando": "2026",
+     "que": "98.º Óscar — nominación a Mejor película animada",
+     "fuente": "https://www.sensacine.com.mx/peliculas/pelicula-317318/"
+    }
+   ],
+   "logros": [
+    "Premio del Público, Annecy 2025",
+    "Nominación al Óscar a Mejor película animada (98.ª edición)",
+    "Coproducción con la productora mexicana Nidia Santiago (Ikki Films)"
+   ],
+   "aprendizajes": [
+    "El storyboard en largometrajes ajenos fue su escuela para dirigir uno propio.",
+    "Presentar el proyecto como work in progress en Annecy lo pone frente a la industria antes del estreno.",
+    "Un estreno en Cannes seguido de Annecy suma prensa general y especializada."
+   ],
+   "pendientes": [
+    "Nominaciones al Globo de Oro y a los Annie vistas solo en prensa secundaria."
+   ],
+   "fuentes": [
+    {
+     "t": "Gobelins Alumni: dos largos de Gobelins en Cannes 2025",
+     "url": "https://alumni.gobelins.fr/en/news/two-gobelins-feature-films-in-special-screening-at-cannes-2025-519"
+    },
+    {
+     "t": "Festival de Cannes: ficha",
+     "url": "https://www.festival-cannes.com/en/f/amelie-et-la-metaphysique-des-tubes/"
+    },
+    {
+     "t": "Annecy 2025: palmarés",
+     "url": "https://www.annecyfestival.com/en/news/2025-full-report"
+    },
+    {
+     "t": "Annecy 2025: ficha de la película",
+     "url": "https://www.annecyfestival.com/en/the-festival/official-selection-2025/feature-films-official/little-amelie-or-the-character-rain"
+    },
+    {
+     "t": "Cartoon Brew: entrevista con los directores",
+     "url": "https://www.cartoonbrew.com/feature-film/liane-cho-han-and-mailys-vallade-on-their-thought-provoking-hand-drawn-feature-little-amelie-247761.html"
+    },
+    {
+     "t": "Time Out México: Nidia Santiago",
+     "url": "https://www.timeoutmexico.mx/ciudad-de-mexico/cine/entrevista-a-nidia-santiago-sobre-amelie-y-los-secretos-de-la-lluvia"
+    }
+   ],
+   "obra": "Amélie y los secretos de la lluvia · 2025",
+   "disciplina": "2D digital · largometraje",
+   "retrato": null
   },
   {
    "id": "t-cartoon-saloon",
@@ -1837,7 +2089,17 @@ window.LAEDFestivalesCasos = {
      "t": "Wikipedia: Cartoon Saloon (fuente secundaria)",
      "url": "https://en.wikipedia.org/wiki/Cartoon_Saloon"
     }
-   ]
+   ],
+   "obra": "The Secret of Kells · 2009",
+   "disciplina": "2D · largometraje",
+   "retrato": {
+    "img": "img/trayectorias/t-cartoon-saloon.jpg",
+    "quien": "Tomm Moore",
+    "autor": "Dylan Vaughan",
+    "licencia": "CC BY-SA 4.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "fuente": "https://commons.wikimedia.org/wiki/File:Tomm_moore_headshot_%28cropped%29.jpg"
+   }
   },
   {
    "id": "t-miyazaki",
@@ -1878,7 +2140,17 @@ window.LAEDFestivalesCasos = {
      "t": "Japan Times: Oso de Oro",
      "url": "https://japantimes.co.jp/news/2002/02/19/national/spirited-away-wins-berlin-golden-bear"
     }
-   ]
+   ],
+   "obra": "El viaje de Chihiro · 2001",
+   "disciplina": "2D · largometraje",
+   "retrato": {
+    "img": "img/trayectorias/t-miyazaki.jpg",
+    "quien": "Hayao Miyazaki",
+    "autor": "Natasha Baucas",
+    "licencia": "CC BY 2.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by/2.0/",
+    "fuente": "https://commons.wikimedia.org/wiki/File:HayaoMiyazakiCCJuly09.jpg"
+   }
   },
   {
    "id": "t-pixar-estudiantes",
@@ -1965,7 +2237,17 @@ window.LAEDFestivalesCasos = {
      "t": "Wikipedia: Domee Shi (fuente secundaria)",
      "url": "https://en.wikipedia.org/wiki/Domee_Shi"
     }
-   ]
+   ],
+   "obra": "Bao · 2018",
+   "disciplina": "3D · cortometraje de estudio",
+   "retrato": {
+    "img": "img/trayectorias/t-pixar-estudiantes.jpg",
+    "quien": "Domee Shi",
+    "autor": "Kevin Paul",
+    "licencia": "CC BY 4.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "fuente": "https://commons.wikimedia.org/wiki/File:Domee_Shi_at_53rd_Saturn_Awards_2026-01_%28cropped%29.jpg"
+   }
   },
   {
    "id": "t-mielgo",
@@ -2020,7 +2302,17 @@ window.LAEDFestivalesCasos = {
      "t": "Wikipedia: The Windshield Wiper (fuente secundaria)",
      "url": "https://en.wikipedia.org/wiki/The_Windshield_Wiper"
     }
-   ]
+   ],
+   "obra": "The Windshield Wiper · 2021",
+   "disciplina": "Cortometraje autoproducido",
+   "retrato": {
+    "img": "img/trayectorias/t-mielgo.jpg",
+    "quien": "Alberto Mielgo",
+    "autor": "Georgevarodi",
+    "licencia": "CC BY-SA 4.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "fuente": "https://commons.wikimedia.org/wiki/File:Alberto_Mielgo.jpg"
+   }
   },
   {
    "id": "t-videojuegos",
@@ -2122,7 +2414,17 @@ window.LAEDFestivalesCasos = {
      "t": "Wikipedia: Toby Fox (fuente secundaria)",
      "url": "https://en.wikipedia.org/wiki/Toby_Fox"
     }
-   ]
+   ],
+   "obra": "Papers, Please, Undertale, Hollow Knight y Mulaka",
+   "disciplina": "Videojuegos independientes",
+   "retrato": {
+    "img": "img/trayectorias/t-videojuegos.jpg",
+    "quien": "Lucas Pope",
+    "autor": "Official GDC",
+    "licencia": "CC BY 2.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by/2.0/",
+    "fuente": "https://commons.wikimedia.org/wiki/File:Game_Developers_Choice_Awards_2025_-_Lucas_Pope_-_06_%28cropped%29.jpg"
+   }
   }
  ]
 };

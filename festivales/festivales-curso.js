@@ -106,7 +106,7 @@ window.LAEDFestivalesCurso = {
     "c-love-dad",
     "t-miyazaki",
     "t-leon-cocina",
-    "c-sister",
+    "c-nube",
     "c-persona"
    ],
    "ejercicio": {
@@ -286,8 +286,8 @@ window.LAEDFestivalesCurso = {
    ],
    "casos": [
     "c-daughter",
-    "c-sister",
-    "c-festin-bestias",
+    "c-la-bestia",
+    "c-nube",
     "c-garden-party",
     "t-gutierrez",
     "t-abreu"
@@ -462,8 +462,7 @@ window.LAEDFestivalesCurso = {
    "casos": [
     "t-osorio",
     "c-hors-piste",
-    "c-ciervo",
-    "c-festin-bestias"
+    "c-balam"
    ],
    "ejercicio": {
     "titulo": "Arma tu lista corta de 12 festivales",
@@ -639,7 +638,7 @@ window.LAEDFestivalesCurso = {
     }
    ],
    "casos": [
-    "c-inanimate",
+    "t-vallade-han",
     "t-zilbalodis",
     "t-del-toro",
     "t-abreu",
@@ -1374,7 +1373,6 @@ window.LAEDFestivalesCurso = {
     }
    ],
    "casos": [
-    "c-ciervo",
     "c-daughter",
     "t-cartoon-saloon"
    ],
@@ -1549,7 +1547,7 @@ window.LAEDFestivalesCurso = {
    "casos": [
     "c-teatro-secreto",
     "c-canto-jaguar",
-    "c-festin-bestias",
+    "c-nube",
     "t-covarrubias",
     "t-hertzfeldt"
    ],
@@ -1919,7 +1917,6 @@ window.LAEDFestivalesCurso = {
    ],
    "casos": [
     "c-daughter",
-    "c-ciervo",
     "t-pixar-estudiantes",
     "t-gutierrez",
     "t-abreu",

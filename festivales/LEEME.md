@@ -146,3 +146,22 @@ Festivales usa los mismos componentes que el resto de Comunidad y solo conserva 
 - Fichas y ventanas (`.fx-ficha`, `.fx-lector`): mismas medidas que la ventana de Prácticas (`pp-dlg`): 760 px, borde superior de 3 px, cierre de 44 px sin recuadro.
 - Filtros, etiquetas, barras y botones: radio de 3 px, DM Mono 12 px, mínimo 44 px de alto. Cifras del panel como `mp-resumen` de Bolsa.
 - Color: dentro de `body.fx` las variables de Comunidad (`--accent`, `--card`, `--rule`, `--muted`, `--white`) se redirigen a la paleta de festivales (violeta, superficies azul noche), así que los componentes compartidos toman los colores de Festivales sin duplicar reglas.
+
+## Reorganización de diciembre de 2026 (auditoría 2)
+
+- **Mi panel organiza, la Checklist verifica.**
+  - El perfil del proyecto (datos, tipo de obra, objetivos, presupuesto, viaje) vive en el panel, en el desplegable «Perfil y objetivos».
+  - El panel tiene tres pestañas: Resumen, Ruta (itinerario por etapas en acordeón y «Más opciones» sin repetir festivales) y Postulaciones.
+  - La Checklist solo tiene Materiales (grupos desplegables con contador) y Dossier, y muestra el proyecto activo en solo lectura.
+  - «Recomendaciones finales» pasó a la guía 06 (Estrategia).
+  - Panel, Checklist y Directorio quedan juntos como «Herramientas» al inicio.
+- **Acordeón único** (`.fx-acc`, botón `[data-acc]` con `aria-expanded` y `aria-controls`), con el patrón de las etapas de la carrera. Se usa en panel, checklist, programa y recursos.
+- **Programa:** cuatro etapas desplegables con tarjetas de módulo y columna lateral con el avance y las plantillas por etapa. El lector del módulo muestra un índice de lecciones desde 1200 px.
+- **Recursos:** cinco apartados desplegables. Las «Cifras del sector» se marcan «Por verificar» porque no tienen fuente citada.
+- **Directorio:** muestra 24 registros y el botón «Mostrar más»; los filtros reinician la cuenta.
+- **Ficha de festival:** panel lateral desde 1200 px; ventana centrada en iPad y móvil.
+- **Casos y trayectorias:**
+  - Entran *Nube*, *La Bestia* y *Balam* (con Magic Hammer); salen *Inanimate*, *Hermana* y *El festín de las bestias*, que siguen citados en las lecciones.
+  - *Amélie y los secretos de la lluvia* entra como trayectoria de Maïlys Vallade y Liane-Cho Han.
+  - Las trayectorias usan el patrón de «Historias de éxito real»: portada de la obra, retrato y crédito de la foto.
+  - Los retratos se suben a `img/trayectorias/` con los nombres y créditos de `img/trayectorias/CREDITOS.md`. Mientras falte una imagen se muestran las iniciales y se oculta el crédito.

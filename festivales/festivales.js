@@ -331,7 +331,7 @@
     return l.map(function (f) { return { f: f, ev: evaluar(f, p) }; })
       .sort(function (a, b) { return b.ev.pts - a.ev.pts || ORDEN_LV[a.f.lv] - ORDEN_LV[b.f.lv] || a.f.n.localeCompare(b.f.n); });
   }
-  function recomendados(p) { return ordenar(candidatos(p).filter(function (f) { return !plataforma(f); }), p).slice(0, 6); }
+  function recomendados(p, fuera) { return ordenar(candidatos(p).filter(function (f) { return !plataforma(f) && !(fuera && fuera[f.id]); }), p).slice(0, 6); }
 
   /* ── Itinerario razonado: etapas de la «Ruta crítica» de la guía (sección 04) aplicadas al perfil del proyecto ── */
   function itinerario(p) {
@@ -347,7 +347,7 @@
     var et = [];
     et.push({ id: 'prep', titulo: 'Prepara el paquete de inscripción', cuando: '1–2 meses antes de inscribir',
       porque: 'Ninguna convocatoria revisa una obra sin materiales completos. Tus materiales van en ' + pct + '% y tu dossier tiene ' + dos + ' de ' + DOSSIER.length + ' textos.',
-      accion: pct < 80 || dos < 5 ? 'Completa materiales y dossier en la sección 10 antes de pagar una inscripción.' : 'Tu paquete está listo: revisa los requisitos técnicos de cada convocatoria.' });
+      accion: pct < 80 || dos < 5 ? 'Completa materiales y dossier en la Checklist antes de pagar una inscripción.' : 'Tu paquete está listo: revisa los requisitos técnicos de cada convocatoria.' });
     if (p.tipoObra === 'videojuego') {
       et.push(Object.assign({ id: 'show', titulo: 'Festivales, premios y showcases de videojuegos', cuando: 'Según la convocatoria de cada evento',
         porque: 'En videojuegos se inscribe una versión jugable (demo o vertical slice) con tráiler y press kit; las vitrinas de estudiantes y las competencias regionales son la puerta de entrada.' },
@@ -399,7 +399,7 @@
     if (tope != null && usd > tope) out.push(['gold', 'Llevas ' + usd + ' USD en inscripciones de este proyecto y tu presupuesto es «' + PRESUP[p.presupuesto] + '». La guía sugiere ' + PRESUPUESTO_GUIA[0] + '–' + PRESUPUESTO_GUIA[1] + ' USD por proyecto: prioriza gratuitos o con exención para estudiantes.']);
     else if (tope == null && usd > PRESUPUESTO_GUIA[1]) out.push(['gold', 'Llevas ' + usd + ' USD en inscripciones de este proyecto; la guía sugiere ' + PRESUPUESTO_GUIA[0] + '–' + PRESUPUESTO_GUIA[1] + ' USD por proyecto.']);
     var pct = Math.round(p.checks.length / CHECKS.length * 100);
-    if (activas.some(function (x) { return x.estado === 'planeada'; }) && pct < 50) out.push(['violet', 'Tus materiales van en ' + pct + '%. Completa el paquete de inscripción (sección 10) antes de inscribirte.']);
+    if (activas.some(function (x) { return x.estado === 'planeada'; }) && pct < 50) out.push(['violet', 'Tus materiales van en ' + pct + '%. Completa el paquete de inscripción en la Checklist antes de inscribirte.']);
     return out;
   }
 
@@ -444,6 +444,11 @@
       tl._elegir = elegir;
     });
   }
+  /* Acordeón único del módulo: botón [data-acc] con aria-expanded y aria-controls */
+  function abrirAcc(b, abrir) {
+    if (!b) return; var p = $(b.getAttribute('aria-controls')); if (!p) return;
+    b.setAttribute('aria-expanded', String(abrir)); p.hidden = !abrir;
+  }
   function irATab(id) { var t = $(id); if (t) t.closest('[role=tablist]')._elegir(t, true); }
   function irASeccion(id) { var s = $(id); if (s) { s.scrollIntoView({ behavior: reducido() ? 'auto' : 'smooth', block: 'start' }); var h = s.querySelector('h2'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } } }
   function puntos() {
@@ -462,7 +467,8 @@
     $('fx-borrar-proy').hidden = E.proyectos.length < 2;
     $('fx-nproy-btn').hidden = E.proyectos.length >= 6;
     var nom = act().nombre || 'tu proyecto';
-    $('fx-reco-proy').textContent = nom; $('fx-check-proy').textContent = nom;
+    $('fx-reco-proy').textContent = nom;
+    var p = act(); $('fx-perfil-res').textContent = [TIPOS_OBRA[p.tipoObra], PERFILES[p.perfil], 'presupuesto ' + PRESUP[p.presupuesto].toLowerCase(), p.objetivos.length + (p.objetivos.length === 1 ? ' objetivo' : ' objetivos')].join(' · ');
   }
   function pintarKpis() {
     var l = delProyecto(E.activo), n = function (e) { return l.filter(function (x) { return e.indexOf(x.estado) >= 0; }).length; };
@@ -491,7 +497,9 @@
   }
   function pintarReco() {
     var f = $('fx-pref'); f.region.value = E.preferencias.region;
-    var l = recomendados(act());
+    var enItin = {}; itinerario(act()).forEach(function (e) { (e.principales || []).concat(e.alternativas || []).forEach(function (x) { enItin[x.f.id] = 1; }); });
+    var l = recomendados(act(), enItin);
+    $('fx-reco-n').textContent = l.length + (l.length === 1 ? ' festival' : ' festivales');
     $('fx-reco').innerHTML = l.length ? l.map(function (r) {
       var f = r.f;
       return '<article class="fx-ccard fx-rcard"><div class="fx-ccard-h"><button class="fx-titulo" type="button" data-ficha="' + f.id + '">' + esc(f.n) + '</button>' + estrella(f) + '</div>' +
@@ -529,7 +537,7 @@
         (x.festival ? '<button class="fx-btn fx-ghost" type="button" data-ficha="' + x.festival + '">Ver ficha</button>' : (x.url ? '<a class="fx-btn fx-ghost" href="' + esc(x.url) + '" target="_blank" rel="noopener noreferrer">Abrir sitio ↗</a>' : '')) +
         '<button class="fx-btn fx-ghost fx-peligro" type="button" data-quitar="' + id + '">Quitar</button><span class="fx-pmsg" role="status"></span></div>' +
         '</form><div class="fx-hist"><p class="fx-mini">Historial</p><ol>' + x.historial.map(function (h) { return '<li>' + fecha(h.f) + ' · ' + EST[h.e][0] + '</li>'; }).join('') + '</ol></div></details></li>';
-    }).join('') : '<li class="fx-vacio"><big aria-hidden="true">🎬</big>' + (base.length ? 'Ninguna postulación en ese estado.' : 'Aún no tienes festivales en tu ruta.<br><small>Agrégalos desde «Recomendados», desde el calendario (sección 11) o regístralos abajo.</small>') + '</li>';
+    }).join('') : '<li class="fx-vacio"><big aria-hidden="true">🎬</big>' + (base.length ? 'Ninguna postulación en ese estado.' : 'Aún no tienes festivales en tu ruta.<br><small>Agrégalos desde la pestaña «Ruta», desde el directorio o regístralos abajo.</small>') + '</li>';
   }
   function pintarItinerario() {
     var p = act();
@@ -544,10 +552,12 @@
           (x.ev.razones.length ? '<small class="fx-et-r">' + esc(x.ev.razones.slice(0, 4).join(' · ')) + '</small>' : '') + botonRuta(f) + '</li>';
       };
       var tiene = e.principales || e.alternativas;
-      return '<li class="fx-etapa"><div class="fx-et-h"><span class="fx-et-n">' + String(i + 1).padStart(2, '0') + '</span><div><b>' + esc(e.titulo) + '</b><small>' + esc(e.cuando) + '</small></div></div>' +
+      var nOp = (e.principales || []).length, abierta = i === 0;
+      return '<li class="fx-etapa"><h4 class="fx-acc-hh"><button type="button" class="fx-acc-h fx-et-h" data-acc aria-expanded="' + abierta + '" aria-controls="fx-et-' + i + '"><span class="fx-et-n">' + String(i + 1).padStart(2, '0') + '</span><span class="fx-acc-t">' + esc(e.titulo) + '<small>' + esc(e.cuando) + '</small></span>' +
+        '<span class="fx-acc-m">' + (nOp ? nOp + (nOp === 1 ? ' opción' : ' opciones') : '') + '</span><span class="fx-chev" aria-hidden="true"></span></button></h4><div class="fx-acc-p" id="fx-et-' + i + '"' + (abierta ? '' : ' hidden') + '>' +
         '<p>' + esc(e.porque) + '</p>' + (e.accion ? '<p class="fx-et-acc">→ ' + esc(e.accion) + '</p>' : '') +
         (tiene ? (e.principales.length ? '<p class="fx-mini">Opciones principales</p><ul class="fx-et-l">' + e.principales.map(function (x) { return item(x); }).join('') + '</ul>' : '<p class="fx-vacio-s">No hay registros del directorio que cumplan tu perfil en esta etapa. Ajusta presupuesto o tipo de obra, o busca en el calendario.</p>') +
-          (e.alternativas.length ? '<details class="fx-et-alt"><summary>Alternativas (' + e.alternativas.length + ')</summary><ul class="fx-et-l">' + e.alternativas.map(function (x) { return item(x, true); }).join('') + '</ul></details>' : '') : '') + '</li>';
+          (e.alternativas.length ? '<details class="fx-et-alt"><summary>Alternativas (' + e.alternativas.length + ')</summary><ul class="fx-et-l">' + e.alternativas.map(function (x) { return item(x, true); }).join('') + '</ul></details>' : '') : '') + '</div></li>';
     }).join('');
   }
   function pintarPanel() { pintarProyectos(); pintarKpis(); pintarFechas(); pintarAlertas(); pintarItinerario(); pintarReco(); pintarPostulaciones(); }
@@ -562,7 +572,7 @@
       f.deadline ? 'Deadline verificado: <b>' + esc(fecha(f.deadline)) + '</b> (' + cuenta(dias(f.deadline)) + ').' : 'Fecha en el calendario: <b>' + esc(f.dl) + '</b>. Confírmala en la convocatoria y escríbela en tu postulación.',
       c === 0 ? 'Inscripción sin costo.' : 'Costo de referencia: <b>' + esc(f.fee) + '</b>. Pregunta si tienen exención o descuento para estudiantes.',
       f.st ? 'Tiene categoría o acepta obras de estudiantes.' : 'No aparece categoría para estudiantes: revisa si acepta trabajos de escuela.',
-      'Prepara el paquete de inscripción: tus materiales de «' + esc(p.nombre || 'tu proyecto') + '» van en ' + Math.round(p.checks.length / CHECKS.length * 100) + '% (sección 10).',
+      'Prepara el paquete de inscripción: tus materiales de «' + esc(p.nombre || 'tu proyecto') + '» van en ' + Math.round(p.checks.length / CHECKS.length * 100) + '% (verifícalos en la Checklist).',
       'Al inscribirte, cambia el estado a «Inscrita» y anota la fecha de resultados para que aparezca en Próximas fechas.'
     ];
     $('fx-ficha-in').innerHTML =
@@ -597,14 +607,38 @@
     $('fx-curso-intro').textContent = CURSO.intro || '';
     $('fx-curso-pct').textContent = hechos + ' de ' + m.length + ' módulos · ' + pct + '%';
     var b = $('fx-curso-barra'); b.setAttribute('aria-valuenow', pct); b.firstElementChild.style.width = pct + '%';
-    $('fx-modulos').innerHTML = m.map(function (x) {
-      var ok = E.curso.indexOf(x.id) >= 0;
-      return '<li class="fx-mod' + (ok ? ' hecho' : '') + '"><span class="fx-mod-n">' + esc(x.num) + '</span><div><h3>' + esc(x.titulo) + '</h3><p>' + esc(x.resumen) + '</p>' +
-        '<small>' + x.lecciones.length + (x.lecciones.length === 1 ? ' lección' : ' lecciones') + ' · ejercicio aplicado' + (ok ? ' · <b>completado</b>' : '') + '</small></div>' +
-        '<button class="fx-btn' + (ok ? ' fx-ghost' : '') + '" type="button" data-modulo="' + esc(x.id) + '">' + (ok ? 'Repasar' : 'Abrir módulo') + '</button></li>';
+    // Cuatro etapas en acordeón, con el patrón de las etapas de la carrera
+    if (!VE) { VE = {}; var pend = ETAPAS_CURSO.filter(function (e) { return m.slice(e.de - 1, e.a).some(function (x) { return E.curso.indexOf(x.id) < 0; }); })[0]; VE[(pend || ETAPAS_CURSO[0]).n] = true; }
+    $('fx-curso-etapas').innerHTML = ETAPAS_CURSO.map(function (e) {
+      var mods = m.slice(e.de - 1, e.a), h = mods.filter(function (x) { return E.curso.indexOf(x.id) >= 0; }).length, ab = !!VE[e.n];
+      return '<div class="fx-acc fx-etapa-c"><h3 class="fx-acc-hh"><button type="button" class="fx-acc-h" data-acc data-etapa-curso="' + e.n + '" aria-expanded="' + ab + '" aria-controls="fx-ec-' + e.n + '">' +
+        '<span class="fx-acc-n">' + String(e.n).padStart(2, '0') + '</span><span class="fx-acc-t">' + esc(e.t) + '<small>Módulos ' + e.de + '–' + e.a + ' · ' + esc(e.d) + '</small></span>' +
+        '<span class="fx-acc-m' + (h === mods.length ? ' lleno' : '') + '">' + h + '/' + mods.length + '</span><span class="fx-chev" aria-hidden="true"></span></button></h3>' +
+        '<div class="fx-acc-p" id="fx-ec-' + e.n + '"' + (ab ? '' : ' hidden') + '><ol class="fx-modulos">' + mods.map(function (x) {
+          var ok = E.curso.indexOf(x.id) >= 0;
+          return '<li class="fx-mod' + (ok ? ' hecho' : '') + '"><div class="fx-mod-top"><span class="fx-mod-n">' + esc(x.num) + '</span>' + (ok ? '<span class="fx-pill fx-ok-p">Completado</span>' : '') + '</div>' +
+            '<h4>' + esc(x.titulo) + '</h4><p>' + esc(x.resumen) + '</p><small>' + x.lecciones.length + (x.lecciones.length === 1 ? ' lección' : ' lecciones') + ' · ejercicio aplicado</small>' +
+            '<button class="fx-btn' + (ok ? ' fx-ghost' : '') + '" type="button" data-modulo="' + esc(x.id) + '">' + (ok ? 'Repasar' : 'Abrir módulo') + '</button></li>';
+        }).join('') + '</ol></div></div>';
     }).join('');
-    $('fx-plantillas').innerHTML = (CURSO.plantillas || []).map(function (t) { return '<button type="button" class="fx-btn fx-ghost" data-plantilla="' + esc(t.id) + '">↓ ' + esc(t.titulo) + '</button>'; }).join('');
+    $('fx-curso-av').innerHTML = ETAPAS_CURSO.map(function (e) {
+      var mods = m.slice(e.de - 1, e.a), h = mods.filter(function (x) { return E.curso.indexOf(x.id) >= 0; }).length;
+      return '<li><span>' + String(e.n).padStart(2, '0') + ' · ' + esc(e.t) + '</span><b' + (h === mods.length ? ' class="lleno"' : '') + '>' + h + '/' + mods.length + '</b></li>';
+    }).join('');
+    // Plantillas agrupadas por la etapa del primer módulo que las usa
+    var vistas = {};
+    $('fx-plantillas').innerHTML = ETAPAS_CURSO.map(function (e) {
+      var ids = []; m.slice(e.de - 1, e.a).forEach(function (x) { (x.plantillas || []).forEach(function (t) { if (!vistas[t]) { vistas[t] = 1; ids.push(t); } }); });
+      var l = ids.map(function (t) { return (CURSO.plantillas || []).filter(function (y) { return y.id === t; })[0]; }).filter(Boolean);
+      return l.length ? '<p class="fx-mini">' + esc(e.t) + '</p><div class="fx-plant-l">' + l.map(function (t) { return '<button type="button" class="fx-btn fx-ghost" data-plantilla="' + esc(t.id) + '">↓ ' + esc(t.titulo) + '</button>'; }).join('') + '</div>' : '';
+    }).join('') + (CURSO.plantillas || []).filter(function (t) { return !vistas[t.id]; }).map(function (t) { return '<button type="button" class="fx-btn fx-ghost" data-plantilla="' + esc(t.id) + '">↓ ' + esc(t.titulo) + '</button>'; }).join('');
   }
+  var VE = null;
+  var ETAPAS_CURSO = [
+    { n: 1, de: 1, a: 3, t: 'Entender el circuito y tu obra', d: 'ecosistema, identidad y elección de festivales' },
+    { n: 2, de: 4, a: 6, t: 'Conocer los circuitos', d: 'corto y largo, técnicas, videojuegos y XR' },
+    { n: 3, de: 7, a: 10, t: 'Preparar y planear', d: 'materiales, dossier, estreno y presupuesto' },
+    { n: 4, de: 11, a: 13, t: 'Circular y crecer', d: 'resultados, mercados y trayectoria' }];
   function enlaces(l) { return (l || []).map(function (r) { return '<li><a href="' + esc(r.url) + '" target="_blank" rel="noopener noreferrer">' + esc(r.t) + ' ↗</a>' + (r.nota ? '<small>' + esc(r.nota) + '</small>' : '') + '</li>'; }).join(''); }
   function abrirModulo(id, origen) {
     var m = CURSO.modulos, i = -1; m.forEach(function (x, k) { if (x.id === id) i = k; }); if (i < 0) return;
@@ -613,17 +647,20 @@
     var ej = x.ejercicio || {};
     $('fx-modulo-in').innerHTML =
       '<div class="fx-ficha-h"><div><p class="fx-mini">Módulo ' + esc(x.num) + ' de ' + m.length + '</p><h2 id="fx-mod-t">' + esc(x.titulo) + '</h2></div><button class="fx-x" type="button" data-cerrar-mod aria-label="Cerrar módulo">×</button></div>' +
+      '<div class="fx-lector-c"><nav class="fx-lector-ind" aria-label="Lecciones del módulo"><p class="fx-mini">En este módulo</p><ol>' +
+      x.lecciones.map(function (l, k) { return '<li><button type="button" data-lec="fx-lec-' + k + '">' + esc(l.t) + '</button></li>'; }).join('') +
+      '<li><button type="button" data-lec="fx-lec-ej">Ejercicio</button></li></ol></nav><div class="fx-lector-t">' +
       '<h3 class="fx-h3">Objetivos</h3><ul class="fx-ok">' + x.objetivos.map(function (o) { return '<li>' + esc(o) + '</li>'; }).join('') + '</ul>' +
-      x.lecciones.map(function (l, k) { return '<section class="fx-leccion"><h3 class="fx-h3">Lección ' + (k + 1) + ' · ' + esc(l.t) + '</h3>' + l.p.map(function (q) { return '<p>' + esc(q) + '</p>'; }).join('') +
+      x.lecciones.map(function (l, k) { return '<section class="fx-leccion" id="fx-lec-' + k + '"><h3 class="fx-h3">Lección ' + (k + 1) + ' · ' + esc(l.t) + '</h3>' + l.p.map(function (q) { return '<p>' + esc(q) + '</p>'; }).join('') +
         (l.lista ? '<ul class="fx-lista">' + l.lista.map(function (q) { return '<li>' + esc(q) + '</li>'; }).join('') + '</ul>' : '') + (l.fuentes ? '<p class="fx-fuentes">Fuentes: ' + l.fuentes.map(function (f) { return '<a href="' + esc(f.url) + '" target="_blank" rel="noopener noreferrer">' + esc(f.t) + ' ↗</a>'; }).join(' · ') + '</p>' : '') + '</section>'; }).join('') +
       (casos ? '<h3 class="fx-h3">Casos para estudiar</h3><ul class="fx-mod-casos">' + casos + '</ul>' : '') +
-      '<div class="fx-ejercicio"><h3 class="fx-h3 fx-coral">Ejercicio con tu proyecto · ' + esc(ej.titulo || '') + '</h3><ol class="fx-pasos">' + (ej.pasos || []).map(function (q) { return '<li>' + esc(q) + '</li>'; }).join('') + '</ol>' +
+      '<div class="fx-ejercicio" id="fx-lec-ej"><h3 class="fx-h3 fx-coral">Ejercicio con tu proyecto · ' + esc(ej.titulo || '') + '</h3><ol class="fx-pasos">' + (ej.pasos || []).map(function (q) { return '<li>' + esc(q) + '</li>'; }).join('') + '</ol>' +
       ((ej.acciones || []).length ? '<div class="fx-acciones">' + ej.acciones.map(function (a) { return '<button class="fx-btn fx-ghost" type="button" data-accion-curso="' + esc(a.ir) + '">' + esc(a.t) + '</button>'; }).join('') + '</div>' : '') + '</div>' +
       ((x.recursos || []).length ? '<h3 class="fx-h3">Recursos y referencias</h3><ul class="fx-refs">' + enlaces(x.recursos) + '</ul>' : '') +
       ((x.plantillas || []).length ? '<h3 class="fx-h3">Plantillas</h3><div class="fx-acciones">' + x.plantillas.map(function (t) { var d = (CURSO.plantillas || []).filter(function (y) { return y.id === t; })[0]; return d ? '<button class="fx-btn fx-ghost" type="button" data-plantilla="' + esc(t) + '">↓ ' + esc(d.titulo) + '</button>' : ''; }).join('') + '</div>' : '') +
       '<div class="fx-mod-nav">' + (i > 0 ? '<button class="fx-btn fx-ghost" type="button" data-modulo="' + esc(m[i - 1].id) + '">← Módulo ' + esc(m[i - 1].num) + '</button>' : '<span></span>') +
       '<button class="fx-btn" type="button" data-completar="' + esc(x.id) + '" aria-pressed="' + ok + '">' + (ok ? '✓ Completado' : 'Marcar como completado') + '</button>' +
-      (i < m.length - 1 ? '<button class="fx-btn fx-ghost" type="button" data-modulo="' + esc(m[i + 1].id) + '">Módulo ' + esc(m[i + 1].num) + ' →</button>' : '<span></span>') + '</div>';
+      (i < m.length - 1 ? '<button class="fx-btn fx-ghost" type="button" data-modulo="' + esc(m[i + 1].id) + '">Módulo ' + esc(m[i + 1].num) + ' →</button>' : '<span></span>') + '</div></div></div>';
     var d = $('fx-modulo'); if (!d._origen || !d.open) d._origen = origen || document.activeElement;
     if (!d.open) d.showModal();
     d.querySelector('.fx-ficha-in').scrollTop = 0; d.scrollTop = 0;
@@ -631,10 +668,11 @@
   }
   function accionCurso(ir) {
     var d = $('fx-modulo'); if (d.open) d.close();
-    var mapa = { dossier: ['checklist', 't-dos'], proyecto: ['checklist', 't-proy'], materiales: ['checklist', 't-mat'], itinerario: ['panel', null, 'h-itin'], postulaciones: ['panel', null, 'h-post'],
-      fechas: ['panel', null, 'h-fechas'], calendario: ['cal'], casos: ['casos'], estrategia: ['estrategia'], ruta: ['ruta'], preparacion: ['preparacion'] };
+    var mapa = { dossier: ['checklist', 't-dos'], proyecto: ['panel', null, 'fx-perfil-b'], materiales: ['checklist', 't-mat'], itinerario: ['panel', 't-pruta', 'h-itin'], postulaciones: ['panel', 't-ppost', 'h-post'],
+      fechas: ['panel', 't-pres', 'h-fechas'], calendario: ['cal'], casos: ['casos'], estrategia: ['estrategia'], ruta: ['ruta'], preparacion: ['preparacion'] };
     var m = mapa[ir] || [ir];
     if (m[1]) irATab(m[1]);
+    if (ir === 'proyecto') abrirAcc($('fx-perfil-b'), true);
     var dest = $(m[2] || m[0]); if (!dest) return;
     dest.scrollIntoView({ behavior: reducido() ? 'auto' : 'smooth', block: 'start' });
     dest.tabIndex = -1; dest.focus({ preventScroll: true });
@@ -653,6 +691,7 @@
   function pintarCasos() {
     $('fx-casos-intro').textContent = CASOS.intro || ''; $('fx-tray-intro').textContent = CASOS.introTrayectorias || '';
     var tecs = []; (CASOS.cortos || []).forEach(function (c) { if (tecs.indexOf(c.grupo) < 0) tecs.push(c.grupo); });
+    var ORDEN_T = ['2D', '3D', 'Stop motion', 'Híbrido']; tecs.sort(function (a, b) { return (ORDEN_T.indexOf(a) + 9) % 13 - (ORDEN_T.indexOf(b) + 9) % 13; });
     $('fx-casos-filtros').innerHTML = ['<button type="button" data-casos-tec="" aria-pressed="' + !VC.tec + '">Todos</button>'].concat(tecs.map(function (t) {
       return '<button type="button" data-casos-tec="' + esc(t) + '" aria-pressed="' + (VC.tec === t) + '">' + esc(t) + '</button>'; })).join('');
     var l = (CASOS.cortos || []).filter(function (c) { return !VC.tec || c.grupo === VC.tec; });
@@ -662,11 +701,20 @@
         '<p class="gr-meta">' + esc([c.creadores, c.escuela, c.pais, c.anio].filter(Boolean).join(' · ')) + '</p><p class="gr-obs">' + esc(c.resumen) + '</p>' +
         '<div class="gr-acc"><button type="button" class="gr-ver" data-caso="' + esc(c.id) + '">Estudiar el caso</button>' + (c.video ? '' : '<span class="gr-fuente">Sin video público autorizado</span>') + '</div></div></article>';
     }).join('');
+    // Trayectorias con el patrón de «Historias de éxito real»: portada de la obra, retrato pequeño abajo, nombre y datos
     $('fx-tray-lista').innerHTML = (CASOS.trayectorias || []).map(function (c) {
-      return '<article class="gr-card">' + miniatura(c) + '<div class="gr-cuerpo"><h4>' + esc(c.nombre) + '</h4><p class="gr-rol">' + esc(c.rol) + '</p><p class="gr-meta">' + esc(c.meta) + '</p>' +
-        '<p class="gr-obs">' + esc(c.resumen) + '</p><div class="gr-acc"><button type="button" class="gr-ver" data-caso="' + esc(c.id) + '">Ver trayectoria</button></div></div></article>';
+      var ini = iniciales(c.nombre), r = c.retrato;
+      var obra = (c.obra || '').split(' · '), anio = /^\d{4}$/.test(obra[obra.length - 1]) ? obra.pop() : '';
+      return '<article class="gr-card fx-perfil">' +
+        '<div class="fx-perfil-portada"><span class="gr-nivel">' + esc(c.etiqueta) + '</span><b>' + esc(obra.join(' · ')) + '</b><small>' + esc([anio, c.disciplina].filter(Boolean).join(' · ')) + '</small></div>' +
+        '<div class="fx-perfil-pie"><div class="fx-perfil-foto' + (r ? '' : ' vacia') + '" data-ini="' + esc(ini) + '">' +
+          (r ? '<img src="' + esc(r.img) + '" alt="' + esc(r.quien) + '" decoding="async">' : '') + '</div>' +
+        '<div class="fx-perfil-txt"><h4>' + esc(c.nombre) + '</h4><p class="gr-rol">' + esc(c.rol) + '</p><p class="gr-meta">' + esc(c.meta) + '</p></div></div>' +
+        '<div class="gr-cuerpo"><p class="gr-obs">' + esc(c.resumen) + '</p><div class="gr-acc"><button type="button" class="gr-ver" data-caso="' + esc(c.id) + '">Ver trayectoria</button>' +
+        (r ? '<a class="gr-fuente fx-credito" href="' + esc(r.fuente) + '" target="_blank" rel="noopener noreferrer">Foto: ' + esc(r.autor) + ' · ' + esc(r.licencia) + '</a>' : '') + '</div></div></article>';
     }).join('');
   }
+  function iniciales(t) { return ((t || '?').replace(/\(.*?\)/g, ' ').match(/[A-Za-zÀ-ÿ0-9]+/g) || ['?']).filter(function (w) { return w.length > 1 || /[A-Z]/.test(w); }).slice(0, 2).map(function (w) { return w.charAt(0); }).join('').toUpperCase(); }
   function abrirCaso(id, origen) {
     var c = casoPorId(id); if (!c) return;
     var d = $('gr-visor'), marco = $('gr-v-marco');
@@ -680,7 +728,8 @@
       return '<li><b>' + esc(r.cuando) + '</b><span>' + esc(r.que) + (r.fuente ? ' <a href="' + esc(r.fuente) + '" target="_blank" rel="noopener noreferrer">fuente ↗</a>' : '') + '</span></li>'; }).join('') + '</ol></div>' : '';
     var ficha = (c.ficha || []).length ? '<dl class="gr-v-ficha">' + c.ficha.map(function (f) { return '<div><dt>' + esc(f[0]) + '</dt><dd>' + esc(f[1]) + '</dd></div>'; }).join('') + '</dl>' : '';
     $('gr-v-info').innerHTML = '<h3 id="gr-v-nombre">' + esc(c.titulo || c.nombre) + '</h3><p class="gr-v-meta">' + esc(c.nombre ? c.rol + ' · ' + c.meta : [c.tecnica, c.creadores, c.escuela, c.anio].filter(Boolean).join(' · ')) + '</p>' +
-      (c.video && c.video.nota ? '<p class="gr-v-nota">' + esc(c.video.nota) + '</p>' : '') + (c.propuesta ? '<p>' + esc(c.propuesta) + '</p>' : '') + ficha + ruta +
+      (c.video && c.video.nota ? '<p class="gr-v-nota">' + esc(c.video.nota) + '</p>' : '') + (c.obra ? '<p class="gr-v-nota">Obra de referencia: ' + esc(c.obra) + ' · ' + esc(c.disciplina) + '</p>' : '') +
+      (c.retrato ? '<p class="gr-v-nota">Foto de ' + esc(c.retrato.quien) + ': ' + esc(c.retrato.autor) + ', <a href="' + esc(c.retrato.licenciaUrl) + '" target="_blank" rel="noopener noreferrer">' + esc(c.retrato.licencia) + '</a>, vía <a href="' + esc(c.retrato.fuente) + '" target="_blank" rel="noopener noreferrer">Wikimedia Commons</a>.</p>' : '') + (c.propuesta ? '<p>' + esc(c.propuesta) + '</p>' : '') + ficha + ruta +
       lista('Selecciones, premios y oportunidades', c.logros) + lista('Qué decisiones parecen haber contribuido (interpretación)', c.decisiones) + lista('Aprendizajes para tu proyecto', c.aprendizajes) +
       (c.pendientes && c.pendientes.length ? lista('Datos sin verificar', c.pendientes) : '') +
       '<div class="gr-v-sec"><h4>Fuentes</h4><div class="gr-v-enlaces">' + (c.fuentes || []).map(function (f) { return '<a href="' + esc(f.url) + '" target="_blank" rel="noopener noreferrer">' + esc(f.t) + ' ↗</a>'; }).join('') +
@@ -713,7 +762,7 @@
   }
   function pintarResumen() {
     var p = act(), hechos = p.checks.length, pct = Math.round(hechos / CHECKS.length * 100);
-    $('fx-proy-nombre').textContent = (p.nombre || 'Sin nombre') + ' — Preparación de materiales';
+    $('fx-proy-nombre').textContent = (p.nombre || 'Sin nombre') + ' · ' + p.tecnica;
     $('fx-pct').textContent = pct + '%';
     $('fx-pct').style.color = pct >= 80 ? '#34d399' : pct >= 50 ? '#fbbf24' : '#f43f5e';
     var b = $('fx-barra'); b.setAttribute('aria-valuenow', pct);
@@ -721,18 +770,19 @@
     b.firstElementChild.style.background = pct >= 80 ? '#34d399' : pct >= 50 ? 'linear-gradient(90deg,#f59e0b,#34d399)' : 'linear-gradient(90deg,#f43f5e,#f59e0b)';
     $('fx-hechos').textContent = hechos; $('fx-pend').textContent = CHECKS.length - hechos;
     var l = delProyecto(E.activo);
-    $('fx-nfest').textContent = l.filter(function (x) { return x.estado !== 'retirada'; }).length;
-    $('fx-nsel').textContent = l.filter(function (x) { return LOGRO.indexOf(x.estado) >= 0; }).length;
   }
   function pintarChecks() {
     var cats = [], p = act();
     CHECKS.forEach(function (c) { if (cats.indexOf(c.cat) < 0) cats.push(c.cat); });
-    $('fx-checks').innerHTML = cats.map(function (cat) {
+    var abierto = false;
+    $('fx-checks').innerHTML = cats.map(function (cat, gi) {
       var items = CHECKS.filter(function (c) { return c.cat === cat; }), n = items.filter(function (c) { return p.checks.indexOf(c.id) >= 0; }).length;
-      return '<div class="fx-grupo"><div class="fx-grupo-h"><h4>' + esc(cat) + '</h4><span class="' + (n === items.length ? 'lleno' : '') + '">' + n + '/' + items.length + '</span></div>' +
-        items.map(function (c) {
+      var abre = !abierto && n < items.length; if (abre) abierto = true;   // se abre el primer grupo pendiente
+      return '<div class="fx-grupo fx-acc"><h4 class="fx-acc-hh"><button type="button" class="fx-acc-h" data-acc aria-expanded="' + abre + '" aria-controls="fx-g-' + gi + '"><span class="fx-acc-t">' + esc(cat) + '</span>' +
+        '<span class="fx-acc-m fx-grupo-n' + (n === items.length ? ' lleno' : '') + '">' + n + '/' + items.length + '</span><span class="fx-chev" aria-hidden="true"></span></button></h4>' +
+        '<div class="fx-acc-p" id="fx-g-' + gi + '"' + (abre ? '' : ' hidden') + '>' + items.map(function (c) {
           return '<label class="fx-item"><input type="checkbox" data-check="' + c.id + '"' + (p.checks.indexOf(c.id) >= 0 ? ' checked' : '') + '><span>' + esc(c.label) + '</span></label>';
-        }).join('') + '</div>';
+        }).join('') + '</div></div>';
     }).join('');
   }
 
@@ -796,7 +846,11 @@
     $('fx-s-st').textContent = l.filter(function (f) { return f.st; }).length;
     $('fx-s-free').textContent = l.filter(function (f) { return costoDe(f) === 0; }).length;
     $('fx-s-ruta').textContent = enRuta().length; $('fx-ruta-n').textContent = enRuta().length;
-    var out = $('fx-out');
+    var out = $('fx-out'), total = l.length;
+    // Se muestran 24 registros y «Mostrar más»: con los 217 la sección medía decenas de miles de píxeles
+    var firma = [$('fx-q').value, $('fx-cb-fav').checked, $('fx-cb-open').checked, $('fx-cb-st').checked, $('fx-cb-act').checked, $('fx-f-tipo').value, $('fx-f-obra').value, V.filtros.join(','), V.vista].join('|');
+    if (firma !== V.firma) { V.firma = firma; V.tope = TOPE_CAL; }
+    l = l.slice(0, V.tope);
     if (!l.length) { out.innerHTML = '<p class="fx-cal-vacio"><big aria-hidden="true">🎬</big><br>No se encontraron festivales.<br><small>Intenta ampliar la búsqueda o quitar filtros.</small></p>'; return; }
     if (V.vista === 'grid') out.innerHTML = '<div class="fx-cgrid">' + l.map(function (f) { return tarjeta(f, false); }).join('') + '</div>';
     else if (V.vista === 'list') out.innerHTML = '<div class="fx-clist">' + l.map(fila).join('') + '</div>';
@@ -808,7 +862,10 @@
           g[m].map(function (f) { return tarjeta(f, true); }).join('') + '</div></div>';
       }).join('');
     }
+    out.insertAdjacentHTML('beforeend', '<div class="fx-mas"><p class="fx-mini" aria-live="polite">Mostrando ' + l.length + ' de ' + total + '</p>' +
+      (total > l.length ? '<button class="fx-btn fx-ghost" type="button" data-mas>Mostrar ' + Math.min(TOPE_CAL, total - l.length) + ' más</button>' : '') + '</div>');
   }
+  var TOPE_CAL = 24;
   function pintarRuta() {
     var items = enRuta();
     $('fx-ruta-l').innerHTML = items.length ? items.map(function (x) {
@@ -833,6 +890,8 @@
   function irAFestival(id) {
     V.filtros = []; $('fx-cb-fav').checked = $('fx-cb-open').checked = $('fx-cb-st').checked = $('fx-cb-act').checked = false; $('fx-q').value = ''; $('fx-f-tipo').value = $('fx-f-obra').value = '';
     pintarFiltros(); pintarCalendario();
+    var idx = filtrados().map(function (f) { return f.id; }).indexOf(id);
+    if (idx >= V.tope) { V.tope = Math.ceil((idx + 1) / TOPE_CAL) * TOPE_CAL; pintarCalendario(); }
     var c = $('fest-' + id); if (!c) return;
     c.scrollIntoView({ behavior: reducido() ? 'auto' : 'smooth', block: 'center' });
     c.classList.remove('destacar'); void c.offsetWidth; c.classList.add('destacar');
@@ -843,7 +902,7 @@
     cerrarFicha();
     var x = E.postulaciones.filter(function (p) { return p.id === id; })[0]; if (!x) return;
     if (x.proyecto !== E.activo) V.pver = 'todos';
-    V.pf = ''; $('fx-pver').value = V.pver; pintarPostulaciones();
+    V.pf = ''; $('fx-pver').value = V.pver; pintarPostulaciones(); irATab('t-ppost');
     var f = document.querySelector('[data-post="' + id + '"]'); if (!f) return;
     var d = f.closest('details'); d.open = true;
     d.scrollIntoView({ behavior: reducido() ? 'auto' : 'smooth', block: 'center' });
@@ -958,6 +1017,10 @@
       var t = e.target.closest('button,[data-ir]'); if (!t) return;
       if (t.hasAttribute('data-imprimir')) { window.print(); return; }
       if (t.hasAttribute('data-exportar')) { exportar(t.getAttribute('data-exportar')); return; }
+      if (t.hasAttribute('data-acc')) { var ab2 = t.getAttribute('aria-expanded') !== 'true'; abrirAcc(t, ab2); if (t.hasAttribute('data-etapa-curso') && VE) VE[t.getAttribute('data-etapa-curso')] = ab2; return; }
+      if (t.hasAttribute('data-abrir-perfil')) { var pb = $('fx-perfil-b'); abrirAcc(pb, true); pb.scrollIntoView({ behavior: reducido() ? 'auto' : 'smooth', block: 'start' }); pb.focus({ preventScroll: true }); return; }
+      if (t.hasAttribute('data-lec')) { var sec = $(t.getAttribute('data-lec')); if (sec) { sec.scrollIntoView({ behavior: reducido() ? 'auto' : 'smooth', block: 'start' }); var hh = sec.querySelector('h3'); hh.tabIndex = -1; hh.focus({ preventScroll: true }); } return; }
+      if (t.hasAttribute('data-mas')) { var antes = $('fx-out').querySelectorAll('[id^="fest-"]').length; V.tope += TOPE_CAL; pintarCalendario(); var sig = $('fx-out').querySelectorAll('[id^="fest-"]')[antes]; if (sig) { var a3 = sig.querySelector('a,button'); if (a3) a3.focus(); } return; }
       if (t.hasAttribute('data-ir')) { irATab(t.getAttribute('data-ir')); return; }
       if (t.hasAttribute('data-ir-sec')) { irASeccion(t.getAttribute('data-ir-sec')); return; }
       if (t.hasAttribute('data-ir-fest')) { irAFestival(+t.getAttribute('data-ir-fest')); return; }
@@ -1038,7 +1101,7 @@
       this.reset(); this.hidden = true; $('fx-nproy-err').textContent = '';
       var b = $('fx-nproy-btn'); b.setAttribute('aria-expanded', 'false'); b.textContent = '+ Nuevo proyecto';
       pintarProyecto(); pintarChecks(); repintar('#fx-proy-sel');
-      aviso('Proyecto creado. Completa sus datos y materiales en la sección 10.');
+      aviso('Proyecto creado. Completa su perfil aquí y verifica sus materiales en la Checklist.'); abrirAcc($('fx-perfil-b'), true);
     });
     $('fx-borrar-proy').addEventListener('click', function () {
       var p = act(), n = delProyecto(p.id).length;
@@ -1105,7 +1168,7 @@
     $('fx-checks').addEventListener('change', function (e) {
       var id = e.target.getAttribute('data-check'); if (!id) return;
       var ch = act().checks, i = ch.indexOf(id); if (e.target.checked && i < 0) ch.push(id); else if (!e.target.checked && i >= 0) ch.splice(i, 1);
-      var g = e.target.closest('.fx-grupo'), n = g.querySelectorAll('input:checked').length, tot = g.querySelectorAll('input').length, s = g.querySelector('.fx-grupo-h span');
+      var g = e.target.closest('.fx-grupo'), n = g.querySelectorAll('input:checked').length, tot = g.querySelectorAll('input').length, s = g.querySelector('.fx-grupo-n');
       s.textContent = n + '/' + tot; s.classList.toggle('lleno', n === tot);
       pintarResumen(); pintarAlertas(); guardar();
     });
@@ -1140,6 +1203,10 @@
     }, function () { listo = false; aviso('No se pudo cargar tu avance. Recarga la página; mientras tanto, los cambios no se guardan.', true); });
   }
 
+  // Retrato que aún no está en el repositorio: se muestran las iniciales (sin manejadores en línea por la CSP)
+  $('fx-tray-lista').addEventListener('error', function (e) {
+    var im = e.target; if (im.tagName !== 'IMG') return; var f = im.parentNode, cr = f.closest('.fx-perfil').querySelector('.fx-credito'); f.classList.add('vacia'); im.remove(); if (cr) cr.remove();
+  }, true);
   subnav(); tabs(); puntos(); eventos(); pintarCasos();
   LAEDAuth.guard({
     titulo: 'Ruta de <span>festivales</span>',

@@ -36,7 +36,11 @@
 <nav class="fx-sub" id="fx-sub" aria-label="Secciones de la ruta de festivales">
   <div class="fx-sub-in">
     <ul class="fx-sub-links">
+      <li class="fx-sub-g" aria-hidden="true">Herramientas</li>
       <li><a href="#panel">Mi panel</a></li>
+      <li><a href="#checklist">Checklist</a></li>
+      <li><a href="#cal">Directorio</a></li>
+      <li class="fx-sub-g" aria-hidden="true">Guía</li>
       <li><a href="#intro">Introducción</a></li>
       <li><a href="#tipos">Tipos</a></li>
       <li><a href="#criterios">Criterios</a></li>
@@ -46,9 +50,8 @@
       <li><a href="#errores">Errores</a></li>
       <li><a href="#recursos">Recursos</a></li>
       <li><a href="#ejemplos">Ejemplos</a></li>
-      <li><a href="#checklist">Checklist</a></li>
-      <li><a href="#cal">Calendario</a></li>
-      <li><a href="#curso">Curso</a></li>
+      <li class="fx-sub-g" aria-hidden="true">Formación</li>
+      <li><a href="#curso">Programa</a></li>
       <li><a href="#casos">Casos</a></li>
     </ul>
     <button class="fx-btn fx-ghost fx-pdf" type="button" data-imprimir>↓ Descargar PDF</button>
@@ -75,7 +78,7 @@
     <div class="fx-pbar">
       <label class="fx-campo fx-proy-sel">Proyecto<select id="fx-proy-sel"></select></label>
       <div class="fx-pbar-acc">
-        <button class="fx-btn fx-ghost" type="button" data-ir-sec="checklist">Datos y materiales</button>
+        <button class="fx-btn fx-ghost" type="button" data-ir-sec="checklist">Verificar materiales</button>
         <button class="fx-btn fx-ghost" type="button" id="fx-nproy-btn" aria-expanded="false" aria-controls="fx-nproy">+ Nuevo proyecto</button>
         <button class="fx-btn fx-ghost fx-peligro" type="button" id="fx-borrar-proy">Eliminar proyecto</button>
       </div>
@@ -87,6 +90,44 @@
       </form>
     </div>
 
+    <div class="fx-acc fx-perfil-acc">
+        <button type="button" class="fx-acc-h" data-acc aria-expanded="false" aria-controls="fx-perfil-p" id="fx-perfil-b"><span class="fx-acc-t">Perfil y objetivos del proyecto</span><span class="fx-acc-m" id="fx-perfil-res"></span><span class="fx-chev" aria-hidden="true"></span></button>
+        <div class="fx-acc-p" id="fx-perfil-p" role="region" aria-labelledby="fx-perfil-b" hidden>
+          <p class="fx-ayuda">Estos datos ordenan tu ruta y las recomendaciones. Se guardan al escribir.</p>
+          <form class="fx-form" id="fx-proy" novalidate>
+            <label>Nombre del proyecto *<input name="nombre" maxlength="120" placeholder="Ej: La Sombra de Sofía" autocomplete="off"></label>
+            <label>Duración<input name="duracion" maxlength="40" placeholder="Ej: 7 min 30 seg" autocomplete="off"></label>
+            <label>País / Idioma<input name="idioma" maxlength="60" placeholder="Ej: México / Español" autocomplete="off"></label>
+            <label>Técnica<select name="tecnica"><option>2D</option><option>3D</option><option>Stop Motion</option><option>Experimental</option><option>Mixta</option><option>Motion Design</option><option>VFX</option><option>Realtime</option></select></label>
+            <label>Tipo de obra<select name="tipoObra"><option value="corto">Cortometraje</option><option value="largo">Largometraje</option><option value="serie">Serie o episodio piloto</option><option value="videoclip">Videoclip</option><option value="motion">Motion graphics</option><option value="documental">Documental animado</option><option value="videojuego">Videojuego</option><option value="xr">XR / experiencia inmersiva</option></select></label>
+            <label>Perfil de quien dirige<select name="perfil"><option value="estudiante">Estudiante</option><option value="egresado">Egresado o nuevo realizador</option><option value="profesional">Profesional con trayectoria</option></select></label>
+            <label>Género<input name="genero" maxlength="60" placeholder="Ej: drama, comedia, terror, infantil" autocomplete="off"></label>
+            <label>Estilo visual y enfoque<input name="estilo" maxlength="80" placeholder="Ej: 2D a mano, narrativa sin diálogos" autocomplete="off"></label>
+            <label>Presupuesto para inscripciones<select name="presupuesto"><option value="gratis">Solo gratuitos</option><option value="bajo">Bajo (hasta 150 USD en total)</option><option value="medio">Medio (hasta 400 USD)</option><option value="alto">Sin límite fijo</option></select></label>
+            <label>¿Pueden viajar si los seleccionan?<select name="viaje"><option value="quizas">Depende del apoyo</option><option value="si">Sí</option><option value="no">No</option></select></label>
+            <fieldset class="fx-ancho fx-objs"><legend>Objetivos de la ruta</legend>
+          <label class="fx-check-sola"><input type="checkbox" name="obj" value="exhibicion"> Que se vea: exhibición y público</label>
+          <label class="fx-check-sola"><input type="checkbox" name="obj" value="reconocimiento"> Reconocimiento y premios</label>
+          <label class="fx-check-sola"><input type="checkbox" name="obj" value="distribucion"> Distribución o venta</label>
+          <label class="fx-check-sola"><input type="checkbox" name="obj" value="networking"> Contactos y networking</label>
+          <label class="fx-check-sola"><input type="checkbox" name="obj" value="desarrollo"> Desarrollo de un nuevo proyecto (labs, residencias)</label>
+          <label class="fx-check-sola"><input type="checkbox" name="obj" value="industria"> Entrar a la industria (estudios, publishers)</label>
+            </fieldset>
+            <label>Estatus del corto<select name="estado"><option value="en-produccion">En producción</option><option value="en-postproduccion">En post-producción</option><option value="listo">Listo para inscribir</option><option value="en-ruta">En ruta de festivales</option><option value="cerrada">Ruta cerrada</option></select></label>
+      </form>
+          <div class="fx-acciones">
+            <button class="fx-btn fx-ghost" type="button" data-exportar="resumen">↓ Resumen del proyecto .TXT</button>
+            <button class="fx-btn fx-ghost fx-peligro" type="button" id="fx-reiniciar">↺ Reiniciar datos y materiales</button>
+          </div>
+        </div>
+      </div>
+
+    <div class="fx-tabs" role="tablist" aria-label="Mi panel">
+      <button type="button" role="tab" id="t-pres" aria-controls="p-pres" aria-selected="true">Resumen</button>
+      <button type="button" role="tab" id="t-pruta" aria-controls="p-pruta" aria-selected="false" tabindex="-1">Ruta</button>
+      <button type="button" role="tab" id="t-ppost" aria-controls="p-ppost" aria-selected="false" tabindex="-1">Postulaciones</button>
+    </div>
+    <div role="tabpanel" id="p-pres" aria-labelledby="t-pres">
     <dl class="fx-kpis" id="fx-kpis" aria-live="polite"></dl>
 
     <div class="fx-pgrid">
@@ -100,23 +141,29 @@
         <ul class="fx-alertas" id="fx-alertas"></ul>
       </section>
     </div>
+    </div>
 
+    <div role="tabpanel" id="p-pruta" aria-labelledby="t-pruta" hidden>
     <section class="fx-itin" aria-labelledby="h-itin">
       <h3 class="fx-h3" id="h-itin">Mi itinerario razonado</h3>
       <p class="fx-ayuda" id="fx-itin-perfil"></p>
       <ol class="fx-etapas" id="fx-itin"></ol>
-      <div class="fx-acciones"><button class="fx-btn fx-ghost" type="button" data-exportar="itinerario">↓ Itinerario .TXT</button><button class="fx-btn fx-ghost" type="button" data-ir-sec="checklist">Ajustar perfil y objetivos</button></div>
+      <div class="fx-acciones"><button class="fx-btn fx-ghost" type="button" data-exportar="itinerario">↓ Itinerario .TXT</button><button class="fx-btn fx-ghost" type="button" data-abrir-perfil>Ajustar perfil y objetivos</button></div>
     </section>
 
-    <section class="fx-reco" aria-labelledby="h-reco">
-      <h3 class="fx-h3" id="h-reco">Recomendados para <span id="fx-reco-proy">tu proyecto</span></h3>
-      <p class="fx-ayuda">Se ordenan con la tabla de priorización de esta guía y el perfil de tu proyecto: tipo de obra, técnica, perfil, objetivos, presupuesto, posibilidad de viajar, categoría para estudiantes, región y nivel según tu historial. Usa solo los datos del directorio: confirma siempre en la convocatoria.</p>
+    <section class="fx-acc fx-reco" aria-labelledby="h-reco">
+      <h3 class="fx-acc-hh" id="h-reco"><button type="button" class="fx-acc-h" data-acc aria-expanded="false" aria-controls="fx-reco-p"><span class="fx-acc-t">Más opciones para <span id="fx-reco-proy">tu proyecto</span></span><span class="fx-acc-m" id="fx-reco-n"></span><span class="fx-chev" aria-hidden="true"></span></button></h3>
+      <div class="fx-acc-p" id="fx-reco-p" hidden>
+      <p class="fx-ayuda">Festivales que no están en tu itinerario, ordenados con la tabla de priorización de esta guía y el perfil de tu proyecto: tipo de obra, técnica, perfil, objetivos, presupuesto, posibilidad de viajar, categoría para estudiantes, región y nivel según tu historial. Usa solo los datos del directorio: confirma siempre en la convocatoria.</p>
       <form class="fx-form fx-pref" id="fx-pref">
         <label>Región<select name="region"><option value="todas">Todas</option><option value="mexico">Prioriza México</option><option value="latam">Prioriza México y Latinoamérica</option><option value="internacional">Prioriza internacionales</option></select></label>
       </form>
       <div class="fx-cgrid" id="fx-reco"></div>
+      </div>
     </section>
+    </div>
 
+    <div role="tabpanel" id="p-ppost" aria-labelledby="t-ppost" hidden>
     <section class="fx-post" aria-labelledby="h-post">
       <h3 class="fx-h3" id="h-post">Mis postulaciones</h3>
       <div class="fx-post-barra">
@@ -141,9 +188,86 @@
       <div class="fx-acciones">
         <button class="fx-btn fx-ghost" type="button" data-exportar="propios">↓ Postulaciones .CSV</button>
         <button class="fx-btn fx-ghost" type="button" data-exportar="palmares">↓ Selecciones y premios .TXT</button>
-        <button class="fx-btn fx-ghost" type="button" data-exportar="resumen">↓ Resumen del proyecto .TXT</button>
       </div>
     </section>
+    </div>
+  </div>
+</section>
+
+<!-- ── Herramientas · Checklist (personal, se guarda en la cuenta) ── -->
+<section class="fx-sec" id="checklist" aria-labelledby="h-check">
+  <div class="fx-wrap">
+    <div class="c-eye">Herramientas · 30 puntos basados en la checklist institucional LAED</div><h2 class="fx-h2" id="h-check">Checklist: verifica tus materiales</h2>
+    <p class="fx-intro">Antes de inscribirte, verifica que tengas listos los materiales y los textos que piden las convocatorias. Los datos del proyecto, su ruta y tus postulaciones se organizan en <a href="#panel">Mi panel</a>.</p>
+    <div class="fx-card fx-progreso fx-verif">
+      <p class="fx-mini">Verificando el proyecto · solo lectura</p>
+      <div class="fx-progreso-h"><b id="fx-proy-nombre">Sin nombre</b><span id="fx-pct">0%</span></div>
+      <div class="fx-barra" role="progressbar" aria-label="Materiales completados" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="fx-barra"><i></i></div>
+      <p class="fx-progreso-d"><span><b id="fx-hechos">0</b> de 30 materiales listos · <b id="fx-pend">30</b> pendientes</span><a href="#panel" data-ir-sec="panel">Cambiar de proyecto en Mi panel</a></p>
+    </div>
+    <div class="fx-tabs fx-tabs-line" role="tablist" aria-label="Checklist del cortometraje">
+      <button type="button" role="tab" id="t-mat" aria-controls="p-mat" aria-selected="true">Materiales</button>
+      <button type="button" role="tab" id="t-dos" aria-controls="p-dos" aria-selected="false" tabindex="-1">Dossier</button>
+    </div>
+    <div class="fx-card" role="tabpanel" id="p-mat" aria-labelledby="t-mat">
+      <div id="fx-checks"></div>
+      <div class="fx-acciones"><button class="fx-btn fx-ghost" type="button" data-exportar="resumen">↓ Exportar checklist completo</button></div>
+    </div>
+    <div class="fx-card" role="tabpanel" id="p-dos" aria-labelledby="t-dos" hidden>
+      <h3>Dossier del proyecto</h3>
+      <p class="fx-ayuda">Los textos que te piden casi todas las convocatorias. Escríbelos una vez, revísalos con tu profesor y cópialos en cada inscripción. Las extensiones sugeridas vienen de las guías del módulo 8 del curso.</p>
+      <form class="fx-form fx-dossier" id="fx-dossier" novalidate></form>
+      <div class="fx-acciones">
+        <button class="fx-btn fx-ghost" type="button" data-exportar="dossier">↓ Dossier .TXT</button>
+        <button class="fx-btn fx-ghost" type="button" data-ir-sec="curso">Ver el módulo del curso</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Herramientas · Directorio ── -->
+<section class="fx-sec" id="cal" aria-labelledby="h-cal">
+  <div class="fx-wrap">
+    <div class="c-eye">Herramientas · Directorio</div><h2 class="fx-h2" id="h-cal">Encuentra tu próximo festival</h2>
+    <p class="fx-intro"><span id="fx-cal-n">70 festivales</span>. Filtra por técnica, región o categoría, marca favoritos y construye tu ruta personalizada.</p>
+    <p class="fx-aviso">⚠ Cada festival indica la edición de sus datos y, cuando ya se revisaron, la fecha de verificación. «Ver convocatoria» y «Sin fecha fija» significan que no hay una fecha confirmada: revisa siempre la convocatoria oficial antes de inscribir.</p>
+    <p class="fx-mini" id="fx-cal-origen" role="status"></p>
+    <div class="fx-urg" id="fx-urg"></div>
+    <div class="fx-cal-acc">
+      <button class="fx-btn" type="button" id="fx-ruta-btn" aria-expanded="false" aria-controls="fx-ruta"><span>⭐ Mi ruta (<span id="fx-ruta-n">0</span>)</span></button>
+      <button class="fx-btn fx-ghost" type="button" data-exportar="calendario">↓ CSV</button>
+      <button class="fx-btn fx-ghost" type="button" data-imprimir>↓ PDF</button>
+    </div>
+    <div class="fx-card fx-ruta" id="fx-ruta" hidden>
+      <h3>Mi ruta personalizada</h3>
+      <ul id="fx-ruta-l"></ul>
+      <div class="fx-acciones"><button class="fx-btn fx-ghost" type="button" data-exportar="ruta-txt">↓ Exportar mi ruta .TXT</button><button class="fx-btn fx-ghost" type="button" data-exportar="ruta-csv">↓ Exportar .CSV</button></div>
+    </div>
+    <div class="fx-barra-cal">
+      <label class="fx-buscar"><span class="sr-only">Buscar festival</span><input type="search" id="fx-q" placeholder="Buscar festival, país, categoría…" autocomplete="off"></label>
+      <label class="fx-campo fx-fsel"><span class="sr-only">Tipo de oportunidad</span><select id="fx-f-tipo"><option value="">Todo tipo de oportunidad</option><option value="festival">Festivales y premios</option><option value="industria">Mercados, labs, residencias y pitching</option><option value="juegos">Showcases, competencias y game jams</option><option value="plataforma">Plataformas</option></select></label>
+      <label class="fx-campo fx-fsel"><span class="sr-only">Tipo de obra</span><select id="fx-f-obra"><option value="">Cualquier tipo de obra</option><option value="corto">Cortometraje</option><option value="largo">Largometraje</option><option value="serie">Serie</option><option value="videoclip">Videoclip</option><option value="motion">Motion graphics</option><option value="documental">Documental animado</option><option value="videojuego">Videojuego</option><option value="xr">XR / inmersivo</option></select></label>
+      <div class="fx-vistas" role="group" aria-label="Vista">
+        <button type="button" data-vista="grid" aria-pressed="true">⊞ Cuadrícula</button>
+        <button type="button" data-vista="list" aria-pressed="false">☰ Lista</button>
+        <button type="button" data-vista="timeline" aria-pressed="false">⏱ Por mes</button>
+      </div>
+    </div>
+    <div class="fx-checks-cal">
+      <label><input type="checkbox" id="fx-cb-fav"> Solo favoritos</label>
+      <label><input type="checkbox" id="fx-cb-open"> Solo sin fecha fija</label>
+      <label><input type="checkbox" id="fx-cb-st"> Con categoría student</label>
+      <label><input type="checkbox" id="fx-cb-act"> Solo con actividad confirmada</label>
+    </div>
+    <div class="fx-filtros" id="fx-filtros" role="group" aria-label="Filtrar por técnica o región"></div>
+    <dl class="fx-cal-stats" aria-live="polite">
+      <div><dt id="fx-s-total">70</dt><dd>festivales</dd></div>
+      <div><dt id="fx-s-open">12</dt><dd>sin fecha fija</dd></div>
+      <div><dt id="fx-s-st">54</dt><dd>con student</dd></div>
+      <div><dt id="fx-s-free">27</dt><dd>gratuitos</dd></div>
+      <div><dt id="fx-s-ruta">0</dt><dd>en mi ruta</dd></div>
+    </dl>
+    <div id="fx-out"></div>
   </div>
 </section>
 
@@ -486,6 +610,17 @@
         <div style="--c:#7a7a9a"><p class="fx-mini">Descartar</p><b>No enviar</b><ul><li>Requiere premiere ya usada</li><li>Sin información verificable</li><li>Solicita cesión de derechos</li><li>Fee &gt; $60 sin justificación</li></ul></div>
       </div>
     </div>
+    <div class="fx-card fx-recom">
+      <h4>📌 Recomendaciones finales</h4>
+      <ol>
+        <li>No todos los cortos deben seguir la misma ruta. Cada proyecto necesita una estrategia distinta.</li>
+        <li>La ruta debe empezar por festivales de mayor prestigio cuando el proyecto tenga el nivel y la elegibilidad adecuada.</li>
+        <li>Los festivales nacionales y latinoamericanos son clave para posicionamiento, comunidad y prensa institucional.</li>
+        <li>Los festivales estudiantiles ayudan a formar criterio, experiencia y motivación.</li>
+        <li>Los festivales de nicho pueden ser más efectivos cuando el corto tiene una identidad temática o técnica muy clara.</li>
+        <li>La publicación pública debe planearse al final, no al inicio de la ruta.</li>
+      </ol>
+    </div>
   </div>
 </section>
 
@@ -511,58 +646,36 @@
 <section class="fx-sec" id="recursos" aria-labelledby="h-rec">
   <div class="fx-wrap">
     <div class="c-eye">Guía · 08</div><h2 class="fx-h2" id="h-rec">Recursos y fuentes de referencia</h2>
-    <p class="fx-intro">Plataformas, convocatorias oficiales, guías y herramientas verificadas. Todos los enlaces son reales.</p>
+    <p class="fx-intro">Las fuentes de la guía, agrupadas por para qué te sirven. Abre cada apartado cuando lo necesites.</p>
     <p class="fx-aviso">⚠ Las fechas, costos y requisitos de los festivales cambian cada edición. Siempre validar en los sitios oficiales antes de postular.</p>
-    <div class="fx-recursos">
-      <div><h3 class="fx-h3">Plataformas de inscripción</h3>
-        <ul class="fx-rec">
-          <li><a href="https://filmfreeway.com" target="_blank" rel="noopener noreferrer">FilmFreeway ↗</a><p>La más usada mundialmente. +10,000 festivales. Tiene sección de fee waivers.</p></li>
-          <li><a href="https://festhome.com" target="_blank" rel="noopener noreferrer">Festhome ↗</a><p>Fuerte en Europa. Buena selección de festivales de animación.</p></li>
-          <li><a href="https://www.shortfilmdepot.com" target="_blank" rel="noopener noreferrer">Shortfilmdepot ↗</a><p>Especializado en cortometrajes europeos y festivales de cine.</p></li>
-          <li><a href="https://www.festivalscope.com" target="_blank" rel="noopener noreferrer">Festival Scope ↗</a><p>Para festivales de nivel A y S. Screeners con control de visionado.</p></li>
-          <li><a href="https://vimeo.com" target="_blank" rel="noopener noreferrer">Vimeo (screener privado) ↗</a><p>Screeners privados con contraseña. Estándar de la industria.</p></li>
-        </ul></div>
-      <div><h3 class="fx-h3">Festivales clave — convocatorias oficiales</h3>
-        <ul class="fx-rec">
-          <li><a href="https://www.annecyfestival.com/en/take-part/submit-film" target="_blank" rel="noopener noreferrer">Annecy IAFF — Submit a film ↗</a><p>El festival de animación más importante del mundo. Francia.</p></li>
-          <li><a href="https://www.annecyfestival.com/en/news/film-submissions-are-open" target="_blank" rel="noopener noreferrer">Annecy — Film submissions are open ↗</a><p>Convocatoria activa y fechas de Annecy.</p></li>
-          <li><a href="https://www.animafest.hr/en/2026/take_part/submissions_2026" target="_blank" rel="noopener noreferrer">Animafest Zagreb — Submissions 2026 ↗</a><p>Uno de los cuatro grandes. Croacia.</p></li>
-          <li><a href="https://imcine.gob.mx/nota.php?id=272" target="_blank" rel="noopener noreferrer">IMCINE — Convocatoria FICM 2026 ↗</a><p>Festival Internacional de Cine de Morelia. México.</p></li>
-          <li><a href="https://pixelatl.com/es-MX/contenidos/e5e0d1dc-d5aa-463c-980c-3ad80d3e3152/Sumate_a_la_Seleccion_Oficial_de_Pixelatl_2026.html" target="_blank" rel="noopener noreferrer">Pixelatl — Selección Oficial 2026 ↗</a><p>Selección oficial del festival de animación más importante de México.</p></li>
-          <li><a href="https://www.imcine.gob.mx" target="_blank" rel="noopener noreferrer">IMCINE — Convocatorias generales ↗</a><p>Todas las convocatorias de festivales y muestras del IMCINE.</p></li>
-          <li><a href="https://www.oscars.org/student-academy-awards" target="_blank" rel="noopener noreferrer">Student Academy Awards (AMPAS) ↗</a><p>Completamente gratuito para estudiantes. EUA.</p></li>
-          <li><a href="https://animationfestival.ca" target="_blank" rel="noopener noreferrer">OIAF Ottawa ↗</a><p>Ottawa International Animation Festival. Canadá.</p></li>
-          <li><a href="https://quirino.net" target="_blank" rel="noopener noreferrer">Quirino Awards ↗</a><p>Premios de la animación iberoamericana.</p></li>
-          <li><a href="https://s2025.siggraph.org" target="_blank" rel="noopener noreferrer">SIGGRAPH Computer Animation ↗</a><p>Referente mundial para animación técnica y VFX.</p></li>
-        </ul></div>
-      <div><h3 class="fx-h3">Guías, artículos y recursos de industria</h3>
-        <ul class="fx-rec">
-          <li><a href="https://nofilmschool.com/festival-strategy" target="_blank" rel="noopener noreferrer">No Film School — Festival Strategy ↗</a><p>Artículos y guías sobre estrategia de festivales. Muy prácticos.</p></li>
-          <li><a href="https://www.asifa-hollywood.org" target="_blank" rel="noopener noreferrer">ASIFA-Hollywood ↗</a><p>Recursos de la asociación internacional de animación para estudiantes.</p></li>
-          <li><a href="https://www.cartoonbrew.com" target="_blank" rel="noopener noreferrer">Cartoon Brew ↗</a><p>Noticias, cobertura y análisis de festivales de animación mundiales.</p></li>
-          <li><a href="https://www.awn.com" target="_blank" rel="noopener noreferrer">AWN — Animation World Network ↗</a><p>Recursos profesionales, festivales, convocatorias e industria.</p></li>
-          <li><a href="https://www.animationcareerreview.com" target="_blank" rel="noopener noreferrer">Animation Career Review ↗</a><p>Rankings, guías y recursos de la industria de animación.</p></li>
-        </ul></div>
-      <div><h3 class="fx-h3">Herramientas para preparar materiales</h3>
-        <ul class="fx-rec">
-          <li><a href="https://aegisub.org" target="_blank" rel="noopener noreferrer">Aegisub — Editor de subtítulos ↗</a><p>Editor de subtítulos profesional gratuito. Para crear archivos .SRT.</p></li>
-          <li><a href="https://www.deepl.com" target="_blank" rel="noopener noreferrer">DeepL — Traducción ↗</a><p>La mejor herramienta de traducción automática. Siempre verificar con native speaker.</p></li>
-          <li><a href="https://www.canva.com/education/" target="_blank" rel="noopener noreferrer">Canva para educación (gratis) ↗</a><p>Diseño de press kit y poster. Plan educativo completamente gratuito.</p></li>
-          <li><a href="https://handbrake.fr" target="_blank" rel="noopener noreferrer">Handbrake — Exportación video ↗</a><p>Conversión y exportación de video gratuita. H.264 profesional.</p></li>
-          <li><a href="https://www.blackmagicdesign.com/products/davinciresolve" target="_blank" rel="noopener noreferrer">DaVinci Resolve (versión gratuita) ↗</a><p>Edición y color grading profesional. Versión gratuita completamente funcional.</p></li>
-          <li><a href="https://artstation.com" target="_blank" rel="noopener noreferrer">ArtStation ↗</a><p>Portafolio para animación 3D/técnica. Esencial para reclutadores.</p></li>
-        </ul></div>
-    </div>
-    <div class="fx-card fx-datos">
-      <h4>📊 Datos clave del sector (2025–2026)</h4>
-      <dl>
+    <div class="fx-accs">
+      <div class="fx-acc">
+        <h3 class="fx-acc-hh"><button type="button" class="fx-acc-h" data-acc aria-expanded="false" aria-controls="fx-rec-1"><span class="fx-acc-n">01</span><span class="fx-acc-t">Inscribirte y enviar screeners<small>Plataformas donde se suben las obras y se comparten copias privadas con los programadores.</small></span><span class="fx-acc-m">5 fuentes</span><span class="fx-chev" aria-hidden="true"></span></button></h3>
+        <div class="fx-acc-p" id="fx-rec-1" hidden><ul class="fx-rec"><li><a href="https://filmfreeway.com" target="_blank" rel="noopener noreferrer">FilmFreeway ↗</a><p>La más usada mundialmente. +10,000 festivales. Tiene sección de fee waivers.</p><small>filmfreeway.com</small></li><li><a href="https://festhome.com" target="_blank" rel="noopener noreferrer">Festhome ↗</a><p>Fuerte en Europa. Buena selección de festivales de animación.</p><small>festhome.com</small></li><li><a href="https://www.shortfilmdepot.com" target="_blank" rel="noopener noreferrer">Shortfilmdepot ↗</a><p>Especializado en cortometrajes europeos y festivales de cine.</p><small>shortfilmdepot.com</small></li><li><a href="https://www.festivalscope.com" target="_blank" rel="noopener noreferrer">Festival Scope ↗</a><p>Para festivales de nivel A y S. Screeners con control de visionado.</p><small>festivalscope.com</small></li><li><a href="https://vimeo.com" target="_blank" rel="noopener noreferrer">Vimeo (screener privado) ↗</a><p>Screeners privados con contraseña. Estándar de la industria.</p><small>vimeo.com</small></li></ul></div>
+      </div>
+      <div class="fx-acc">
+        <h3 class="fx-acc-hh"><button type="button" class="fx-acc-h" data-acc aria-expanded="false" aria-controls="fx-rec-2"><span class="fx-acc-n">02</span><span class="fx-acc-t">Convocatorias oficiales<small>Bases y formularios de los festivales clave: léelos antes de inscribirte, porque cambian cada edición.</small></span><span class="fx-acc-m">10 fuentes</span><span class="fx-chev" aria-hidden="true"></span></button></h3>
+        <div class="fx-acc-p" id="fx-rec-2" hidden><p class="fx-mini">México e Iberoamérica</p><ul class="fx-rec"><li><a href="https://imcine.gob.mx/nota.php?id=272" target="_blank" rel="noopener noreferrer">IMCINE — Convocatoria FICM 2026 ↗</a><p>Festival Internacional de Cine de Morelia. México.</p><small>imcine.gob.mx</small></li><li><a href="https://pixelatl.com/es-MX/contenidos/e5e0d1dc-d5aa-463c-980c-3ad80d3e3152/Sumate_a_la_Seleccion_Oficial_de_Pixelatl_2026.html" target="_blank" rel="noopener noreferrer">Pixelatl — Selección Oficial 2026 ↗</a><p>Selección oficial del festival de animación más importante de México.</p><small>pixelatl.com</small></li><li><a href="https://www.imcine.gob.mx" target="_blank" rel="noopener noreferrer">IMCINE — Convocatorias generales ↗</a><p>Todas las convocatorias de festivales y muestras del IMCINE.</p><small>imcine.gob.mx</small></li><li><a href="https://quirino.net" target="_blank" rel="noopener noreferrer">Quirino Awards ↗</a><p>Premios de la animación iberoamericana.</p><small>quirino.net</small></li></ul><p class="fx-mini">Internacionales y estudiantiles</p><ul class="fx-rec"><li><a href="https://www.annecyfestival.com/en/take-part/submit-film" target="_blank" rel="noopener noreferrer">Annecy IAFF — Submit a film ↗</a><p>El festival de animación más importante del mundo. Francia.</p><small>annecyfestival.com</small></li><li><a href="https://www.annecyfestival.com/en/news/film-submissions-are-open" target="_blank" rel="noopener noreferrer">Annecy — Film submissions are open ↗</a><p>Convocatoria activa y fechas de Annecy.</p><small>annecyfestival.com</small></li><li><a href="https://www.animafest.hr/en/2026/take_part/submissions_2026" target="_blank" rel="noopener noreferrer">Animafest Zagreb — Submissions 2026 ↗</a><p>Uno de los cuatro grandes. Croacia.</p><small>animafest.hr</small></li><li><a href="https://www.oscars.org/student-academy-awards" target="_blank" rel="noopener noreferrer">Student Academy Awards (AMPAS) ↗</a><p>Completamente gratuito para estudiantes. EUA.</p><small>oscars.org</small></li><li><a href="https://animationfestival.ca" target="_blank" rel="noopener noreferrer">OIAF Ottawa ↗</a><p>Ottawa International Animation Festival. Canadá.</p><small>animationfestival.ca</small></li><li><a href="https://s2025.siggraph.org" target="_blank" rel="noopener noreferrer">SIGGRAPH Computer Animation ↗</a><p>Referente mundial para animación técnica y VFX.</p><small>s2025.siggraph.org</small></li></ul></div>
+      </div>
+      <div class="fx-acc">
+        <h3 class="fx-acc-hh"><button type="button" class="fx-acc-h" data-acc aria-expanded="false" aria-controls="fx-rec-3"><span class="fx-acc-n">03</span><span class="fx-acc-t">Aprender la estrategia<small>Guías, noticias y asociaciones para entender cómo se programa y cómo circula la animación.</small></span><span class="fx-acc-m">5 fuentes</span><span class="fx-chev" aria-hidden="true"></span></button></h3>
+        <div class="fx-acc-p" id="fx-rec-3" hidden><ul class="fx-rec"><li><a href="https://nofilmschool.com/festival-strategy" target="_blank" rel="noopener noreferrer">No Film School — Festival Strategy ↗</a><p>Artículos y guías sobre estrategia de festivales. Muy prácticos.</p><small>nofilmschool.com</small></li><li><a href="https://www.asifa-hollywood.org" target="_blank" rel="noopener noreferrer">ASIFA-Hollywood ↗</a><p>Recursos de la asociación internacional de animación para estudiantes.</p><small>asifa-hollywood.org</small></li><li><a href="https://www.cartoonbrew.com" target="_blank" rel="noopener noreferrer">Cartoon Brew ↗</a><p>Noticias, cobertura y análisis de festivales de animación mundiales.</p><small>cartoonbrew.com</small></li><li><a href="https://www.awn.com" target="_blank" rel="noopener noreferrer">AWN — Animation World Network ↗</a><p>Recursos profesionales, festivales, convocatorias e industria.</p><small>awn.com</small></li><li><a href="https://www.animationcareerreview.com" target="_blank" rel="noopener noreferrer">Animation Career Review ↗</a><p>Rankings, guías y recursos de la industria de animación.</p><small>animationcareerreview.com</small></li></ul></div>
+      </div>
+      <div class="fx-acc">
+        <h3 class="fx-acc-hh"><button type="button" class="fx-acc-h" data-acc aria-expanded="false" aria-controls="fx-rec-4"><span class="fx-acc-n">04</span><span class="fx-acc-t">Preparar materiales y portafolio<small>Herramientas gratuitas o con plan educativo para subtítulos, traducción, diseño, exportación, color y portafolio.</small></span><span class="fx-acc-m">6 fuentes</span><span class="fx-chev" aria-hidden="true"></span></button></h3>
+        <div class="fx-acc-p" id="fx-rec-4" hidden><ul class="fx-rec"><li><a href="https://aegisub.org" target="_blank" rel="noopener noreferrer">Aegisub — Editor de subtítulos ↗</a><p>Editor de subtítulos profesional gratuito. Para crear archivos .SRT.</p><small>aegisub.org</small></li><li><a href="https://www.deepl.com" target="_blank" rel="noopener noreferrer">DeepL — Traducción ↗</a><p>La mejor herramienta de traducción automática. Siempre verificar con native speaker.</p><small>deepl.com</small></li><li><a href="https://www.canva.com/education/" target="_blank" rel="noopener noreferrer">Canva para educación (gratis) ↗</a><p>Diseño de press kit y poster. Plan educativo completamente gratuito.</p><small>canva.com</small></li><li><a href="https://handbrake.fr" target="_blank" rel="noopener noreferrer">Handbrake — Exportación video ↗</a><p>Conversión y exportación de video gratuita. H.264 profesional.</p><small>handbrake.fr</small></li><li><a href="https://www.blackmagicdesign.com/products/davinciresolve" target="_blank" rel="noopener noreferrer">DaVinci Resolve (versión gratuita) ↗</a><p>Edición y color grading profesional. Versión gratuita completamente funcional.</p><small>blackmagicdesign.com</small></li><li><a href="https://artstation.com" target="_blank" rel="noopener noreferrer">ArtStation ↗</a><p>Portafolio para animación 3D/técnica. Esencial para reclutadores.</p><small>artstation.com</small></li></ul></div>
+      </div>
+      <div class="fx-acc">
+        <h3 class="fx-acc-hh"><button type="button" class="fx-acc-h" data-acc aria-expanded="false" aria-controls="fx-rec-5"><span class="fx-acc-n">05</span><span class="fx-acc-t">Cifras del sector<small>Datos heredados de la guía original, todavía sin fuente citada.</small></span><span class="fx-acc-m fx-por-ver">Por verificar</span><span class="fx-chev" aria-hidden="true"></span></button></h3>
+        <div class="fx-acc-p" id="fx-rec-5" hidden><p class="fx-aviso">Estas cifras no tienen una fuente citada: confírmalas antes de usarlas en un trabajo o una presentación.</p><div class="fx-datos"><dl>
         <div><dt>~1-3%</dt><dd>Tasa de selección en Annecy</dd></div>
         <div><dt>+10,000</dt><dd>Festivales activos en FilmFreeway</dd></div>
         <div><dt>70%+</dt><dd>Festivales que conceden fee waiver a estudiantes si se solicita</dd></div>
         <div><dt>18 meses</dt><dd>Duración promedio de una ruta completa de festivales</dd></div>
         <div><dt>Gratis</dt><dd>Costo del Student Oscar (AMPAS). Sin excusas para no inscribir.</dd></div>
         <div><dt>6 fases</dt><dd>Estructura de la ruta crítica institucional UDEM</dd></div>
-      </dl>
+      </dl></div></div>
+      </div>
     </div>
   </div>
 </section>
@@ -665,146 +778,31 @@
   </div>
 </section>
 
-<!-- ── 10 Checklist (personal, se guarda en la cuenta) ── -->
-<section class="fx-sec" id="checklist" aria-labelledby="h-check">
-  <div class="fx-wrap">
-    <div class="c-eye">Herramientas · Tu proyecto</div><h2 class="fx-h2" id="h-check">Checklist interactiva de tu cortometraje</h2>
-    <p class="fx-intro">Datos y materiales del proyecto que elegiste en <a href="#panel">Mi panel</a>: <b id="fx-check-proy">tu proyecto</b>. Las inscripciones y los resultados se registran en el panel.</p>
-    <p class="fx-mono">30 puntos de verificación · Basado en la checklist institucional LAED · UDEM</p>
-    <div class="fx-card fx-progreso">
-      <div class="fx-progreso-h"><b id="fx-proy-nombre">Sin nombre — Preparación de materiales</b><span id="fx-pct">0%</span></div>
-      <div class="fx-barra" role="progressbar" aria-label="Materiales completados" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="fx-barra"><i></i></div>
-      <ul class="fx-progreso-d">
-        <li>✓ <b id="fx-hechos">0</b> completados</li>
-        <li>○ <b id="fx-pend">30</b> pendientes</li>
-        <li>🎬 <b id="fx-nfest">0</b> postulaciones</li>
-        <li class="fx-ok-c">🎉 <b id="fx-nsel">0</b> selecciones</li>
-      </ul>
-    </div>
-    <div class="fx-tabs fx-tabs-line" role="tablist" aria-label="Checklist del cortometraje">
-      <button type="button" role="tab" id="t-proy" aria-controls="p-proy" aria-selected="true">📋 Mi proyecto</button>
-      <button type="button" role="tab" id="t-mat" aria-controls="p-mat" aria-selected="false" tabindex="-1">✅ Materiales</button>
-      <button type="button" role="tab" id="t-dos" aria-controls="p-dos" aria-selected="false" tabindex="-1">📝 Dossier</button>
-    </div>
-    <div class="fx-card" role="tabpanel" id="p-proy" aria-labelledby="t-proy">
-      <h3>Datos del proyecto</h3>
-      <form class="fx-form" id="fx-proy" novalidate>
-        <label>Nombre del proyecto *<input name="nombre" maxlength="120" placeholder="Ej: La Sombra de Sofía" autocomplete="off"></label>
-        <label>Duración<input name="duracion" maxlength="40" placeholder="Ej: 7 min 30 seg" autocomplete="off"></label>
-        <label>País / Idioma<input name="idioma" maxlength="60" placeholder="Ej: México / Español" autocomplete="off"></label>
-        <label>Técnica<select name="tecnica"><option>2D</option><option>3D</option><option>Stop Motion</option><option>Experimental</option><option>Mixta</option><option>Motion Design</option><option>VFX</option><option>Realtime</option></select></label>
-        <label>Tipo de obra<select name="tipoObra"><option value="corto">Cortometraje</option><option value="largo">Largometraje</option><option value="serie">Serie o episodio piloto</option><option value="videoclip">Videoclip</option><option value="motion">Motion graphics</option><option value="documental">Documental animado</option><option value="videojuego">Videojuego</option><option value="xr">XR / experiencia inmersiva</option></select></label>
-        <label>Perfil de quien dirige<select name="perfil"><option value="estudiante">Estudiante</option><option value="egresado">Egresado o nuevo realizador</option><option value="profesional">Profesional con trayectoria</option></select></label>
-        <label>Género<input name="genero" maxlength="60" placeholder="Ej: drama, comedia, terror, infantil" autocomplete="off"></label>
-        <label>Estilo visual y enfoque<input name="estilo" maxlength="80" placeholder="Ej: 2D a mano, narrativa sin diálogos" autocomplete="off"></label>
-        <label>Presupuesto para inscripciones<select name="presupuesto"><option value="gratis">Solo gratuitos</option><option value="bajo">Bajo (hasta 150 USD en total)</option><option value="medio">Medio (hasta 400 USD)</option><option value="alto">Sin límite fijo</option></select></label>
-        <label>¿Pueden viajar si los seleccionan?<select name="viaje"><option value="quizas">Depende del apoyo</option><option value="si">Sí</option><option value="no">No</option></select></label>
-        <fieldset class="fx-ancho fx-objs"><legend>Objetivos de la ruta</legend>
-          <label class="fx-check-sola"><input type="checkbox" name="obj" value="exhibicion"> Que se vea: exhibición y público</label>
-          <label class="fx-check-sola"><input type="checkbox" name="obj" value="reconocimiento"> Reconocimiento y premios</label>
-          <label class="fx-check-sola"><input type="checkbox" name="obj" value="distribucion"> Distribución o venta</label>
-          <label class="fx-check-sola"><input type="checkbox" name="obj" value="networking"> Contactos y networking</label>
-          <label class="fx-check-sola"><input type="checkbox" name="obj" value="desarrollo"> Desarrollo de un nuevo proyecto (labs, residencias)</label>
-          <label class="fx-check-sola"><input type="checkbox" name="obj" value="industria"> Entrar a la industria (estudios, publishers)</label>
-        </fieldset>
-        <label>Estatus del corto<select name="estado"><option value="en-produccion">En producción</option><option value="en-postproduccion">En post-producción</option><option value="listo">Listo para inscribir</option><option value="en-ruta">En ruta de festivales</option><option value="cerrada">Ruta cerrada</option></select></label>
-      </form>
-      <div class="fx-acciones">
-        <button class="fx-btn" type="button" data-ir="t-mat">Ir a materiales →</button>
-        <button class="fx-btn fx-ghost" type="button" data-exportar="resumen">↓ Exportar resumen .TXT</button>
-        <button class="fx-btn fx-ghost fx-peligro" type="button" id="fx-reiniciar">↺ Reiniciar datos y materiales</button>
-      </div>
-    </div>
-    <div class="fx-card" role="tabpanel" id="p-mat" aria-labelledby="t-mat" hidden>
-      <div id="fx-checks"></div>
-      <div class="fx-acciones"><button class="fx-btn fx-ghost" type="button" data-exportar="resumen">↓ Exportar checklist completo</button></div>
-    </div>
-    <div class="fx-card" role="tabpanel" id="p-dos" aria-labelledby="t-dos" hidden>
-      <h3>Dossier del proyecto</h3>
-      <p class="fx-ayuda">Los textos que te piden casi todas las convocatorias. Escríbelos una vez, revísalos con tu profesor y cópialos en cada inscripción. Las extensiones sugeridas vienen de las guías del módulo 8 del curso.</p>
-      <form class="fx-form fx-dossier" id="fx-dossier" novalidate></form>
-      <div class="fx-acciones">
-        <button class="fx-btn fx-ghost" type="button" data-exportar="dossier">↓ Dossier .TXT</button>
-        <button class="fx-btn fx-ghost" type="button" data-ir-sec="curso">Ver el módulo del curso</button>
-      </div>
-    </div>
-    <div class="fx-card fx-recom">
-      <h4>📌 Recomendaciones finales</h4>
-      <ol>
-        <li>No todos los cortos deben seguir la misma ruta. Cada proyecto necesita una estrategia distinta.</li>
-        <li>La ruta debe empezar por festivales de mayor prestigio cuando el proyecto tenga el nivel y la elegibilidad adecuada.</li>
-        <li>Los festivales nacionales y latinoamericanos son clave para posicionamiento, comunidad y prensa institucional.</li>
-        <li>Los festivales estudiantiles ayudan a formar criterio, experiencia y motivación.</li>
-        <li>Los festivales de nicho pueden ser más efectivos cuando el corto tiene una identidad temática o técnica muy clara.</li>
-        <li>La publicación pública debe planearse al final, no al inicio de la ruta.</li>
-      </ol>
-    </div>
-  </div>
-</section>
 
-<!-- ── 11 Calendario ── -->
-<section class="fx-sec" id="cal" aria-labelledby="h-cal">
-  <div class="fx-wrap">
-    <div class="c-eye">Herramientas · Directorio</div><h2 class="fx-h2" id="h-cal">Encuentra tu próximo festival</h2>
-    <p class="fx-intro"><span id="fx-cal-n">70 festivales</span>. Filtra por técnica, región o categoría, marca favoritos y construye tu ruta personalizada.</p>
-    <p class="fx-aviso">⚠ Cada festival indica la edición de sus datos y, cuando ya se revisaron, la fecha de verificación. «Ver convocatoria» y «Sin fecha fija» significan que no hay una fecha confirmada: revisa siempre la convocatoria oficial antes de inscribir.</p>
-    <p class="fx-mini" id="fx-cal-origen" role="status"></p>
-    <div class="fx-urg" id="fx-urg"></div>
-    <div class="fx-cal-acc">
-      <button class="fx-btn" type="button" id="fx-ruta-btn" aria-expanded="false" aria-controls="fx-ruta"><span>⭐ Mi ruta (<span id="fx-ruta-n">0</span>)</span></button>
-      <button class="fx-btn fx-ghost" type="button" data-exportar="calendario">↓ CSV</button>
-      <button class="fx-btn fx-ghost" type="button" data-imprimir>↓ PDF</button>
-    </div>
-    <div class="fx-card fx-ruta" id="fx-ruta" hidden>
-      <h3>Mi ruta personalizada</h3>
-      <ul id="fx-ruta-l"></ul>
-      <div class="fx-acciones"><button class="fx-btn fx-ghost" type="button" data-exportar="ruta-txt">↓ Exportar mi ruta .TXT</button><button class="fx-btn fx-ghost" type="button" data-exportar="ruta-csv">↓ Exportar .CSV</button></div>
-    </div>
-    <div class="fx-barra-cal">
-      <label class="fx-buscar"><span class="sr-only">Buscar festival</span><input type="search" id="fx-q" placeholder="Buscar festival, país, categoría…" autocomplete="off"></label>
-      <label class="fx-campo fx-fsel"><span class="sr-only">Tipo de oportunidad</span><select id="fx-f-tipo"><option value="">Todo tipo de oportunidad</option><option value="festival">Festivales y premios</option><option value="industria">Mercados, labs, residencias y pitching</option><option value="juegos">Showcases, competencias y game jams</option><option value="plataforma">Plataformas</option></select></label>
-      <label class="fx-campo fx-fsel"><span class="sr-only">Tipo de obra</span><select id="fx-f-obra"><option value="">Cualquier tipo de obra</option><option value="corto">Cortometraje</option><option value="largo">Largometraje</option><option value="serie">Serie</option><option value="videoclip">Videoclip</option><option value="motion">Motion graphics</option><option value="documental">Documental animado</option><option value="videojuego">Videojuego</option><option value="xr">XR / inmersivo</option></select></label>
-      <div class="fx-vistas" role="group" aria-label="Vista">
-        <button type="button" data-vista="grid" aria-pressed="true">⊞ Cuadrícula</button>
-        <button type="button" data-vista="list" aria-pressed="false">☰ Lista</button>
-        <button type="button" data-vista="timeline" aria-pressed="false">⏱ Por mes</button>
-      </div>
-    </div>
-    <div class="fx-checks-cal">
-      <label><input type="checkbox" id="fx-cb-fav"> Solo favoritos</label>
-      <label><input type="checkbox" id="fx-cb-open"> Solo sin fecha fija</label>
-      <label><input type="checkbox" id="fx-cb-st"> Con categoría student</label>
-      <label><input type="checkbox" id="fx-cb-act"> Solo con actividad confirmada</label>
-    </div>
-    <div class="fx-filtros" id="fx-filtros" role="group" aria-label="Filtrar por técnica o región"></div>
-    <dl class="fx-cal-stats" aria-live="polite">
-      <div><dt id="fx-s-total">70</dt><dd>festivales</dd></div>
-      <div><dt id="fx-s-open">12</dt><dd>sin fecha fija</dd></div>
-      <div><dt id="fx-s-st">54</dt><dd>con student</dd></div>
-      <div><dt id="fx-s-free">27</dt><dd>gratuitos</dd></div>
-      <div><dt id="fx-s-ruta">0</dt><dd>en mi ruta</dd></div>
-    </dl>
-    <div id="fx-out"></div>
-  </div>
-</section>
-
-<!-- ── 12 Curso ── -->
+<!-- ── Formación · Programa ── -->
 <section class="fx-sec" id="curso" aria-labelledby="h-curso">
   <div class="fx-wrap">
     <div class="c-eye">Formación · Programa</div><h2 class="fx-h2" id="h-curso">Programa: pensar tu obra como director</h2>
     <p class="fx-intro" id="fx-curso-intro"></p>
-    <div class="fx-card fx-progreso">
-      <div class="fx-progreso-h"><b>Tu avance en el programa</b><span id="fx-curso-pct">0%</span></div>
-      <div class="fx-barra" role="progressbar" aria-label="Módulos completados" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="fx-curso-barra"><i></i></div>
+    <div class="fx-curso-grid">
+      <div class="fx-curso-main" id="fx-curso-etapas"></div>
+      <aside class="fx-curso-lado" aria-label="Tu avance y plantillas">
+        <div class="fx-card fx-progreso">
+          <div class="fx-progreso-h"><b>Tu avance</b><span id="fx-curso-pct">0%</span></div>
+          <div class="fx-barra" role="progressbar" aria-label="Módulos completados" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="fx-curso-barra"><i></i></div>
+          <ul class="fx-curso-av" id="fx-curso-av"></ul>
+        </div>
+        <div class="fx-card fx-curso-plant">
+          <h3 class="fx-h3">Plantillas descargables</h3>
+          <p class="fx-ayuda">Se llenan con los datos del proyecto activo de Mi panel; lo que falta queda marcado.</p>
+          <div id="fx-plantillas"></div>
+        </div>
+      </aside>
     </div>
-    <ol class="fx-modulos" id="fx-modulos"></ol>
-    <h3 class="fx-h3">Plantillas descargables</h3>
-    <p class="fx-ayuda">Se llenan con los datos del proyecto que tienes seleccionado en Mi panel; lo que falta queda marcado para completar.</p>
-    <div class="fx-chips fx-plantillas" id="fx-plantillas"></div>
   </div>
 </section>
 
-<!-- ── 13 Casos de estudio ── -->
+<!-- ── Formación · Casos de estudio ── -->
 <section class="fx-sec fx-casos" id="casos" aria-labelledby="h-casos">
   <div class="fx-wrap">
     <div class="c-eye">Formación · Casos documentados</div><h2 class="fx-h2" id="h-casos">Casos de estudio</h2>
