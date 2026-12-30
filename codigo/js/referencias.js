@@ -12,7 +12,8 @@
   /* Textos fijos en inglés: idioma.js los usa con las claves data-i18n de la página */
   window.LAED_EN = {
     'r-inicio': 'Admissions', 'r-com': 'LAED Community', 'r-guias': 'Guides & tools', 'r-aqui': 'VFX references', 'r-menu': 'Menu',
-    'r-eye': 'LAED Community',
+    'r-eye': 'LAED Community', 'r-eye2': 'Guides & tools · Visual library', 'r-salir': 'Sign out', 'r-saltar': 'Skip to the references',
+    'r-pie': 'VFX references · Guides & tools · LAED Community · Universidad de Monterrey', 'r-volver': '← Back to Guides & tools',
     'r-tit': 'VFX <span>references</span>',
     'r-lead': 'Effects from published games, films, series and animation, shown by the studios and artists who made them, organized the way you would look for them in production: by element, type of effect and visual style. Use them to build your moodboard and study shape, color and timing before you simulate.',
     'r-buscar': 'Search references', 'r-ayuda': 'Combine words: element, effect, style or title.',
@@ -272,6 +273,12 @@
   LAEDAuth.guard({
     titulo: 'Referencias <span>de VFX</span>', tituloEn: 'VFX <span>references</span>',
     texto: 'Ingresa con tu cuenta de Comunidad LAED para consultar la biblioteca.', textoEn: 'Sign in with your LAED Community account to browse the library.',
-    opciones: ['alumno', 'egresado', 'profesor'], volver: '../../index.html', onReady: cargar
+    opciones: ['alumno', 'egresado', 'profesor'], volver: '../index.html', onReady: function (ses) {
+      // Barra de Comunidad: quién entró y salir (como en Guías y herramientas)
+      var who = $('who'), out = $('out');
+      if (who && ses) who.textContent = ses.correo + ' · ' + (LAEDAuth.perfiles[ses.perfil] || '');
+      if (out) out.addEventListener('click', function () { LAEDAuth.signOut(); location.reload(); });
+      cargar();
+    }
   });
 })();

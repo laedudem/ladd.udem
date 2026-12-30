@@ -22,6 +22,7 @@ body{background:var(--dark);color:var(--white);font-family:"DM Sans",sans-serif;
 [id]{scroll-margin-top:72px}
 @media (prefers-reduced-motion:reduce){
   html, body{scroll-behavior:auto}
-  *, *::before, *::after{animation:none!important;transition:none!important}
+  /* Movimiento reducido = menos, no cero: sin desplazamientos ni escalas; quedan fundidos y cambios de color breves */
+  *,*::before,*::after{animation-duration:1ms!important;animation-iteration-count:1!important;transition-property:opacity,color,background-color,border-color,visibility,display,overlay!important;transition-duration:120ms!important;transition-behavior:allow-discrete!important}
 }
 section{background:var(--dark);padding:var(--sec-y) var(--gutter)}

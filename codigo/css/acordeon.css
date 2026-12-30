@@ -9,7 +9,7 @@
 .acc-item{scroll-margin-top:80px}
 .acc-item .pl-area-t span{color:inherit}
 .acc-js .acc-item:not(.abierta) .pl-panel{grid-template-rows:0fr}
-.acc-js .acc-item:not(.abierta) .pl-panel-in{visibility:hidden;transition:visibility 0s .35s}
+.acc-js .acc-item:not(.abierta) .pl-panel-in{visibility:hidden;transition:visibility 0s .3s}
 .acc-cuerpo{padding:28px;background:var(--mid)}
 .acc-cuerpo .perfil-list{margin:0;max-width:880px}
 @media (max-width:599px){
@@ -27,7 +27,7 @@
 .tray-card:hover .tray-num, .tray-card.abierta .tray-num{color:var(--accent)}
 .tray-panel .tray-desc{padding:0 22px 18px}
 .acc-js .tray-card:not(.abierta) .pl-panel{grid-template-rows:0fr}
-.acc-js .tray-card:not(.abierta) .pl-panel-in{visibility:hidden;transition:visibility 0s .35s}
+.acc-js .tray-card:not(.abierta) .pl-panel-in{visibility:hidden;transition:visibility 0s .3s}
 @media (max-width:599px){
   .tray-h{min-height:56px;padding:12px 16px}
   .tray-panel .tray-desc{padding:0 16px 14px}

@@ -9,7 +9,7 @@
 .faq-q-text{font-weight:600;color:var(--white);line-height:1.4;padding-right:16px;font-size:17px}
 .faq-arrow{font-family:"DM Mono",monospace;font-size:18px;color:var(--accent);flex-shrink:0;transition:transform .3s}
 .faq-item.open .faq-arrow{transform:rotate(45deg)}
-.faq-a{max-height:0;overflow:hidden;transition:max-height .4s ease}
+.faq-a{max-height:0;overflow:hidden;transition:max-height .3s cubic-bezier(.22,.61,.36,1)}
 .faq-item.open .faq-a{max-height:400px}
 .faq-a-inner{padding:0 24px 20px;font-size:15px;color:var(--muted);line-height:1.7;border-top:1px solid var(--rule)}
 .test-grid, .faq-list{grid-template-columns:repeat(2,minmax(0,1fr))}

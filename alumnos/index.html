@@ -64,6 +64,10 @@
 .pick.open .pick-btn i{transform:rotate(-135deg) translate(-2px,-2px)}
 .pick-panel{display:none;position:absolute;z-index:30;top:calc(100% + 6px);left:0;right:0;max-height:min(60vh,520px);overflow-y:auto;background:var(--mid);border:1px solid var(--accent);border-radius:var(--radius);padding:8px;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;box-shadow:0 20px 40px rgba(0,0,0,.55)}
 .pick.open .pick-panel{display:grid}
+/* El panel del selector se despliega desde el botón (200 ms) y se cierra sin saltos */
+.pick-panel{transform-origin:top center;transition:opacity var(--lu-menu,200ms) var(--lu-curva,ease),transform var(--lu-menu,200ms) var(--lu-curva,ease),display var(--lu-menu,200ms) allow-discrete}
+.pick:not(.open) .pick-panel{opacity:0;transform:translateY(-4px) scale(.98)}
+@starting-style{.pick.open .pick-panel{opacity:0;transform:translateY(-4px) scale(.98)}}
 .pick-opt{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:52px;padding:8px 12px;background:var(--card);border:1px solid transparent;border-radius:var(--radius);color:var(--white);text-align:left;cursor:pointer;font:14px 'DM Sans',sans-serif}
 .pick-opt .nm{display:flex;align-items:center;gap:8px;min-width:0}
 .pick-opt img,.pick-opt .sw-mono{width:22px;height:22px;flex:none}
@@ -196,6 +200,10 @@ details.sec a:hover{color:var(--accent)}
 /* Video */
 .vmodal{position:fixed;inset:0;z-index:1500;background:rgba(13,13,13,.94);display:none;align-items:center;justify-content:center;padding:20px}
 .vmodal.on{display:flex}
+.vmodal{transition:opacity 180ms var(--lu-curva,ease),display 180ms allow-discrete}
+.vmodal.on{transition-duration:var(--lu-ventana,240ms)}
+.vmodal:not(.on){opacity:0}
+@starting-style{.vmodal.on{opacity:0}}
 .vmodal-box{width:min(960px,100%);display:grid;gap:12px}
 .vmodal video{width:100%;max-height:78vh;background:#000;border-radius:var(--radius)}
 .vmodal-top{display:flex;justify-content:space-between;gap:12px;align-items:center}
@@ -227,6 +235,7 @@ details.sec a:hover{color:var(--accent)}
   <h1 class="c-title">Guías y herramientas de soporte <span>para tu trayectoria</span></h1>
   <p class="c-sub">Biblioteca de consulta de LAED: guías, tutoriales y videos cortos organizados por disciplina y por software.</p>
   <div class="lib-search"><input id="q" type="search" placeholder="Busca un tema, software o sección (ej. Lumen, matriz, carpetas)" aria-label="Buscar en la biblioteca"></div>
+  <nav class="herr-nav" aria-label="Partes de Guías y herramientas"><a href="#feat-l">Destacadas</a><a href="#biblioteca">Biblioteca</a><a href="./referencias/index.html">Referencias de VFX</a><a href="#profesores">Profesores</a></nav>
 </section>
 
 <section class="wrap feat" aria-labelledby="feat-l">

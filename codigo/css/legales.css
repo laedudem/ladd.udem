@@ -1,6 +1,14 @@
 /* LAED · Avisos legales (ventanas) */
 .legal-modal{display:none;position:fixed;inset:0;background:rgba(13,13,13,.95);z-index:1100;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(8px)}
 .legal-modal.active{display:flex}
+/* Misma entrada y salida que las demás ventanas de la plataforma (laed-ui.css) */
+.legal-modal{transition:opacity 180ms var(--lu-curva,ease),display 180ms allow-discrete}
+.legal-modal.active{transition-duration:var(--lu-ventana,240ms)}
+.legal-modal:not(.active){opacity:0}
+@starting-style{.legal-modal.active{opacity:0}.legal-modal.active .legal-modal-box{transform:scale(.97)}}
+.legal-modal-box{transition:transform var(--lu-ventana,240ms) var(--lu-curva,ease)}
+.legal-modal:not(.active) .legal-modal-box{transform:scale(.97)}
+@media (prefers-reduced-motion:reduce){.legal-modal-box,.legal-modal:not(.active) .legal-modal-box{transform:none}}
 .legal-modal-box{position:relative;background:var(--card);border:1px solid var(--rule);border-radius:var(--radius);width:100%;max-width:760px;max-height:88vh;overflow-y:auto;padding:48px 48px 40px;color:var(--white)}
 .legal-modal-close{position:absolute;top:12px;right:12px;width:44px;height:44px;display:grid;place-items:center;padding:0;background:transparent;border:1px solid var(--rule);border-radius:var(--radius);color:var(--white);font-size:24px;line-height:1;cursor:pointer;font-family:inherit;transition:border-color .2s,color .2s}
 .legal-modal-close:hover,.legal-modal-close:focus-visible{border-color:var(--accent);color:var(--accent)}

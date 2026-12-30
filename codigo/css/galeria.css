@@ -21,7 +21,8 @@
 .gal-media{position:relative;display:block;aspect-ratio:1;overflow:hidden;background:var(--mid)}
 .gal-media img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s ease}
 .gal-card:hover, .gal-card:focus-visible{border-bottom-color:var(--accent);background:#222}
-.gal-card:hover .gal-media img, .gal-card:focus-visible .gal-media img{transform:scale(1.04)}
+.gal-card:focus-visible .gal-media img{transform:scale(1.04)}
+@media (hover:hover) and (pointer:fine){.gal-card:hover .gal-media img{transform:scale(1.04)}}
 .gal-card:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .gal-badge{position:absolute;top:10px;left:10px;font-family:"DM Mono",monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--dark);background:var(--accent);padding:4px 8px;border-radius:var(--radius)}
 /* Barra de datos sobre la parte inferior de la imagen.

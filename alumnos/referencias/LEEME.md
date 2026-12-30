@@ -2,10 +2,13 @@
 
 Página pública: `alumnos/referencias/index.html`. Todo el contenido está en `referencias.json`; no hace falta tocar código.
 
+La página usa el mismo armazón que el resto de Comunidad LAED (menú superior, encabezado `c-head`, pie `c-foot`). Se llega desde Guías y herramientas: submenú del encabezado («Referencias de VFX»), recurso destacado `referencias-vfx` de `biblioteca.json` y tarjeta 07 de admisiones. La miga de pan y el pie regresan a Guías.
+
 ## Acceso
 
 - La página pide cuenta (`laed-auth.js`). Mientras `enabled` sea `false` en `laed-firebase-config.js`, en el sitio publicado no entra nadie; en `localhost` hay una demostración para probar.
 - `referencias.json` no está en la rama `main`. GitHub Pages no puede proteger un archivo: quien tenga su dirección lo abre sin cuenta.
+- Pueden entrar alumno, egresado (ExLAED) y profesor. En Firestore el listado se publica como `catalogos/referencias` con audiencia `alumno`, `exlaed` y `profesor` (lo sube `cargarCatalogos` del procesador).
 - Al dar de alta las cuentas: configurar Firebase, servir el listado desde ahí con reglas que pidan sesión y cambiar `enabled` a `true`.
 
 ## Qué entra y qué no

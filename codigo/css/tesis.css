@@ -15,18 +15,20 @@ a.tes-more:hover{text-decoration:underline;text-underline-offset:4px}
 .tc{max-width:1080px;margin:0 auto}
 .tc-stage{position:relative;display:grid;grid-template-columns:56px minmax(0,1fr) 56px;align-items:center;gap:16px}
 .tc-viewport{overflow:hidden;border-radius:var(--radius);min-width:0}
-.tc-track{display:flex;align-items:flex-start;transition:transform .5s cubic-bezier(.22,.61,.36,1);will-change:transform}
+.tc-track{display:flex;align-items:flex-start;transition:transform .4s cubic-bezier(.22,.61,.36,1);will-change:transform}
 .tc-slide{flex:0 0 100%;min-width:0}
 .tc-card{background:var(--card);border-radius:var(--radius);overflow:hidden;border-bottom:3px solid var(--accent)}
 .tc-media{position:relative;display:block;width:100%;aspect-ratio:16/9;padding:0;border:0;background:#000;overflow:hidden}
 button.tc-media{cursor:pointer}
 .tc-media img{width:100%;height:100%;object-fit:cover;display:block;opacity:.88;transition:opacity .25s,transform .5s}
-button.tc-media:hover img{opacity:1;transform:scale(1.02)}
+button.tc-media:hover img{opacity:1}
+@media (hover:hover) and (pointer:fine){button.tc-media:hover img{transform:scale(1.02)}}
 .tc-media iframe, .tc-media video{display:block;width:100%;height:100%;border:0;background:#000}
 .tc-media .tes-poster{padding:16px 20px}
 .tc-play{position:absolute;left:50%;top:50%;width:80px;height:80px;margin:-40px 0 0 -40px;border-radius:50%;background:var(--accent);box-shadow:0 6px 24px rgba(0,0,0,.45);transition:transform .2s}
 .tc-play::after{content:"";position:absolute;left:32px;top:24px;border-style:solid;border-width:16px 0 16px 24px;border-color:transparent transparent transparent var(--dark)}
-button.tc-media:hover .tc-play, button.tc-media:focus-visible .tc-play{transform:scale(1.07)}
+button.tc-media:focus-visible .tc-play{transform:scale(1.07)}
+@media (hover:hover) and (pointer:fine){button.tc-media:hover .tc-play{transform:scale(1.07)}}
 button.tc-media:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .tes-vacio .tc-play{opacity:.55}
 .tc-body{display:flex;flex-direction:column;gap:8px;padding:24px 28px 20px}
@@ -36,8 +38,8 @@ button.tc-media:focus-visible{outline:2px solid var(--accent);outline-offset:-2p
 .tc-det-btn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:56px;padding:0 28px;background:transparent;border:0;color:var(--white);font-family:"DM Mono",monospace;font-size:12px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;transition:background .2s,color .2s}
 .tc-det-btn:hover{background:#202020;color:var(--accent)}
 .tc-det-btn:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
-.tc-det-panel{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s ease}
-.tc-det-in{overflow:hidden;min-height:0;visibility:hidden;transition:visibility 0s .35s;padding:0 28px}
+.tc-det-panel{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s cubic-bezier(.22,.61,.36,1)}
+.tc-det-in{overflow:hidden;min-height:0;visibility:hidden;transition:visibility 0s .3s;padding:0 28px}
 .det-abierto .tc-det-panel{grid-template-rows:1fr}
 .det-abierto .tc-det-in{visibility:visible;transition:none;padding-bottom:20px}
 .tc-det .tes-ficha{margin-top:0;border-top:0;padding-top:4px}

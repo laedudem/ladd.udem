@@ -607,3 +607,11 @@ body.fx [hidden]{display:none!important} /* el display de los componentes no deb
 
 /* Tarjetas de errores y claves: h3 (siguen a un h2), con la escala de las tarjetas pequeñas */
 .fx-error h3,.fx-claves h3{font-size:17px;line-height:1.35;margin-bottom:8px}
+
+/* Ficha como panel lateral (≥1200 px): entra desde la derecha con la curva de panel; en iPad y móvil, la transición común de ventanas */
+@media(min-width:1200px){
+  .fx-ficha:not(.fx-lector){transition-timing-function:var(--lu-panel)}
+  .fx-ficha:not(.fx-lector)[open]{transition-duration:var(--lu-lento)}
+  .fx-ficha:not(.fx-lector):not([open]){transform:translateX(32px)}
+  @starting-style{.fx-ficha:not(.fx-lector)[open]{opacity:0;transform:translateX(32px)}}
+}

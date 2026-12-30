@@ -1,12 +1,11 @@
 /* LAED · Comunidad · Referencias de VFX */
-.ref-pag main{padding-top:64px}
+/* Usa la estructura de Comunidad (laed-comunidad.css): barra .c-nav fija, encabezado .c-head y pie .c-foot */
+.skip{position:absolute;left:-9999px}.skip:focus{left:12px;top:12px;z-index:99;background:var(--accent);color:var(--dark);padding:8px 12px}
 .ref-head, #refs, .ref-pie{padding-left:var(--gutter);padding-right:var(--gutter)}
-.ref-head{padding-top:56px;padding-bottom:32px;border-bottom:1px solid var(--rule)}
+.ref-head{padding-bottom:32px}
 .ref-miga{display:flex;flex-wrap:wrap;gap:0 10px;font-size:14px;color:var(--muted);margin-bottom:20px}
 .ref-miga a{color:var(--muted);display:inline-flex;align-items:center;min-height:24px}
 .ref-miga a:hover{color:var(--accent)}
-.ref-head h1{font-family:"Bebas Neue",sans-serif;font-weight:400;font-size:clamp(42px,5vw,72px);line-height:.95;letter-spacing:.03em}
-.ref-head h1 span{color:var(--accent)}
 .ref-lead{max-width:680px;margin-top:16px;font-size:17px;text-wrap:pretty}
 .ref-form{max-width:680px;margin-top:28px}
 .ref-form label{display:block;font-weight:700;margin-bottom:8px}
@@ -52,7 +51,7 @@
 .ref-card{display:block;width:100%;padding:0;font:inherit;text-align:left;color:var(--white);background:none;border:0;border-radius:var(--radius);cursor:pointer}
 .ref-media{display:block;aspect-ratio:16/9;overflow:hidden;border-radius:var(--radius);background:var(--card)}
 .ref-media img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .4s ease}
-.ref-card:hover img{transform:scale(1.03)}
+@media (hover:hover) and (pointer:fine){.ref-card:hover img{transform:scale(1.03)}}
 .ref-card:hover .etq-nombre{color:var(--accent)}
 .ref-datos{padding:12px 48px 0 0}
 .ref-guardar{position:absolute;top:8px;right:8px;width:44px;height:44px;display:grid;place-items:center;color:var(--white);background:rgba(13,13,13,.8);border:0;border-radius:var(--radius);cursor:pointer}
@@ -91,12 +90,14 @@ html.ref-abierta{overflow:hidden}
 
 @media (max-width:1099px){.ref-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ref-cuerpo{gap:28px}}
 @media (max-width:860px){
-  .ref-pag main{padding-top:56px}
-  .ref-head{padding-top:36px;padding-bottom:16px}
+  .ref-head{padding-bottom:16px}
   .ref-cuerpo{display:block}
   #ref-toggle{display:inline-flex;width:100%;margin-bottom:12px}
   .ref-panel{display:none;margin-bottom:20px}
   .ref-panel.abierto{display:block}
+  .ref-panel{transition:opacity var(--lu-menu,200ms) var(--lu-curva,ease),transform var(--lu-menu,200ms) var(--lu-curva,ease),display var(--lu-menu,200ms) allow-discrete}
+  .ref-panel:not(.abierto){opacity:0;transform:translateY(-4px)}
+  @starting-style{.ref-panel.abierto{opacity:0;transform:translateY(-4px)}}
   .ref-grupo summary{padding:0}
   .ref-grupo h2{padding:0;margin-bottom:8px}
   .ref-grupo>div{display:flex;flex-wrap:wrap;gap:8px}
@@ -110,3 +111,15 @@ html.ref-abierta{overflow:hidden}
   .ref-grid{grid-template-columns:minmax(0,1fr);gap:28px}
   .ref-barra p{width:100%}
 }
+
+/* Etiquetas de ficha (antes venían de componentes.css del sitio de admisiones) */
+.etq-tag{font-family:"DM Mono",monospace;font-size:11px;font-weight:400;font-style:normal;letter-spacing:.12em;text-transform:uppercase;line-height:1.4;color:var(--accent)}
+.etq-meta{font-family:"DM Sans",sans-serif;font-size:13px;font-weight:400;font-style:normal;letter-spacing:0;text-transform:none;line-height:1.4;color:var(--muted)}
+/* Idioma: junto a la ruta de navegación (esta biblioteca también está en inglés) */
+.ref-arriba{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin-bottom:20px}
+.ref-arriba .ref-miga{margin-bottom:0}
+.lang-switch{display:flex;align-items:center;gap:2px;font-family:"DM Mono",monospace;font-size:12px;letter-spacing:.08em}
+.lang-btn{min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center;padding:0 8px;background:none;border:1px solid transparent;border-radius:var(--radius);color:var(--muted);font:inherit;cursor:pointer;transition:color .15s ease,border-color .15s ease}
+.lang-btn:hover{color:var(--white)}
+.lang-btn.active{color:var(--white);border-color:var(--rule)}
+.lang-sep{color:var(--faint)}

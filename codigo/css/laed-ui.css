@@ -3,9 +3,9 @@
    Usa la paleta del sitio. Panel lateral de 420 px máx., 5 categorías
    desplegables de 64 px y enlaces de 44 px, botón flotante de 48 px (área táctil ≥ 44 px, HIG/Material).
    ───────────────────────────────────────────────────────────── */
-.lu-fondo{position:fixed;inset:0;z-index:1200;background:rgba(0,0,0,.6);backdrop-filter:blur(2px);opacity:0;transition:opacity .2s ease}
+.lu-fondo{position:fixed;inset:0;z-index:1200;background:rgba(0,0,0,.6);backdrop-filter:blur(2px);opacity:0;transition:opacity .25s var(--lu-curva)}
 .lu-fondo.on{opacity:1}
-.lu-panel{position:fixed;top:0;right:0;bottom:0;z-index:1201;width:min(420px,100vw);display:flex;flex-direction:column;background:#0d0d0d;border-left:1px solid #444;color:#F0EDE6;font-family:'DM Sans',sans-serif;transform:translateX(100%);transition:transform .22s ease;box-shadow:-24px 0 48px rgba(0,0,0,.5)}
+.lu-panel{position:fixed;top:0;right:0;bottom:0;z-index:1201;width:min(420px,100vw);display:flex;flex-direction:column;background:#0d0d0d;border-left:1px solid #444;color:#F0EDE6;font-family:'DM Sans',sans-serif;transform:translateX(100%);transition:transform .3s var(--lu-panel);box-shadow:-24px 0 48px rgba(0,0,0,.5)}
 .lu-panel.on{transform:none}
 .lu-fondo[hidden],.lu-panel[hidden]{display:none}
 html.lu-abierto,html.lu-abierto body{overflow:hidden}
@@ -78,3 +78,40 @@ html.lu-abierto,html.lu-abierto body{overflow:hidden}
 .lu-desl.lu-mas-izq .lu-desl-b.izq,.lu-desl.lu-mas-der .lu-desl-b.der{opacity:1;visibility:visible}
 @media (prefers-reduced-motion:reduce){.lu-desl::before,.lu-desl::after,.lu-desl-b{transition:none}}
 @media print{.lu-desl-b,.lu-desl::before,.lu-desl::after{display:none}}
+
+
+/* ── Movimiento compartido (todas las páginas) ──────────────────────────────
+   Tokens: la curva es la que ya usaban los carruseles del sitio; el panel usa una de hoja lateral.
+   Duraciones (skill Auditor UX/UI, MOV-02): respuesta 150 ms, menú 200 ms, ventana 240 ms, panel 300 ms.
+   Todo con opacity y transform (MOV-04); la altura solo en acordeones. Lo que se abre y se cierra
+   usa transiciones (se pueden interrumpir); @starting-style da la entrada y allow-discrete la salida.
+   Navegadores sin estas funciones abren y cierran al instante, como antes. */
+:root{--lu-curva:cubic-bezier(.22,.61,.36,1);--lu-panel:cubic-bezier(.32,.72,0,1);--lu-rapido:150ms;--lu-menu:200ms;--lu-ventana:240ms;--lu-lento:300ms;interpolate-size:allow-keywords}
+
+/* Ventanas (dialog): aparecen con fundido y escala leve; salen un poco más rápido; el fondo se oscurece con ellas */
+dialog{transition:opacity 180ms var(--lu-curva),transform 180ms var(--lu-curva),overlay 180ms allow-discrete,display 180ms allow-discrete}
+dialog[open]{opacity:1;transform:none;transition-duration:var(--lu-ventana)}
+dialog:not([open]){opacity:0;transform:scale(.97)}
+@starting-style{dialog[open]{opacity:0;transform:scale(.97)}}
+dialog::backdrop{transition:background-color 180ms var(--lu-curva),backdrop-filter 180ms,overlay 180ms allow-discrete,display 180ms allow-discrete}
+@starting-style{dialog[open]::backdrop{background-color:transparent}}
+dialog:not([open])::backdrop{background-color:transparent}
+
+/* Acordeones con atributo hidden (Festivales, menú lateral) y <details> nativos: la altura acompaña al contenido */
+.fx-acc-p,.lu-lista{overflow:clip;transition:height var(--lu-lento) var(--lu-curva),opacity var(--lu-menu) var(--lu-curva),display var(--lu-lento) allow-discrete,content-visibility var(--lu-lento) allow-discrete}
+.fx-acc-p[hidden],.lu-lista[hidden]{height:0;opacity:0}
+@starting-style{.fx-acc-p:not([hidden]),.lu-lista:not([hidden]){height:0;opacity:0}}
+details::details-content{overflow:clip;block-size:0;transition:block-size var(--lu-lento) var(--lu-curva),content-visibility var(--lu-lento) allow-discrete}
+details[open]::details-content{block-size:auto}
+
+/* Botones: responden al presionar (MOV-08) y cambian de color sin saltos */
+html :is(.c-btn,.c-out,.c-menu,.go,.fx-btn,.gr-ver,.ref-btn,.ref-medio,.pp-btn,.btn-y,.btn-g,.nav-cta,.lu-x,.lu-desl-b,.lu-arriba,.fx-add){transition:color var(--lu-rapido) ease,background-color var(--lu-rapido) ease,border-color var(--lu-rapido) ease,opacity .2s ease,visibility .2s,transform 120ms var(--lu-curva)}
+html :is(.c-btn,.c-out,.c-menu,.go,.fx-btn,.gr-ver,.ref-btn,.ref-medio,.pp-btn,.btn-y,.btn-g,.nav-cta,.lu-x,.lu-arriba,.fx-add):active{transform:scale(.97)}
+.lu-desl-b:active{transform:scale(.94)}
+:is(.c-links a,.herr-nav a,.chips button,.fx-filtros button,.types button,.axis button,[role=tab]){transition:color var(--lu-rapido) ease,background-color var(--lu-rapido) ease,border-color var(--lu-rapido) ease}
+
+@media (prefers-reduced-motion:reduce){
+  dialog:not([open]),dialog[open]{transform:none}
+  @starting-style{dialog[open]{transform:none}}
+  html :is(.c-btn,.c-out,.c-menu,.go,.fx-btn,.gr-ver,.ref-btn,.ref-medio,.pp-btn,.btn-y,.btn-g,.nav-cta,.lu-x,.lu-arriba,.fx-add,.lu-desl-b):active{transform:none}
+}

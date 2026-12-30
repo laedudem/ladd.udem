@@ -12,9 +12,9 @@
 }
 .sec-video{position:relative;overflow:hidden;isolation:isolate}
 .sec-video>*{position:relative;z-index:2}
-.sec-video>.sec-video-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;opacity:0;transition:opacity .6s}
+.sec-video>.sec-video-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;opacity:0;transition:opacity .5s ease}
 .sec-video>.sec-video-bg.listo{opacity:1}
-.sec-video>.sec-video-overlay{position:absolute;inset:0;z-index:1;background:linear-gradient(135deg,rgba(13,13,13,.85) 0%,rgba(13,13,13,.6) 100%);opacity:0;transition:opacity .6s}
+.sec-video>.sec-video-overlay{position:absolute;inset:0;z-index:1;background:linear-gradient(135deg,rgba(13,13,13,.85) 0%,rgba(13,13,13,.6) 100%);opacity:0;transition:opacity .5s ease}
 .sec-video.con-video>.sec-video-overlay{opacity:1}
 @media (prefers-reduced-motion:reduce){
   .sec-video>.sec-video-bg{display:none}
