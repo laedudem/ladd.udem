@@ -61,16 +61,8 @@ function render(){
   $("cg").innerHTML=D.map(d=>{const n=act.filter(j=>j.disc.includes(d)).length;return `<button data-d="${esc(d)}" class="${n?"":"z"}"><span>${esc(d)}<small>${n?"vacantes activas":"Sin vacantes activas"}</small></span><b>${n}</b></button>`}).join("");
 }
 $("tabs").addEventListener("click",e=>{const t=e.target.closest("[data-t]");if(t){S.tab=t.dataset.t;S.disc="";render();bordesTabs(true)}});
-/* Barra de pestañas en móvil: indica si hay más a los lados y mantiene visible la pestaña activa */
-function bordesTabs(centrar){
-  const w=$("tabs"),box=$("tabs-in");if(!w||!box)return;
-  box.classList.toggle("mas-izq",w.scrollLeft>4);
-  box.classList.toggle("mas-der",w.scrollLeft+w.clientWidth<w.scrollWidth-4);
-  if(centrar){const a=w.querySelector('[aria-selected="true"]');if(a&&w.scrollWidth>w.clientWidth)w.scrollTo({left:a.offsetLeft-(w.clientWidth-a.offsetWidth)/2,behavior:"smooth"})}
-}
-$("tabs").addEventListener("scroll",()=>bordesTabs(),{passive:true});
-window.addEventListener("resize",()=>bordesTabs());
-document.querySelectorAll(".tabs-arrow").forEach(b=>b.addEventListener("click",()=>{const w=$("tabs");w.scrollBy({left:(b.classList.contains("izq")?-1:1)*w.clientWidth*.7,behavior:"smooth"})}));
+/* Barra de pestañas: el componente compartido (laed-ui.js, .lu-desl) indica si hay más a los lados y centra la activa */
+function bordesTabs(centrar){window.LAEDUI&&LAEDUI.desliza($("tabs"),centrar)}
 /* Flechas ← → entre pestañas (patrón de tablist accesible) */
 $("tabs").addEventListener("keydown",e=>{if(e.key!=="ArrowRight"&&e.key!=="ArrowLeft")return;const bs=[...$("tabs").querySelectorAll("[data-t]")];const i=bs.findIndex(b=>b.getAttribute("aria-selected")==="true");const n=bs[(i+(e.key==="ArrowRight"?1:-1)+bs.length)%bs.length];e.preventDefault();n.click();$("tabs").querySelector('[aria-selected="true"]').focus()});
 $("disc").addEventListener("click",e=>{const t=e.target.closest("[data-d]");if(t){S.disc=t.dataset.d;render()}});

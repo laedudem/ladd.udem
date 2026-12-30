@@ -697,7 +697,7 @@
     var l = (CASOS.cortos || []).filter(function (c) { return !VC.tec || c.grupo === VC.tec; });
     $('fx-casos-cuenta').textContent = l.length + (l.length === 1 ? ' caso' : ' casos');
     $('fx-casos-lista').innerHTML = l.map(function (c) {
-      return '<article class="gr-card">' + miniatura(c) + '<div class="gr-cuerpo"><h4>' + esc(c.titulo) + '</h4><p class="gr-rol">' + esc(c.tecnica) + '</p>' +
+      return '<article class="gr-card">' + miniatura(c) + '<div class="gr-cuerpo"><h3>' + esc(c.titulo) + '</h3><p class="gr-rol">' + esc(c.tecnica) + '</p>' +
         '<p class="gr-meta">' + esc([c.creadores, c.escuela, c.pais, c.anio].filter(Boolean).join(' · ')) + '</p><p class="gr-obs">' + esc(c.resumen) + '</p>' +
         '<div class="gr-acc"><button type="button" class="gr-ver" data-caso="' + esc(c.id) + '">Estudiar el caso</button>' + (c.video ? '' : '<span class="gr-fuente">Sin video público autorizado</span>') + '</div></div></article>';
     }).join('');
@@ -709,7 +709,7 @@
         '<div class="fx-perfil-portada"><span class="gr-nivel">' + esc(c.etiqueta) + '</span><b>' + esc(obra.join(' · ')) + '</b><small>' + esc([anio, c.disciplina].filter(Boolean).join(' · ')) + '</small></div>' +
         '<div class="fx-perfil-pie"><div class="fx-perfil-foto' + (r ? '' : ' vacia') + '" data-ini="' + esc(ini) + '">' +
           (r ? '<img src="' + esc(r.img) + '" alt="' + esc(r.quien) + '" decoding="async">' : '') + '</div>' +
-        '<div class="fx-perfil-txt"><h4>' + esc(c.nombre) + '</h4><p class="gr-rol">' + esc(c.rol) + '</p><p class="gr-meta">' + esc(c.meta) + '</p></div></div>' +
+        '<div class="fx-perfil-txt"><h3>' + esc(c.nombre) + '</h3><p class="gr-rol">' + esc(c.rol) + '</p><p class="gr-meta">' + esc(c.meta) + '</p></div></div>' +
         '<div class="gr-cuerpo"><p class="gr-obs">' + esc(c.resumen) + '</p><div class="gr-acc"><button type="button" class="gr-ver" data-caso="' + esc(c.id) + '">Ver trayectoria</button>' +
         (r ? '<a class="gr-fuente fx-credito" href="' + esc(r.fuente) + '" target="_blank" rel="noopener noreferrer">Foto: ' + esc(r.autor) + ' · ' + esc(r.licencia) + '</a>' : '') + '</div></div></article>';
     }).join('');
@@ -778,8 +778,8 @@
     $('fx-checks').innerHTML = cats.map(function (cat, gi) {
       var items = CHECKS.filter(function (c) { return c.cat === cat; }), n = items.filter(function (c) { return p.checks.indexOf(c.id) >= 0; }).length;
       var abre = !abierto && n < items.length; if (abre) abierto = true;   // se abre el primer grupo pendiente
-      return '<div class="fx-grupo fx-acc"><h4 class="fx-acc-hh"><button type="button" class="fx-acc-h" data-acc aria-expanded="' + abre + '" aria-controls="fx-g-' + gi + '"><span class="fx-acc-t">' + esc(cat) + '</span>' +
-        '<span class="fx-acc-m fx-grupo-n' + (n === items.length ? ' lleno' : '') + '">' + n + '/' + items.length + '</span><span class="fx-chev" aria-hidden="true"></span></button></h4>' +
+      return '<div class="fx-grupo fx-acc"><h3 class="fx-acc-hh"><button type="button" class="fx-acc-h" data-acc aria-expanded="' + abre + '" aria-controls="fx-g-' + gi + '"><span class="fx-acc-t">' + esc(cat) + '</span>' +
+        '<span class="fx-acc-m fx-grupo-n' + (n === items.length ? ' lleno' : '') + '">' + n + '/' + items.length + '</span><span class="fx-chev" aria-hidden="true"></span></button></h3>' +
         '<div class="fx-acc-p" id="fx-g-' + gi + '"' + (abre ? '' : ' hidden') + '>' + items.map(function (c) {
           return '<label class="fx-item"><input type="checkbox" data-check="' + c.id + '"' + (p.checks.indexOf(c.id) >= 0 ? ' checked' : '') + '><span>' + esc(c.label) + '</span></label>';
         }).join('') + '</div></div>';

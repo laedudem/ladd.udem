@@ -26,14 +26,21 @@
 .logos{display:flex;flex-wrap:wrap;gap:6px}
 .logos img{width:28px;height:28px;border-radius:4px;object-fit:contain}
 .go-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}
-.go{display:inline-flex;align-items:center;min-height:42px;padding:0 16px;border-radius:var(--radius);font-family:'DM Mono',monospace;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;text-decoration:none;background:var(--accent);color:var(--dark)}
+.go{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:var(--radius);font-family:'DM Mono',monospace;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;text-decoration:none;background:var(--accent);color:var(--dark)}
 .go.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent);font-weight:500}
 
 /* Navegación de la biblioteca */
 .lib{display:grid;grid-template-columns:260px minmax(0,1fr);gap:32px;padding-top:48px;padding-bottom:64px}
 @media(max-width:900px){.lib{grid-template-columns:1fr;gap:16px}}
 .side{position:sticky;top:80px;align-self:start;display:grid;gap:14px}
-@media(max-width:900px){.side{position:static}}
+/* Tablet y móvil: el selector de disciplina o software queda fijo bajo la barra superior mientras recorres la biblioteca.
+   .side se disuelve (display:contents) para que el selector se fije respecto a toda la biblioteca, no solo a la columna. */
+@media(max-width:900px){
+  .side{display:contents}
+  .side .pick{position:sticky;top:var(--c-nav-h);z-index:30;padding:8px 0;background:var(--dark);box-shadow:0 0 0 100vmax var(--dark);clip-path:inset(0 -100vmax -100vh)}
+  .side .types{flex-wrap:nowrap}
+  .side .types button{flex:none;white-space:nowrap}
+}
 .axis{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--rule);border-radius:var(--radius);overflow:hidden}
 .axis button{min-height:44px;background:none;border:0;color:var(--muted);font-family:'DM Mono',monospace;font-size:12px;letter-spacing:.12em;text-transform:uppercase;cursor:pointer}
 .axis button[aria-pressed=true]{background:var(--accent);color:var(--dark);font-weight:700}
@@ -71,12 +78,12 @@
 .head-cat .sw-mono{width:48px;height:48px;font-size:24px;border-radius:6px}
 .head-cat .tag{align-self:center}
 .types{display:flex;flex-wrap:wrap;gap:6px}
-.types button{border:1px solid var(--rule);background:none;color:var(--white);border-radius:var(--radius);padding:6px 12px;min-height:40px;cursor:pointer;font-family:'DM Mono',monospace;font-size:11.5px;letter-spacing:.08em}
+.types button{border:1px solid var(--rule);background:none;color:var(--white);border-radius:var(--radius);padding:6px 14px;min-height:44px;cursor:pointer;font-family:'DM Mono',monospace;font-size:12px;letter-spacing:.06em}
 .types button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
 
 .head-cat{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-bottom:6px}
 .head-cat img{width:48px;height:48px;border-radius:6px;object-fit:contain}
-.head-cat h2{font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:clamp(34px,3.6vw,50px);line-height:1;letter-spacing:.03em}
+.head-cat h2{font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:clamp(34px,3.8vw,54px);line-height:1;letter-spacing:.04em}
 .cat-desc{color:var(--muted);margin-bottom:6px}
 .cat-doc{font-size:14px;margin-bottom:18px}
 .cat-doc a{color:var(--accent)}
@@ -179,7 +186,7 @@ details.sec a:hover{color:var(--accent)}
 .aca-mios li{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--rule);padding:8px 0;font-size:14px}
 .prof{padding-top:64px;padding-bottom:72px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:32px;align-items:start}
 @media(max-width:900px){.prof{grid-template-columns:1fr}}
-.prof h2{font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:clamp(32px,3.4vw,46px);line-height:1;letter-spacing:.03em}
+.prof h2{font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:clamp(34px,3.8vw,54px);line-height:1;letter-spacing:.04em}
 .prof h2 span{color:var(--accent)}
 .prof p{opacity:.88;margin-top:10px}
 .steps{list-style:none;display:grid;gap:8px;counter-reset:s}
@@ -214,6 +221,7 @@ details.sec a:hover{color:var(--accent)}
   <div class="c-session"><span class="c-user" id="who"></span><button class="c-out" id="out" type="button">Salir</button><button class="c-menu" type="button" aria-expanded="false" aria-haspopup="dialog" aria-label="Menú: todas las secciones"><i aria-hidden="true"></i><span>Menú</span></button></div>
 </header>
 
+<main id="main">
 <section class="c-head">
   <div class="c-eye">Comunidad LAED · Alumnos actuales</div>
   <h1 class="c-title">Guías y herramientas de soporte <span>para tu trayectoria</span></h1>
@@ -239,7 +247,7 @@ details.sec a:hover{color:var(--accent)}
       <div class="pick-panel" id="pick-panel" role="group" aria-label="Elige una categoría"></div>
     </div>
     <ul class="cats" id="cats"></ul>
-    <div class="types" id="types" aria-label="Tipo de recurso"></div>
+    <div class="types" id="types" aria-label="Tipo de recurso" data-desliza></div>
   </aside>
   <div>
     <div class="head-cat" id="head"></div>
@@ -289,6 +297,7 @@ details.sec a:hover{color:var(--accent)}
   </div>
 </div>
 
+</main>
 <footer class="c-foot">
   <span>Comunidad LAED · Alumnos actuales · Universidad de Monterrey</span>
   <a href="../index.html">← Volver a la página de LAED</a>

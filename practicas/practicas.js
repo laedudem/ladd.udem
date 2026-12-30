@@ -234,6 +234,14 @@
     S = sesion;
     $('#who').textContent = S.correo + ' · ' + (esProf() ? 'Profesor' : 'Alumno');
     $$('.pp-tabs [role=tab]').forEach(function (b) { b.addEventListener('click', function () { tab(b.id); }); });
+    // Flechas, Inicio y Fin recorren las pestañas visibles (patrón de tablist de la WAI-ARIA, como en Bolsa y Festivales)
+    document.querySelector('.pp-tabs').addEventListener('keydown', function (e) {
+      var l = $$('.pp-tabs [role=tab]').filter(function (b) { return !b.hidden; }), i = l.indexOf(document.activeElement), k = -1;
+      if (i < 0) return;
+      if (e.key === 'ArrowRight') k = (i + 1) % l.length; else if (e.key === 'ArrowLeft') k = (i - 1 + l.length) % l.length;
+      else if (e.key === 'Home') k = 0; else if (e.key === 'End') k = l.length - 1; else return;
+      e.preventDefault(); l[k].focus(); tab(l[k].id);
+    });
     if (window.LAEDVacantesPracticas) LAEDVacantesPracticas.iniciar();
     if ((location.hash || '') === '#vacantes') tab('t-vac');
     $('#out').addEventListener('click', function () { LAEDAuth.signOut(); location.reload(); });
@@ -283,7 +291,7 @@
 
   function tab(id) {
     $$('.pp-tabs [role=tab]').forEach(function (b) {
-      var on = b.id === id; b.setAttribute('aria-selected', on);
+      var on = b.id === id; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1;
       $('#' + b.getAttribute('aria-controls')).hidden = !on;
     });
   }

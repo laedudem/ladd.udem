@@ -19,25 +19,13 @@
 .note+.note{margin-top:4px}
 .note b{color:var(--white);font-weight:500}
 .note .warn{color:var(--accent)}
-nav.tabs{position:sticky;top:64px;z-index:40;background:var(--dark);border-bottom:1px solid var(--rule)}
-@media(max-width:959px){nav.tabs{top:56px}}
-/* Barra de pestañas: completa en escritorio e iPad (4 columnas iguales);
-   en móvil se desliza con imán, con bordes difuminados y flechas que indican que hay más. */
+nav.tabs{position:sticky;top:var(--c-nav-h);z-index:40;background:var(--dark);border-bottom:1px solid var(--rule)}
+/* Barra de pestañas: completa en escritorio e iPad (columnas iguales); en móvil se desliza con imán.
+   El degradado y las flechas que indican que hay más los pone el componente compartido .lu-desl (laed-ui). */
 nav.tabs .wrap{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
-nav.tabs .tabs-in{position:relative}
-nav.tabs .tabs-arrow{display:none}
 @media(max-width:599px){
-  nav.tabs .wrap{display:flex;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding:0 var(--gutter);scrollbar-width:none;-webkit-overflow-scrolling:touch}
-  nav.tabs .wrap::-webkit-scrollbar{display:none}
+  nav.tabs .wrap{display:flex;scroll-snap-type:x proximity;scroll-padding:0 var(--gutter)}
   nav.tabs button{scroll-snap-align:start}
-  nav.tabs .tabs-in::before,nav.tabs .tabs-in::after{content:'';position:absolute;top:0;bottom:0;width:40px;pointer-events:none;z-index:1;opacity:0;transition:opacity .2s}
-  nav.tabs .tabs-in::before{left:0;background:linear-gradient(90deg,var(--dark),transparent)}
-  nav.tabs .tabs-in::after{right:0;background:linear-gradient(270deg,var(--dark),transparent)}
-  nav.tabs .tabs-in.mas-izq::before,nav.tabs .tabs-in.mas-der::after{opacity:1}
-  nav.tabs .tabs-arrow{position:absolute;top:50%;z-index:2;width:32px;height:32px;margin-top:-16px;display:grid;place-items:center;padding:0;background:var(--card);border:1px solid var(--rule);border-radius:50%;color:var(--accent);font-size:16px;line-height:1;cursor:pointer;opacity:0;visibility:hidden;transition:opacity .2s}
-  nav.tabs .tabs-arrow.izq{left:6px}
-  nav.tabs .tabs-arrow.der{right:6px}
-  nav.tabs .tabs-in.mas-izq .tabs-arrow.izq,nav.tabs .tabs-in.mas-der .tabs-arrow.der{opacity:1;visibility:visible}
 }
 nav.tabs button{flex:none;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.35;background:none;border:0;padding:14px 10px 11px;min-height:56px;cursor:pointer;color:var(--muted);border-bottom:3px solid transparent;white-space:normal;font-family:'DM Mono',monospace;font-size:12.5px;letter-spacing:.12em;text-transform:uppercase}
 nav.tabs button[aria-selected=true]{color:var(--white);border-color:var(--accent)}
@@ -50,7 +38,7 @@ nav.tabs button:hover{color:var(--white)}
 .tools input,.tools select,.filters select{min-height:46px;font:16px 'DM Sans',sans-serif;color:var(--white);border:1px solid var(--rule);background:var(--card);border-radius:var(--radius);padding:0 12px;width:100%}
 .chips{display:flex;flex-wrap:wrap;gap:8px;padding:16px 0 8px}
 @media(max-width:599px){.chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;margin-right:calc(var(--gutter) * -1);padding-right:var(--gutter)}}
-.chips button{flex:none;border:1px solid var(--rule);background:transparent;color:var(--white);border-radius:var(--radius);padding:8px 14px;min-height:40px;cursor:pointer;font-family:'DM Mono',monospace;font-size:12px;letter-spacing:.06em}
+.chips button{flex:none;border:1px solid var(--rule);background:transparent;color:var(--white);border-radius:var(--radius);padding:8px 14px;min-height:44px;cursor:pointer;font-family:'DM Mono',monospace;font-size:12px;letter-spacing:.06em}
 .chips button[aria-pressed=true]{background:var(--accent);color:var(--dark);border-color:var(--accent);font-weight:700}
 .chips em{font-style:normal;opacity:.6;margin-left:6px}
 .filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;padding:8px 0 0}
@@ -196,7 +184,7 @@ dt{color:var(--muted)}
   <nav class="herr-nav" id="herr-nav" aria-label="Herramientas de la bolsa" hidden><a href="#mis-postulaciones">Seguimiento de postulaciones</a><a href="#cover-letter">Cover letter</a><a href="#guia">Qué revisan los estudios</a><a href="#galeria-reels">Reels de referencia</a></nav>
 </section>
 
-<nav class="tabs" aria-label="Tipos de vacante"><div class="tabs-in" id="tabs-in"><button type="button" class="tabs-arrow izq" aria-label="Ver pestañas anteriores" tabindex="-1">‹</button><div class="wrap" id="tabs" role="tablist"></div><button type="button" class="tabs-arrow der" aria-label="Ver más pestañas" tabindex="-1">›</button></div></nav>
+<nav class="tabs" aria-label="Tipos de vacante"><div class="wrap" id="tabs" role="tablist"></div></nav>
 
 <section class="wrap">
   <div class="tools">
@@ -373,7 +361,7 @@ dt{color:var(--muted)}
 </div></section>
 <dialog class="gr-visor" id="gr-visor" aria-labelledby="gr-v-nombre">
   <div class="gr-v-caja">
-    <button type="button" class="gr-v-cerrar" id="gr-v-cerrar" aria-label="Cerrar el reel">✕</button>
+    <button type="button" class="gr-v-cerrar" id="gr-v-cerrar" aria-label="Cerrar el reel">×</button>
     <div class="gr-v-marco" id="gr-v-marco"></div>
     <div class="gr-v-info">
       <h3 id="gr-v-nombre"></h3>

@@ -10,6 +10,10 @@
       o al elegir un enlace. Mantiene el foco dentro mientras está
       abierto y lo devuelve al botón al cerrar.
    2. Botón flotante "Volver al inicio": aparece al bajar una pantalla.
+   3. Barras deslizables (.lu-desl): cualquier menú o fila de pestañas que no
+      cabe a lo ancho muestra un degradado y una flecha en el lado donde hay
+      más opciones, y centra la opción activa. Se aplica sola a DESLIZABLES y,
+      para contenido que se pinta después, con LAEDUI.desliza(elemento, centrar).
 
    Para agregar una sección al menú, súmala al grupo que le toca en GRUPOS.
    ───────────────────────────────────────────────────────────── */
@@ -252,8 +256,50 @@
     });
   }
 
+  /* ── Barras deslizables con indicador (Material 3 «scrollable tabs», Fluent 2 «overflow») ── */
+  var DESLIZABLES = '.c-links,.fx-sub-links,.pp-tabs,.pd-tabs,.eco-tabs,.fx-tabs,#tabs[role=tablist],[data-desliza]';
+  function activo(el) { return el.querySelector('[aria-current="page"],[aria-current="true"],[aria-current="location"],[aria-selected="true"],[aria-pressed="true"],.on,.activo'); }
+  function centrar(el) {
+    var a = activo(el); if (!a || el.scrollWidth <= el.clientWidth) return;
+    var d = a.getBoundingClientRect().left - el.getBoundingClientRect().left - (el.clientWidth - a.offsetWidth) / 2;
+    el.scrollTo({ left: el.scrollLeft + d, behavior: reduce ? 'auto' : 'smooth' });
+  }
+  function bordes(el) {
+    var w = el.parentNode; if (!w || !w.classList.contains('lu-desl')) return;
+    var max = el.scrollWidth - el.clientWidth;
+    w.classList.toggle('lu-mas-izq', el.scrollLeft > 4);
+    w.classList.toggle('lu-mas-der', el.scrollLeft < max - 4);
+  }
+  function desliza(el, centra) {
+    if (!el) return;
+    if (!el.parentNode.classList.contains('lu-desl')) {
+      var w = document.createElement('div'); w.className = 'lu-desl';
+      el.parentNode.insertBefore(w, el); w.appendChild(el); el.classList.add('lu-desl-c');
+      ['izq', 'der'].forEach(function (lado) {
+        var b = document.createElement('button');
+        b.type = 'button'; b.className = 'lu-desl-b ' + lado; b.tabIndex = -1;   // el teclado recorre las opciones; la flecha es para ratón y toque
+        b.setAttribute('aria-label', lado === 'izq' ? (en() ? 'Show previous options' : 'Ver opciones anteriores') : (en() ? 'Show more options' : 'Ver más opciones'));
+        b.innerHTML = '<i aria-hidden="true"></i>';
+        b.addEventListener('click', function () { el.scrollBy({ left: (lado === 'izq' ? -1 : 1) * el.clientWidth * 0.7, behavior: reduce ? 'auto' : 'smooth' }); });
+        w.appendChild(b);
+      });
+      el.addEventListener('scroll', function () { bordes(el); }, { passive: true });
+      if (window.ResizeObserver) new ResizeObserver(function () { bordes(el); }).observe(el);
+      new MutationObserver(function () { bordes(el); }).observe(el, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'aria-current', 'aria-selected'] });
+      // El elemento enfocado con el teclado siempre queda a la vista
+      el.addEventListener('focusin', function (e) { if (e.target !== el) e.target.scrollIntoView({ block: 'nearest', inline: 'nearest' }); });
+    }
+    bordes(el); if (centra) centrar(el);
+  }
+  function deslizables() {
+    document.querySelectorAll(DESLIZABLES).forEach(function (el) { desliza(el, true); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { document.querySelectorAll('.lu-desl-c').forEach(function (el) { bordes(el); centrar(el); }); });
+  }
+  window.LAEDUI = { desliza: desliza };
+
   function montar() {
     apagarComunidad();
+    deslizables();
     document.body.appendChild(fondo);
     document.body.appendChild(panel);
     document.body.appendChild(arriba);

@@ -52,10 +52,29 @@ html.lu-abierto,html.lu-abierto body{overflow:hidden}
 .eco-card.laed-prox:hover{transform:none;border-color:inherit}
 .eco-card.laed-prox .eco-go{color:var(--muted,#8a8a8a)}
 .eco-card.laed-prox .eco-go::after{content:none}
-.laed-prox-tag{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent,#FFE033);opacity:.85}
+.laed-prox-tag{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent,#FFE033);opacity:.85}
 .lu-prox{opacity:.6;cursor:default}
 .lu-prox small{color:var(--accent,#FFE033)}
 /* «Próximamente» alineado con los enlaces activos: barra de subpáginas y menú lateral */
 .c-links .laed-prox{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 10px;color:var(--muted);font-family:'DM Mono',monospace;font-size:13px;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap}
 .c-links .laed-prox-tag{display:none}
 .lu-lista .lu-prox{display:flex;align-items:center;gap:12px;min-height:44px;padding:4px 8px 4px 14px;font-size:15px;line-height:1.3;border-left:2px solid #333}
+
+/* ── Barras deslizables (laed-ui.js §3): degradado y flecha donde hay más opciones ──
+   Mismo patrón en admisiones, Guías, Prácticas, Bolsa y Festivales. El color del
+   degradado sigue al fondo de la barra con --lu-desl-fondo. */
+.lu-desl{position:relative;min-width:0;max-width:100%;--lu-desl-fondo:var(--dark,#0d0d0d)}
+.lu-desl-c{overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.lu-desl-c::-webkit-scrollbar{display:none}
+.lu-desl::before,.lu-desl::after{content:'';position:absolute;top:0;bottom:0;width:56px;pointer-events:none;z-index:1;opacity:0;transition:opacity .2s}
+.lu-desl::before{left:0;background:linear-gradient(90deg,var(--lu-desl-fondo) 30%,transparent)}
+.lu-desl::after{right:0;background:linear-gradient(270deg,var(--lu-desl-fondo) 30%,transparent)}
+.lu-desl.lu-mas-izq::before,.lu-desl.lu-mas-der::after{opacity:1}
+.lu-desl-b{position:absolute;top:50%;z-index:2;width:36px;height:36px;margin-top:-18px;display:grid;place-items:center;padding:0;background:var(--card,#1c1c1c);border:1px solid var(--rule,#444);border-radius:50%;color:var(--accent,#FFE033);cursor:pointer;opacity:0;visibility:hidden;transition:opacity .2s,border-color .2s;box-shadow:0 2px 8px rgba(0,0,0,.45)}
+.lu-desl-b:hover{border-color:var(--accent,#FFE033)}
+.lu-desl-b i{width:8px;height:8px;border-top:2px solid currentColor;border-right:2px solid currentColor}
+.lu-desl-b.izq{left:4px}.lu-desl-b.izq i{transform:translateX(2px) rotate(-135deg)}
+.lu-desl-b.der{right:4px}.lu-desl-b.der i{transform:translateX(-2px) rotate(45deg)}
+.lu-desl.lu-mas-izq .lu-desl-b.izq,.lu-desl.lu-mas-der .lu-desl-b.der{opacity:1;visibility:visible}
+@media (prefers-reduced-motion:reduce){.lu-desl::before,.lu-desl::after,.lu-desl-b{transition:none}}
+@media print{.lu-desl-b,.lu-desl::before,.lu-desl::after{display:none}}

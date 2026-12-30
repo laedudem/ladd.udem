@@ -41,7 +41,9 @@
 }
 @media (max-width:599px){
   .pd-grid{grid-template-columns:minmax(0,1fr);gap:12px}
-  .pd-tabs{flex-wrap:nowrap;overflow-x:auto;margin:0 calc(-1 * var(--gutter)) 20px;padding:2px var(--gutter);scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}
+  /* Se desliza; el degradado y las flechas los pone .lu-desl (laed-ui) */
+  .pd-tabs{flex-wrap:nowrap;overflow-x:auto;margin:0;padding:2px var(--gutter);scrollbar-width:none}
+  .lu-desl:has(>.pd-tabs){margin:0 calc(-1 * var(--gutter)) 20px}
   .pd-tabs::-webkit-scrollbar{display:none}
   .pd-tab{flex:0 0 auto;white-space:nowrap}
 }

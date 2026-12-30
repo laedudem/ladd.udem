@@ -17,7 +17,7 @@
 .gr-mini[data-video]::after{content:"▶";position:absolute;right:10px;bottom:10px;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:rgba(10,10,10,.72);color:var(--accent);font-size:13px}
 .gr-nivel{position:absolute;left:10px;top:10px;background:rgba(10,10,10,.78);color:var(--accent);border:1px solid rgba(255,224,51,.35);border-radius:999px;padding:4px 10px;font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;max-width:calc(100% - 20px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gr-cuerpo{padding:14px 16px 16px;display:flex;flex-direction:column;gap:4px;flex:1}
-.gr-cuerpo h4{margin:0;font-size:17px;font-weight:500;line-height:1.3}
+.gr-cuerpo :is(h3,h4){margin:0;font-size:17px;font-weight:500;line-height:1.3}
 .gr-rol{margin:0;color:var(--accent);font-family:'DM Mono',monospace;font-size:12px;letter-spacing:.04em}
 .gr-meta{margin:0;color:var(--muted);font-size:13px}
 .gr-obs{margin:6px 0 10px;color:var(--muted);font-size:14px;line-height:1.55;flex:1}
@@ -37,7 +37,8 @@
 .gr-v-info p{line-height:1.55}
 .gr-v-enlaces{display:flex;flex-wrap:wrap;gap:4px 18px}
 .gr-v-enlaces a{display:inline-flex;align-items:center;min-height:44px;color:var(--accent)}
-.gr-v-cerrar{position:absolute;top:8px;right:8px;z-index:2;width:44px;height:44px;border-radius:50%;border:1px solid var(--rule);background:rgba(10,10,10,.8);color:var(--white);font-size:16px;cursor:pointer}
+/* Cerrar en visores de imagen o video: el mismo círculo que la galería de admisiones */
+.gr-v-cerrar{position:absolute;top:8px;right:8px;z-index:2;width:44px;height:44px;display:grid;place-items:center;padding:0;border-radius:50%;border:1px solid var(--rule);background:var(--mid,#141414);color:var(--accent);font-size:26px;line-height:1;cursor:pointer}
 @media(max-width:599px){.gr-lista{grid-template-columns:1fr}.gr-v-info{padding:14px 16px 16px}}
 /* Contenido ampliado de la ventana (casos de estudio): secciones, línea de tiempo y ficha */
 .gr-v-marco[hidden]{display:none}
@@ -55,3 +56,4 @@
 .gr-v-ficha dt{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 .gr-v-ficha dd{margin:2px 0 0;font-size:14px}
 @media(max-width:599px){.gr-v-linea li{grid-template-columns:1fr}}
+.gr-v-cerrar:hover,.gr-v-cerrar:focus-visible{background:var(--accent);color:var(--dark,#0d0d0d);border-color:var(--accent)}

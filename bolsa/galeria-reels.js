@@ -214,7 +214,7 @@
       '<div class="gr-mini' + (r.img ? '' : ' vacia') + '" data-ini="' + esc(iniciales(r)) + '"' + (r.video ? ' data-video' : '') + '>' + mini +
         '<span class="gr-nivel">' + esc(r.nivel) + '</span></div>' +
       '<div class="gr-cuerpo">' +
-        '<h4>' + esc(r.nombre) + '</h4>' +
+        '<h3>' + esc(r.nombre) + '</h3>' +
         '<p class="gr-rol">' + esc(roles) + '</p>' +
         '<p class="gr-meta">' + esc(meta) + '</p>' +
         '<p class="gr-obs">' + esc(r.obs) + '</p>' +
