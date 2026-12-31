@@ -10,7 +10,7 @@ import { esPropietario, simulacionActiva, banda, iniciar as iniciarPrueba } from
 
 const $ = (id) => document.getElementById(id);
 const NEUTRO_SOLICITUD = 'Recibimos tu solicitud. Si tus datos corresponden a la comunidad LAED, en los próximos minutos te llegará un correo con las instrucciones para crear tu contraseña. Si no llega, revisa tu carpeta de correo no deseado. Si la coordinación necesita revisar tu solicitud, puede tardar algunos días.';
-const NEUTRO_OLVIDE = 'Si existe una cuenta con ese correo, te enviamos un enlace para crear una contraseña nueva. Revisa también tu carpeta de correo no deseado. El enlace caduca y solo se puede usar una vez.';
+const NEUTRO_OLVIDE = 'Si existe una cuenta con ese correo, te enviamos un enlace para crear una contraseña nueva. Revisa también tu carpeta de correo no deseado. El enlace caduca en 1 hora y solo se puede usar una vez; si caduca, pide otro aquí mismo.';
 const ERROR_ENTRAR = 'Correo o contraseña incorrectos.';
 
 /* ── Pestañas ── */
@@ -31,6 +31,12 @@ document.querySelector('.c-tabs').addEventListener('keydown', (e) => {
 });
 if (location.hash === '#solicitar') mostrar('solicitar');
 if (location.hash === '#olvide') mostrar('olvide');
+// Regreso desde la página de Firebase después de crear la contraseña
+if (new URLSearchParams(location.search).get('listo') === '1') {
+  mostrar('entrar');
+  aviso($('a-entrar'), 'Tu contraseña quedó lista. Entra con tu correo y tu contraseña nueva. Si tu cuenta es nueva, se activa en unos 5 minutos.', 'ok');
+  history.replaceState(null, '', location.pathname + location.hash);
+}
 
 // Comunidad cerrada en esta dirección: no se muestra ningún formulario ni se recibe ningún dato.
 if (!configurado) {
@@ -129,7 +135,13 @@ $('f-olvide').addEventListener('submit', async (e) => {
   const f = e.currentTarget, correo = $('o-correo').value.trim().toLowerCase();
   if (!errorCampo('o-correo', valida.correo(correo) ? '' : 'Escribe un correo válido.')) { $('o-correo').focus(); return; }
   const inicio = performance.now(); aviso($('a-olvide'), ''); ocupado(f, true);
-  try { await conLimite(A.sendPasswordResetEmail(auth, correo)); } catch (err) { /* mismo mensaje en todos los casos */ }
+  // Al terminar, la página de Firebase ofrece «Continuar» y regresa aquí (este dominio está autorizado en Firebase).
+  const regreso = { url: new URL('index.html?listo=1', location.href).href };
+  try { await conLimite(A.sendPasswordResetEmail(auth, correo, regreso)); }
+  catch (err) {
+    // Dominio de regreso no autorizado (p. ej. una vista previa nueva): se manda sin «Continuar». Otros errores: mismo mensaje.
+    if (err && /continue-uri|unauthorized-domain/.test(err.code || '')) { try { await conLimite(A.sendPasswordResetEmail(auth, correo)); } catch (e2) { /* igual */ } }
+  }
   await conTiempoFijo(inicio);
   ocupado(f, false); f.reset();
   aviso($('a-olvide'), NEUTRO_OLVIDE, 'ok');

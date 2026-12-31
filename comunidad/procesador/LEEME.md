@@ -104,6 +104,8 @@ Cada ciclo hace pocas consultas pequeñas (solo lo que cambió desde el ciclo an
 
 ## Reenviar invitaciones caducadas
 
+Después de crear la contraseña, la página de Firebase muestra **«Continuar»** y regresa a `acceso/` con el aviso «Tu contraseña quedó lista». La dirección sale de la propiedad `ACCESO_URL`; si no existe, usa `https://<PROYECTO_ID>.web.app/acceso/index.html?listo=1`. Al publicar en `laedudem.github.io`, cambia `ACCESO_URL` a esa dirección (el dominio debe estar en *Authentication → Dominios autorizados*). Si Firebase la rechaza, el correo sale igual, sin el botón.
+
 El enlace para crear contraseña que manda Firebase caduca en 1 hora. Para mandar uno nuevo a quien todavía no creó su contraseña, en el editor de Apps Script elige la función y pulsa **Ejecutar**:
 
 - `reenviarInvitacionesAlumnos`: solo alumnos con la cuenta «invitada».

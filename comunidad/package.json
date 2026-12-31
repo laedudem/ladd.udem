@@ -3,8 +3,8 @@
   "version": "1.0.0",
   "description": "",
   "scripts": {
-    "test": "node --test test/procesador.test.mjs && firebase emulators:exec --only firestore --project demo-laed \"node --test test/reglas.test.mjs\"",
-    "test:procesador": "node --test test/procesador.test.mjs",
+    "test": "node --test test/procesador.test.mjs test/servicios.test.mjs && firebase emulators:exec --only firestore --project demo-laed \"node --test test/reglas.test.mjs\"",
+    "test:procesador": "node --test test/procesador.test.mjs test/servicios.test.mjs",
     "test:reglas": "firebase emulators:exec --only firestore --project demo-laed \"node --test test/reglas.test.mjs\""
   },
   "devDependencies": {
