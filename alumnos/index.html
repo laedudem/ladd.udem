@@ -211,7 +211,8 @@ details.sec a:hover{color:var(--accent)}
 .rp-ayuda{color:var(--muted);font-size:13px}
 .rp-previa{display:flex;gap:12px;align-items:center;font-size:14px}
 .rp-previa img,.rp-previa .gr-mini{width:120px;aspect-ratio:16/9;object-fit:cover;border-radius:var(--radius);flex:none;border:1px solid var(--rule)}
-.rp-modo{margin:0}
+.rp-modo{margin:0;display:grid;grid-template-columns:1fr 1fr;overflow:visible}
+.rp-modo .c-tab{white-space:normal;text-align:center;line-height:1.3}
 .rp-reglas{border-left:3px solid var(--accent);background:var(--card);padding:12px 14px;border-radius:var(--radius);display:grid;gap:6px;font-size:14px}
 .rp-reglas p{margin:0}
 .rp-previa-video{display:grid;gap:8px}
@@ -364,7 +365,7 @@ details.sec a:hover{color:var(--accent)}
     <h2>Para <span>profesores</span></h2>
     <p>La biblioteca crece con tus guías breves, tutoriales y videos cortos. Cada recurso es una entrada en <code>alumnos/biblioteca.json</code> y aparece en su disciplina y software sin tocar el diseño.</p>
     <p>Si eres líder de academia, publicas los materiales de tu academia directamente en esta página, en «Materiales de las academias».</p>
-    <p>Si la coordinación te autorizó para cargar recursos, súbelos desde esta página en «Recursos de profesores»: PDF, imágenes, videos y documentos, con su miniatura. Cada uno pasa por revisión antes de publicarse.</p>
+    <p>Si la coordinación te autorizó para cargar recursos, súbelos desde esta página en «Recursos de profesores»: PDF y documentos de Office hasta 20 MB, imágenes hasta 10 MB y videos como enlace de Google Drive u OneDrive. Cada uno pasa por revisión antes de publicarse.</p>
     <div class="go-row" style="margin-top:18px">
       <a class="go" href="https://github.com/laedudem/ladd.udem/blob/comunidad-fase5/alumnos/CONTRIBUIR.md" target="_blank" rel="noopener">Cómo agregar un recurso</a>
       <a class="go ghost" href="./guias/plantilla-guia.html">Ver plantilla de guía</a>

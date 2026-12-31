@@ -125,7 +125,8 @@ Los profesores que autoriza el administrador propietario (en **Cuentas**, «Recu
 
 **Qué hace cada ciclo (hasta 3 archivos por ciclo):**
 
-- Revisa tipo y tamaño (imágenes hasta 10 MB, videos hasta 50 MB, audio y documentos hasta 25 MB, texto hasta 5 MB). Si algo no cuadra, el recurso pasa a «Requiere ajustes» con el motivo.
+- Revisa formato, tamaño y que el contenido corresponda al formato: PDF, Word, PowerPoint, Excel y texto hasta 20 MB; imágenes JPG, PNG o WebP hasta 10 MB. Videos, audio, ZIP y formatos antiguos de Office no se admiten. Si algo no cuadra, el recurso pasa a «Requiere ajustes» con el motivo.
+- **Videos:** no se suben. El profesor pega el enlace de Google Drive u OneDrive y solo se guarda el enlace. En cada ciclo, el procesador revisa los videos de Drive que llegaron a revisión: que el archivo sea un video compartido como «Cualquier persona con el enlace · Lector». Si no, el recurso vuelve al profesor con las instrucciones. Los de OneDrive no se pueden revisar desde aquí; la administración los confirma en la vista previa. El video nunca se descarga ni se copia.
 - Guarda el archivo en la carpeta con acceso de **lectura para quien tenga el enlace** (así se ve la vista previa dentro de la página). El enlace solo se muestra a personas con sesión y al público que la administración elija; aun así, quien lo reciba de otra persona podría abrirlo. No subas material confidencial.
 - Si el navegador no pudo hacer la miniatura (PDF, documentos), la toma de Drive.
 - Calcula una evaluación orientativa (utilidad, relevancia, aplicabilidad y alcance, de 0 a 3) y la guarda en `recursos_eval`, que solo lee el administrador propietario. Nunca descarta un recurso: solo sugiere si sirve a toda la comunidad o a una materia o grupo.
@@ -134,7 +135,7 @@ Los profesores que autoriza el administrador propietario (en **Cuentas**, «Recu
 
 La decisión (publicar, mantener restringido, pedir ajustes o archivar) se toma en **Administración → Recursos** y queda en la bitácora.
 
-**Consumo:** cada archivo de 50 MB ocupa unas 80 partes; escribirlas y leerlas usa unas 170 operaciones del plan gratuito (20,000 escrituras y 50,000 lecturas al día). Firestore cobra por almacenamiento solo arriba de 1 GiB, y las partes se borran al procesarse.
+**Consumo:** un archivo de 20 MB ocupa unas 43 partes; escribirlas y leerlas usa unas 90 operaciones del plan gratuito (20,000 escrituras y 50,000 lecturas al día). Firestore cobra por almacenamiento solo arriba de 1 GiB, y las partes se borran al procesarse.
 
 ## Contactos de prácticas de los estudios (Fase 5)
 
