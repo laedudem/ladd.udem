@@ -102,6 +102,10 @@ Cada acción queda en la bitácora (`auditoria`) con actor `procesador`.
 
 Cada ciclo hace pocas consultas pequeñas (solo lo que cambió desde el ciclo anterior): unas 2,000 lecturas al día de las 50,000 gratuitas. Con cuentas de Google Workspace, Apps Script permite 6 horas de activadores al día; cada ciclo tarda segundos.
 
+## Invitaciones del padrón por prioridad
+
+Con `INVITAR_PADRON = si`, en cada ciclo el procesador invita a quien está en el padrón y todavía no tiene cuenta, hasta el cupo diario `INVITACIONES_DIA` (máximo 140). Primero ExLAED, luego alumnos y al final profesores; dentro de cada grupo, por clave. Manda hasta 25 por ciclo. Al día siguiente sigue con quien falte, sin volver a cargar la hoja. Cuando ya no quedan pendientes, deja de revisar hasta el día siguiente o hasta que se ejecute `cargarPadron`.
+
 ## Reenviar invitaciones caducadas
 
 Después de crear la contraseña, la página de Firebase muestra **«Continuar»** y regresa a `acceso/` con el aviso «Tu contraseña quedó lista». La dirección sale de la propiedad `ACCESO_URL`; si no existe, usa `https://<PROYECTO_ID>.web.app/acceso/index.html?listo=1`. Al publicar en `laedudem.github.io`, cambia `ACCESO_URL` a esa dirección (el dominio debe estar en *Authentication → Dominios autorizados*). Si Firebase la rechaza, el correo sale igual, sin el botón.

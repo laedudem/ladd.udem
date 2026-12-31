@@ -44,6 +44,7 @@ function procesar() {
     resumen.push(tarea_('padrón', function () { return padronActualizado_(desde); }));
     resumen.push(tarea_('fichas', function () { return fichasActualizadas_(desde); }));
     resumen.push(tarea_('invitadas', cuentasInvitadas_));
+    resumen.push(tarea_('invitaciones pendientes', function () { return invitacionesPendientes_(inicio); }));
     resumen.push(tarea_('prácticas', function () { return practicas_(desde); }));
     resumen.push(tarea_('catálogos', function () { return catalogosSiToca_(inicio); }));
     resumen.push(tarea_('recursos', function () { return recursosCargados_(inicio); }));
@@ -190,12 +191,40 @@ function padronActualizado_(desde) {
       return;
     }
     if (pd.uid) { n += sincronizar_(pd.uid, pd); return; }
-    // Invitaciones escalonadas del padrón: solo si INVITAR_PADRON = si. Si no, la persona entra por «Solicitar acceso».
-    if (c.invitarPadron && pd.estado === 'activo' && cupoDisponible_()) {
-      var r = invitar_(pd, 'padron/' + pd.__id, { origen: 'invitacion_padron' }); if (r === 'invitada') inv++;
-    }
+    // Las invitaciones del padrón (INVITAR_PADRON = si) las manda invitacionesPendientes_, en orden de prioridad.
+    if (c.invitarPadron && pd.estado === 'activo') PropertiesService.getScriptProperties().deleteProperty('PADRON_SIN_PENDIENTES');
   });
   return n + ' cambios, ' + inv + ' invitaciones';
+}
+
+/* ── 3b. Invitaciones pendientes del padrón ───────────────────
+   Con INVITAR_PADRON = si, invita cada día a quien está en el padrón y todavía no tiene cuenta, hasta el cupo diario
+   (INVITACIONES_DIA). Primero ExLAED, luego alumnos y al final profesores; dentro de cada grupo, por clave.
+   Antes solo se invitaba a quien cambiaba en la hoja durante ese ciclo, y el resto esperaba a que se volviera a cargar.
+   Para cuidar las lecturas: hasta 25 invitaciones por ciclo, solo mientras haya cupo, y si ya no hay pendientes no se
+   vuelve a revisar hasta el día siguiente (o hasta que se cargue el padrón otra vez). */
+var ORDEN_INVITACION = { exlaed: 0, alumno: 1, profesor: 2 };
+var INVITACIONES_POR_CICLO = 25;
+function invitacionesPendientes_(ahora) {
+  var c = cfg_();
+  if (!c.invitarPadron) return 'desactivadas';
+  if (!cupoDisponible_()) return 'sin cupo hoy';
+  var p = PropertiesService.getScriptProperties(), hoy = Utilities.formatDate(ahora, 'America/Monterrey', 'yyyy-MM-dd');
+  if (p.getProperty('PADRON_SIN_PENDIENTES') === hoy) return 'sin pendientes';
+  var orden = function (r) { return ORDEN_INVITACION.hasOwnProperty(r) ? ORDEN_INVITACION[r] : 9; };
+  var lista = fsConsultar('padron', [['estado', '==', 'activo']], 3000)
+    .filter(function (pd) { return !pd.uid && pd.correo && pd.origen !== 'alta_manual'; })
+    .sort(function (a, b) { return orden(a.rol) - orden(b.rol) || String(a.clave).localeCompare(String(b.clave)); });
+  if (!lista.length) { p.setProperty('PADRON_SIN_PENDIENTES', hoy); return 'sin pendientes'; }
+  var inv = 0, intentos = 0;
+  for (var i = 0; i < lista.length && intentos < INVITACIONES_POR_CICLO; i++) {
+    if (!cupoDisponible_()) break;
+    intentos++;
+    var r = invitar_(lista[i], 'padron/' + lista[i].__id, { origen: 'invitacion_padron' });
+    if (r === 'limite') break;
+    if (r === 'invitada' || r === 'reenviada') inv++;
+  }
+  return inv + ' invitaciones, ' + Math.max(0, lista.length - inv) + ' pendientes';
 }
 
 /* ── 4. Fichas actualizadas por la administración ──────────── */
@@ -364,6 +393,7 @@ function cargarPadron() {
   });
   cambios.push(bitacora_('cargar_padron', 'padron', nuevos + ' nuevos, ' + actualizados + ' actualizados desde la hoja.'));
   fsLote(cambios);
+  PropertiesService.getScriptProperties().deleteProperty('PADRON_SIN_PENDIENTES');   // que el siguiente ciclo revise las invitaciones
   console.log('Padrón cargado: ' + nuevos + ' nuevos, ' + actualizados + ' actualizados. Los cambios de rol, correo o baja se aplican en el siguiente ciclo.');
 }
 

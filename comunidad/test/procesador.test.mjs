@@ -67,7 +67,7 @@ function nuevoContexto() {
       if (n >= Number(props.get('INVITACIONES_DIA') || 100)) return false;
       props.set(hoy, String(n + 1)); enlaces.push(correo); return true;
     },
-    PropertiesService: { getScriptProperties: () => ({ getProperty: (k) => props.get(k) ?? null, setProperty: (k, v) => props.set(k, v) }) },
+    PropertiesService: { getScriptProperties: () => ({ getProperty: (k) => props.get(k) ?? null, setProperty: (k, v) => props.set(k, v), deleteProperty: (k) => props.delete(k) }) },
     LockService: { getScriptLock: () => ({ tryLock: () => true, releaseLock: () => {} }) },
     MailApp: { sendEmail: (m) => correos.push(m) },
     DriveApp: { getFolderById: (id) => { if (id !== 'carpeta1') throw new Error('sin acceso a la carpeta'); let i = 0;
@@ -239,7 +239,23 @@ test('invitaciones del padrón: apagadas por defecto; con INVITAR_PADRON=si sale
   props.set('INVITAR_PADRON', 'si');
   db.set('padron/100001', { ...en('padron/100001'), actualizado: new Date(reloj) });
   ciclo();
-  assert.deepEqual(enlaces, ['eva.prueba@udem.edu']);
+  // La fila que cambió se invita en su ciclo; el resto del padrón sin cuenta, por prioridad (ExLAED primero)
+  assert.deepEqual(enlaces, ['ana@example.com', 'eva.prueba@udem.edu', 'pablo.profe@udem.edu']);
+});
+
+test('invitaciones pendientes: ExLAED primero, hasta el cupo diario, y continúan al día siguiente', () => {
+  for (let i = 1; i <= 4; i++) padron('30000' + i, { nombre: 'Alumno ' + i, rol: 'alumno', correo: 'alumno' + i + '@udem.edu' });
+  for (let i = 1; i <= 3; i++) padron('40000' + i, { nombre: 'Ex ' + i, rol: 'exlaed', correo: 'ex' + i + '@gmail.com', generacion: 2018 });
+  padron('500001', { nombre: 'Baja', rol: 'exlaed', correo: 'baja@gmail.com', estado: 'baja' });
+  props.set('INVITAR_PADRON', 'si'); props.set('INVITACIONES_DIA', '5');
+  ciclo();
+  assert.deepEqual(enlaces, ['ana@example.com', 'ex1@gmail.com', 'ex2@gmail.com', 'ex3@gmail.com', 'eva.prueba@udem.edu']);
+  ciclo(); assert.equal(enlaces.length, 5);                                   // sin cupo: nadie más hoy
+  props.set('ENVIOS_x', '0');                                                  // día siguiente
+  ciclo();
+  assert.deepEqual(enlaces.slice(5), ['alumno1@udem.edu', 'alumno2@udem.edu', 'alumno3@udem.edu', 'alumno4@udem.edu', 'pablo.profe@udem.edu']);
+  assert.ok(!enlaces.includes('baja@gmail.com'));
+  props.set('ENVIOS_x', '0'); const n = enlaces.length; ciclo(); assert.equal(enlaces.length, n);   // ya no hay pendientes
 });
 
 /* ── Alta manual desde el panel del propietario (Cuentas) ── */
