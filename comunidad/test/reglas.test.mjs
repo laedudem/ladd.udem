@@ -963,9 +963,10 @@ test('Grupos · la administración publica el grupo con todas sus partes en un l
   }
   await assertSucceeds(db('alumno').doc('recursos/g4').get());
   await assertSucceeds(db('alumno').collection('recursos').where('grupo', '==', 'g4').where('estado', '==', 'publicado').where('audiencia', 'array-contains', 'alumno').get());
-  // La rama ligera no deja cambiar contenido
-  await assertFails(conBitacora('principal', 'editar_recurso', 'recursos/g4p1', (d, b, id) =>
-    b.update(d.doc('recursos/g4p1'), { estado: 'publicado', titulo: 'Otro', actualizado: TS(), ultimaAccion: id })));
+  // Una decisión no admite audiencias ni estados inventados, ni se toma sin bitácora
+  await assertFails(conBitacora('principal', 'publicar_recurso', 'recursos/g4p1', (d, b, id) =>
+    b.update(d.doc('recursos/g4p1'), { estado: 'publicado', audiencia: ['todos'], actualizado: TS(), ultimaAccion: id })));
+  await assertFails(db('principal').doc('recursos/g4p1').update({ estado: 'archivado', actualizado: TS() }));
   // Avance
   await assertSucceeds(db('alumno').doc('avance_recursos/alumno').set({ grupos: { g4: ['g4p1', 'g4p2'] }, actualizado: TS() }));
   await assertSucceeds(db('alumno').doc('avance_recursos/alumno').get());
