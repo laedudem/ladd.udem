@@ -102,6 +102,15 @@ Cada acción queda en la bitácora (`auditoria`) con actor `procesador`.
 
 Cada ciclo hace pocas consultas pequeñas (solo lo que cambió desde el ciclo anterior): unas 2,000 lecturas al día de las 50,000 gratuitas. Con cuentas de Google Workspace, Apps Script permite 6 horas de activadores al día; cada ciclo tarda segundos.
 
+## Reenviar invitaciones caducadas
+
+El enlace para crear contraseña que manda Firebase caduca en 1 hora. Para mandar uno nuevo a quien todavía no creó su contraseña, en el editor de Apps Script elige la función y pulsa **Ejecutar**:
+
+- `reenviarInvitacionesAlumnos`: solo alumnos con la cuenta «invitada».
+- `reenviarInvitaciones`: todas las cuentas «invitadas» (alumnos, ExLAED y profesores).
+
+Usa el correo del padrón, respeta el cupo diario (`INVITACIONES_DIA`) y deja cada envío en la bitácora. En el registro de ejecución dice cuántas salieron y cuántas faltan por cupo; si faltan, vuelve a ejecutarla al día siguiente. No toca cuentas activas ni dadas de baja. Cada persona también puede pedir el enlace en **acceso → Olvidé mi contraseña**.
+
 ## Recursos de profesores en Guías y herramientas
 
 Los profesores que autoriza el administrador propietario (en **Cuentas**, «Recursos en Guías y herramientas») suben archivos desde *Guías y herramientas*. El plan gratuito de Firebase no incluye Storage, así que el navegador manda el archivo en partes a Firestore (`subidas/{id}/partes`) y el procesador lo junta y lo guarda en una carpeta de Drive de la cuenta institucional. Después borra las partes.

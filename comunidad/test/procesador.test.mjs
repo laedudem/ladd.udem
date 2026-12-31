@@ -757,3 +757,27 @@ test('recursos: sin carpeta configurada no hace nada', () => {
   assert.equal(en('recursos/rc7').estado, 'subiendo');
 });
 
+
+/* ── Reenviar invitaciones caducadas (función manual) ── */
+test('reenviar invitaciones: solo cuentas «invitadas» del rol pedido, al correo del padrón, con bitácora y respetando el cupo', () => {
+  padron('A100', { nombre: 'Ana Pérez', rol: 'alumno', correo: 'ana@udem.edu' });
+  padron('A200', { nombre: 'Beto Ruiz', rol: 'alumno', correo: 'beto@udem.edu' });
+  padron('A300', { nombre: 'Caro Díaz', rol: 'alumno', correo: 'caro@udem.edu' });
+  padron('E100', { nombre: 'Eva Gil', rol: 'exlaed', correo: 'eva@gmail.com', generacion: 2015 });
+  padron('A400', { nombre: 'Dani Ríos', rol: 'alumno', correo: 'dani@udem.edu', estado: 'baja' });
+  db.set('miembros/u1', { clave: 'A100', rol: 'alumno', estado: 'invitada' });
+  db.set('miembros/u2', { clave: 'A200', rol: 'alumno', estado: 'activa' });
+  db.set('miembros/u3', { clave: 'A300', rol: 'alumno', estado: 'invitada' });
+  db.set('miembros/u4', { clave: 'E100', rol: 'exlaed', estado: 'invitada' });
+  db.set('miembros/u5', { clave: 'A400', rol: 'alumno', estado: 'invitada' });
+  props.set('INVITACIONES_DIA', '1');
+  let n = vm.runInContext('reenviarInvitacionesAlumnos()', ctx);
+  assert.deepEqual([n.enviadas, n.faltan, n.sinPadron], [1, 1, 1]);
+  assert.deepEqual(enlaces, ['ana@udem.edu']);
+  assert.equal(bitacora().filter((b) => b.accion === 'invitar_cuenta').length, 1);
+  props.set('INVITACIONES_DIA', '10');
+  n = vm.runInContext('reenviarInvitaciones()', ctx);
+  assert.equal(n.enviadas, 3);   // Ana otra vez, Caro y Eva; nunca la cuenta activa ni la dada de baja
+  assert.ok(!enlaces.includes('beto@udem.edu') && !enlaces.includes('dani@udem.edu') && enlaces.includes('eva@gmail.com'));
+  assert.equal(en('miembros/u2').estado, 'activa');
+});

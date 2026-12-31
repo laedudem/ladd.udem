@@ -330,6 +330,28 @@ function revisarPadron() {
   mal.slice(0, 50).forEach(function (f) { console.log('Fila ' + f.fila + ': ' + f.errores.join('; ')); });
 }
 
+/* ── Reenviar invitaciones (se ejecuta a mano desde el editor) ──
+   El enlace para crear contraseña que manda Firebase caduca en 1 hora. Estas funciones mandan uno nuevo a las
+   cuentas que siguen «invitadas» (aún no crean su contraseña), al correo del padrón. Respetan el cupo diario
+   (INVITACIONES_DIA): si no alcanza, vuelve a ejecutarla al día siguiente y sigue con las que falten.
+   No crea cuentas, no cambia roles ni toca a quien ya entró. Cada envío queda en la bitácora. */
+function reenviarInvitaciones() { return reenviarInvitacionesDe_(null); }
+function reenviarInvitacionesAlumnos() { return reenviarInvitacionesDe_('alumno'); }
+function reenviarInvitacionesDe_(rol) {
+  var lista = fsConsultar('miembros', [['estado', '==', 'invitada']], 1000), n = { enviadas: 0, sinPadron: 0, faltan: 0 };
+  lista.forEach(function (f) {
+    if (rol && f.rol !== rol) return;
+    var pd = f.clave ? fsObtener('padron/' + normClave(f.clave)) : null;
+    if (!pd || pd.estado !== 'activo' || !pd.correo) { n.sinPadron++; return; }
+    if (!cupoDisponible_() || !enviarEnlaceContrasena(pd.correo)) { n.faltan++; return; }
+    fsLote([bitacora_('invitar_cuenta', 'miembros/' + f.__id, 'Invitación reenviada (reenviarInvitaciones' + (rol ? ', ' + rol : '') + ').')]);
+    n.enviadas++;
+  });
+  console.log('Invitaciones reenviadas: ' + n.enviadas + ' · sin cupo hoy (vuelve a ejecutarla mañana): ' + n.faltan +
+    ' · sin registro activo en el padrón: ' + n.sinPadron);
+  return n;
+}
+
 function cargarPadron() {
   var filas = leerHojaPadron_().filter(function (f) { return f.ok; });
   var cambios = [], nuevos = 0, actualizados = 0;
