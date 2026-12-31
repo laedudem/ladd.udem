@@ -974,3 +974,17 @@ test('Grupos · la administración publica el grupo con todas sus partes en un l
   await assertFails(db('exlaed').doc('avance_recursos/alumno').set({ grupos: {}, actualizado: TS() }));
   await assertFails(db('alumno').doc('avance_recursos/alumno').set({ grupos: {}, otra: 1, actualizado: TS() }));
 });
+test('Grupos · el administrador que también es profesor autorizado arma su guía y la envía a revisión', async () => {
+  await env.withSecurityRulesDisabled((ctx) => ctx.firestore().doc('perfiles_docentes/principal').set({ academias: [], lider: [], subir: true }));
+  const a = db('principal');
+  await assertSucceeds(a.doc('recursos/ga').set(grupoCarga({ autor: 'principal' })));
+  for (let n = 1; n <= 6; n++) await assertSucceeds(a.doc('recursos/ga' + n).set(parteVideo('ga', n, { autor: 'principal' })));
+  await assertSucceeds(a.doc('recursos/ga2').update({ parte: 3, actualizado: TS() }));                        // reordenar
+  await assertSucceeds(a.doc('recursos/ga3').update({ titulo: 'Capítulo editado', estado: 'en_revision', actualizado: TS() }));
+  await assertSucceeds(a.doc('recursos/ga').update({ estado: 'en_revision', actualizado: TS() }));            // enviar a revisión
+  await assertSucceeds(a.doc('recursos/ga4').update({ estado: 'eliminar', actualizado: TS() }));              // retirar una parte
+  // Después de una decisión (ultimaAccion guardada), el autor sigue pudiendo editar sin bitácora
+  await assertSucceeds(conBitacora('principal', 'editar_recurso', 'recursos/ga', (d, b, id) =>
+    b.update(d.doc('recursos/ga'), { estado: 'ajustes', audiencia: ['alumno', 'profesor'], mensaje: 'Agrega el capítulo final.', actualizado: TS(), ultimaAccion: id })));
+  await assertSucceeds(a.doc('recursos/ga').update({ titulo: 'Rigging facial completo', estado: 'en_revision', actualizado: TS() }));
+});

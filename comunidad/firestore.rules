@@ -354,8 +354,12 @@ service cloud.firestore {
     }
     // Decisión de la administración: solo estado, audiencia y mensaje (lo demás ya se validó al crearlo). Rama ligera para
     // publicar o retirar un grupo con todas sus partes en un solo lote.
+    // Una acción de la administración siempre trae una entrada de bitácora nueva (ultimaAccion cambia). Se comprueba
+    // primero para que los cambios que hace el administrador como profesor autor no recorran las ramas de
+    // administración completas y agoten el límite de 1000 expresiones (31/12/2026).
+    function nuevaAccion() { return request.resource.data.get('ultimaAccion', '') != resource.data.get('ultimaAccion', ''); }
     function decisionAdmin() {
-      return esAdmin() && cambia(['estado', 'audiencia', 'mensaje', 'actualizado', 'ultimaAccion'])
+      return nuevaAccion() && esAdmin() && cambia(['estado', 'audiencia', 'mensaje', 'actualizado', 'ultimaAccion'])
         && request.resource.data.estado in estadosRecurso()
         && request.resource.data.audiencia is list && request.resource.data.audiencia.size() >= 1 && request.resource.data.audiencia.hasOnly(roles())
         && texto(request.resource.data.get('mensaje', ''), 0, 500)
@@ -393,7 +397,7 @@ service cloud.firestore {
       // profesor autorizado y autor del recurso, recorrer antes las ramas de profesor (cada una valida el documento completo)
       // agotaba el límite y el panel no podía publicar (31/12/2026).
       allow update: if decisionAdmin()
-        || (esAdmin() && validRecurso(request.resource.data)
+        || (nuevaAccion() && esAdmin() && validRecurso(request.resource.data)
           && request.resource.data.autor == resource.data.autor && request.resource.data.creado == resource.data.creado
           && conBitacora(['publicar_recurso', 'editar_recurso', 'archivar_recurso']))
         || ('academia' in resource.data && resource.data.autor == request.auth.uid && esLiderDe(resource.data.academia)
