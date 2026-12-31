@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Estructura de proyecto en Unreal Engine · Guías y herramientas · Comunidad LAED · UDEM</title>
+<meta name="description" content="Nomenclatura de assets y estructura de carpetas para proyectos de Unreal Engine 5: patrón de naming, prefijos por tipo de asset, carpetas y ejemplo guiado.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,700;1,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300;400;500;600;700&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../codigo/css/laed-comunidad.css">
+<link rel="stylesheet" href="../../codigo/css/laed-acceso.css">
+<link rel="stylesheet" href="../../codigo/css/laed-ui.css">
+<link rel="stylesheet" href="./unreal-estructura.css">
+<link rel="stylesheet" href="../../codigo/css/guia-recurso.css">
+</head>
+<body class="gr-pag" data-guia="unreal-estructura" data-titulo="Estructura de proyecto en Unreal Engine">
+
+<a class="skip" href="#contenido">Saltar al contenido de la guía</a>
+<!-- Barra de Comunidad LAED. Esta guía es parte de Guías y herramientas. -->
+<header class="c-nav">
+  <a class="c-brand" href="../../index.html" aria-label="LAED · UDEM, página de admisiones">LAED <span>·</span> UDEM</a>
+  <nav class="c-menu-list" id="c-menu-list" aria-label="Comunidad LAED">
+    <ul class="c-links">
+      <li><a href="../../index.html#ecosistema">Comunidad</a></li>
+      <li><a href="../index.html" aria-current="page">Guías</a></li>
+      <li><a href="../../practicas/index.html">Prácticas</a></li>
+      <li><a href="../../festivales/index.html">Festivales</a></li>
+      <li><a href="../../bolsa/index.html">Bolsa</a></li>
+      <li><a href="../../exlaed/index.html">ExLAED</a></li>
+      <li><a href="../../actualiza/index.html">Mis datos</a></li>
+    </ul>
+  </nav>
+  <div class="c-session"><span class="c-user" id="who"></span><button class="c-out" id="out" type="button">Salir</button><button class="c-menu" type="button" aria-expanded="false" aria-haspopup="dialog" aria-label="Menú: todas las secciones"><i aria-hidden="true"></i><span>Menú</span></button>
+  </div>
+</header>
+
+<main id="main">
+  <div class="gr-barra">
+    <div class="gr-arriba">
+      <nav class="gr-miga" aria-label="Ruta"><a href="../../index.html#ecosistema">Comunidad LAED</a><span aria-hidden="true">/</span><a href="../index.html">Guías y herramientas</a><span aria-hidden="true">/</span><span aria-current="page">Estructura de proyecto en Unreal Engine</span></nav>
+      <a class="gr-repo" href="https://github.com/laedudem/Estructura-de-proyecto-Unreal-Engine" target="_blank" rel="noopener noreferrer">Repositorio de la guía <span aria-hidden="true">↗</span></a>
+    </div>
+    <nav class="herr-nav gr-hermanas" aria-label="Guías y herramientas" data-desliza><a href="../index.html#biblioteca">Biblioteca</a><a href="../hardware/index.html">Manual de hardware</a><a href="../unreal-render/index.html">Render en UE5 (CVars)</a><a href="../unreal-estructura/index.html" aria-current="page">Proyectos en UE5</a><a href="../referencias/index.html">Referencias de VFX</a></nav>
+  </div>
+
+<div class="rec rec-lateral rec-unreal-estructura" id="contenido" tabindex="-1">
+<!-- ═══ SIDEBAR ═══ -->
+<nav class="rec-lado" aria-label="Secciones de la guía">
+  <div class="nav-brand">
+    <span class="engine-tag">Unreal Engine 5</span>
+    <h2>Naming &amp; Folders<br><span>Style Guide</span></h2>
+  </div>
+  <ul data-desliza>
+    <li class="nav-group-label">Fundamentos</li>
+    <li><a href="#intro" class="active"><span class="n">01</span>Introducción</a></li>
+    <li><a href="#cases"><span class="n">02</span>Tipos de Nomenclatura</a></li>
+    <li><a href="#pattern"><span class="n">03</span>Patrón de Naming</a></li>
+    <li class="nav-group-label">Assets</li>
+    <li><a href="#blueprints"><span class="n">04</span>Blueprints</a></li>
+    <li><a href="#meshes"><span class="n">05</span>Meshes</a></li>
+    <li><a href="#materials"><span class="n">06</span>Materials</a></li>
+    <li><a href="#textures"><span class="n">07</span>Textures</a></li>
+    <li><a href="#animations"><span class="n">08</span>Animations</a></li>
+    <li><a href="#vfx"><span class="n">09</span>VFX &amp; Audio</a></li>
+    <li class="nav-group-label">Estructura</li>
+    <li><a href="#folders"><span class="n">10</span>Estructura de Carpetas</a></li>
+    <li><a href="#example"><span class="n">11</span>Ejemplo Guiado</a></li>
+    <li><a href="#rules"><span class="n">12</span>Reglas de Oro</a></li>
+  </ul>
+</nav>
+
+<!-- ═══ MAIN ═══ -->
+<div class="rec-main">
+
+<!-- HERO -->
+<div class="hero" id="hero">
+  <div class="hero-tags">
+    <span class="htag htag-blue">Unreal Engine 5</span>
+    <span class="htag htag-purple">Asset Naming</span>
+    <span class="htag htag-teal">Folder Structure</span>
+  </div>
+  <h1>Naming Conventions<br>&amp; <span class="hi">Estructura</span> de<br><span class="hi2">Carpetas</span></h1>
+  <p class="hero-lead">
+    Guía profesional de organización de assets y carpetas en Unreal Engine 5. Aprende a nombrar correctamente cada tipo de asset y a mantener un proyecto limpio, escalable y listo para producción.
+  </p>
+  <div class="hero-stats">
+    <div class="hstat"><span class="hstat-num">50+</span><span class="hstat-label">Prefijos documentados</span></div>
+    <div class="hstat"><span class="hstat-num">8</span><span class="hstat-label">Categorías de assets</span></div>
+    <div class="hstat"><span class="hstat-num">1</span><span class="hstat-label">Patrón universal</span></div>
+    <div class="hstat"><span class="hstat-num">UE5</span><span class="hstat-label">Optimizado para</span></div>
+  </div>
+</div>
+
+<!-- ── SECTION 1: INTRO ── -->
+<section id="intro">
+  <div class="sec-header">
+    <span class="sec-num">01</span>
+    <div class="sec-title">
+      <h2>¿Por qué importa el Naming?</h2>
+      <p>La base de cualquier proyecto profesional en Unreal Engine</p>
+    </div>
+  </div>
+
+  <div class="card-row">
+    <div class="card">
+      <div class="card-icon">🔍</div>
+      <h3 class="gr-h4">Búsqueda instantánea</h3>
+      <p>Con prefijos estandarizados, puedes encontrar cualquier asset en segundos escribiendo solo el prefijo en el Content Browser. <code>SM_</code> muestra todos los Static Meshes al instante.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">👥</div>
+      <h3 class="gr-h4">Trabajo en equipo</h3>
+      <p>Un proyecto con naming consistente permite que cualquier miembro del equipo entienda la estructura inmediatamente, sin necesidad de explicaciones ni documentación adicional.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">⚡</div>
+      <h3 class="gr-h4">Evita errores costosos</h3>
+      <p>Los assets sin nombre correcto generan referencias rotas, conflictos de merge en control de versiones y errores difíciles de rastrear en producción. El naming previene todo eso.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">📈</div>
+      <h3 class="gr-h4">Escalabilidad</h3>
+      <p>Un proyecto bien nombrado desde el inicio puede crecer de 100 a 10,000 assets sin volverse un caos. La estructura correcta ahorra semanas de trabajo en proyectos grandes.</p>
+    </div>
+  </div>
+
+  <div class="info tip" style="margin-top: 24px;">
+    <span class="info-icon">💡</span>
+    <p><strong>Regla fundamental:</strong> Nunca uses espacios en nombres de assets o carpetas. Unreal Engine puede manejarlos, pero causan problemas en exports, scripts, control de versiones y pipelines de producción. Usa siempre <strong>PascalCase</strong>.</p>
+  </div>
+</section>
+
+<!-- ── SECTION 2: CASOS ── -->
+<section id="cases">
+  <div class="sec-header">
+    <span class="sec-num">02</span>
+    <div class="sec-title">
+      <h2>Tipos de Nomenclatura</h2>
+      <p>Los formatos de escritura usados en Unreal Engine y cuándo aplicar cada uno</p>
+    </div>
+  </div>
+
+  <div class="case-grid">
+    <div class="case-card">
+      <div class="case-name">PascalCase</div>
+      <div class="case-example">HeroCharacter</div>
+      <p>Cada palabra inicia con mayúscula. <strong>El estándar principal</strong> para nombres de assets, carpetas, clases y variables en UE5.</p>
+    </div>
+    <div class="case-card">
+      <div class="case-name">camelCase</div>
+      <div class="case-example">heroCharacter</div>
+      <p>Primera palabra en minúscula, siguientes con mayúscula. Usado internamente en algunas variables de Blueprint, nunca en nombres de assets.</p>
+    </div>
+    <div class="case-card">
+      <div class="case-name">Snake_Case</div>
+      <div class="case-example">Hero_Character</div>
+      <p>Palabras separadas por guion bajo. Usado en prefijos y sufijos de assets: <code>SM_Hero_Sword_01</code>. El separador de componentes del nombre.</p>
+    </div>
+    <div class="case-card">
+      <div class="case-name">SCREAMING_SNAKE</div>
+      <div class="case-example">HERO_CHARACTER</div>
+      <p>Todo en mayúsculas con guion bajo. Reservado para macros y constantes en código C++. <strong>No usar</strong> en nombres de assets.</p>
+    </div>
+  </div>
+
+  <div class="info rule" style="margin-top: 8px;">
+    <span class="info-icon">✅</span>
+    <p><strong>En UE5:</strong> Usa <strong>PascalCase</strong> para todo. El guion bajo (<code>_</code>) se usa exclusivamente como separador entre el prefijo, el nombre base, variante y sufijo del asset.</p>
+  </div>
+</section>
+
+<!-- ── SECTION 3: PATRÓN ── -->
+<section id="pattern">
+  <div class="sec-header">
+    <span class="sec-num">03</span>
+    <div class="sec-title">
+      <h2>El Patrón Universal de Naming</h2>
+      <p>Una fórmula que aplica a todos los tipos de assets en Unreal Engine</p>
+    </div>
+  </div>
+
+  <div class="pattern-block">
+    <div class="pat-part">
+      <span class="pat-code prefix">Prefix_</span>
+      <span class="pat-label">Prefijo</span>
+    </div>
+    <div class="pat-sep">+</div>
+    <div class="pat-part">
+      <span class="pat-code base">BaseName</span>
+      <span class="pat-label">Nombre base</span>
+    </div>
+    <div class="pat-sep">+</div>
+    <div class="pat-part">
+      <span class="pat-code variant">_Variant</span>
+      <span class="pat-label">Variante (opcional)</span>
+    </div>
+    <div class="pat-sep">+</div>
+    <div class="pat-part">
+      <span class="pat-code suffix">_Suffix</span>
+      <span class="pat-label">Sufijo (opcional)</span>
+    </div>
+  </div>
+
+  <div class="examples-row">
+    <span class="ex-pill"><span class="p">SM_</span><span class="b">Rock</span><span class="v">_Large</span><span class="s">_01</span></span>
+    <span class="ex-pill"><span class="p">T_</span><span class="b">HeroArmor</span><span class="s">_D</span></span>
+    <span class="ex-pill"><span class="p">MI_</span><span class="b">GrassMaterial</span><span class="v">_Wet</span></span>
+    <span class="ex-pill"><span class="p">BP_</span><span class="b">EnemyBase</span></span>
+    <span class="ex-pill"><span class="p">SK_</span><span class="b">Character</span><span class="v">_Female</span></span>
+    <span class="ex-pill"><span class="p">AN_</span><span class="b">Run</span><span class="v">_Forward</span></span>
+    <span class="ex-pill"><span class="p">M_</span><span class="b">Metal</span><span class="v">_Brushed</span></span>
+    <span class="ex-pill"><span class="p">FX_</span><span class="b">Explosion</span><span class="v">_Big</span></span>
+  </div>
+
+  <div class="info tip">
+    <span class="info-icon">💡</span>
+    <p><strong>Nombre base compartido:</strong> Cuando un asset tiene múltiples archivos relacionados (mesh, textures, material), todos deben usar el mismo nombre base. <code>SK_Hero</code>, <code>T_Hero_D</code>, <code>T_Hero_N</code>, <code>MI_Hero</code> — el equipo sabe inmediatamente que pertenecen al mismo personaje.</p>
+  </div>
+</section>
+
+<!-- ── SECTION 4: BLUEPRINTS ── -->
+<section id="blueprints">
+  <div class="sec-header">
+    <span class="sec-num">04</span>
+    <div class="sec-title">
+      <h2>Blueprints</h2>
+      <p>El tipo de asset más común en UE5 — lógica de juego y comportamiento</p>
+    </div>
+  </div>
+
+  <div class="prefix-table-wrap">
+    <table class="prefix-table">
+      <thead>
+        <tr>
+          <th>Prefijo</th>
+          <th>Tipo de Asset</th>
+          <th>Ejemplo</th>
+          <th>Uso</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="mono">BP_</td>
+          <td class="cat">Blueprint Class</td>
+          <td><code>BP_PlayerCharacter</code></td>
+          <td>Cualquier Blueprint de clase estándar</td>
+        </tr>
+        <tr>
+          <td class="mono">BPI_</td>
+          <td class="cat">Blueprint Interface</td>
+          <td><code>BPI_Interactable</code></td>
+          <td>Interfaces para comunicación entre blueprints</td>
+        </tr>
+        <tr>
+          <td class="mono">BPF_</td>
+          <td class="cat">Blueprint Function Library</td>
+          <td><code>BPF_MathUtils</code></td>
+          <td>Librerías de funciones globales reutilizables</td>
+        </tr>
+        <tr>
+          <td class="mono">BPMAC_</td>
+          <td class="cat">Blueprint Macro Library</td>
+          <td><code>BPMAC_DebugTools</code></td>
+          <td>Macros reutilizables entre proyectos</td>
+        </tr>
+        <tr>
+          <td class="mono">GM_</td>
+          <td class="cat">Game Mode</td>
+          <td><code>GM_MainGame</code></td>
+          <td>Controladores de modo de juego</td>
+        </tr>
+        <tr>
+          <td class="mono">GS_</td>
+          <td class="cat">Game State</td>
+          <td><code>GS_MainGame</code></td>
+          <td>Estado global del juego</td>
+        </tr>
+        <tr>
+          <td class="mono">PS_</td>
+          <td class="cat">Player State</td>
+          <td><code>PS_Player</code></td>
+          <td>Estado individual de cada jugador</td>
+        </tr>
+        <tr>
+          <td class="mono">PC_</td>
+          <td class="cat">Player Controller</td>
+          <td><code>PC_Player</code></td>
+          <td>Lógica de input y control del jugador</td>
+        </tr>
+        <tr>
+          <td class="mono">WBP_</td>
+          <td class="cat">Widget Blueprint (UI)</td>
+          <td><code>WBP_HUD</code></td>
+          <td>Interfaces de usuario y elementos UMG</td>
+        </tr>
+        <tr>
+          <td class="mono">DA_</td>
+          <td class="cat">Data Asset</td>
+          <td><code>DA_WeaponStats</code></td>
+          <td>Assets de datos configurables</td>
+        </tr>
+        <tr>
+          <td class="mono">DT_</td>
+          <td class="cat">Data Table</td>
+          <td><code>DT_ItemDatabase</code></td>
+          <td>Tablas de datos en formato CSV/JSON</td>
+        </tr>
+        <tr>
+          <td class="mono">E_</td>
+          <td class="cat">Enumeration</td>
+          <td><code>E_WeaponType</code></td>
+          <td>Enumeraciones de estados o tipos</td>
+        </tr>
+        <tr>
+          <td class="mono">S_</td>
+          <td class="cat">Structure</td>
+          <td><code>S_ItemData</code></td>
+          <td>Estructuras de datos personalizadas</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ── SECTION 5: MESHES ── -->
+<section id="meshes">
+  <div class="sec-header">
+    <span class="sec-num">05</span>
+    <div class="sec-title">
+      <h2>Meshes &amp; Geometría</h2>
+      <p>Modelos 3D estáticos, skeletal meshes y geometría auxiliar</p>
+    </div>
+  </div>
+
+  <div class="prefix-table-wrap">
+    <table class="prefix-table">
+      <thead>
+        <tr>
+          <th>Prefijo</th>
+          <th>Tipo de Asset</th>
+          <th>Ejemplo</th>
+          <th>Uso</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="mono">SM_</td>
+          <td class="cat">Static Mesh</td>
+          <td><code>SM_Rock_Large_01</code></td>
+          <td>Cualquier modelo 3D sin rig ni animación</td>
+        </tr>
+        <tr>
+          <td class="mono">SK_</td>
+          <td class="cat">Skeletal Mesh</td>
+          <td><code>SK_HeroCharacter</code></td>
+          <td>Modelos con esqueleto para animación</td>
+        </tr>
+        <tr>
+          <td class="mono">SKEL_</td>
+          <td class="cat">Skeleton</td>
+          <td><code>SKEL_HeroCharacter</code></td>
+          <td>El esqueleto/rig asociado al Skeletal Mesh</td>
+        </tr>
+        <tr>
+          <td class="mono">PM_</td>
+          <td class="cat">Physics Asset</td>
+          <td><code>PM_HeroCharacter</code></td>
+          <td>Configuración de física para ragdoll y colisiones</td>
+        </tr>
+        <tr>
+          <td class="mono">LB_</td>
+          <td class="cat">Level Bounds</td>
+          <td><code>LB_ZoneSafeArea</code></td>
+          <td>Límites de nivel para streaming</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="info warning">
+    <span class="info-icon">⚠️</span>
+    <p><strong>Variantes numéricas:</strong> Cuando tengas múltiples versiones de un mismo asset, usa sufijos numéricos con ceros: <code>SM_Rock_01</code>, <code>SM_Rock_02</code>, <code>SM_Rock_03</code>. Esto asegura orden correcto al ordenar por nombre (01 antes que 10).</p>
+  </div>
+</section>
+
+<!-- ── SECTION 6: MATERIALS ── -->
+<section id="materials">
+  <div class="sec-header">
+    <span class="sec-num">06</span>
+    <div class="sec-title">
+      <h2>Materials</h2>
+      <p>La familia de assets más grande — masters, instancias y funciones</p>
+    </div>
+  </div>
+
+  <div class="prefix-table-wrap">
+    <table class="prefix-table">
+      <thead>
+        <tr>
+          <th>Prefijo</th>
+          <th>Tipo de Asset</th>
+          <th>Ejemplo</th>
+          <th>Uso</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="mono">M_</td>
+          <td class="cat">Material (Master)</td>
+          <td><code>M_Metal_Brushed</code></td>
+          <td>Material base. Contiene toda la lógica. No se aplica directamente a meshes.</td>
+        </tr>
+        <tr>
+          <td class="mono">MI_</td>
+          <td class="cat">Material Instance</td>
+          <td><code>MI_HeroArmor_Blue</code></td>
+          <td>Instancia derivada del master. Es lo que se aplica al mesh. Modificable en runtime.</td>
+        </tr>
+        <tr>
+          <td class="mono">MF_</td>
+          <td class="cat">Material Function</td>
+          <td><code>MF_CalculateFresnel</code></td>
+          <td>Fragmento de lógica reutilizable entre materiales. Como funciones de código.</td>
+        </tr>
+        <tr>
+          <td class="mono">MPC_</td>
+          <td class="cat">Material Parameter Collection</td>
+          <td><code>MPC_GlobalParams</code></td>
+          <td>Parámetros globales compartidos entre múltiples materiales (día/noche, clima).</td>
+        </tr>
+        <tr>
+          <td class="mono">MISE_</td>
+          <td class="cat">Material Instance (SubSurface)</td>
+          <td><code>MISE_Skin_Dark</code></td>
+          <td>Instancias especializadas para subsurface scattering (piel, cera, hojas).</td>
+        </tr>
+        <tr>
+          <td class="mono">PP_</td>
+          <td class="cat">Post Process Material</td>
+          <td><code>PP_OutlineEffect</code></td>
+          <td>Materiales para efectos de post-proceso (outlines, vignette, etc.).</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="info tip">
+    <span class="info-icon">💡</span>
+    <p><strong>Flujo correcto de materiales:</strong> Siempre crea un <code>M_</code> Master primero con todos los parámetros expuestos. Luego crea tantas instancias <code>MI_</code> como variantes necesites. Nunca apliques el Master directamente a un mesh en producción.</p>
+  </div>
+</section>
+
+<!-- ── SECTION 7: TEXTURES ── -->
+<section id="textures">
+  <div class="sec-header">
+    <span class="sec-num">07</span>
+    <div class="sec-title">
+      <h2>Textures</h2>
+      <p>El asset más abundante del proyecto — sufijos por tipo de mapa</p>
+    </div>
+  </div>
+
+  <div class="prefix-table-wrap">
+    <table class="prefix-table">
+      <thead>
+        <tr>
+          <th>Prefijo / Sufijo</th>
+          <th>Tipo</th>
+          <th>Ejemplo</th>
+          <th>Descripción</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="mono">T_Name_D</td>
+          <td class="cat">Diffuse / Albedo / Base Color</td>
+          <td><code>T_HeroArmor_D</code></td>
+          <td>Color base del material. El mapa más fundamental.</td>
+        </tr>
+        <tr>
+          <td class="mono">T_Name_N</td>
+          <td class="cat">Normal Map</td>
+          <td><code>T_HeroArmor_N</code></td>
+          <td>Simula detalle de superficie sin geometría adicional.</td>
+        </tr>
+        <tr>
+          <td class="mono">T_Name_R</td>
+          <td class="cat">Roughness</td>
+          <td><code>T_HeroArmor_R</code></td>
+          <td>Controla qué tan rugosa o pulida es la superficie.</td>
+        </tr>
+        <tr>
+          <td class="mono">T_Name_M</td>
+          <td class="cat">Metallic</td>
+          <td><code>T_HeroArmor_M</code></td>
+          <td>Define qué partes de la superficie son metálicas.</td>
+        </tr>
+        <tr>
+          <td class="mono">T_Name_AO</td>
+          <td class="cat">Ambient Occlusion</td>
+          <td><code>T_HeroArmor_AO</code></td>
+          <td>Sombras de contacto para añadir profundidad visual.</td>
+        </tr>
+        <tr>
+          <td class="mono">T_Name_E</td>
+          <td class="cat">Emissive</td>
+          <td><code>T_HeroSuit_E</code></td>
+          <td>Mapa de emisión de luz propia del material.</td>
+        </tr>
+        <tr>
+          <td class="mono">T_Name_ORM</td>
+          <td class="cat">ORM (Packed)</td>
+          <td><code>T_HeroArmor_ORM</code></td>
+          <td>Occlusion + Roughness + Metallic empacados en RGB. Optimiza memoria.</td>
+        </tr>
+        <tr>
+          <td class="mono">T_Name_H</td>
+          <td class="cat">Height / Displacement</td>
+          <td><code>T_RockCliff_H</code></td>
+          <td>Mapa de desplazamiento para tessellation o parallax.</td>
+        </tr>
+        <tr>
+          <td class="mono">T_Name_OP</td>
+          <td class="cat">Opacity / Alpha</td>
+          <td><code>T_Leaves_OP</code></td>
+          <td>Máscara de transparencia para materiales translúcidos.</td>
+        </tr>
+        <tr>
+          <td class="mono">T_Name_SSS</td>
+          <td class="cat">Subsurface Scatter Color</td>
+          <td><code>T_Skin_SSS</code></td>
+          <td>Color de dispersión bajo la superficie (piel, cera).</td>
+        </tr>
+        <tr>
+          <td class="mono">HDR_</td>
+          <td class="cat">HDR / Environment</td>
+          <td><code>HDR_StudioLight_01</code></td>
+          <td>Imágenes de entorno de alto rango dinámico para IBL.</td>
+        </tr>
+        <tr>
+          <td class="mono">T_Name_UI</td>
+          <td class="cat">UI Texture</td>
+          <td><code>T_ButtonPlay_UI</code></td>
+          <td>Texturas exclusivas para interfaces de usuario.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="info rule">
+    <span class="info-icon">✅</span>
+    <p><strong>Texture packing:</strong> Siempre que sea posible, empaqueta Roughness + Metallic + AO en un solo mapa ORM. Esto reduce el número de muestras de textura en el shader y mejora la performance significativamente en escenas complejas.</p>
+  </div>
+</section>
+
+<!-- ── SECTION 8: ANIMATIONS ── -->
+<section id="animations">
+  <div class="sec-header">
+    <span class="sec-num">08</span>
+    <div class="sec-title">
+      <h2>Animations</h2>
+      <p>Sistema completo de animación — desde clips hasta state machines</p>
+    </div>
+  </div>
+
+  <div class="prefix-table-wrap">
+    <table class="prefix-table">
+      <thead>
+        <tr>
+          <th>Prefijo</th>
+          <th>Tipo de Asset</th>
+          <th>Ejemplo</th>
+          <th>Descripción</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="mono">AN_</td>
+          <td class="cat">Animation Sequence</td>
+          <td><code>AN_Run_Forward</code></td>
+          <td>Clip de animación individual exportado desde DCC.</td>
+        </tr>
+        <tr>
+          <td class="mono">ABP_</td>
+          <td class="cat">Animation Blueprint</td>
+          <td><code>ABP_HeroCharacter</code></td>
+          <td>Lógica de animación con state machine y blend trees.</td>
+        </tr>
+        <tr>
+          <td class="mono">AM_</td>
+          <td class="cat">Animation Montage</td>
+          <td><code>AM_Attack_Combo01</code></td>
+          <td>Montajes de animación para secuencias complejas o combos.</td>
+        </tr>
+        <tr>
+          <td class="mono">BS_</td>
+          <td class="cat">Blend Space 1D</td>
+          <td><code>BS_Walk_Run</code></td>
+          <td>Blending entre animaciones en un eje (velocidad).</td>
+        </tr>
+        <tr>
+          <td class="mono">BS2D_</td>
+          <td class="cat">Blend Space 2D</td>
+          <td><code>BS2D_Locomotion</code></td>
+          <td>Blending en dos ejes (velocidad + dirección).</td>
+        </tr>
+        <tr>
+          <td class="mono">AIM_</td>
+          <td class="cat">Aim Offset</td>
+          <td><code>AIM_Rifle</code></td>
+          <td>Offsets aditivos para apuntar en diferentes ángulos.</td>
+        </tr>
+        <tr>
+          <td class="mono">ANIM_</td>
+          <td class="cat">Anim Composite</td>
+          <td><code>ANIM_JumpFull</code></td>
+          <td>Compuesto de múltiples clips de animación encadenados.</td>
+        </tr>
+        <tr>
+          <td class="mono">POSE_</td>
+          <td class="cat">Pose Asset</td>
+          <td><code>POSE_FaceSmile</code></td>
+          <td>Poses guardadas para blending facial o additive layers.</td>
+        </tr>
+        <tr>
+          <td class="mono">IK_</td>
+          <td class="cat">IK Rig / Retargeter</td>
+          <td><code>IK_HeroRig</code></td>
+          <td>Configuración de Inverse Kinematics y retargeting.</td>
+        </tr>
+        <tr>
+          <td class="mono">CR_</td>
+          <td class="cat">Control Rig</td>
+          <td><code>CR_HeroCharacter</code></td>
+          <td>Rigs procedurales para animación in-engine.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ── SECTION 9: VFX & AUDIO ── -->
+<section id="vfx">
+  <div class="sec-header">
+    <span class="sec-num">09</span>
+    <div class="sec-title">
+      <h2>VFX &amp; Audio</h2>
+      <p>Partículas, efectos visuales y assets de sonido</p>
+    </div>
+  </div>
+
+  <div class="cat-heading">
+    <h3>VFX / Partículas</h3>
+    <span class="cat-badge" style="background: rgba(0,217,184,0.1); color: var(--accent3); border: 1px solid rgba(0,217,184,0.2);">Niagara</span>
+  </div>
+
+  <div class="prefix-table-wrap">
+    <table class="prefix-table">
+      <thead>
+        <tr><th>Prefijo</th><th>Tipo</th><th>Ejemplo</th><th>Descripción</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="mono">FX_</td><td class="cat">Niagara System</td><td><code>FX_Explosion_Large</code></td><td>Sistema completo de efectos de partículas en Niagara.</td></tr>
+        <tr><td class="mono">FXE_</td><td class="cat">Niagara Emitter</td><td><code>FXE_Sparks_Base</code></td><td>Emisor individual reutilizable dentro de un sistema.</td></tr>
+        <tr><td class="mono">FXM_</td><td class="cat">Niagara Module</td><td><code>FXM_VelocityNoise</code></td><td>Módulo de comportamiento reutilizable entre emisores.</td></tr>
+        <tr><td class="mono">P_</td><td class="cat">Cascade Particle (Legacy)</td><td><code>P_Fire_Small</code></td><td>Sistema legacy Cascade. Migrar a Niagara cuando sea posible.</td></tr>
+        <tr><td class="mono">DECAL_</td><td class="cat">Decal Material</td><td><code>DECAL_BloodSplat</code></td><td>Materiales proyectados sobre superficies (manchas, marcas, impactos).</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="cat-heading">
+    <h3>Audio</h3>
+    <span class="cat-badge" style="background: rgba(255,209,102,0.1); color: var(--yellow); border: 1px solid rgba(255,209,102,0.2);">Sound</span>
+  </div>
+
+  <div class="prefix-table-wrap">
+    <table class="prefix-table">
+      <thead>
+        <tr><th>Prefijo</th><th>Tipo</th><th>Ejemplo</th><th>Descripción</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="mono">SFX_</td><td class="cat">Sound Wave</td><td><code>SFX_Footstep_Grass</code></td><td>Archivo de audio crudo (.wav, .ogg). El asset base.</td></tr>
+        <tr><td class="mono">SC_</td><td class="cat">Sound Cue</td><td><code>SC_Footstep_Grass</code></td><td>Lógica de audio: randomización, capas, atenuación.</td></tr>
+        <tr><td class="mono">MUS_</td><td class="cat">Music Track</td><td><code>MUS_MainTheme</code></td><td>Pistas de música de fondo y soundtrack.</td></tr>
+        <tr><td class="mono">ATT_</td><td class="cat">Sound Attenuation</td><td><code>ATT_Footsteps</code></td><td>Perfil de atenuación 3D para sonidos en el espacio.</td></tr>
+        <tr><td class="mono">MIX_</td><td class="cat">Sound Mix</td><td><code>MIX_CombatMode</code></td><td>Mezcla de buses de audio para diferentes estados del juego.</td></tr>
+        <tr><td class="mono">SC_AMB_</td><td class="cat">Ambient Sound Cue</td><td><code>SC_AMB_Forest_Day</code></td><td>Sonidos ambientales de entorno.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ── SECTION 10: FOLDER STRUCTURE ── -->
+<section id="folders">
+  <div class="sec-header">
+    <span class="sec-num">10</span>
+    <div class="sec-title">
+      <h2>Estructura de Carpetas</h2>
+      <p>La jerarquía profesional recomendada para cualquier proyecto UE5</p>
+    </div>
+  </div>
+
+  <div class="tree-block">
+    <div class="tree-header">
+      <span>Content Browser — Raíz del Proyecto</span>
+      <div class="tree-dots">
+        <span class="d1"></span><span class="d2"></span><span class="d3"></span>
+      </div>
+    </div>
+    <div class="tree-body">
+<pre>
+<span class="root">Content/</span>
+│
+├── <span class="dir">ProjectName/</span>          <span class="cmt">← Todo tu contenido va aquí dentro</span>
+│   │
+│   ├── <span class="hi1">Characters/</span>        <span class="cmt">← Personajes jugables y NPCs</span>
+│   │   ├── Hero/
+│   │   │   ├── Animations/
+│   │   │   ├── Blueprints/
+│   │   │   ├── Materials/
+│   │   │   ├── Meshes/
+│   │   │   └── Textures/
+│   │   └── Enemies/
+│   │       ├── Goblin/
+│   │       └── Dragon/
+│   │
+│   ├── <span class="hi2">Environment/</span>       <span class="cmt">← Escenarios, props y naturaleza</span>
+│   │   ├── Foliage/
+│   │   ├── Props/
+│   │   │   ├── Industrial/
+│   │   │   └── Medieval/
+│   │   ├── Sky/
+│   │   └── Terrain/
+│   │
+│   ├── <span class="hi3">Materials/</span>         <span class="cmt">← Masters y funciones globales</span>
+│   │   ├── Functions/
+│   │   ├── Master/
+│   │   └── PostProcess/
+│   │
+│   ├── <span class="hi1">UI/</span>                <span class="cmt">← Todo lo relacionado con la UI</span>
+│   │   ├── Fonts/
+│   │   ├── Icons/
+│   │   ├── Textures/
+│   │   └── Widgets/
+│   │
+│   ├── <span class="hi2">VFX/</span>               <span class="cmt">← Efectos de partículas Niagara</span>
+│   │   ├── Combat/
+│   │   ├── Environment/
+│   │   └── Shared/
+│   │
+│   ├── <span class="hi3">Audio/</span>             <span class="cmt">← Todos los assets de sonido</span>
+│   │   ├── Ambient/
+│   │   ├── Music/
+│   │   ├── SFX/
+│   │   └── UI/
+│   │
+│   ├── <span class="hi1">Blueprints/</span>        <span class="cmt">← Lógica compartida global</span>
+│   │   ├── Core/
+│   │   ├── GameFramework/
+│   │   └── Interfaces/
+│   │
+│   ├── <span class="hi2">Maps/</span>              <span class="cmt">← Niveles del juego</span>
+│   │   ├── MainMenu/
+│   │   ├── Levels/
+│   │   └── Test/
+│   │
+│   └── <span class="hi3">Core/</span>              <span class="cmt">← Frameworks, data tables, configs</span>
+│       ├── DataTables/
+│       ├── GameModes/
+│       └── SaveGame/
+│
+└── <span class="dir">Developers/</span>           <span class="cmt">← Area de trabajo personal (NO en producción)</span>
+    ├── JohnDoe/
+    └── JaneSmith/</pre>
+    </div>
+  </div>
+
+  <div class="info danger" style="margin-top: 20px;">
+    <span class="info-icon">🚫</span>
+    <p><strong>Nunca coloques assets directamente en la raíz de Content/.</strong> Todo debe estar dentro de la carpeta del proyecto (<code>Content/ProjectName/</code>). Esto previene conflictos al migrar assets entre proyectos y mantiene el Content Browser limpio.</p>
+  </div>
+
+  <div class="info tip">
+    <span class="info-icon">💡</span>
+    <p><strong>Carpeta Developers:</strong> Cada miembro del equipo tiene su propia carpeta en <code>Content/Developers/NombreDelArtista/</code> para pruebas personales. Nada de esta carpeta va a producción ni se commitea a control de versiones.</p>
+  </div>
+</section>
+
+<!-- ── SECTION 11: EJEMPLO GUIADO ── -->
+<section id="example">
+  <div class="sec-header">
+    <span class="sec-num">11</span>
+    <div class="sec-title">
+      <h2>Ejemplo Guiado — Personaje Hero</h2>
+      <p>Cómo organizar correctamente todos los assets de un personaje completo</p>
+    </div>
+  </div>
+
+  <p style="margin-bottom: 20px;">Imagina que estás creando el personaje principal de un juego. Así se ve la estructura <strong>correcta</strong> de todos sus assets:</p>
+
+  <div class="tree-block">
+    <div class="tree-header">
+      <span>Content/ProjectName/Characters/Hero/</span>
+      <div class="tree-dots">
+        <span class="d1"></span><span class="d2"></span><span class="d3"></span>
+      </div>
+    </div>
+    <div class="tree-body">
+<pre>
+<span class="dir">Hero/</span>
+│
+├── <span class="hi1">Meshes/</span>
+│   ├── <span class="file">SK_Hero.uasset</span>                <span class="cmt">← Skeletal Mesh</span>
+│   ├── <span class="file">SKEL_Hero.uasset</span>              <span class="cmt">← Skeleton / Rig</span>
+│   └── <span class="file">PM_Hero.uasset</span>                <span class="cmt">← Physics Asset</span>
+│
+├── <span class="hi2">Animations/</span>
+│   ├── <span class="file">ABP_Hero.uasset</span>               <span class="cmt">← Animation Blueprint</span>
+│   ├── <span class="file">BS2D_Hero_Locomotion.uasset</span>   <span class="cmt">← Blend Space 2D</span>
+│   ├── <span class="file">AN_Hero_Idle.uasset</span>
+│   ├── <span class="file">AN_Hero_Walk_Forward.uasset</span>
+│   ├── <span class="file">AN_Hero_Run_Forward.uasset</span>
+│   ├── <span class="file">AN_Hero_Jump_Start.uasset</span>
+│   ├── <span class="file">AN_Hero_Jump_Apex.uasset</span>
+│   ├── <span class="file">AN_Hero_Jump_Land.uasset</span>
+│   └── Montages/
+│       ├── <span class="file">AM_Hero_Attack_01.uasset</span>
+│       └── <span class="file">AM_Hero_Death.uasset</span>
+│
+├── <span class="hi3">Materials/</span>
+│   ├── <span class="file">MI_Hero_Body.uasset</span>           <span class="cmt">← Material Instance body</span>
+│   ├── <span class="file">MI_Hero_Armor.uasset</span>          <span class="cmt">← Material Instance armor</span>
+│   ├── <span class="file">MI_Hero_Face.uasset</span>           <span class="cmt">← Material Instance face</span>
+│   └── <span class="file">MI_Hero_Eyes.uasset</span>
+│
+├── <span class="hi1">Textures/</span>
+│   ├── <span class="file">T_Hero_Body_D.uasset</span>          <span class="cmt">← Diffuse</span>
+│   ├── <span class="file">T_Hero_Body_N.uasset</span>          <span class="cmt">← Normal</span>
+│   ├── <span class="file">T_Hero_Body_ORM.uasset</span>        <span class="cmt">← Occlusion/Roughness/Metal</span>
+│   ├── <span class="file">T_Hero_Armor_D.uasset</span>
+│   ├── <span class="file">T_Hero_Armor_N.uasset</span>
+│   ├── <span class="file">T_Hero_Armor_ORM.uasset</span>
+│   ├── <span class="file">T_Hero_Face_D.uasset</span>
+│   ├── <span class="file">T_Hero_Face_N.uasset</span>
+│   └── <span class="file">T_Hero_Face_SSS.uasset</span>        <span class="cmt">← Subsurface Scatter</span>
+│
+└── <span class="hi2">Blueprints/</span>
+    ├── <span class="file">BP_Hero.uasset</span>                <span class="cmt">← Blueprint principal</span>
+    └── <span class="file">BP_HeroController.uasset</span>     <span class="cmt">← Player Controller</span></pre>
+    </div>
+  </div>
+
+  <div class="info rule" style="margin-top: 20px;">
+    <span class="info-icon">✅</span>
+    <p><strong>Nota el patrón:</strong> Todos los assets del personaje Hero comparten el mismo nombre base <code>Hero</code>. Cualquier miembro del equipo que vea <code>T_Hero_Body_D</code> sabe inmediatamente que es la textura Diffuse del body del personaje Hero. Sin ambigüedad, sin búsqueda innecesaria.</p>
+  </div>
+</section>
+
+<!-- ── SECTION 12: REGLAS DE ORO ── -->
+<section id="rules">
+  <div class="sec-header">
+    <span class="sec-num">12</span>
+    <div class="sec-title">
+      <h2>Reglas de Oro</h2>
+      <p>Los principios fundamentales que nunca debes romper</p>
+    </div>
+  </div>
+
+  <div class="card-row">
+    <div class="card">
+      <div class="card-icon">🚫</div>
+      <h3 class="gr-h4">Sin espacios en ningún nombre</h3>
+      <p>Nunca: <code>Hero Character</code>. Siempre: <code>HeroCharacter</code>. Los espacios rompen scripts, exports y pipelines automatizados.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">📁</div>
+      <h3 class="gr-h4">Todo dentro de ProjectName/</h3>
+      <p>Nunca pongas assets directamente en la raíz de Content. La carpeta del proyecto es el contenedor de todo tu trabajo.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🔤</div>
+      <h3 class="gr-h4">Siempre con prefijo</h3>
+      <p>Si no sabes el prefijo exacto, búscalo antes de guardar. Un asset sin prefijo es imposible de identificar en un proyecto grande.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🔗</div>
+      <h3 class="gr-h4">Nombre base compartido</h3>
+      <p>Todos los assets relacionados (mesh, textures, material, blueprint) deben compartir el mismo nombre base para facilitar búsquedas y relaciones.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🔢</div>
+      <h3 class="gr-h4">Números con ceros</h3>
+      <p>Usa <code>_01</code>, <code>_02</code>, no <code>_1</code>, <code>_2</code>. Esto garantiza orden correcto alfabéticamente y permite hasta 99 variantes.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">⚠️</div>
+      <h3 class="gr-h4">Nunca renombrar assets referenciados</h3>
+      <p>En UE5 puedes renombrar y el engine actualiza las referencias, pero si compartes en equipo con control de versiones, coordinalo antes para evitar referencias rotas.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🧹</div>
+      <h3 class="gr-h4">Carpeta Developers = área de pruebas</h3>
+      <p>Lo que está en tu carpeta personal de Developers nunca va a producción. Es tu sandbox. Cuando algo esté listo, muévelo a la carpeta correcta del proyecto.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">📐</div>
+      <h3 class="gr-h4">Consistencia sobre preferencia</h3>
+      <p>Si el equipo ya tiene un estilo establecido, síguelo aunque no sea tu favorito. La consistencia del proyecto siempre supera la preferencia individual.</p>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-author">
+      <h3>Christian Mendez</h3>
+      <p class="role-line">Unreal Authorized Instructor &nbsp;·&nbsp; Academic Director</p>
+      <div class="institution-block">
+        <p>Material desarrollado para la</p>
+        <p><span class="inst-name">Licenciatura en Animación y Efectos Digitales</span></p>
+        <p style="margin-top: 6px;"><span class="inst-name">Escuela de Arte y Diseño</span></p>
+        <p><span class="univ-name">Universidad de Monterrey</span></p>
+      </div>
+    </div>
+    <div class="footer-credits">
+      <p>Basado en el UE5 Style Guide de Allar</p>
+      <p>github.com/Allar/ue5-style-guide</p>
+      <p>Prácticas estándar de la industria AAA</p>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span class="footer-bottom-sig">Guía desarrollada por Christian Mendez</span>
+    <span class="footer-bottom-compat">Unreal Engine 5.4 / 5.5 / 5.6</span>
+  </div>
+</footer>
+
+</div>
+</div>
+</main>
+
+<footer class="c-foot">
+  <span>Estructura de proyecto en Unreal Engine · Guías y herramientas · Comunidad LAED · Universidad de Monterrey</span>
+  <a href="../index.html">← Volver a Guías y herramientas</a>
+</footer>
+
+<script src="../../codigo/js/laed-firebase-config.js"></script>
+<script src="../../codigo/js/laed-auth.js"></script>
+<script src="../../codigo/js/laed-ui.js"></script>
+<script src="../../codigo/js/guia-recurso.js"></script>
+</body>
+</html>

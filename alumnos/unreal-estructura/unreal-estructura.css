@@ -1,0 +1,774 @@
+/* Estilos originales de la guía (repositorio laedudem/Estructura-de-proyecto-Unreal-Engine), acotados a .rec-unreal-estructura para convivir con Comunidad LAED. Generado con integrar.py; los ajustes de integración van en codigo/css/guia-recurso.css. */
+
+.rec-unreal-estructura *,
+.rec-unreal-estructura *::before,
+.rec-unreal-estructura *::after{ box-sizing: border-box; margin: 0; padding: 0; }
+
+.rec-unreal-estructura{ scroll-behavior: smooth; }
+
+.rec-unreal-estructura{
+  /* Colors */
+  --bg:        #080b10;
+  --surface:   #0f1318;
+  --surface2:  #141920;
+  --surface3:  #1a2030;
+  --border:    #1e2738;
+  --border2:   #253045;
+  --accent:    #4f8eff;
+  --accent2:   #8b6fff;
+  --accent3:   #00d9b8;
+  --yellow:    #ffd166;
+  --green:     #2dde98;
+  --red:       #ff4d6d;
+  --text:      #dde4f0;
+  --soft:      #8fa3c0;
+  --muted:     #4f6180;
+  --code-bg:   #050810;
+  --nav-w:     268px;
+
+  /* Quicksand type scale */
+  --font-ui:   'Quicksand', sans-serif;
+  --font-mono: 'Space Mono', monospace;
+
+  --text-xs:   13px;
+  --text-sm:   15px;
+  --text-base: 17px;
+  --text-md:   20px;
+  --text-lg:   24px;
+  --text-xl:   28px;
+  --text-2xl:  36px;
+  --text-3xl:  46px;
+  --text-hero: clamp(44px, 5.5vw, 68px);
+
+  --leading-tight:   1.15;
+  --leading-snug:    1.35;
+  --leading-normal:  1.65;
+  --leading-relaxed: 1.8;
+
+  --tracking-tight:  -0.5px;
+  --tracking-normal:  0px;
+  --tracking-wide:    0.5px;
+  --tracking-wider:   1.2px;
+  --tracking-widest:  2.5px;
+}
+/* ── BASE ── */
+.rec-unreal-estructura{
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: var(--text-base);
+  line-height: var(--leading-normal);
+  display: flex;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}.rec-unreal-estructura h1,
+.rec-unreal-estructura h2,
+.rec-unreal-estructura h3,
+.rec-unreal-estructura h4,
+.rec-unreal-estructura h5,
+.rec-unreal-estructura h3.gr-h4{ font-family: var(--font-ui); font-weight: 700; color: #fff; }
+
+.rec-unreal-estructura h1{ font-size: var(--text-hero);  line-height: var(--leading-tight);   letter-spacing: var(--tracking-tight); }
+
+.rec-unreal-estructura h2{ font-size: var(--text-2xl);   line-height: var(--leading-tight);   letter-spacing: var(--tracking-tight); }
+
+.rec-unreal-estructura h3{ font-size: var(--text-lg);    line-height: var(--leading-snug);    letter-spacing: var(--tracking-normal); }.rec-unreal-estructura h4,
+.rec-unreal-estructura h3.gr-h4{ font-size: var(--text-md);    line-height: var(--leading-snug);    letter-spacing: var(--tracking-normal); font-weight: 600; }
+
+.rec-unreal-estructura p{ font-family: var(--font-ui);  font-size: var(--text-base); line-height: var(--leading-relaxed); color: var(--soft); }
+
+.rec-unreal-estructura a{ color: var(--accent); text-decoration: none; }
+
+.rec-unreal-estructura code{
+  font-family: var(--font-mono);
+  font-size: 13px;
+  background: rgba(79,142,255,0.1);
+  color: var(--accent);
+  padding: 2px 7px;
+  border-radius: 4px;
+  border: 1px solid rgba(79,142,255,0.18);
+}
+/* ── SIDEBAR NAV ── */
+.rec-unreal-estructura nav{
+  width: var(--nav-w);
+  min-height: 100vh;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  position: fixed;
+  top: 0; left: 0;
+  display: flex;
+  flex-direction: column;
+  z-index: 100;
+  overflow-y: auto;
+}
+
+.rec-unreal-estructura .nav-brand{
+  padding: 28px 22px 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.rec-unreal-estructura .nav-brand .engine-tag{
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: var(--tracking-widest);
+  text-transform: uppercase;
+  color: var(--accent);
+  opacity: 0.85;
+  display: block;
+  margin-bottom: 8px;
+}
+
+.rec-unreal-estructura .nav-brand h2{
+  font-size: 16px;
+  font-weight: 700;
+  color: #fff;
+  line-height: var(--leading-snug);
+  letter-spacing: var(--tracking-normal);
+}
+
+.rec-unreal-estructura .nav-brand h2 span{ color: var(--accent2); }
+
+.rec-unreal-estructura .nav-group-label{
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: var(--tracking-widest);
+  text-transform: uppercase;
+  color: var(--muted);
+  padding: 18px 22px 5px;
+  opacity: 0.5;
+}
+
+.rec-unreal-estructura nav ul{ list-style: none; padding: 12px 0 60px; }
+
+.rec-unreal-estructura nav ul li a{
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 22px;
+  font-family: var(--font-ui);
+  font-size: var(--text-base);
+  font-weight: 500;
+  color: var(--muted);
+  text-decoration: none;
+  border-left: 2px solid transparent;
+  transition: all 0.18s;
+  line-height: var(--leading-snug);
+}
+
+.rec-unreal-estructura nav ul li a:hover{ color: var(--text); background: rgba(255,255,255,0.03); border-left-color: var(--border2); }
+
+.rec-unreal-estructura nav ul li a.active{ color: var(--accent); border-left-color: var(--accent); background: rgba(79,142,255,0.06); font-weight: 600; }
+
+.rec-unreal-estructura nav ul li a .n{
+  font-family: var(--font-mono);
+  font-size: 11px;
+  opacity: 0.5;
+  min-width: 22px;
+}
+
+.rec-unreal-estructura nav ul li a.active .n{ opacity: 1; color: var(--accent); }
+/* ── MAIN ── */
+.rec-unreal-estructura .rec-main{
+  margin-left: var(--nav-w);
+  flex: 1;
+  max-width: calc(100% - var(--nav-w));
+}
+/* ── HERO ── */
+.rec-unreal-estructura .hero{
+  padding: 80px 72px 64px;
+  background: linear-gradient(135deg, #080b10 0%, #0c1020 55%, #080c15 100%);
+  border-bottom: 1px solid var(--border);
+  position: relative;
+  overflow: hidden;
+}
+
+.rec-unreal-estructura .hero::before{
+  content: '';
+  position: absolute;
+  top: -120px; right: -80px;
+  width: 560px; height: 560px;
+  background: radial-gradient(circle, rgba(79,142,255,0.07) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.rec-unreal-estructura .hero::after{
+  content: '';
+  position: absolute;
+  bottom: -60px; left: 240px;
+  width: 380px; height: 380px;
+  background: radial-gradient(circle, rgba(139,111,255,0.07) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.rec-unreal-estructura .hero-tags{
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 28px;
+}
+
+.rec-unreal-estructura .htag{
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: var(--tracking-wider);
+  text-transform: uppercase;
+  padding: 5px 14px;
+  border-radius: 3px;
+  border: 1px solid;
+}
+
+.rec-unreal-estructura .htag-blue{ color: var(--accent);  border-color: rgba(79,142,255,0.35);  background: rgba(79,142,255,0.07); }
+
+.rec-unreal-estructura .htag-purple{ color: var(--accent2); border-color: rgba(139,111,255,0.35); background: rgba(139,111,255,0.07); }
+
+.rec-unreal-estructura .htag-teal{ color: var(--accent3); border-color: rgba(0,217,184,0.35);   background: rgba(0,217,184,0.07); }
+
+.rec-unreal-estructura .hero h1{ color: #fff; margin-bottom: 20px; }
+
+.rec-unreal-estructura .hero h1 .hi{ color: var(--accent); }
+
+.rec-unreal-estructura .hero h1 .hi2{ color: var(--accent2); }
+
+.rec-unreal-estructura .hero-lead{
+  font-family: var(--font-ui);
+  font-size: var(--text-md);
+  font-weight: 400;
+  color: var(--soft);
+  line-height: var(--leading-relaxed);
+  max-width: 660px;
+  margin-bottom: 36px;
+}
+
+.rec-unreal-estructura .hero-stats{ display: flex; gap: 36px; flex-wrap: wrap; }
+
+.rec-unreal-estructura .hstat{ display: flex; flex-direction: column; gap: 4px; }
+
+.rec-unreal-estructura .hstat-num{
+  font-family: var(--font-ui);
+  font-size: var(--text-xl);
+  font-weight: 700;
+  color: var(--accent);
+  line-height: 1;
+}
+
+.rec-unreal-estructura .hstat-label{
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: var(--tracking-wider);
+  text-transform: uppercase;
+  color: var(--muted);
+}
+/* ── SECTIONS ── */
+.rec-unreal-estructura section{
+  padding: 60px 72px;
+  border-bottom: 1px solid var(--border);
+}
+
+.rec-unreal-estructura section:last-child{ border-bottom: none; }
+
+.rec-unreal-estructura .sec-header{
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+  margin-bottom: 36px;
+}
+
+.rec-unreal-estructura .sec-num{
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: var(--tracking-wider);
+  color: var(--accent);
+  background: rgba(79,142,255,0.08);
+  border: 1px solid rgba(79,142,255,0.22);
+  padding: 6px 13px;
+  border-radius: 4px;
+  white-space: nowrap;
+  margin-top: 5px;
+}
+
+.rec-unreal-estructura .sec-title h2{ color: #fff; }
+
+.rec-unreal-estructura .sec-title p{ font-size: var(--text-base); color: var(--muted); margin-top: 5px; }
+/* ── INTRO CARDS ── */
+.rec-unreal-estructura .card-row{
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px;
+  margin-top: 8px;
+}
+
+.rec-unreal-estructura .card{
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 22px;
+  transition: border-color 0.18s, background 0.18s;
+}
+
+.rec-unreal-estructura .card:hover{ border-color: var(--border2); background: var(--surface2); }
+
+.rec-unreal-estructura .card-icon{ font-size: 22px; margin-bottom: 12px; }.rec-unreal-estructura .card h4,
+.rec-unreal-estructura .card h3.gr-h4{
+  font-family: var(--font-ui);
+  font-size: var(--text-base);
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 8px;
+  letter-spacing: var(--tracking-normal);
+}
+
+.rec-unreal-estructura .card p{
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+  font-weight: 400;
+  color: var(--soft);
+  line-height: var(--leading-relaxed);
+}
+/* ── PREFIX TABLE ── */
+.rec-unreal-estructura .prefix-table-wrap{
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  margin: 8px 0 24px;
+}
+
+.rec-unreal-estructura .prefix-table{
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-base);
+}
+
+.rec-unreal-estructura .prefix-table thead th{
+  background: var(--surface2);
+  padding: 13px 18px;
+  text-align: left;
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: var(--tracking-wider);
+  text-transform: uppercase;
+  color: var(--muted);
+  border-bottom: 1px solid var(--border);
+}
+
+.rec-unreal-estructura .prefix-table tbody td{
+  padding: 13px 18px;
+  border-bottom: 1px solid var(--border);
+  font-family: var(--font-ui);
+  font-size: var(--text-base);
+  font-weight: 400;
+  color: var(--soft);
+  vertical-align: middle;
+  line-height: var(--leading-normal);
+}
+
+.rec-unreal-estructura .prefix-table tbody tr:last-child td{ border-bottom: none; }
+
+.rec-unreal-estructura .prefix-table tbody tr:hover td{ background: rgba(255,255,255,0.02); }
+
+.rec-unreal-estructura .prefix-table td.mono{
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+.rec-unreal-estructura .prefix-table td.cat{
+  font-weight: 600;
+  color: var(--text);
+}
+/* category color dots */
+.rec-unreal-estructura .dot{
+  display: inline-block;
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  margin-right: 8px;
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+/* ── NAMING PATTERN BLOCK ── */
+.rec-unreal-estructura .pattern-block{
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 24px 28px;
+  margin: 20px 0;
+  display: flex;
+  align-items: center;
+  gap: 0;
+  flex-wrap: wrap;
+}
+
+.rec-unreal-estructura .pat-part{
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 0 12px;
+}
+
+.rec-unreal-estructura .pat-part:not(:last-child)::after{
+  content: '+';
+  position: absolute;
+  margin-top: 0;
+}
+
+.rec-unreal-estructura .pat-sep{
+  font-family: var(--font-mono);
+  font-size: 22px;
+  color: var(--muted);
+  padding: 0 4px;
+  align-self: flex-start;
+  margin-top: 4px;
+}
+
+.rec-unreal-estructura .pat-code{
+  font-family: var(--font-mono);
+  font-size: 20px;
+  font-weight: 700;
+  padding: 8px 16px;
+  border-radius: 6px;
+  letter-spacing: 1px;
+}
+
+.rec-unreal-estructura .pat-code.prefix{ background: rgba(79,142,255,0.15); color: var(--accent); border: 1px solid rgba(79,142,255,0.3); }
+
+.rec-unreal-estructura .pat-code.base{ background: rgba(0,217,184,0.12); color: var(--accent3); border: 1px solid rgba(0,217,184,0.25); }
+
+.rec-unreal-estructura .pat-code.variant{ background: rgba(255,209,102,0.12); color: var(--yellow); border: 1px solid rgba(255,209,102,0.25); }
+
+.rec-unreal-estructura .pat-code.suffix{ background: rgba(139,111,255,0.12); color: var(--accent2); border: 1px solid rgba(139,111,255,0.25); }
+
+.rec-unreal-estructura .pat-label{
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: var(--tracking-wider);
+  text-transform: uppercase;
+  color: var(--muted);
+}
+/* ── EXAMPLE PILLS ── */
+.rec-unreal-estructura .examples-row{
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 16px 0;
+}
+
+.rec-unreal-estructura .ex-pill{
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 700;
+  padding: 6px 14px;
+  border-radius: 6px;
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  color: var(--text);
+  letter-spacing: 0.5px;
+}
+
+.rec-unreal-estructura .ex-pill .p{ color: var(--accent); }
+
+.rec-unreal-estructura .ex-pill .b{ color: var(--accent3); }
+
+.rec-unreal-estructura .ex-pill .v{ color: var(--yellow); }
+
+.rec-unreal-estructura .ex-pill .s{ color: var(--accent2); }
+/* ── CATEGORY SECTION HEADINGS ── */
+.rec-unreal-estructura .cat-heading{
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 36px 0 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.rec-unreal-estructura .cat-heading h3{
+  font-family: var(--font-ui);
+  font-size: var(--text-lg);
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: var(--tracking-normal);
+}
+
+.rec-unreal-estructura .cat-badge{
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: var(--tracking-wider);
+  text-transform: uppercase;
+  padding: 4px 11px;
+  border-radius: 100px;
+}
+/* ── FOLDER TREE ── */
+.rec-unreal-estructura .tree-block{
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.rec-unreal-estructura .tree-header{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 11px 18px;
+  background: var(--surface2);
+  border-bottom: 1px solid var(--border);
+}
+
+.rec-unreal-estructura .tree-header span{
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: var(--tracking-wider);
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.rec-unreal-estructura .tree-header .tree-dots{ display: flex; gap: 6px; }
+
+.rec-unreal-estructura .tree-dots span{ width: 10px; height: 10px; border-radius: 50%; }
+
+.rec-unreal-estructura .tree-dots .d1{ background: #ff5f57; }
+
+.rec-unreal-estructura .tree-dots .d2{ background: #fdbf24; }
+
+.rec-unreal-estructura .tree-dots .d3{ background: #29c940; }
+
+.rec-unreal-estructura .tree-body{ padding: 20px 24px; }
+
+.rec-unreal-estructura .tree-body pre{
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 2.1;
+  color: var(--soft);
+  white-space: pre;
+}
+
+.rec-unreal-estructura .tree-body pre .root{ color: var(--accent); font-weight: 700; }
+
+.rec-unreal-estructura .tree-body pre .dir{ color: #fff; font-weight: 700; }
+
+.rec-unreal-estructura .tree-body pre .file{ color: var(--soft); }
+
+.rec-unreal-estructura .tree-body pre .cmt{ color: var(--muted); font-style: italic; }
+
+.rec-unreal-estructura .tree-body pre .hi1{ color: var(--accent3); }
+
+.rec-unreal-estructura .tree-body pre .hi2{ color: var(--yellow); }
+
+.rec-unreal-estructura .tree-body pre .hi3{ color: var(--accent2); }
+/* ── INFO / TIP BLOCKS ── */
+.rec-unreal-estructura .info{
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 16px 20px;
+  border-radius: 10px;
+  margin: 16px 0;
+}
+
+.rec-unreal-estructura .info.tip{ background: rgba(79,142,255,0.05);  border: 1px solid rgba(79,142,255,0.2); }
+
+.rec-unreal-estructura .info.warning{ background: rgba(255,209,102,0.05); border: 1px solid rgba(255,209,102,0.2); }
+
+.rec-unreal-estructura .info.rule{ background: rgba(0,217,184,0.05);   border: 1px solid rgba(0,217,184,0.2); }
+
+.rec-unreal-estructura .info.danger{ background: rgba(255,77,109,0.05);  border: 1px solid rgba(255,77,109,0.2); }
+
+.rec-unreal-estructura .info-icon{ font-size: 20px; flex-shrink: 0; margin-top: 1px; }
+
+.rec-unreal-estructura .info p{
+  font-family: var(--font-ui);
+  font-size: var(--text-base);
+  font-weight: 400;
+  line-height: var(--leading-relaxed);
+  color: var(--soft);
+}
+
+.rec-unreal-estructura .info strong{ color: var(--text); font-weight: 700; }
+/* ── DIVIDER ── */
+.rec-unreal-estructura .divider{ height: 1px; background: var(--border); margin: 32px 0; }
+/* ── CASE TABLE ── */
+.rec-unreal-estructura .case-grid{
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 14px;
+  margin: 16px 0;
+}
+
+.rec-unreal-estructura .case-card{
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 20px;
+}
+
+.rec-unreal-estructura .case-card .case-name{
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: var(--tracking-wider);
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+
+.rec-unreal-estructura .case-card .case-example{
+  font-family: var(--font-mono);
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--accent3);
+  margin-bottom: 8px;
+}
+
+.rec-unreal-estructura .case-card p{
+  font-size: var(--text-sm);
+  color: var(--muted);
+  line-height: var(--leading-normal);
+}
+/* ── FOOTER ── */
+.rec-unreal-estructura footer{
+  padding: 56px 72px 48px;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+}
+
+.rec-unreal-estructura .footer-inner{
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 40px;
+  flex-wrap: wrap;
+  margin-bottom: 36px;
+}
+
+.rec-unreal-estructura .footer-author h3{
+  font-family: var(--font-ui);
+  font-size: var(--text-xl);
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: var(--tracking-tight);
+  margin-bottom: 6px;
+}
+
+.rec-unreal-estructura .footer-author .role-line{
+  font-family: var(--font-ui);
+  font-size: var(--text-base);
+  font-weight: 600;
+  color: var(--accent);
+  letter-spacing: var(--tracking-normal);
+  margin-bottom: 4px;
+}
+
+.rec-unreal-estructura .footer-author .institution-block{
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.rec-unreal-estructura .footer-author .institution-block p{
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+  font-weight: 400;
+  color: var(--soft);
+  line-height: var(--leading-relaxed);
+}
+
+.rec-unreal-estructura .footer-author .institution-block .inst-name{
+  font-weight: 600;
+  color: var(--text);
+}
+
+.rec-unreal-estructura .footer-author .institution-block .univ-name{
+  font-family: var(--font-ui);
+  font-weight: 700;
+  font-size: var(--text-base);
+  color: var(--accent2);
+}
+
+.rec-unreal-estructura .footer-credits{
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+  font-weight: 400;
+  color: var(--muted);
+  line-height: var(--leading-relaxed);
+  text-align: right;
+}
+
+.rec-unreal-estructura .footer-bottom{
+  border-top: 1px solid var(--border);
+  padding-top: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.rec-unreal-estructura .footer-bottom-sig{
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--muted);
+  letter-spacing: var(--tracking-wider);
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+
+.rec-unreal-estructura .footer-bottom-compat{
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--muted);
+  opacity: 0.4;
+}
+/* ── SCROLLBAR ── */
+.rec-unreal-estructura ::-webkit-scrollbar{ width: 6px; height: 6px; }
+
+.rec-unreal-estructura ::-webkit-scrollbar-track{ background: var(--bg); }
+
+.rec-unreal-estructura ::-webkit-scrollbar-thumb{ background: var(--border2); border-radius: 3px; }
+
+.rec-unreal-estructura ::-webkit-scrollbar-thumb:hover{ background: var(--muted); }
+/* ── RESPONSIVE ── */
+@media (max-width: 1024px){
+.rec-unreal-estructura{ --nav-w: 240px; }
+
+.rec-unreal-estructura section,
+.rec-unreal-estructura .hero,
+.rec-unreal-estructura footer{ padding-left: 40px; padding-right: 40px; }
+
+}
+
+@media (max-width: 768px){
+.rec-unreal-estructura nav{ display: none; }
+
+.rec-unreal-estructura .rec-main{ margin-left: 0; max-width: 100%; }
+
+.rec-unreal-estructura section,
+.rec-unreal-estructura .hero,
+.rec-unreal-estructura footer{ padding: 40px 20px; }
+
+.rec-unreal-estructura .card-row{ grid-template-columns: 1fr; }
+
+.rec-unreal-estructura .case-grid{ grid-template-columns: 1fr; }
+
+.rec-unreal-estructura .footer-inner{ flex-direction: column; }
+
+.rec-unreal-estructura .footer-credits{ text-align: left; }
+
+.rec-unreal-estructura .footer-bottom{ flex-direction: column; align-items: flex-start; }
+
+.rec-unreal-estructura .pattern-block{ gap: 6px; }
+
+}
+

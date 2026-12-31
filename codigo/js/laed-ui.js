@@ -69,7 +69,7 @@
   if (/^comunidad-laed(-pruebas)?\.(web\.app|firebaseapp\.com)$/.test(location.hostname)) COMUNIDAD_ACTIVA = true;
   /* Páginas que todavía no existen en esta rama: siguen como «Próximamente» aunque la Comunidad esté activa. */
   var SIN_PAGINA = /(^|\/)actualiza\//;
-  var RUTA_PRIVADA = /(^|\/)(alumnos|bolsa|practicas|festivales|exlaed|actualiza)\/(index\.html)?(#.*)?$/;
+  var RUTA_PRIVADA = /(^|\/)(alumnos(\/(hardware|unreal-render|unreal-estructura))?|bolsa|practicas|festivales|exlaed|actualiza)\/(index\.html)?(#.*)?$/;
 
   /* 6.º dato true = página publicada: se enlaza aunque COMUNIDAD_ACTIVA sea false (el acceso lo cierra laed-auth.js) */
   var COMUNIDAD = [

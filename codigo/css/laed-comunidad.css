@@ -79,6 +79,11 @@ a{color:var(--accent)}
 .herr-nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
 .herr-nav a{font-family:'DM Mono',monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--white);border:1px solid var(--rule);border-radius:var(--radius);padding:10px 14px;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
 .herr-nav a:hover{border-color:var(--accent);color:var(--accent)}
+/* Con indicador de desplazamiento (data-desliza): una sola fila que se desliza, en vez de varias filas en móvil.
+   Se aplica desde el HTML (no espera al script) para que la página no salte al cargar. */
+.herr-nav[data-desliza]{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.herr-nav[data-desliza]::-webkit-scrollbar{display:none}
+.herr-nav[data-desliza] a{flex:none;white-space:nowrap}
 
 /* Pie compartido */
 .c-foot{border-top:1px solid var(--rule);padding:32px var(--gutter);align-items:center;display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between;font-size:13px;color:var(--muted)}

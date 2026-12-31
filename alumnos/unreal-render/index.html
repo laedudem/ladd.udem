@@ -1,0 +1,1602 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Variables de consola para Movie Render Queue · Guías y herramientas · Comunidad LAED · UDEM</title>
+<meta name="description" content="CVars de Movie Render Queue en Unreal Engine 5: esenciales, calidad contra tiempo, anti-aliasing, Lumen, Ray Tracing, Path Tracing, presets, optimización y errores comunes.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,700;1,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300;400;500;600;700&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../codigo/css/laed-comunidad.css">
+<link rel="stylesheet" href="../../codigo/css/laed-acceso.css">
+<link rel="stylesheet" href="../../codigo/css/laed-ui.css">
+<link rel="stylesheet" href="./unreal-render.css">
+<link rel="stylesheet" href="../../codigo/css/guia-recurso.css">
+</head>
+<body class="gr-pag" data-guia="unreal-render" data-titulo="Variables de consola para Movie Render Queue">
+
+<a class="skip" href="#contenido">Saltar al contenido de la guía</a>
+<!-- Barra de Comunidad LAED. Esta guía es parte de Guías y herramientas. -->
+<header class="c-nav">
+  <a class="c-brand" href="../../index.html" aria-label="LAED · UDEM, página de admisiones">LAED <span>·</span> UDEM</a>
+  <nav class="c-menu-list" id="c-menu-list" aria-label="Comunidad LAED">
+    <ul class="c-links">
+      <li><a href="../../index.html#ecosistema">Comunidad</a></li>
+      <li><a href="../index.html" aria-current="page">Guías</a></li>
+      <li><a href="../../practicas/index.html">Prácticas</a></li>
+      <li><a href="../../festivales/index.html">Festivales</a></li>
+      <li><a href="../../bolsa/index.html">Bolsa</a></li>
+      <li><a href="../../exlaed/index.html">ExLAED</a></li>
+      <li><a href="../../actualiza/index.html">Mis datos</a></li>
+    </ul>
+  </nav>
+  <div class="c-session"><span class="c-user" id="who"></span><button class="c-out" id="out" type="button">Salir</button><button class="c-menu" type="button" aria-expanded="false" aria-haspopup="dialog" aria-label="Menú: todas las secciones"><i aria-hidden="true"></i><span>Menú</span></button>
+  </div>
+</header>
+
+<main id="main">
+  <div class="gr-barra">
+    <div class="gr-arriba">
+      <nav class="gr-miga" aria-label="Ruta"><a href="../../index.html#ecosistema">Comunidad LAED</a><span aria-hidden="true">/</span><a href="../index.html">Guías y herramientas</a><span aria-hidden="true">/</span><span aria-current="page">Variables de consola para Movie Render Queue</span></nav>
+      <a class="gr-repo" href="https://github.com/laedudem/UE-console-Variables" target="_blank" rel="noopener noreferrer">Repositorio de la guía <span aria-hidden="true">↗</span></a>
+    </div>
+    <nav class="herr-nav gr-hermanas" aria-label="Guías y herramientas" data-desliza><a href="../index.html#biblioteca">Biblioteca</a><a href="../hardware/index.html">Manual de hardware</a><a href="../unreal-render/index.html" aria-current="page">Render en UE5 (CVars)</a><a href="../unreal-estructura/index.html">Proyectos en UE5</a><a href="../referencias/index.html">Referencias de VFX</a></nav>
+  </div>
+
+<div class="rec rec-lateral rec-unreal-render" id="contenido" tabindex="-1">
+<!-- SIDEBAR NAV -->
+<nav id="sidebar" class="rec-lado" aria-label="Secciones de la guía">
+  <div class="nav-logo">
+    <span class="ue-tag">Unreal Engine 5</span>
+    <h2>Movie Render Queue<br><span>CVars Guide</span></h2>
+  </div>
+  <ul data-desliza>
+    <li class="nav-section-label">Fundamentos</li>
+    <li><a href="#intro" class="active"><span class="num">01</span>Introducción</a></li>
+    <li><a href="#cvars-core"><span class="num">02</span>CVars Esenciales</a></li>
+    <li class="nav-section-label">Calidad</li>
+    <li><a href="#quality-tiers"><span class="num">03</span>Calidad vs Render Time</a></li>
+    <li><a href="#antialiasing"><span class="num">04</span>Anti-Aliasing & Sampling</a></li>
+    <li class="nav-section-label">Tecnología</li>
+    <li><a href="#lumen"><span class="num">05</span>Lumen</a></li>
+    <li><a href="#raytracing"><span class="num">06</span>Ray Tracing</a></li>
+    <li><a href="#pathtracing"><span class="num">07</span>Path Tracing</a></li>
+    <li class="nav-section-label">Producción</li>
+    <li><a href="#presets"><span class="num">08</span>Presets Completos</a></li>
+    <li><a href="#optimization"><span class="num">09</span>Optimización</a></li>
+    <li><a href="#errors"><span class="num">10</span>Errores Comunes</a></li>
+  </ul>
+</nav>
+
+<!-- MAIN CONTENT -->
+<div class="rec-main">
+
+<!-- HERO -->
+<div class="hero" id="intro">
+  <div class="hero-eyebrow">
+    <span class="tag-ue">Unreal Engine 5</span>
+    <span class="tag-mrq">Movie Render Queue</span>
+    <span class="tag-v5">UE 5.4 / 5.5+</span>
+  </div>
+  <h1>Console Variables<br>para <span class="accent">Cinemáticas</span><br><span class="accent2">Profesionales</span></h1>
+  <p class="hero-desc">
+    La guía definitiva de CVars para Movie Render Queue. Controla calidad, tiempos de render y 
+    flujos de trabajo reales para producciones cinematográficas en Unreal Engine 5.
+  </p>
+  <div class="hero-stats">
+    <div class="stat"><span class="stat-num">60+</span><span class="stat-label">CVars documentados</span></div>
+    <div class="stat"><span class="stat-num">8</span><span class="stat-label">Presets listos</span></div>
+    <div class="stat"><span class="stat-num">4</span><span class="stat-label">Niveles de calidad</span></div>
+    <div class="stat"><span class="stat-num">UE5</span><span class="stat-label">Optimizado para</span></div>
+  </div>
+</div>
+
+<!-- SECTION 1: INTRO -->
+<section id="intro-detail">
+  <div class="section-header">
+    <span class="section-num">01</span>
+    <div class="section-title-block">
+      <h2>¿Qué es Movie Render Queue?</h2>
+      <p>Fundamentos del sistema de renderizado offline de Unreal Engine</p>
+    </div>
+  </div>
+
+  <div class="card-grid">
+    <div class="card">
+      <div class="card-icon" style="background: rgba(0,229,255,0.1);">🎬</div>
+      <h3>Movie Render Queue (MRQ)</h3>
+      <p>Sistema de renderizado offline de alta calidad integrado en Unreal Engine. Permite exportar secuencias del Sequencer con configuraciones que van mucho más allá de lo posible en tiempo real, desbloqueando máxima fidelidad visual para cinemáticas, trailers y contenido editorial.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon" style="background: rgba(124,58,237,0.1);">⚡</div>
+      <h3>CVars en MRQ</h3>
+      <p>Los Console Variables son comandos que sobreescriben configuraciones del engine solo durante el proceso de render. Son temporales — al terminar el render, el engine vuelve a su estado normal. Esto los hace perfectos para activar calidad ultra que sería imposible en viewport.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon" style="background: rgba(16,185,129,0.1);">🆚</div>
+      <h3>MRQ vs Movie Scene Capture</h3>
+      <p>Movie Scene Capture es el sistema legacy. MRQ ofrece sampling avanzado, mayor control de calidad, soporte para Path Tracing, múltiples render passes (EXR, AOVs), integración con OCIO, y la capacidad de usar CVars por shot. MRQ es el estándar de producción moderno.</p>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <h3 style="font-size: 18px; font-weight: 700; color: #fff; margin-bottom: 16px;">¿Por qué usar Console Variables en MRQ?</h3>
+
+  <div class="card-grid">
+    <div class="card">
+      <h3>🎯 Control granular</h3>
+      <p>Puedes activar configuraciones específicas solo para el render final, sin afectar el flujo de trabajo en editor. Ideal para settings muy costosos en GPU que harían el editor inutilizable.</p>
+    </div>
+    <div class="card">
+      <h3>🔄 No afectan el nivel</h3>
+      <p>Los CVars en MRQ son completamente temporales. El nivel, los materiales y las configuraciones del proyecto se mantienen intactos. Se revierten automáticamente al terminar el render.</p>
+    </div>
+    <div class="card">
+      <h3>⚙️ Flexibilidad por shot</h3>
+      <p>Puedes tener configuraciones diferentes para cada shot dentro de la misma cola. Un plano de producto puede usar Path Tracing mientras las tomas dinámicas usan Lumen optimizado.</p>
+    </div>
+    <div class="card">
+      <h3>📈 Calidad máxima</h3>
+      <p>Settings como r.ScreenPercentage 200, sample counts altos, y ray tracing con múltiples bounces son demasiado costosos para tiempo real pero perfectamente viables en render offline.</p>
+    </div>
+  </div>
+
+  <div class="info-block tip mt-24">
+    <span class="info-icon">💡</span>
+    <p><strong>Cómo agregar CVars en MRQ:</strong> Abre Movie Render Queue → Settings de tu job → Add Setting → Console Variables. Ahí puedes añadir pares clave-valor. También puedes crear presets reutilizables y guardarlos como <em>.preset</em> assets en el Content Browser.</p>
+  </div>
+</section>
+
+<!-- SECTION 2: CVARS ESENCIALES -->
+<section id="cvars-core">
+  <div class="section-header">
+    <span class="section-num">02</span>
+    <div class="section-title-block">
+      <h2>CVars Esenciales</h2>
+      <p>Análisis detallado de cada variable, cuándo usarla y cuándo evitarla</p>
+    </div>
+  </div>
+
+  <!-- r.ScreenPercentage -->
+  <div class="cvar-block">
+    <div class="cvar-header">
+      <span class="cvar-name">r.ScreenPercentage</span>
+      <div class="cvar-badges">
+        <span class="badge badge-essential">ESENCIAL</span>
+        <span class="badge badge-perf">ALTO COSTO</span>
+      </div>
+    </div>
+    <div class="cvar-body">
+      <p class="cvar-desc">Controla el porcentaje de resolución interna de render respecto a la resolución de salida. Un valor de 150 renderiza la imagen al 150% de la resolución final, luego hace downsample. Esto mejora dramáticamente la nitidez de bordes, materiales PBR y texturas finas. Es básicamente supersampling manual.</p>
+      <div class="cvar-meta-grid">
+        <div class="cvar-meta-item">
+          <div class="meta-label">Rango típico</div>
+          <div class="meta-value">100 – 200<br><span style="font-size:11px;color:var(--text-muted);">200 = calidad máxima</span></div>
+        </div>
+        <div class="cvar-meta-item">
+          <div class="meta-label">Valor default</div>
+          <div class="meta-value">100<br><span style="font-size:11px;color:var(--text-muted);">1:1 con resolución</span></div>
+        </div>
+        <div class="cvar-meta-item">
+          <div class="meta-label">Impacto en GPU</div>
+          <div class="meta-value">Cuadrático<br><span style="font-size:11px;color:var(--text-muted);">200 = 4× más pesado</span></div>
+        </div>
+      </div>
+      <div class="use-grid">
+        <div class="use-block yes">
+          <div class="use-label">✓ Úsalo cuando</div>
+          <ul>
+            <li>Renders finales de alta calidad</li>
+            <li>Planos con texturas muy detalladas</li>
+            <li>Necesitas bordes perfectamente limpios</li>
+            <li>Renders de producto o arquitectura</li>
+          </ul>
+        </div>
+        <div class="use-block no">
+          <div class="use-label">✗ Evítalo cuando</div>
+          <ul>
+            <li>Renders de previsualizacion rápida</li>
+            <li>Ya usas Spatial Samples altos</li>
+            <li>Memoria de GPU es limitada</li>
+            <li>Contenido para redes sociales (480p-720p)</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- r.TemporalAACurrentFrameWeight -->
+  <div class="cvar-block">
+    <div class="cvar-header">
+      <span class="cvar-name">r.TemporalAACurrentFrameWeight</span>
+      <div class="cvar-badges">
+        <span class="badge badge-essential">ESENCIAL</span>
+        <span class="badge badge-quality">ANTI-ALIASING</span>
+      </div>
+    </div>
+    <div class="cvar-body">
+      <p class="cvar-desc">Controla qué tanto peso tiene el frame actual versus el historial temporal en el proceso de TAA. Con valor 1 (default en viewport), TAA usa solo el frame actual sin acumulación temporal. Para MRQ, reducirlo a valores bajos como 0.1 permite que el algoritmo acumule más frames del historial, resultando en imágenes más limpias y menos ruido — pero puede causar ghosting en objetos en movimiento rápido.</p>
+      <div class="cvar-meta-grid">
+        <div class="cvar-meta-item">
+          <div class="meta-label">Para calidad</div>
+          <div class="meta-value">0.05 – 0.1<br><span style="font-size:11px;color:var(--text-muted);">Más suave, más limpio</span></div>
+        </div>
+        <div class="cvar-meta-item">
+          <div class="meta-label">Default viewport</div>
+          <div class="meta-value">1.0<br><span style="font-size:11px;color:var(--text-muted);">Sin acumulación</span></div>
+        </div>
+        <div class="cvar-meta-item">
+          <div class="meta-label">Riesgo</div>
+          <div class="meta-value">Ghosting<br><span style="font-size:11px;color:var(--text-muted);">Con movimiento rápido</span></div>
+        </div>
+      </div>
+      <div class="use-grid">
+        <div class="use-block yes">
+          <div class="use-label">✓ Úsalo cuando</div>
+          <ul>
+            <li>Escenas con poca cámara o movimiento lento</li>
+            <li>Renders de arquitectura o producto estático</li>
+            <li>Cuando usas pocos Temporal Samples</li>
+          </ul>
+        </div>
+        <div class="use-block no">
+          <div class="use-label">✗ Evítalo cuando</div>
+          <ul>
+            <li>Cámara o personajes en movimiento rápido</li>
+            <li>Ya usas Temporal Samples altos en MRQ</li>
+            <li>Escenas de acción dinámica</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- r.MotionBlurQuality -->
+  <div class="cvar-block">
+    <div class="cvar-header">
+      <span class="cvar-name">r.MotionBlurQuality</span>
+      <div class="cvar-badges">
+        <span class="badge badge-quality">CALIDAD VISUAL</span>
+      </div>
+    </div>
+    <div class="cvar-body">
+      <p class="cvar-desc">Define la calidad del motion blur basado en velocidad. Controla cuántas muestras se toman para reconstruir el blur de movimiento. Valores más altos resultan en blur más limpio y preciso, sin banding ni artefactos en objetos rápidos. Para cinemáticas, el valor 4 es el máximo disponible en deferred rendering.</p>
+      <div class="cvar-meta-grid">
+        <div class="cvar-meta-item">
+          <div class="meta-label">Escala</div>
+          <div class="meta-value">0 – 4<br><span style="font-size:11px;color:var(--text-muted);">0=off, 4=máxima calidad</span></div>
+        </div>
+        <div class="cvar-meta-item">
+          <div class="meta-label">Para cinemática</div>
+          <div class="meta-value">4<br><span style="font-size:11px;color:var(--text-muted);">Calidad cinematográfica</span></div>
+        </div>
+        <div class="cvar-meta-item">
+          <div class="meta-label">Costo</div>
+          <div class="meta-value">Moderado<br><span style="font-size:11px;color:var(--text-muted);">Aceptable en render</span></div>
+        </div>
+      </div>
+      <div class="info-block note">
+        <span class="info-icon">📝</span>
+        <p><strong>Nota importante:</strong> En MRQ con Temporal Samples configurado, el blur de movimiento real viene del multi-sampling temporal, no de este post-process. Si usas más de 4 Temporal Samples, considera desactivar el Motion Blur del Post Process Volume para evitar doble blur.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- r.DepthOfFieldQuality -->
+  <div class="cvar-block">
+    <div class="cvar-header">
+      <span class="cvar-name">r.DepthOfFieldQuality</span>
+      <div class="cvar-badges">
+        <span class="badge badge-quality">CALIDAD VISUAL</span>
+      </div>
+    </div>
+    <div class="cvar-body">
+      <p class="cvar-desc">Controla la calidad del Depth of Field (Bokeh / Desenfoque de cámara). Valores altos activan el Cinematic DOF (BokehDOF) con más samples para círculos de bokeh más suaves y limpios, sin banding. Valor 4 activa el máximo en Deferred Rendering.</p>
+      <div class="cvar-meta-grid">
+        <div class="cvar-meta-item">
+          <div class="meta-label">Escala</div>
+          <div class="meta-value">0 – 4<br><span style="font-size:11px;color:var(--text-muted);">0=off, 4=máximo</span></div>
+        </div>
+        <div class="cvar-meta-item">
+          <div class="meta-label">Cinematic</div>
+          <div class="meta-value">4<br><span style="font-size:11px;color:var(--text-muted);">Bokeh cinematográfico</span></div>
+        </div>
+        <div class="cvar-meta-item">
+          <div class="meta-label">Costo</div>
+          <div class="meta-value">Moderado<br><span style="font-size:11px;color:var(--text-muted);">~15% render time</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- r.Shadow CVars -->
+  <div class="cvar-block">
+    <div class="cvar-header">
+      <span class="cvar-name">r.Shadow.MaxResolution / r.Shadow.RadiusThreshold / r.ShadowQuality</span>
+      <div class="cvar-badges">
+        <span class="badge badge-quality">SOMBRAS</span>
+        <span class="badge badge-perf">COSTO ALTO</span>
+      </div>
+    </div>
+    <div class="cvar-body">
+      <p class="cvar-desc">Un conjunto de CVars que controlan la calidad de sombras dinámicas. <code class="inline-code">r.Shadow.MaxResolution</code> define la resolución máxima del shadow map (default 2048, recomendado 4096–8192 para renders finales). <code class="inline-code">r.Shadow.RadiusThreshold</code> controla a qué distancia un objeto deja de proyectar sombra (reducir para mantener sombras en distancia). <code class="inline-code">r.ShadowQuality</code> es el escalador general (0–5).</p>
+      <div class="cvar-meta-grid">
+        <div class="cvar-meta-item">
+          <div class="meta-label">MaxResolution típico</div>
+          <div class="meta-value">4096 – 8192<br><span style="font-size:11px;color:var(--text-muted);">Para renders finales</span></div>
+        </div>
+        <div class="cvar-meta-item">
+          <div class="meta-label">RadiusThreshold</div>
+          <div class="meta-value">0.001 – 0.01<br><span style="font-size:11px;color:var(--text-muted);">Default: 0.03</span></div>
+        </div>
+        <div class="cvar-meta-item">
+          <div class="meta-label">ShadowQuality</div>
+          <div class="meta-value">5<br><span style="font-size:11px;color:var(--text-muted);">Máxima calidad</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- foliage.ForceLOD -->
+  <div class="cvar-block">
+    <div class="cvar-header">
+      <span class="cvar-name">foliage.ForceLOD</span>
+      <div class="cvar-badges">
+        <span class="badge badge-quality">FOLIAGE</span>
+        <span class="badge badge-essential">MUY ÚTIL</span>
+      </div>
+    </div>
+    <div class="cvar-body">
+      <p class="cvar-desc">Fuerza todos los elementos de foliage a usar un LOD específico. Con valor <strong>0</strong>, todos los árboles, plantas y hierba se renderizarán siempre en su nivel de detalle máximo (LOD 0), eliminando el popping de LOD en animaciones de cámara. Absolutamente esencial para exteriores con naturaleza.</p>
+      <div class="cvar-meta-grid">
+        <div class="cvar-meta-item">
+          <div class="meta-label">Valor para render</div>
+          <div class="meta-value">0<br><span style="font-size:11px;color:var(--text-muted);">Máximo detalle</span></div>
+        </div>
+        <div class="cvar-meta-item">
+          <div class="meta-label">Default</div>
+          <div class="meta-value">-1<br><span style="font-size:11px;color:var(--text-muted);">LOD dinámico</span></div>
+        </div>
+        <div class="cvar-meta-item">
+          <div class="meta-label">Costo</div>
+          <div class="meta-value">Variable<br><span style="font-size:11px;color:var(--text-muted);">Depende de la escena</span></div>
+        </div>
+      </div>
+      <div class="info-block warning mt-16">
+        <span class="info-icon">⚠️</span>
+        <p><strong>Importante:</strong> Usar LOD 0 en toda la foliage puede ser extremadamente costoso en escenas con miles de elementos. Combina con <code class="inline-code">r.StaticMeshLODDistanceScale 0</code> para aplicar a meshes estáticos también.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- r.StaticMeshLODDistanceScale -->
+  <div class="cvar-block">
+    <div class="cvar-header">
+      <span class="cvar-name">r.StaticMeshLODDistanceScale</span>
+      <div class="cvar-badges">
+        <span class="badge badge-quality">LOD CONTROL</span>
+        <span class="badge badge-essential">ESENCIAL</span>
+      </div>
+    </div>
+    <div class="cvar-body">
+      <p class="cvar-desc">Escala la distancia a la que los Static Meshes hacen transición entre LODs. Un valor menor que 1 hace que los objetos mantengan su LOD de mayor calidad a distancias más largas. Con valor 0 equivale a forzar LOD 0 en todos los meshes estáticos — clave para eliminar popping visual durante renders de cámara.</p>
+      <div class="cvar-meta-grid">
+        <div class="cvar-meta-item">
+          <div class="meta-label">Para render final</div>
+          <div class="meta-value">0 – 0.1<br><span style="font-size:11px;color:var(--text-muted);">0 = siempre LOD0</span></div>
+        </div>
+        <div class="cvar-meta-item">
+          <div class="meta-label">Equilibrado</div>
+          <div class="meta-value">0.5<br><span style="font-size:11px;color:var(--text-muted);">Doble de distancia</span></div>
+        </div>
+        <div class="cvar-meta-item">
+          <div class="meta-label">Default</div>
+          <div class="meta-value">1.0</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- r.AmbientOcclusion -->
+  <div class="cvar-block">
+    <div class="cvar-header">
+      <span class="cvar-name">r.AmbientOcclusionSamples / r.AmbientOcclusionMaxQuality</span>
+      <div class="cvar-badges">
+        <span class="badge badge-quality">AO</span>
+      </div>
+    </div>
+    <div class="cvar-body">
+      <p class="cvar-desc">Controlan la calidad del Screen Space Ambient Occlusion (SSAO). <code class="inline-code">r.AmbientOcclusionSamples</code> define cuántos samples se usan (más = más limpio pero más lento). <code class="inline-code">r.AmbientOcclusionMaxQuality</code> establece un multiplicador de calidad general. En escenas con Lumen activo, SSAO puede desactivarse ya que Lumen genera su propio AO indirecto.</p>
+      <div class="use-grid">
+        <div class="use-block yes">
+          <div class="use-label">✓ Úsalo cuando</div>
+          <ul>
+            <li>No tienes Lumen activado</li>
+            <li>Usas Deferred Rendering estándar</li>
+            <li>Necesitas sombras en crevices y esquinas</li>
+          </ul>
+        </div>
+        <div class="use-block no">
+          <div class="use-label">✗ Evítalo cuando</div>
+          <ul>
+            <li>Lumen está activo (genera su propio AO)</li>
+            <li>Path Tracing (tiene AO físicamente correcto)</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tabla resumen CVars adicionales -->
+  <div class="mt-32">
+    <h3 style="font-size: 18px; font-weight: 700; color: #fff; margin-bottom: 16px;">Referencia rápida — CVars adicionales</h3>
+    <div style="border: 1px solid var(--border); border-radius: 10px; overflow: hidden;">
+      <table class="comparison-table">
+        <thead>
+          <tr>
+            <th>CVar</th>
+            <th>Valor render</th>
+            <th>Efecto</th>
+            <th>Costo</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>r.TextureStreaming</td>
+            <td>0</td>
+            <td>Carga todas las texturas en RAM/VRAM sin streaming</td>
+            <td>VRAM alta</td>
+          </tr>
+          <tr>
+            <td>r.Streaming.PoolSize</td>
+            <td>8000</td>
+            <td>Aumenta el pool de texturas en MB (evita pop-in)</td>
+            <td>RAM/VRAM</td>
+          </tr>
+          <tr>
+            <td>r.MaxAnisotropy</td>
+            <td>16</td>
+            <td>Máxima calidad de filtrado anisotrópico en texturas</td>
+            <td>Bajo</td>
+          </tr>
+          <tr>
+            <td>r.DetailMode</td>
+            <td>2</td>
+            <td>Activa componentes marcados como "High Detail Only"</td>
+            <td>Variable</td>
+          </tr>
+          <tr>
+            <td>r.VolumetricFog.GridPixelSize</td>
+            <td>4</td>
+            <td>Mayor resolución para niebla volumétrica</td>
+            <td>Moderado</td>
+          </tr>
+          <tr>
+            <td>r.VolumetricFog.GridSizeZ</td>
+            <td>128</td>
+            <td>Más muestras de profundidad para la niebla</td>
+            <td>Moderado</td>
+          </tr>
+          <tr>
+            <td>r.HZBOcclusion</td>
+            <td>1</td>
+            <td>Activa oclusión jerárquica (mejor culling)</td>
+            <td>Bajo</td>
+          </tr>
+          <tr>
+            <td>r.Nanite.MaxPixelsPerEdge</td>
+            <td>0.5</td>
+            <td>Mayor densidad de triángulos en Nanite</td>
+            <td>Moderado</td>
+          </tr>
+          <tr>
+            <td>sg.ShadowQuality</td>
+            <td>4</td>
+            <td>Scalability group para calidad de sombras</td>
+            <td>Moderado</td>
+          </tr>
+          <tr>
+            <td>sg.PostProcessQuality</td>
+            <td>4</td>
+            <td>Scalability group para post-procesado</td>
+            <td>Bajo</td>
+          </tr>
+          <tr>
+            <td>sg.EffectsQuality</td>
+            <td>4</td>
+            <td>Scalability group para efectos de partículas</td>
+            <td>Variable</td>
+          </tr>
+          <tr>
+            <td>r.SSR.Quality</td>
+            <td>4</td>
+            <td>Calidad de Screen Space Reflections</td>
+            <td>Moderado</td>
+          </tr>
+          <tr>
+            <td>r.Bloom.Cross</td>
+            <td>0</td>
+            <td>Desactiva bloom cross artifact en highlights</td>
+            <td>Ninguno</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 3: QUALITY TIERS -->
+<section id="quality-tiers">
+  <div class="section-header">
+    <span class="section-num">03</span>
+    <div class="section-title-block">
+      <h2>Calidad vs Tiempo de Render</h2>
+      <p>4 niveles para cada etapa de producción — desde previsualizacion hasta render final</p>
+    </div>
+  </div>
+
+  <div class="quality-tiers">
+
+    <!-- TIER 1: RÁPIDO -->
+    <div class="tier">
+      <div class="tier-header">
+        <div class="tier-title">
+          <span class="tier-dot" style="background: #4ade80;"></span>
+          <h3>Calidad Rápida — Previs / Iteración</h3>
+        </div>
+        <div class="tier-meta">
+          <span class="tier-time" style="background:rgba(74,222,128,0.1);color:#4ade80;border:1px solid rgba(74,222,128,0.2);">×1 tiempo base</span>
+        </div>
+      </div>
+      <div class="tier-body">
+        <p class="tier-desc">Para revisar animaciones, blocking de cámara y composición general. Velocidad máxima, calidad aceptable para feedback rápido. No recomendado para entrega final.</p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start;">
+          <div>
+            <div class="meter-row"><span class="meter-label">Calidad</span><div class="meter-bar"><div class="meter-fill" style="width:35%;background:#4ade80;"></div></div><span class="meter-value">35%</span></div>
+            <div class="meter-row"><span class="meter-label">Velocidad</span><div class="meter-bar"><div class="meter-fill" style="width:95%;background:#4ade80;"></div></div><span class="meter-value">95%</span></div>
+            <div class="meter-row"><span class="meter-label">GPU</span><div class="meter-bar"><div class="meter-fill" style="width:20%;background:#4ade80;"></div></div><span class="meter-value">20%</span></div>
+          </div>
+          <div class="code-block" style="margin:0;">
+            <div class="code-header">
+              <span class="code-title">PREVIS.preset</span>
+              <button class="copy-btn" data-copiar>COPIAR</button>
+            </div>
+            <pre><span class="comment">; Anti-Aliasing</span>
+<span class="comment">; AA Samples: Temporal=4, Spatial=1</span>
+<span class="cvar-key">r.ScreenPercentage</span>           <span class="cvar-val">100</span>
+<span class="cvar-key">r.MotionBlurQuality</span>          <span class="cvar-val">2</span>
+<span class="cvar-key">r.ShadowQuality</span>              <span class="cvar-val">3</span>
+<span class="cvar-key">r.StaticMeshLODDistanceScale</span> <span class="cvar-val">1.0</span>
+<span class="cvar-key">sg.ShadowQuality</span>             <span class="cvar-val">3</span>
+<span class="cvar-key">sg.PostProcessQuality</span>        <span class="cvar-val">3</span></pre>
+          </div>
+        </div>
+        <div class="info-block tip mt-16">
+          <span class="info-icon">💡</span>
+          <p>Para previs, prioriza usar <strong>AA Spatial Samples = 1</strong> y <strong>Temporal Samples = 4</strong> en MRQ. Añade estas en el settings de Anti-Aliasing de MRQ, no como CVars.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- TIER 2: BALANCEADO -->
+    <div class="tier">
+      <div class="tier-header">
+        <div class="tier-title">
+          <span class="tier-dot" style="background: #60a5fa;"></span>
+          <h3>Calidad Balanceada — Review / Approval</h3>
+        </div>
+        <div class="tier-meta">
+          <span class="tier-time" style="background:rgba(96,165,250,0.1);color:#60a5fa;border:1px solid rgba(96,165,250,0.2);">×3–5 tiempo base</span>
+        </div>
+      </div>
+      <div class="tier-body">
+        <p class="tier-desc">Para presentaciones a directores y clientes. Calidad visible alta, tiempos aceptables. Ideal como render "near-final" para aprobaciones antes del render final costoso.</p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start;">
+          <div>
+            <div class="meter-row"><span class="meter-label">Calidad</span><div class="meter-bar"><div class="meter-fill" style="width:65%;background:#60a5fa;"></div></div><span class="meter-value">65%</span></div>
+            <div class="meter-row"><span class="meter-label">Velocidad</span><div class="meter-bar"><div class="meter-fill" style="width:60%;background:#60a5fa;"></div></div><span class="meter-value">60%</span></div>
+            <div class="meter-row"><span class="meter-label">GPU</span><div class="meter-bar"><div class="meter-fill" style="width:50%;background:#60a5fa;"></div></div><span class="meter-value">50%</span></div>
+          </div>
+          <div class="code-block" style="margin:0;">
+            <div class="code-header">
+              <span class="code-title">BALANCED.preset</span>
+              <button class="copy-btn" data-copiar>COPIAR</button>
+            </div>
+            <pre><span class="comment">; AA Samples: Temporal=8, Spatial=4</span>
+<span class="cvar-key">r.ScreenPercentage</span>           <span class="cvar-val">130</span>
+<span class="cvar-key">r.MotionBlurQuality</span>          <span class="cvar-val">4</span>
+<span class="cvar-key">r.DepthOfFieldQuality</span>        <span class="cvar-val">4</span>
+<span class="cvar-key">r.ShadowQuality</span>              <span class="cvar-val">5</span>
+<span class="cvar-key">r.Shadow.MaxResolution</span>       <span class="cvar-val">4096</span>
+<span class="cvar-key">r.StaticMeshLODDistanceScale</span> <span class="cvar-val">0.5</span>
+<span class="cvar-key">foliage.ForceLOD</span>             <span class="cvar-val">0</span>
+<span class="cvar-key">r.MaxAnisotropy</span>              <span class="cvar-val">16</span>
+<span class="cvar-key">sg.PostProcessQuality</span>        <span class="cvar-val">4</span></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TIER 3: CINEMATICO -->
+    <div class="tier">
+      <div class="tier-header">
+        <div class="tier-title">
+          <span class="tier-dot" style="background: var(--accent3);"></span>
+          <h3>Calidad Cinematográfica — Entrega Final</h3>
+        </div>
+        <div class="tier-meta">
+          <span class="tier-time" style="background:rgba(245,158,11,0.1);color:var(--accent3);border:1px solid rgba(245,158,11,0.2);">×10–20 tiempo base</span>
+        </div>
+      </div>
+      <div class="tier-body">
+        <p class="tier-desc">El estándar para entrega final de cinemáticas, trailers y contenido de marketing. Calidad visible comparable a producciones AAA. La combinación de settings da resultados extremadamente limpios.</p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start;">
+          <div>
+            <div class="meter-row"><span class="meter-label">Calidad</span><div class="meter-bar"><div class="meter-fill" style="width:87%;background:var(--accent3);"></div></div><span class="meter-value">87%</span></div>
+            <div class="meter-row"><span class="meter-label">Velocidad</span><div class="meter-bar"><div class="meter-fill" style="width:25%;background:var(--accent3);"></div></div><span class="meter-value">25%</span></div>
+            <div class="meter-row"><span class="meter-label">GPU</span><div class="meter-bar"><div class="meter-fill" style="width:80%;background:var(--accent3);"></div></div><span class="meter-value">80%</span></div>
+          </div>
+          <div class="code-block" style="margin:0;">
+            <div class="code-header">
+              <span class="code-title">CINEMATIC.preset</span>
+              <button class="copy-btn" data-copiar>COPIAR</button>
+            </div>
+            <pre><span class="comment">; AA Samples: Temporal=16, Spatial=8</span>
+<span class="cvar-key">r.ScreenPercentage</span>           <span class="cvar-val">150</span>
+<span class="cvar-key">r.TemporalAACurrentFrameWeight</span> <span class="cvar-val">0.1</span>
+<span class="cvar-key">r.MotionBlurQuality</span>          <span class="cvar-val">4</span>
+<span class="cvar-key">r.DepthOfFieldQuality</span>        <span class="cvar-val">4</span>
+<span class="cvar-key">r.ShadowQuality</span>              <span class="cvar-val">5</span>
+<span class="cvar-key">r.Shadow.MaxResolution</span>       <span class="cvar-val">8192</span>
+<span class="cvar-key">r.Shadow.RadiusThreshold</span>     <span class="cvar-val">0.001</span>
+<span class="cvar-key">r.StaticMeshLODDistanceScale</span> <span class="cvar-val">0</span>
+<span class="cvar-key">foliage.ForceLOD</span>             <span class="cvar-val">0</span>
+<span class="cvar-key">r.MaxAnisotropy</span>              <span class="cvar-val">16</span>
+<span class="cvar-key">r.VolumetricFog.GridPixelSize</span><span class="cvar-val">4</span>
+<span class="cvar-key">r.VolumetricFog.GridSizeZ</span>    <span class="cvar-val">128</span>
+<span class="cvar-key">r.SSR.Quality</span>                <span class="cvar-val">4</span>
+<span class="cvar-key">r.Streaming.PoolSize</span>         <span class="cvar-val">8000</span>
+<span class="cvar-key">sg.ShadowQuality</span>             <span class="cvar-val">4</span>
+<span class="cvar-key">sg.PostProcessQuality</span>        <span class="cvar-val">4</span>
+<span class="cvar-key">sg.EffectsQuality</span>            <span class="cvar-val">4</span></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TIER 4: HIGH-END -->
+    <div class="tier">
+      <div class="tier-header">
+        <div class="tier-title">
+          <span class="tier-dot" style="background: #f472b6;"></span>
+          <h3>Render Extremo / High-End — Hero Frames</h3>
+        </div>
+        <div class="tier-meta">
+          <span class="tier-time" style="background:rgba(244,114,182,0.1);color:#f472b6;border:1px solid rgba(244,114,182,0.2);">×50–200+ tiempo base</span>
+        </div>
+      </div>
+      <div class="tier-body">
+        <p class="tier-desc">Path Tracing con máxima calidad. Para frames de key art, imágenes de marketing, o shots de hero que necesitan calidad fotorrealista absoluta. Tiempos de minutos a horas por frame.</p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start;">
+          <div>
+            <div class="meter-row"><span class="meter-label">Calidad</span><div class="meter-bar"><div class="meter-fill" style="width:100%;background:#f472b6;"></div></div><span class="meter-value">100%</span></div>
+            <div class="meter-row"><span class="meter-label">Velocidad</span><div class="meter-bar"><div class="meter-fill" style="width:3%;background:#f472b6;"></div></div><span class="meter-value">3%</span></div>
+            <div class="meter-row"><span class="meter-label">GPU</span><div class="meter-bar"><div class="meter-fill" style="width:100%;background:#f472b6;"></div></div><span class="meter-value">100%</span></div>
+          </div>
+          <div class="code-block" style="margin:0;">
+            <div class="code-header">
+              <span class="code-title">PATH_TRACER.preset</span>
+              <button class="copy-btn" data-copiar>COPIAR</button>
+            </div>
+            <pre><span class="comment">; Usar con Path Tracer Render Pass en MRQ</span>
+<span class="comment">; Samples: Path Tracer SPP = 4096+</span>
+<span class="cvar-key">r.PathTracing.MaxBounces</span>     <span class="cvar-val">32</span>
+<span class="cvar-key">r.PathTracing.SamplesPerPixel</span><span class="cvar-val">4096</span>
+<span class="cvar-key">r.PathTracing.MaxRaymarchSteps</span><span class="cvar-val">128</span>
+<span class="cvar-key">r.ScreenPercentage</span>           <span class="cvar-val">100</span>
+<span class="cvar-key">r.StaticMeshLODDistanceScale</span> <span class="cvar-val">0</span>
+<span class="cvar-key">foliage.ForceLOD</span>             <span class="cvar-val">0</span>
+<span class="cvar-key">r.Streaming.PoolSize</span>         <span class="cvar-val">12000</span></pre>
+          </div>
+        </div>
+        <div class="info-block warning mt-16">
+          <span class="info-icon">⚠️</span>
+          <p><strong>Path Tracing + r.ScreenPercentage:</strong> En Path Tracing, el costo ya es proporcional a los samples acumulados. Subir ScreenPercentage al 150% con 4096 SPP resultará en renders extremadamente largos. Generalmente es mejor mantener ScreenPercentage en 100 y aumentar los samples por pixel.</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- SECTION 4: ANTI-ALIASING -->
+<section id="antialiasing">
+  <div class="section-header">
+    <span class="section-num">04</span>
+    <div class="section-title-block">
+      <h2>Anti-Aliasing & Sampling</h2>
+      <p>La base de renders limpios — entiende Spatial vs Temporal Samples</p>
+    </div>
+  </div>
+
+  <div class="sampling-visual">
+    <div class="sampling-card">
+      <h3 class="gr-h4"><span style="color: var(--accent);">◈</span> Spatial Samples</h3>
+      <p>Toman múltiples muestras dentro del mismo frame en posiciones ligeramente desplazadas (sub-pixel jitter). MRQ combina estos samples para reconstruir la imagen final. Elimina aliasing de bordes sin ghosting. Ideal para escenas con movimiento de cámara rápido.</p>
+      <table class="sample-table">
+        <thead><tr><th>Samples</th><th>Uso</th><th>Tiempo</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>Previs rápida</td><td>×1</td></tr>
+          <tr><td>4</td><td>Balanceado</td><td>×4</td></tr>
+          <tr><td>8</td><td>Calidad alta</td><td>×8</td></tr>
+          <tr><td>16</td><td>Cinemático</td><td>×16</td></tr>
+          <tr><td>32+</td><td>Extremo / path</td><td>×32+</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="sampling-card">
+      <h3 class="gr-h4"><span style="color: var(--accent2);">◈</span> Temporal Samples</h3>
+      <p>Renderizan el mismo frame en múltiples momentos dentro del intervalo de shutter, reconstruyendo motion blur y suavizando el ruido temporal. Produce el blur de movimiento más cinematográfico. A mayor cantidad, más suave el blur — pero puede causar ghosting con valores extremos.</p>
+      <table class="sample-table">
+        <thead><tr><th>Samples</th><th>Uso</th><th>Tiempo</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>Sin motion blur MRQ</td><td>×1</td></tr>
+          <tr><td>4</td><td>Previs / rápido</td><td>×4</td></tr>
+          <tr><td>8</td><td>Standard cinemático</td><td>×8</td></tr>
+          <tr><td>16–32</td><td>Alta calidad</td><td>×16–32</td></tr>
+          <tr><td>64+</td><td>Blur premium</td><td>×64+</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="info-block tip">
+    <span class="info-icon">🎯</span>
+    <p><strong>Regla de oro:</strong> El total de samples = Spatial × Temporal. Para calidad cinematográfica estándar, <strong>8 Spatial × 8 Temporal = 64 samples totales</strong> es un excelente punto de partida. Para render extremo, <strong>16 × 16 = 256 samples</strong>.</p>
+  </div>
+
+  <div class="divider"></div>
+
+  <h3 style="font-size: 18px; font-weight: 700; color: #fff; margin-bottom: 16px;">Evitar Flickering y Ghosting</h3>
+
+  <div class="card-grid">
+    <div class="card">
+      <h3>🔁 Ghosting temporal</h3>
+      <p>Ocurre cuando <code class="inline-code">r.TemporalAACurrentFrameWeight</code> es muy bajo con objetos rápidos. Solución: aumentar el valor (0.1 → 0.3) o reducir Temporal Samples y compensar con más Spatial Samples.</p>
+    </div>
+    <div class="card">
+      <h3>✨ Flickering de Lumen</h3>
+      <p>Causado por ruido en la iluminación indirecta de Lumen. Solución: aumentar <code class="inline-code">r.Lumen.FinalGather.Quality</code> y activar el denoiser. También aumentar Temporal Samples ayuda a promediar el ruido.</p>
+    </div>
+    <div class="card">
+      <h3>📐 Aliasing de bordes</h3>
+      <p>Con pocos Spatial Samples los bordes se ven escalonados. Aumentar Spatial Samples o <code class="inline-code">r.ScreenPercentage</code> resuelve esto sin afectar el motion blur.</p>
+    </div>
+    <div class="card">
+      <h3>🌿 Flicker de foliage</h3>
+      <p>Las hojas pequeñas causan flickering extremo sin AA correcto. Solución combinada: <code class="inline-code">foliage.ForceLOD 0</code> + Spatial Samples altos + aumentar <code class="inline-code">r.ScreenPercentage</code>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 5: LUMEN -->
+<section id="lumen">
+  <div class="section-header">
+    <span class="section-num">05</span>
+    <div class="section-title-block">
+      <h2>Lumen — Iluminación Global en Tiempo Real</h2>
+      <p>Mejores prácticas, CVars clave y cómo optimizar sin destruir calidad</p>
+    </div>
+  </div>
+
+  <div class="lumen-diagram">
+    <h3 class="gr-h4">PIPELINE DE LUMEN EN MRQ</h3>
+    <div class="flow-steps">
+      <div class="flow-step">
+        <div class="step-label">Paso 1</div>
+        <div class="step-title">Scene Capture</div>
+        <p>Lumen traza el entorno usando Surface Cache y Ray Marching</p>
+      </div>
+      <div class="flow-step">
+        <div class="step-label">Paso 2</div>
+        <div class="step-title">Final Gather</div>
+        <p>Reúne luz indirecta de todas las superficies visibles</p>
+      </div>
+      <div class="flow-step">
+        <div class="step-label">Paso 3</div>
+        <div class="step-title">Denoise</div>
+        <p>El denoiser temporal suaviza el ruido de GI</p>
+      </div>
+      <div class="flow-step">
+        <div class="step-label">Paso 4</div>
+        <div class="step-title">Reflections</div>
+        <p>Lumen Reflections calcula reflexiones físicamente correctas</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- CVars de Lumen -->
+  <div class="cvar-block">
+    <div class="cvar-header">
+      <span class="cvar-name">r.Lumen.FinalGather.Quality</span>
+      <div class="cvar-badges">
+        <span class="badge badge-lumen">LUMEN</span>
+        <span class="badge badge-essential">ESENCIAL</span>
+      </div>
+    </div>
+    <div class="cvar-body">
+      <p class="cvar-desc">Controla la calidad del Final Gather de Lumen — la fase donde se recolecta la luz indirecta. Un valor más alto significa más rays lanzados por pixel, resultando en GI más limpia y con menos ruido. Para renders cinematográficos, valores de 4–8 son estándar.</p>
+      <div class="cvar-meta-grid">
+        <div class="cvar-meta-item"><div class="meta-label">Preview</div><div class="meta-value">1</div></div>
+        <div class="cvar-meta-item"><div class="meta-label">Cinematic</div><div class="meta-value">4 – 8</div></div>
+        <div class="cvar-meta-item"><div class="meta-label">Extremo</div><div class="meta-value">16+</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cvar-block">
+    <div class="cvar-header">
+      <span class="cvar-name">r.Lumen.Reflections.Quality</span>
+      <div class="cvar-badges">
+        <span class="badge badge-lumen">LUMEN</span>
+      </div>
+    </div>
+    <div class="cvar-body">
+      <p class="cvar-desc">Calidad de las reflexiones de Lumen. Controla el número de samples de ray en reflexiones. Valores altos eliminan el ruido en superficies reflectantes como metales, pisos pulidos y agua. Especialmente importante en escenas de arquitectura o producto.</p>
+      <div class="cvar-meta-grid">
+        <div class="cvar-meta-item"><div class="meta-label">Balanceado</div><div class="meta-value">2</div></div>
+        <div class="cvar-meta-item"><div class="meta-label">Cinematic</div><div class="meta-value">4</div></div>
+        <div class="cvar-meta-item"><div class="meta-label">Máximo</div><div class="meta-value">8</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cvar-block">
+    <div class="cvar-header">
+      <span class="cvar-name">r.Lumen.TraceMeshSDFs / r.Lumen.HardwareRayTracing</span>
+      <div class="cvar-badges">
+        <span class="badge badge-lumen">LUMEN</span>
+        <span class="badge badge-rt">RAY TRACING</span>
+      </div>
+    </div>
+    <div class="cvar-body">
+      <p class="cvar-desc"><code class="inline-code">r.Lumen.TraceMeshSDFs 1</code> activa el trazado de rays contra SDFs (Signed Distance Fields) de los meshes, en lugar de solo el Scene Voxel. Esto da GI mucho más precisa en geometría pequeña. <code class="inline-code">r.Lumen.HardwareRayTracing 1</code> usa la aceleración de RT del hardware (RTX) para trace más rápido y preciso. Requiere GPU con ray tracing.</p>
+      <div class="use-grid">
+        <div class="use-block yes">
+          <div class="use-label">✓ Hardware RT con Lumen</div>
+          <ul>
+            <li>GPU RTX / RDNA 2+ disponible</li>
+            <li>GI más limpia y precisa</li>
+            <li>Puede ser más rápido que SDF en ciertos casos</li>
+          </ul>
+        </div>
+        <div class="use-block no">
+          <div class="use-label">✗ Solo Software Lumen si</div>
+          <ul>
+            <li>GPU no soporta Ray Tracing en hardware</li>
+            <li>La escena tiene geometría muy compleja (crashea)</li>
+            <li>Necesitas compatibilidad máxima</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Preset Lumen -->
+  <div class="code-block mt-24">
+    <div class="code-header">
+      <span class="code-title">LUMEN_CINEMATIC.preset — Configuración completa recomendada</span>
+      <button class="copy-btn" data-copiar>COPIAR TODO</button>
+    </div>
+    <pre><span class="section-comment">; ===== LUMEN CINEMATIC PRESET =====</span>
+<span class="comment">; Recomendado para: Cinemáticas interiores/exteriores con Lumen</span>
+<span class="comment">; GPU: RTX 3080+ / equivalente AMD recomendado</span>
+<span class="comment">; AA en MRQ: Temporal=16, Spatial=8</span>
+
+<span class="section-comment">; — Lumen Global Illumination</span>
+<span class="cvar-key">r.Lumen.FinalGather.Quality</span>          <span class="cvar-val">4</span>
+<span class="cvar-key">r.Lumen.FinalGather.NumStepsScale</span>    <span class="cvar-val">2</span>
+<span class="cvar-key">r.Lumen.TraceMeshSDFs</span>                <span class="cvar-val">1</span>
+<span class="cvar-key">r.Lumen.HardwareRayTracing</span>           <span class="cvar-val">1</span>
+<span class="cvar-key">r.Lumen.HardwareRayTracing.LightingMode</span> <span class="cvar-val">1</span>
+
+<span class="section-comment">; — Lumen Reflections</span>
+<span class="cvar-key">r.Lumen.Reflections.Quality</span>          <span class="cvar-val">4</span>
+<span class="cvar-key">r.Lumen.Reflections.ScreenSpaceReconstruction</span> <span class="cvar-val">1</span>
+<span class="cvar-key">r.Lumen.Reflections.MaxRoughnessToTrace</span> <span class="cvar-val">0.4</span>
+
+<span class="section-comment">; — Resolución y calidad general</span>
+<span class="cvar-key">r.ScreenPercentage</span>                   <span class="cvar-val">150</span>
+<span class="cvar-key">r.Shadow.MaxResolution</span>               <span class="cvar-val">8192</span>
+<span class="cvar-key">r.Shadow.RadiusThreshold</span>             <span class="cvar-val">0.001</span>
+<span class="cvar-key">r.StaticMeshLODDistanceScale</span>         <span class="cvar-val">0</span>
+<span class="cvar-key">foliage.ForceLOD</span>                     <span class="cvar-val">0</span>
+<span class="cvar-key">r.MaxAnisotropy</span>                      <span class="cvar-val">16</span>
+<span class="cvar-key">r.MotionBlurQuality</span>                  <span class="cvar-val">4</span>
+<span class="cvar-key">r.DepthOfFieldQuality</span>                <span class="cvar-val">4</span>
+
+<span class="section-comment">; — Streaming y memoria</span>
+<span class="cvar-key">r.Streaming.PoolSize</span>                 <span class="cvar-val">8000</span>
+<span class="cvar-key">r.Nanite.MaxPixelsPerEdge</span>            <span class="cvar-val">0.5</span></pre>
+  </div>
+
+  <div class="info-block danger mt-16">
+    <span class="info-icon">🚫</span>
+    <p><strong>Problema común — Lumen flickering en MRQ:</strong> Si el render final muestra flickering de GI, el problema suele ser el denoiser temporal de Lumen perdiendo su historial entre frames. Asegúrate de activar <strong>Warm-up Frames</strong> en MRQ (mínimo 32 frames de warm-up antes de capturar) para que Lumen acumule su historial correctamente.</p>
+  </div>
+</section>
+
+<!-- SECTION 6: RAY TRACING -->
+<section id="raytracing">
+  <div class="section-header">
+    <span class="section-num">06</span>
+    <div class="section-title-block">
+      <h2>Ray Tracing</h2>
+      <p>CVars de RT para máxima precisión en iluminación, sombras y reflexiones</p>
+    </div>
+  </div>
+
+  <div style="border: 1px solid var(--border); border-radius: 10px; overflow: hidden; margin-bottom: 24px;">
+    <table class="comparison-table">
+      <thead>
+        <tr>
+          <th>CVar</th>
+          <th>Valor cinematográfico</th>
+          <th>Descripción</th>
+          <th>Impacto</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>r.RayTracing.GlobalIllumination</td>
+          <td>1</td>
+          <td>GI por brute force (más bounce, más preciso)</td>
+          <td>Muy alto</td>
+        </tr>
+        <tr>
+          <td>r.RayTracing.GlobalIllumination.MaxBounces</td>
+          <td>4 – 8</td>
+          <td>Número de rebotes de luz indirecta</td>
+          <td>Alto (exponencial)</td>
+        </tr>
+        <tr>
+          <td>r.RayTracing.GlobalIllumination.SamplesPerPixel</td>
+          <td>4 – 16</td>
+          <td>Samples de GI por pixel por frame</td>
+          <td>Alto</td>
+        </tr>
+        <tr>
+          <td>r.RayTracing.Reflections.SamplesPerPixel</td>
+          <td>4 – 8</td>
+          <td>Samples para reflexiones RT</td>
+          <td>Moderado-Alto</td>
+        </tr>
+        <tr>
+          <td>r.RayTracing.Reflections.MaxBounces</td>
+          <td>3 – 5</td>
+          <td>Rebotes en reflexiones (reflexión de reflexiones)</td>
+          <td>Alto</td>
+        </tr>
+        <tr>
+          <td>r.RayTracing.Shadows.SamplesPerPixel</td>
+          <td>4 – 16</td>
+          <td>Samples para sombras RT (más suaves)</td>
+          <td>Moderado</td>
+        </tr>
+        <tr>
+          <td>r.RayTracing.AmbientOcclusion</td>
+          <td>1</td>
+          <td>AO físicamente correcto con ray tracing</td>
+          <td>Moderado</td>
+        </tr>
+        <tr>
+          <td>r.RayTracing.AmbientOcclusion.SamplesPerPixel</td>
+          <td>4</td>
+          <td>Samples de AO por pixel</td>
+          <td>Moderado</td>
+        </tr>
+        <tr>
+          <td>r.RayTracing.Translucency</td>
+          <td>1</td>
+          <td>Translucencia con ray tracing (cristales, agua)</td>
+          <td>Alto</td>
+        </tr>
+        <tr>
+          <td>r.RayTracing.Translucency.MaxRefractionRays</td>
+          <td>12</td>
+          <td>Rays para refracción en materiales translúcidos</td>
+          <td>Moderado</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="code-block">
+    <div class="code-header">
+      <span class="code-title">RAY_TRACING_CINEMATIC.preset</span>
+      <button class="copy-btn" data-copiar>COPIAR</button>
+    </div>
+    <pre><span class="section-comment">; ===== RAY TRACING CINEMATIC PRESET =====</span>
+<span class="comment">; Requiere GPU con DXR (DirectX Ray Tracing)</span>
+<span class="comment">; RTX 3070+ recomendado, RTX 4080+ para tiempos razonables</span>
+<span class="comment">; AA en MRQ: Temporal=16, Spatial=8</span>
+
+<span class="section-comment">; — Global Illumination</span>
+<span class="cvar-key">r.RayTracing.GlobalIllumination</span>              <span class="cvar-val">1</span>
+<span class="cvar-key">r.RayTracing.GlobalIllumination.MaxBounces</span>   <span class="cvar-val">6</span>
+<span class="cvar-key">r.RayTracing.GlobalIllumination.SamplesPerPixel</span> <span class="cvar-val">8</span>
+
+<span class="section-comment">; — Reflections</span>
+<span class="cvar-key">r.RayTracing.Reflections</span>                      <span class="cvar-val">1</span>
+<span class="cvar-key">r.RayTracing.Reflections.SamplesPerPixel</span>      <span class="cvar-val">4</span>
+<span class="cvar-key">r.RayTracing.Reflections.MaxBounces</span>           <span class="cvar-val">4</span>
+
+<span class="section-comment">; — Shadows</span>
+<span class="cvar-key">r.RayTracing.Shadows</span>                          <span class="cvar-val">1</span>
+<span class="cvar-key">r.RayTracing.Shadows.SamplesPerPixel</span>          <span class="cvar-val">8</span>
+
+<span class="section-comment">; — Ambient Occlusion</span>
+<span class="cvar-key">r.RayTracing.AmbientOcclusion</span>                 <span class="cvar-val">1</span>
+<span class="cvar-key">r.RayTracing.AmbientOcclusion.SamplesPerPixel</span> <span class="cvar-val">4</span>
+
+<span class="section-comment">; — Translucency</span>
+<span class="cvar-key">r.RayTracing.Translucency</span>                     <span class="cvar-val">1</span>
+<span class="cvar-key">r.RayTracing.Translucency.MaxRefractionRays</span>   <span class="cvar-val">8</span>
+
+<span class="section-comment">; — Calidad general</span>
+<span class="cvar-key">r.ScreenPercentage</span>                            <span class="cvar-val">130</span>
+<span class="cvar-key">r.Shadow.MaxResolution</span>                        <span class="cvar-val">8192</span>
+<span class="cvar-key">r.StaticMeshLODDistanceScale</span>                  <span class="cvar-val">0</span>
+<span class="cvar-key">foliage.ForceLOD</span>                              <span class="cvar-val">0</span>
+<span class="cvar-key">r.MaxAnisotropy</span>                               <span class="cvar-val">16</span></pre>
+  </div>
+</section>
+
+<!-- SECTION 7: PATH TRACING -->
+<section id="pathtracing">
+  <div class="section-header">
+    <span class="section-num">07</span>
+    <div class="section-title-block">
+      <h2>Path Tracing</h2>
+      <p>El modo de render más realista de Unreal Engine — guía completa de uso</p>
+    </div>
+  </div>
+
+  <div class="card-grid-2">
+    <div class="card">
+      <div class="card-icon" style="background:rgba(244,114,182,0.1);">🌟</div>
+      <h3>¿Qué es Path Tracing en UE5?</h3>
+      <p>Path Tracing es un renderer offline integrado en UE5 basado en Monte Carlo. Traza cada rayo de luz físicamente desde la cámara, rebotando en superficies hasta encontrar una fuente de luz. El resultado es GI perfectamente correcta, reflexiones físicas, refracción real y caústicas — comparable a renders de Blender Cycles o Arnold.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon" style="background:rgba(244,114,182,0.1);">⚡</div>
+      <h3>Cuándo usar Path Tracing</h3>
+      <p>Para hero frames, key art e imágenes de marketing donde la calidad supera al tiempo. No es adecuado para secuencias largas con tiempos de entrega cortos. Es el mejor modo para validar la iluminación de una escena antes de optimizarla para Lumen.</p>
+    </div>
+  </div>
+
+  <div class="cvar-block mt-24">
+    <div class="cvar-header">
+      <span class="cvar-name">r.PathTracing.MaxBounces</span>
+      <div class="cvar-badges">
+        <span class="badge badge-pt">PATH TRACING</span>
+        <span class="badge badge-perf">COSTO MUY ALTO</span>
+      </div>
+    </div>
+    <div class="cvar-body">
+      <p class="cvar-desc">Define el número máximo de rebotes de rayo por muestra. Cada rebote adicional tiene costo cuadrático. Para interiores, más bounces = más luz correcta llegando a zonas oscuras. Para exteriores soleados, 8–16 bounces suelen ser suficientes. Valores de 32–64 son para escenas con mucha luz indirecta compleja (catedral, cueva iluminada, etc.).</p>
+      <div class="cvar-meta-grid">
+        <div class="cvar-meta-item"><div class="meta-label">Exterior soleado</div><div class="meta-value">8 – 16</div></div>
+        <div class="cvar-meta-item"><div class="meta-label">Interior estándar</div><div class="meta-value">16 – 32</div></div>
+        <div class="cvar-meta-item"><div class="meta-label">Interior complejo</div><div class="meta-value">32 – 64</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cvar-block">
+    <div class="cvar-header">
+      <span class="cvar-name">r.PathTracing.SamplesPerPixel</span>
+      <div class="cvar-badges">
+        <span class="badge badge-pt">PATH TRACING</span>
+        <span class="badge badge-essential">ESENCIAL</span>
+      </div>
+    </div>
+    <div class="cvar-body">
+      <p class="cvar-desc">El número total de muestras acumuladas por pixel antes de considerar el frame convergido. Más samples = imagen más limpia y con menos ruido, pero tiempo proporcional. En MRQ, esto reemplaza al sistema de AA Samples — es el parámetro principal de calidad en Path Tracing.</p>
+      <div class="cvar-meta-grid">
+        <div class="cvar-meta-item"><div class="meta-label">Preview</div><div class="meta-value">128 – 512</div></div>
+        <div class="cvar-meta-item"><div class="meta-label">Calidad alta</div><div class="meta-value">1024 – 2048</div></div>
+        <div class="cvar-meta-item"><div class="meta-label">Hero frame</div><div class="meta-value">4096 – 8192+</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="code-block mt-8">
+    <div class="code-header">
+      <span class="code-title">PATH_TRACING_COMPLETE.preset</span>
+      <button class="copy-btn" data-copiar>COPIAR</button>
+    </div>
+    <pre><span class="section-comment">; ===== PATH TRACING COMPLETO =====</span>
+<span class="comment">; Activar en MRQ: Add Render Pass → Path Tracer</span>
+<span class="comment">; No usar con Deferred Rendering simultáneamente</span>
+<span class="comment">; GPU: RTX 4080/4090 recomendado para tiempos aceptables</span>
+
+<span class="section-comment">; — Path Tracer Principal</span>
+<span class="cvar-key">r.PathTracing.MaxBounces</span>                <span class="cvar-val">24</span>
+<span class="cvar-key">r.PathTracing.SamplesPerPixel</span>           <span class="cvar-val">2048</span>
+<span class="cvar-key">r.PathTracing.MaxRaymarchSteps</span>          <span class="cvar-val">128</span>
+<span class="cvar-key">r.PathTracing.MaxPathExposure</span>           <span class="cvar-val">100</span>
+
+<span class="section-comment">; — Denoiser (reduce tiempo manteniendo calidad)</span>
+<span class="cvar-key">r.PathTracing.Denoiser</span>                  <span class="cvar-val">1</span>
+<span class="cvar-key">r.PathTracing.TemporalDenoiser</span>          <span class="cvar-val">1</span>
+
+<span class="section-comment">; — Calidad de escena</span>
+<span class="cvar-key">r.StaticMeshLODDistanceScale</span>            <span class="cvar-val">0</span>
+<span class="cvar-key">foliage.ForceLOD</span>                        <span class="cvar-val">0</span>
+<span class="cvar-key">r.MaxAnisotropy</span>                         <span class="cvar-val">16</span>
+<span class="cvar-key">r.Streaming.PoolSize</span>                    <span class="cvar-val">12000</span>
+<span class="cvar-key">r.Nanite.MaxPixelsPerEdge</span>               <span class="cvar-val">0.5</span></pre>
+  </div>
+
+  <div class="info-block tip mt-16">
+    <span class="info-icon">💡</span>
+    <p><strong>Path Tracer + Denoiser:</strong> Activar <code class="inline-code">r.PathTracing.Denoiser 1</code> te permite usar muchos menos samples (128–512) y el denoiser neural (NVIDIA OIDN o similar) reconstruye una imagen limpia. Excelente para previews rápidas de Path Tracing. Para frames finales, combina denoiser + 2048+ samples para lo mejor de ambos mundos.</p>
+  </div>
+</section>
+
+<!-- SECTION 8: PRESETS COMPLETOS -->
+<section id="presets">
+  <div class="section-header">
+    <span class="section-num">08</span>
+    <div class="section-title-block">
+      <h2>Presets Completos para Producción</h2>
+      <p>Configuraciones listas para copiar, organizadas por tipo de proyecto</p>
+    </div>
+  </div>
+
+  <div class="preset-grid">
+
+    <!-- Cinemáticas Generales -->
+    <div class="preset-card">
+      <div class="preset-card-header">
+        <div class="preset-icon" style="background:rgba(0,229,255,0.1);">🎬</div>
+        <div>
+          <h3>Cinemáticas Generales</h3>
+          <p>Secuencias de cutscene / storytelling con Lumen</p>
+        </div>
+      </div>
+      <div class="code-block" style="border:none;border-radius:0;margin:0;">
+        <div class="code-header">
+          <span class="code-title">GENERAL_CINEMATIC.preset</span>
+          <button class="copy-btn" data-copiar>COPIAR</button>
+        </div>
+        <pre><span class="cvar-key">r.ScreenPercentage</span>              <span class="cvar-val">150</span>
+<span class="cvar-key">r.Lumen.FinalGather.Quality</span>     <span class="cvar-val">4</span>
+<span class="cvar-key">r.Lumen.Reflections.Quality</span>     <span class="cvar-val">4</span>
+<span class="cvar-key">r.Lumen.HardwareRayTracing</span>      <span class="cvar-val">1</span>
+<span class="cvar-key">r.Shadow.MaxResolution</span>          <span class="cvar-val">4096</span>
+<span class="cvar-key">r.Shadow.RadiusThreshold</span>        <span class="cvar-val">0.001</span>
+<span class="cvar-key">r.StaticMeshLODDistanceScale</span>    <span class="cvar-val">0</span>
+<span class="cvar-key">foliage.ForceLOD</span>                <span class="cvar-val">0</span>
+<span class="cvar-key">r.MotionBlurQuality</span>             <span class="cvar-val">4</span>
+<span class="cvar-key">r.DepthOfFieldQuality</span>           <span class="cvar-val">4</span>
+<span class="cvar-key">r.MaxAnisotropy</span>                 <span class="cvar-val">16</span>
+<span class="cvar-key">r.Streaming.PoolSize</span>            <span class="cvar-val">8000</span>
+<span class="cvar-key">sg.ShadowQuality</span>                <span class="cvar-val">4</span>
+<span class="cvar-key">sg.PostProcessQuality</span>           <span class="cvar-val">4</span>
+<span class="comment">; MRQ AA: Temporal=16, Spatial=8</span></pre>
+      </div>
+    </div>
+
+    <!-- Producto / Render Limpio -->
+    <div class="preset-card">
+      <div class="preset-card-header">
+        <div class="preset-icon" style="background:rgba(16,185,129,0.1);">📦</div>
+        <div>
+          <h3>Producto / Render Limpio</h3>
+          <p>Visualización de producto, ArchViz, objetos aislados</p>
+        </div>
+      </div>
+      <div class="code-block" style="border:none;border-radius:0;margin:0;">
+        <div class="code-header">
+          <span class="code-title">PRODUCT_CLEAN.preset</span>
+          <button class="copy-btn" data-copiar>COPIAR</button>
+        </div>
+        <pre><span class="cvar-key">r.ScreenPercentage</span>              <span class="cvar-val">200</span>
+<span class="cvar-key">r.PathTracing.MaxBounces</span>        <span class="cvar-val">16</span>
+<span class="cvar-key">r.PathTracing.SamplesPerPixel</span>   <span class="cvar-val">2048</span>
+<span class="cvar-key">r.PathTracing.Denoiser</span>          <span class="cvar-val">1</span>
+<span class="cvar-key">r.StaticMeshLODDistanceScale</span>    <span class="cvar-val">0</span>
+<span class="cvar-key">r.MaxAnisotropy</span>                 <span class="cvar-val">16</span>
+<span class="cvar-key">r.Streaming.PoolSize</span>            <span class="cvar-val">10000</span>
+<span class="cvar-key">r.Nanite.MaxPixelsPerEdge</span>       <span class="cvar-val">0.3</span>
+<span class="cvar-key">r.DepthOfFieldQuality</span>           <span class="cvar-val">4</span>
+<span class="comment">; Usar Path Tracer render pass en MRQ</span>
+<span class="comment">; MRQ AA: Spatial=1 (PT maneja sampling)</span></pre>
+      </div>
+    </div>
+
+    <!-- Animación Estilizada -->
+    <div class="preset-card">
+      <div class="preset-card-header">
+        <div class="preset-icon" style="background:rgba(245,158,11,0.1);">🎨</div>
+        <div>
+          <h3>Animación Estilizada</h3>
+          <p>Cel shading, non-photorealistic, stylized environments</p>
+        </div>
+      </div>
+      <div class="code-block" style="border:none;border-radius:0;margin:0;">
+        <div class="code-header">
+          <span class="code-title">STYLIZED_ANIM.preset</span>
+          <button class="copy-btn" data-copiar>COPIAR</button>
+        </div>
+        <pre><span class="cvar-key">r.ScreenPercentage</span>              <span class="cvar-val">150</span>
+<span class="cvar-key">r.MotionBlurQuality</span>             <span class="cvar-val">4</span>
+<span class="cvar-key">r.Shadow.MaxResolution</span>          <span class="cvar-val">4096</span>
+<span class="cvar-key">r.StaticMeshLODDistanceScale</span>    <span class="cvar-val">0</span>
+<span class="cvar-key">foliage.ForceLOD</span>                <span class="cvar-val">0</span>
+<span class="cvar-key">r.MaxAnisotropy</span>                 <span class="cvar-val">16</span>
+<span class="cvar-key">sg.PostProcessQuality</span>           <span class="cvar-val">4</span>
+<span class="cvar-key">sg.EffectsQuality</span>               <span class="cvar-val">4</span>
+<span class="cvar-key">r.Streaming.PoolSize</span>            <span class="cvar-val">6000</span>
+<span class="comment">; Sin Lumen para estilo cel-shade</span>
+<span class="comment">; MRQ AA: Temporal=8, Spatial=8</span></pre>
+      </div>
+    </div>
+
+    <!-- Social Media / Redes Sociales -->
+    <div class="preset-card">
+      <div class="preset-card-header">
+        <div class="preset-icon" style="background:rgba(239,68,68,0.1);">📱</div>
+        <div>
+          <h3>Redes Sociales</h3>
+          <p>Instagram, TikTok, YouTube — entrega rápida</p>
+        </div>
+      </div>
+      <div class="code-block" style="border:none;border-radius:0;margin:0;">
+        <div class="code-header">
+          <span class="code-title">SOCIAL_MEDIA.preset</span>
+          <button class="copy-btn" data-copiar>COPIAR</button>
+        </div>
+        <pre><span class="cvar-key">r.ScreenPercentage</span>              <span class="cvar-val">120</span>
+<span class="cvar-key">r.Lumen.FinalGather.Quality</span>     <span class="cvar-val">2</span>
+<span class="cvar-key">r.Lumen.Reflections.Quality</span>     <span class="cvar-val">2</span>
+<span class="cvar-key">r.Shadow.MaxResolution</span>          <span class="cvar-val">2048</span>
+<span class="cvar-key">r.StaticMeshLODDistanceScale</span>    <span class="cvar-val">0.5</span>
+<span class="cvar-key">foliage.ForceLOD</span>                <span class="cvar-val">0</span>
+<span class="cvar-key">r.MotionBlurQuality</span>             <span class="cvar-val">3</span>
+<span class="cvar-key">r.MaxAnisotropy</span>                 <span class="cvar-val">16</span>
+<span class="cvar-key">r.Streaming.PoolSize</span>            <span class="cvar-val">4000</span>
+<span class="comment">; Resolución salida: 1080p o 1440p</span>
+<span class="comment">; MRQ AA: Temporal=8, Spatial=4</span></pre>
+      </div>
+    </div>
+
+    <!-- 4K Cinema -->
+    <div class="preset-card">
+      <div class="preset-card-header">
+        <div class="preset-icon" style="background:rgba(124,58,237,0.1);">🔶</div>
+        <div>
+          <h3>Render 4K Cinematográfico</h3>
+          <p>UHD 4K para distribución en plataformas premium</p>
+        </div>
+      </div>
+      <div class="code-block" style="border:none;border-radius:0;margin:0;">
+        <div class="code-header">
+          <span class="code-title">4K_CINEMATIC.preset</span>
+          <button class="copy-btn" data-copiar>COPIAR</button>
+        </div>
+        <pre><span class="cvar-key">r.ScreenPercentage</span>              <span class="cvar-val">125</span>
+<span class="cvar-key">r.Lumen.FinalGather.Quality</span>     <span class="cvar-val">4</span>
+<span class="cvar-key">r.Lumen.Reflections.Quality</span>     <span class="cvar-val">4</span>
+<span class="cvar-key">r.Lumen.HardwareRayTracing</span>      <span class="cvar-val">1</span>
+<span class="cvar-key">r.Shadow.MaxResolution</span>          <span class="cvar-val">8192</span>
+<span class="cvar-key">r.Shadow.RadiusThreshold</span>        <span class="cvar-val">0.001</span>
+<span class="cvar-key">r.StaticMeshLODDistanceScale</span>    <span class="cvar-val">0</span>
+<span class="cvar-key">foliage.ForceLOD</span>                <span class="cvar-val">0</span>
+<span class="cvar-key">r.MotionBlurQuality</span>             <span class="cvar-val">4</span>
+<span class="cvar-key">r.DepthOfFieldQuality</span>           <span class="cvar-val">4</span>
+<span class="cvar-key">r.MaxAnisotropy</span>                 <span class="cvar-val">16</span>
+<span class="cvar-key">r.Streaming.PoolSize</span>            <span class="cvar-val">12000</span>
+<span class="cvar-key">r.Nanite.MaxPixelsPerEdge</span>       <span class="cvar-val">0.5</span>
+<span class="cvar-key">sg.ShadowQuality</span>                <span class="cvar-val">4</span>
+<span class="cvar-key">sg.PostProcessQuality</span>           <span class="cvar-val">4</span>
+<span class="comment">; Resolución MRQ: 3840×2160</span>
+<span class="comment">; MRQ AA: Temporal=16, Spatial=8</span>
+<span class="comment">; VRAM mínima recomendada: 12GB</span></pre>
+      </div>
+    </div>
+
+    <!-- Game Trailer -->
+    <div class="preset-card">
+      <div class="preset-card-header">
+        <div class="preset-icon" style="background:rgba(244,114,182,0.1);">🎮</div>
+        <div>
+          <h3>Game Trailer</h3>
+          <p>Trailers de juego con acción rápida y motion blur cinematográfico</p>
+        </div>
+      </div>
+      <div class="code-block" style="border:none;border-radius:0;margin:0;">
+        <div class="code-header">
+          <span class="code-title">GAME_TRAILER.preset</span>
+          <button class="copy-btn" data-copiar>COPIAR</button>
+        </div>
+        <pre><span class="cvar-key">r.ScreenPercentage</span>              <span class="cvar-val">140</span>
+<span class="cvar-key">r.Lumen.FinalGather.Quality</span>     <span class="cvar-val">3</span>
+<span class="cvar-key">r.Lumen.Reflections.Quality</span>     <span class="cvar-val">3</span>
+<span class="cvar-key">r.Lumen.HardwareRayTracing</span>      <span class="cvar-val">1</span>
+<span class="cvar-key">r.Shadow.MaxResolution</span>          <span class="cvar-val">4096</span>
+<span class="cvar-key">r.MotionBlurQuality</span>             <span class="cvar-val">4</span>
+<span class="cvar-key">r.StaticMeshLODDistanceScale</span>    <span class="cvar-val">0</span>
+<span class="cvar-key">foliage.ForceLOD</span>                <span class="cvar-val">0</span>
+<span class="cvar-key">r.MaxAnisotropy</span>                 <span class="cvar-val">16</span>
+<span class="cvar-key">sg.EffectsQuality</span>               <span class="cvar-val">4</span>
+<span class="cvar-key">r.Streaming.PoolSize</span>            <span class="cvar-val">8000</span>
+<span class="comment">; Temporal Samples altos para blur suave</span>
+<span class="comment">; MRQ AA: Temporal=32, Spatial=4</span>
+<span class="comment">; Shutter Angle: 180° (blur natural)</span></pre>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- SECTION 9: OPTIMIZACIÓN -->
+<section id="optimization">
+  <div class="section-header">
+    <span class="section-num">09</span>
+    <div class="section-title-block">
+      <h2>Optimización de Tiempos de Render</h2>
+      <p>Lo que realmente impacta — y lo que no vale el costo</p>
+    </div>
+  </div>
+
+  <h3 style="font-size: 18px; font-weight: 700; color: #fff; margin-bottom: 16px;">Jerarquía de impacto en render time</h3>
+
+  <div style="border: 1px solid var(--border); border-radius: 10px; overflow: hidden; margin-bottom: 28px;">
+    <table class="comparison-table">
+      <thead>
+        <tr>
+          <th>Setting</th>
+          <th>Impacto en tiempo</th>
+          <th>Impacto en calidad</th>
+          <th>Recomendación</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Spatial Samples (×N)</td>
+          <td style="color:#f87171;">×N multiplicador</td>
+          <td style="color:#34d399;">Muy alto — AA limpio</td>
+          <td>8–16 para cinemático</td>
+        </tr>
+        <tr>
+          <td>Temporal Samples (×N)</td>
+          <td style="color:#f87171;">×N multiplicador</td>
+          <td style="color:#34d399;">Muy alto — motion blur</td>
+          <td>8–32 según necesidad</td>
+        </tr>
+        <tr>
+          <td>r.ScreenPercentage 200</td>
+          <td style="color:#f87171;">×4 vs 100%</td>
+          <td style="color:#34d399;">Alto — nitidez máxima</td>
+          <td>130–150 es suficiente</td>
+        </tr>
+        <tr>
+          <td>r.Lumen.FinalGather.Quality</td>
+          <td style="color:#fbbf24;">Moderado-alto</td>
+          <td style="color:#34d399;">Alto — GI limpia</td>
+          <td>4 es óptimo</td>
+        </tr>
+        <tr>
+          <td>r.Shadow.MaxResolution 8192</td>
+          <td style="color:#fbbf24;">Moderado</td>
+          <td style="color:#34d399;">Moderado — sombras nítidas</td>
+          <td>4096 suele ser suficiente</td>
+        </tr>
+        <tr>
+          <td>r.MotionBlurQuality 4</td>
+          <td style="color:#4ade80;">Bajo</td>
+          <td style="color:#34d399;">Moderado</td>
+          <td>Siempre en 4</td>
+        </tr>
+        <tr>
+          <td>r.MaxAnisotropy 16</td>
+          <td style="color:#4ade80;">Muy bajo</td>
+          <td style="color:#34d399;">Visible en texturas</td>
+          <td>Siempre activar</td>
+        </tr>
+        <tr>
+          <td>foliage.ForceLOD 0</td>
+          <td style="color:#fbbf24;">Moderado (escena dep.)</td>
+          <td style="color:#34d399;">Elimina LOD popping</td>
+          <td>Siempre para exteriores</td>
+        </tr>
+        <tr>
+          <td>r.VolumetricFog.GridSizeZ</td>
+          <td style="color:#4ade80;">Bajo-moderado</td>
+          <td style="color:#34d399;">Notable en niebla</td>
+          <td>128 para calidad</td>
+        </tr>
+        <tr>
+          <td>sg.PostProcessQuality</td>
+          <td style="color:#4ade80;">Muy bajo</td>
+          <td style="color:#fbbf24;">Marginal</td>
+          <td>Siempre en 4</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3 style="font-size: 18px; font-weight: 700; color: #fff; margin-bottom: 16px;">Estrategias de optimización reales</h3>
+
+  <div class="card-grid">
+    <div class="card">
+      <h3>🎯 Reduce samples inteligentemente</h3>
+      <p>El mayor consumidor de tiempo son los samples (Spatial × Temporal). Para escenas sin mucho movimiento de cámara, reduce Temporal Samples y aumenta Spatial. Para escenas con blur de movimiento fuerte, viceversa.</p>
+    </div>
+    <div class="card">
+      <h3>📐 r.ScreenPercentage óptimo</h3>
+      <p>130–150 da el 90% del beneficio de 200, con la mitad del costo. No uses 200 a menos que vayas a hacer downscale extremo o seas un perfeccionista de texturas minis.</p>
+    </div>
+    <div class="card">
+      <h3>🗂️ Warm-up frames</h3>
+      <p>Activa warm-up frames en MRQ (mínimo 32) para que Lumen, texturas streamings y partículas estén completamente cargados antes del primer frame capturado. Evita frames sucios al inicio.</p>
+    </div>
+    <div class="card">
+      <h3>⚡ Game Overrides activado</h3>
+      <p>Siempre activa "Cinematic Quality Settings" en Game Overrides de MRQ. Sin esto, el render puede correr con scalability settings del editor, ignorando tus CVars de calidad.</p>
+    </div>
+    <div class="card">
+      <h3>🖥️ GPU Timeout</h3>
+      <p>En renders muy pesados, añade al ConsoleVariables.ini del proyecto: <code class="inline-code">r.D3D12.GPUTimeout=0</code> para evitar crashes de timeout en frames largos.</p>
+    </div>
+    <div class="card">
+      <h3>📁 EXR para post-producción</h3>
+      <p>Siempre renderiza en EXR de 16-bit o 32-bit si vas a compositar o hacer color grade. PNG pierde rango dinámico. Desactiva la tone curve con OCIO si tu pipeline es HDR.</p>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 10: ERRORES COMUNES -->
+<section id="errors">
+  <div class="section-header">
+    <span class="section-num">10</span>
+    <div class="section-title-block">
+      <h2>Errores Comunes & Soluciones</h2>
+      <p>Los problemas que todo Cinematic Artist enfrenta — y cómo resolverlos</p>
+    </div>
+  </div>
+
+  <div class="card-grid">
+
+    <div class="card">
+      <h3>🔴 El render no coincide con el viewport</h3>
+      <p>Causa más común: Game Overrides no tiene "Cinematic Quality Settings" activado. El render puede estar corriendo en scalability settings del editor. También verifica que no tienes un Post Process Volume con settings que solo aplican en editor.</p>
+    </div>
+
+    <div class="card">
+      <h3>🔴 Flickering en los primeros frames</h3>
+      <p>Lumen, texturas y partículas necesitan frames para calentarse. Solución: Activa warm-up frames en MRQ (32–64 frames recomendados) y usa "Handle Sub-Sequences" correctamente.</p>
+    </div>
+
+    <div class="card">
+      <h3>🔴 LOD popping visible en el render</h3>
+      <p>Los meshes cambian de LOD durante la cámara. Solución: <code class="inline-code">r.StaticMeshLODDistanceScale 0</code> y <code class="inline-code">foliage.ForceLOD 0</code>. Verifica que también tengas LODs configurados correctamente en los assets.</p>
+    </div>
+
+    <div class="card">
+      <h3>🔴 VRAM out of memory crash</h3>
+      <p>Muy común con r.ScreenPercentage alto + texturas grandes. Soluciones: Reducir ScreenPercentage, activar r.Streaming.PoolSize más bajo, o renderizar en tiles si la GPU es limitada. Mínimo 8GB VRAM para renders 4K con calidad alta.</p>
+    </div>
+
+    <div class="card">
+      <h3>🔴 Motion blur con ghosting</h3>
+      <p>Ocurre con r.TemporalAACurrentFrameWeight muy bajo en objetos rápidos. Solución: Subir el valor (0.3–0.5) o compensar con más Spatial Samples y menos Temporal.</p>
+    </div>
+
+    <div class="card">
+      <h3>🔴 Path Tracing muy lento</h3>
+      <p>Con SamplesPerPixel alto puede tomar horas por frame. Solución: Activar el denoiser de Path Tracing y reducir samples a 512–1024. El denoiser neural recupera mucha calidad con muy pocos samples.</p>
+    </div>
+
+    <div class="card">
+      <h3>🔴 Ruido de Lumen en sombras</h3>
+      <p>Las zonas oscuras con Lumen muestran ruido de GI. Solución: Aumentar <code class="inline-code">r.Lumen.FinalGather.Quality</code> a 4–8 y verificar que los warm-up frames están activos para que el historial temporal de Lumen se acumule.</p>
+    </div>
+
+    <div class="card">
+      <h3>🔴 CVars ignorados en el render</h3>
+      <p>Si tus CVars no parecen tener efecto, verifica: 1) Game Overrides tiene "Flush Grass Streaming" activado. 2) El preset está correctamente asignado al job. 3) No hay CVars conflictivos en ConsoleVariables.ini del proyecto que sobreescriban los de MRQ.</p>
+    </div>
+
+  </div>
+
+  <div class="info-block note mt-24">
+    <span class="info-icon">🧪</span>
+    <p><strong>Metodología de debug recomendada:</strong> Siempre prueba con un <strong>solo frame</strong> de tu secuencia antes de lanzar el render completo. Usa el botón "Render (Local)" con frame range limitado a 1–10 frames. Compara el resultado con el viewport y ajusta CVars iterativamente. Lanzar un render de 1000 frames sin probar primero es el error más costoso en tiempo que puedes cometer.</p>
+  </div>
+
+  <!-- Quick Reference Final -->
+  <div class="divider"></div>
+  <h3 style="font-size: 18px; font-weight: 700; color: #fff; margin-bottom: 16px;">Checklist pre-render — No olvidar</h3>
+  <div class="code-block">
+    <div class="code-header">
+      <span class="code-title">PRE-RENDER CHECKLIST</span>
+      <button class="copy-btn" data-copiar>COPIAR</button>
+    </div>
+    <pre><span class="comment">; ============= PRE-RENDER CHECKLIST MRQ =============</span>
+
+<span class="section-comment">; ✅ MRQ Settings verificados:</span>
+<span class="comment">;  → Game Overrides: Cinematic Quality Settings = ON</span>
+<span class="comment">;  → Game Overrides: Flush Grass Streaming = ON</span>
+<span class="comment">;  → Anti-Aliasing: Spatial Samples configurados</span>
+<span class="comment">;  → Anti-Aliasing: Temporal Samples configurados</span>
+<span class="comment">;  → Warm Up Frame Count: 32+ frames</span>
+<span class="comment">;  → Output: Resolución correcta (1080p / 2K / 4K)</span>
+<span class="comment">;  → Output: Formato correcto (EXR para post, PNG/JPG para entrega)</span>
+
+<span class="section-comment">; ✅ CVars esenciales presentes:</span>
+<span class="cvar-key">foliage.ForceLOD</span>             <span class="cvar-val">0</span>
+<span class="cvar-key">r.StaticMeshLODDistanceScale</span> <span class="cvar-val">0</span>
+<span class="cvar-key">r.MaxAnisotropy</span>              <span class="cvar-val">16</span>
+<span class="cvar-key">r.Streaming.PoolSize</span>         <span class="cvar-val">8000</span>
+<span class="cvar-key">r.MotionBlurQuality</span>          <span class="cvar-val">4</span>
+<span class="cvar-key">r.DepthOfFieldQuality</span>        <span class="cvar-val">4</span>
+<span class="cvar-key">r.ShadowQuality</span>              <span class="cvar-val">5</span>
+<span class="cvar-key">r.Shadow.MaxResolution</span>       <span class="cvar-val">4096</span>
+
+<span class="section-comment">; ✅ Verificación final:</span>
+<span class="comment">;  → Probar render de 5–10 frames primero</span>
+<span class="comment">;  → Comparar con viewport manualmente</span>
+<span class="comment">;  → Verificar GPU VRAM disponible</span>
+<span class="comment">;  → Confirmar espacio en disco para output</span>
+<span class="comment">;  → Salvar preset como .preset asset en Content Browser</span></pre>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-author">
+      <h3>Christian Mendez</h3>
+      <p class="role-line">Unreal Authorized Instructor &nbsp;·&nbsp; Academic Director</p>
+      <div class="institution-block">
+        <p>Material desarrollado para la</p>
+        <p><span class="inst-name">Licenciatura en Animación y Efectos Digitales</span></p>
+        <p style="margin-top: 6px;"><span class="inst-name">Escuela de Arte y Diseño</span></p>
+        <p><span class="univ-name">Universidad de Monterrey</span></p>
+      </div>
+    </div>
+    <div class="footer-credits">
+      <p>Basado en documentación oficial de Epic Games</p>
+      <p>Unreal Engine Movie Render Queue Documentation</p>
+      <p>Prácticas de producción cinematográfica en UE5</p>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span class="footer-bottom-sig">Guía desarrollada por Christian Mendez</span>
+    <span class="footer-bottom-compat">UE 5.4 / 5.5 / 5.6 Compatible</span>
+  </div>
+</footer>
+
+</div>
+</div>
+</main>
+
+<footer class="c-foot">
+  <span>Variables de consola para Movie Render Queue · Guías y herramientas · Comunidad LAED · Universidad de Monterrey</span>
+  <a href="../index.html">← Volver a Guías y herramientas</a>
+</footer>
+
+<script src="../../codigo/js/laed-firebase-config.js"></script>
+<script src="../../codigo/js/laed-auth.js"></script>
+<script src="../../codigo/js/laed-ui.js"></script>
+<script src="../../codigo/js/guia-recurso.js"></script>
+</body>
+</html>
