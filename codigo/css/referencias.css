@@ -119,4 +119,4 @@ html.ref-abierta{overflow:hidden}
 .lang-btn{min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center;padding:0 8px;background:none;border:1px solid transparent;border-radius:var(--radius);color:var(--muted);font:inherit;cursor:pointer;transition:color .15s ease,border-color .15s ease}
 .lang-btn:hover{color:var(--white)}
 .lang-btn.active{color:var(--white);border-color:var(--rule)}
-.lang-sep{color:var(--faint)}
+.lang-sep{color:var(--muted)}

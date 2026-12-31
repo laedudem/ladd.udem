@@ -122,5 +122,5 @@
 .gr-pag .rec :is(code,.inline-code),.gr-pag .rec-unreal-estructura .tree-header span{overflow-wrap:anywhere}
 /* Árboles de carpetas: conservan su forma y se deslizan a lo ancho en pantallas angostas */
 .gr-pag .rec-unreal-estructura .tree-body pre{overflow-x:auto}
-/* Palabras con guion (precio-rendimiento, 1–2, full-tower): no se parten entre renglones (las marca guia-recurso.js) */
-.gr-pag .rec .gr-nb{white-space:nowrap}
+/* Pie de Proyectos UE5: la firma y la compatibilidad tenían opacidad .6 y .4 (2–3:1) */
+.gr-pag :is(.rec-unreal-estructura,.rec-unreal-render) :is(.footer-bottom-sig,.footer-bottom-compat){opacity:1}

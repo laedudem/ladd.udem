@@ -327,7 +327,48 @@
   }
   window.LAEDUI = { desliza: desliza };
 
+  /* Palabras compuestas (precio-rendimiento, full-tower, 2014–2016, 9.2): el navegador las partía en el guion o el
+     punto y quedaban mitad en un renglón y mitad en otro. Se envuelven en .gr-nb (white-space:nowrap) sin cambiar el
+     texto. No toca código, comandos, campos ni botones. También corre sobre lo que las páginas pintan después. */
+  var COMPUESTA = /[^\s]*(?:[\p{L}\p{N}°][-–.]|—)[\p{L}\p{N}][^\s]*/gu, HAY_COMPUESTA = /(?:[\p{L}\p{N}°][-–.]|—)[\p{L}\p{N}]/u;
+  var NO_PARTIR_EXCLUYE = 'code,pre,kbd,samp,script,style,textarea,select,option,button,input,svg,.gr-nb,[contenteditable],.lu-panel';
+  function noPartir(cont) {
+    if (!cont || cont.nodeType !== 1 || cont.closest(NO_PARTIR_EXCLUYE)) return;
+    var tw = document.createTreeWalker(cont, NodeFilter.SHOW_TEXT, { acceptNode: function (n) {
+      var p = n.parentElement;
+      // En un contenedor flex o grid cada span sería un elemento aparte y cambiaría el acomodo: ahí no se toca
+      return p && HAY_COMPUESTA.test(n.nodeValue) && !p.closest(NO_PARTIR_EXCLUYE) && !/flex|grid/.test(getComputedStyle(p).display) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+    } });
+    var nodos = []; while (tw.nextNode()) nodos.push(tw.currentNode);
+    nodos.forEach(function (n) {
+      var t = n.nodeValue, frag = document.createDocumentFragment(), ult = 0, m, cambia = false;
+      COMPUESTA.lastIndex = 0;
+      while ((m = COMPUESTA.exec(t))) {
+        if (m[0].length > 24 || /^https?:|@|\//.test(m[0])) continue;   // direcciones y rutas largas sí pueden partirse
+        cambia = true;
+        frag.appendChild(document.createTextNode(t.slice(ult, m.index)));
+        var s = document.createElement('span'); s.className = 'gr-nb'; s.textContent = m[0]; frag.appendChild(s);
+        ult = m.index + m[0].length;
+      }
+      if (!cambia) return;
+      frag.appendChild(document.createTextNode(t.slice(ult)));
+      n.parentNode.replaceChild(frag, n);
+    });
+  }
+  function vigilarCompuestas() {
+    var raiz = document.body; noPartir(document.querySelector('main') || raiz);
+    if (!window.MutationObserver) return;
+    var cola = [], pendiente = false;
+    new MutationObserver(function (ms) {
+      ms.forEach(function (m) { [].forEach.call(m.addedNodes, function (x) { if (x.nodeType === 1 && !x.classList.contains('gr-nb')) cola.push(x); else if (x.nodeType === 3 && x.parentElement) cola.push(x.parentElement); }); });
+      if (pendiente || !cola.length) return;
+      pendiente = true;
+      requestAnimationFrame(function () { pendiente = false; var l = cola; cola = []; l.forEach(function (e) { if (e.isConnected) noPartir(e); }); });
+    }).observe(raiz, { childList: true, subtree: true });
+  }
+
   function montar() {
+    vigilarCompuestas();
     apagarComunidad();
     deslizables();
     document.body.appendChild(fondo);

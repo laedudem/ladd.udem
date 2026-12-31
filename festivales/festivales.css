@@ -1,3 +1,6 @@
+/* Contraste (31 dic): el texto que toma el color de su categoría (--c) lo usa aclarado un 35 % con blanco.
+   Los tonos 500–600 de la paleta (#7c3aed, #2563eb, #f43f5e, #7a7a9a) daban 2.8–4.4:1 sobre las tarjetas;
+   bordes, fondos y barras conservan el color original. */
 /* ─────────────────────────────────────────────────────────────
    LAED · RUTA DE FESTIVALES (festivales.css)
    Paleta: la ORIGINAL del proyecto laedudem/festivales_LAED, sin
@@ -98,11 +101,11 @@ body.fx main a{color:var(--violet-soft)}
 /* Tipos */
 .fx-tipos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:16px}
 .fx-tipo{position:relative;border-top:3px solid var(--c)}
-.fx-tipo-n{display:inline-grid;place-items:center;width:32px;height:32px;margin-bottom:12px;border-radius:var(--radius);background:color-mix(in srgb,var(--c) 20%,transparent);color:var(--c);font:600 15px 'DM Mono',monospace}
+.fx-tipo-n{display:inline-grid;place-items:center;width:32px;height:32px;margin-bottom:12px;border-radius:var(--radius);background:color-mix(in srgb,var(--c) 20%,transparent);color:color-mix(in oklab,var(--c),#fff 35%);font:600 15px 'DM Mono',monospace}
 .fx-links{list-style:none;display:grid;gap:6px;margin-top:16px}
 .fx-links a,.fx-links span{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:44px;padding:8px 12px;border-radius:var(--radius);background:var(--surface);color:var(--t1)!important;text-decoration:none;font-size:15px;font-weight:500}
 .fx-links a:hover{background:#232340}
-.fx-links small{color:var(--t3);font-size:13px;font-weight:400;white-space:nowrap}
+.fx-links small{color:var(--t3);font-size:13px;font-weight:400;text-align:right;min-width:0}   /* antes nowrap: en iPad la descripción se salía hasta 60 px */
 .fx-links-2{grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr))}
 
 /* Tablas */
@@ -125,8 +128,8 @@ body.fx main a{color:var(--violet-soft)}
 /* Fases */
 .fx-fases{list-style:none;display:grid;gap:16px}
 .fx-fase{display:grid;grid-template-columns:64px 1fr;gap:20px;padding:24px;background:var(--fcard);border:1px solid var(--border);border-left:3px solid var(--c);border-radius:var(--radius)}
-.fx-fase-n{font-family:'Bebas Neue',sans-serif;font-size:56px;line-height:.9;color:var(--c)}
-.fx-fase .fx-mini{color:var(--c)}.fx-fase .fx-mini span{color:var(--t3)}
+.fx-fase-n{font-family:'Bebas Neue',sans-serif;font-size:56px;line-height:.9;color:color-mix(in oklab,var(--c),#fff 35%)}
+.fx-fase .fx-mini{color:color-mix(in oklab,var(--c),#fff 35%)}.fx-fase .fx-mini span{color:var(--t3)}
 .fx-fase h3{font-size:19px;font-weight:700;margin-bottom:8px}
 .fx-fase>div>p{color:var(--t2);line-height:1.65}
 @media(max-width:599px){.fx-fase{grid-template-columns:1fr;gap:4px}.fx-fase-n{font-size:40px}}
@@ -137,7 +140,7 @@ body.fx main a{color:var(--violet-soft)}
 .fx-chips a,.fx-chips span{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border-radius:var(--radius);border:1px solid var(--border);background:var(--surface);color:var(--t1)!important;text-decoration:none;font-size:14px}
 .fx-chips a:hover{border-color:var(--c,var(--violet-glow))}
 .fx-obj{margin-top:16px;padding-top:14px;border-top:1px solid var(--border);color:var(--t2)}
-.fx-obj b{color:var(--c)}
+.fx-obj b{color:color-mix(in oklab,var(--c),#fff 35%)}
 
 /* Preparación */
 .fx-mats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:14px}
@@ -148,7 +151,7 @@ body.fx main a{color:var(--violet-soft)}
 /* Estrategia */
 .fx-timing{display:grid;gap:12px}
 .fx-timing div{padding:12px 14px;border-radius:var(--radius);border-left:3px solid var(--c);background:var(--surface)}
-.fx-timing dt{font-weight:700;color:var(--c)}
+.fx-timing dt{font-weight:700;color:color-mix(in oklab,var(--c),#fff 35%)}
 .fx-timing dd{color:var(--t2);font-size:15px;line-height:1.55;margin-top:4px}
 .fx-ok{list-style:none;display:grid;gap:10px}
 .fx-ok li{position:relative;padding-left:24px;color:var(--t2);line-height:1.55}
@@ -156,11 +159,11 @@ body.fx main a{color:var(--violet-soft)}
 .fx-prioridad{margin-top:16px}
 .fx-prios{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:12px}
 .fx-prios>div{padding:16px;border-radius:var(--radius);background:var(--surface);border-top:3px solid var(--c)}
-.fx-prios .fx-mini{color:var(--c)}
+.fx-prios .fx-mini{color:color-mix(in oklab,var(--c),#fff 35%)}
 .fx-prios b{display:block;font-size:15px;margin-bottom:10px}
 .fx-prios ul{list-style:none;display:grid;gap:6px}
 .fx-prios li{position:relative;padding-left:14px;font-size:14px;color:var(--t2)}
-.fx-prios li::before{content:"·";position:absolute;left:2px;color:var(--c);font-weight:700}
+.fx-prios li::before{content:"·";position:absolute;left:2px;color:color-mix(in oklab,var(--c),#fff 35%);font-weight:700}
 
 /* Errores */
 .fx-errores{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:14px}
@@ -185,10 +188,10 @@ body.fx main a{color:var(--violet-soft)}
 @media(max-width:959px){.fx-rutap-g{grid-template-columns:1fr}}
 .fx-ruta-l{list-style:none;counter-reset:r;display:grid;gap:8px}
 .fx-ruta-l li{counter-increment:r;display:grid;grid-template-columns:36px 1fr;column-gap:12px;align-items:center;padding:10px 12px;border-radius:var(--radius);background:var(--surface)}
-.fx-ruta-l li::before{content:counter(r,decimal-leading-zero);grid-row:span 2;font:500 14px 'DM Mono',monospace;color:var(--c)}
+.fx-ruta-l li::before{content:counter(r,decimal-leading-zero);grid-row:span 2;font:500 14px 'DM Mono',monospace;color:color-mix(in oklab,var(--c),#fff 35%)}
 .fx-ruta-l a,.fx-ruta-l b{font-weight:600;color:var(--t1)!important;text-decoration:none}
 .fx-ruta-l span{color:var(--t3);font-size:14px}
-.fx-rutap .fx-mini{color:var(--c)}
+.fx-rutap .fx-mini{color:color-mix(in oklab,var(--c),#fff 35%)}
 .fx-nota{margin-top:20px;padding:16px;border-radius:var(--radius);background:rgba(255,255,255,.04);border:1px solid var(--border)}
 
 /* Checklist */
@@ -281,7 +284,7 @@ body.fx [hidden]{display:none!important} /* el display de los componentes no deb
 .fx-pill.fx-pr-alta{background:rgba(16,185,129,.15);color:var(--mint-soft)}
 .fx-pill.fx-pr-media{background:rgba(245,158,11,.14);color:var(--gold-soft)}
 .fx-pill.fx-pr-baja{background:rgba(255,255,255,.06);color:var(--t3)}
-.fx-pill.fx-est{background:color-mix(in srgb,var(--c) 16%,transparent);color:var(--c);white-space:nowrap}
+.fx-pill.fx-est{background:color-mix(in srgb,var(--c) 16%,transparent);color:color-mix(in oklab,var(--c),#fff 35%);white-space:nowrap}
 .fx-post-barra{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:flex-end;justify-content:space-between;margin-bottom:16px}
 .fx-post-barra .fx-filtros{margin:0}
 .fx-pver{min-width:min(280px,100%)}
@@ -416,8 +419,8 @@ body.fx [hidden]{display:none!important} /* el display de los componentes no deb
 .fx-filtros{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
 .fx-filtros button{flex:none;min-height:44px;padding:8px 14px;border-radius:var(--radius);border:1px solid var(--rule);background:transparent;color:var(--t1);font:400 12px 'DM Mono',monospace;letter-spacing:.06em;cursor:pointer}
 .fx-filtros button:hover{border-color:var(--c);color:var(--t1)}
-.fx-filtros i{font-style:normal;opacity:.6;margin-left:6px}
-.fx-filtros button[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#fff;font-weight:700}
+.fx-filtros i{font-style:normal;opacity:.9;margin-left:6px}
+.fx-filtros button[aria-pressed=true]{background:color-mix(in srgb,var(--c) 24%,transparent);border-color:var(--c);color:color-mix(in oklab,var(--c),#fff 35%);font-weight:700}   /* antes fondo pleno con texto blanco: 1.9–3:1 en ámbar, menta, azul claro y coral */
 .fx-cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:12px}
 .fx-ccard{display:flex;flex-direction:column;gap:10px;padding:16px 18px;background:var(--fcard);border:1px solid var(--border);border-radius:var(--radius)}
 .fx-ccard.fav{border-color:rgba(245,158,11,.55)}
@@ -437,7 +440,7 @@ body.fx [hidden]{display:none!important} /* el display de los componentes no deb
 .fx-verif{margin:10px 0 0;font-size:.78rem;color:var(--t3)}
 .fx-verif a{display:inline-flex;align-items:center;min-height:44px;margin:-12px 0}
 .fx-st-check{background:rgba(255,255,255,.06);color:var(--t2)}
-.fx-nivel{background:var(--bg);color:var(--c)}
+.fx-nivel{background:var(--bg);color:color-mix(in oklab,var(--c),#fff 35%)}
 .fx-stud{background:rgba(16,185,129,.1);color:var(--mint-soft)}
 .fx-tag{padding:3px 9px;border-radius:var(--radius);font:500 12px 'DM Mono',monospace;background:var(--bg,rgba(255,255,255,.07));color:var(--c,var(--t2))}
 .fx-ccard-f{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin-top:auto}
@@ -445,7 +448,7 @@ body.fx [hidden]{display:none!important} /* el display de los componentes no deb
 .fx-dl small{display:block;font-family:'DM Mono',monospace;font-size:12px;font-weight:400;color:var(--t3);margin-top:2px}
 .fx-add{flex:none;min-height:44px;padding:0 14px;border-radius:var(--radius);border:1px solid var(--border);background:transparent;color:var(--t2);font:700 12px 'DM Mono',monospace;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;white-space:nowrap}
 .fx-add:hover{border-color:var(--violet-glow);color:var(--t1)}
-.fx-add-est{border-color:var(--c);color:var(--c)}
+.fx-add-est{border-color:var(--c);color:color-mix(in oklab,var(--c),#fff 35%)}
 .fx-add[aria-pressed=true]{background:rgba(245,158,11,.15);border-color:rgba(245,158,11,.5);color:var(--gold-soft)}
 .fx-note{font-size:14px;color:var(--t3);line-height:1.5}
 .fx-clist{display:grid;gap:6px}
@@ -454,6 +457,8 @@ body.fx [hidden]{display:none!important} /* el display de los componentes no deb
 .fx-crow small{font-family:'DM Mono',monospace;font-size:12px;color:var(--t3);white-space:nowrap}
 .fx-crow .fx-estrella{margin:0}
 @media(max-width:759px){.fx-crow{grid-template-columns:auto minmax(0,1fr) auto auto}.fx-crow .fx-cpais,.fx-crow .fx-pill.fx-st-open,.fx-crow .fx-pill.fx-st-check,.fx-crow .fx-pill.fx-st-conf{display:none}}
+/* Teléfono: en la vista de lista el nombre quedaba en ~44 px y se encimaba con su flecha; la fecha baja bajo el nombre */
+@media(max-width:599px){.fx-crow{grid-template-columns:auto minmax(0,1fr) auto;row-gap:0}.fx-crow>.fx-nivel{grid-row:1/span 2}.fx-crow>.fx-ccard-h{grid-column:2;grid-row:1}.fx-crow>small:not(.fx-cpais){grid-column:2;grid-row:2}.fx-crow>.fx-crow-acc{grid-column:3;grid-row:1/span 2}.fx-crow :is(.fx-titulo,.fx-ccard-h b){margin:0}}
 .fx-tl{margin-bottom:28px}
 .fx-tl h3{font-family:'DM Mono',monospace;font-size:13px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--violet-soft);margin-bottom:12px}
 .fx-tl h3 span{color:var(--t3)}

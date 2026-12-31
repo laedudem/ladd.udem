@@ -115,3 +115,6 @@ html :is(.c-btn,.c-out,.c-menu,.go,.fx-btn,.gr-ver,.ref-btn,.ref-medio,.pp-btn,.
   @starting-style{dialog[open]{transform:none}}
   html :is(.c-btn,.c-out,.c-menu,.go,.fx-btn,.gr-ver,.ref-btn,.ref-medio,.pp-btn,.btn-y,.btn-g,.nav-cta,.lu-x,.lu-arriba,.fx-add,.lu-desl-b):active{transform:none}
 }
+
+/* Palabras compuestas (precio-rendimiento, 2014–2016, full-tower, 9.2): no se parten entre renglones. Las marca laed-ui.js */
+.gr-nb{white-space:nowrap}

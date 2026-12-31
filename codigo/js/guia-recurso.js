@@ -94,40 +94,4 @@
     }
   };
   LAEDGuia.ocultarRotas();
-
-  /* Palabras compuestas (precio-rendimiento, full-tower, 1–2, 9.2): el navegador las partía en el guion o el punto
-     y quedaban mitad en un renglón y mitad en el otro. Se envuelven en .gr-nb (white-space:nowrap) sin cambiar el texto.
-     No toca código, comandos ni campos. También corre sobre lo que pintan después los scripts de cada guía. */
-  var COMPUESTA = /[^\s]*[\p{L}\p{N}°][-–.][\p{L}\p{N}][^\s]*/gu;
-  var EXCLUIR = 'code,pre,kbd,samp,script,style,textarea,select,option,button,.gr-nb,[contenteditable]';
-  function noPartir(cont) {
-    var tw = document.createTreeWalker(cont, NodeFilter.SHOW_TEXT, {
-      acceptNode: function (n) {
-        var p = n.parentElement;
-        return p && !p.closest(EXCLUIR) && /[\p{L}\p{N}°][-–.][\p{L}\p{N}]/u.test(n.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
-      }
-    });
-    var nodos = []; while (tw.nextNode()) nodos.push(tw.currentNode);
-    nodos.forEach(function (n) {
-      var t = n.nodeValue, frag = document.createDocumentFragment(), ult = 0, m, cambia = false;
-      COMPUESTA.lastIndex = 0;
-      while ((m = COMPUESTA.exec(t))) {
-        if (m[0].length > 24 || /^https?:|@|\//.test(m[0])) continue;   // direcciones y rutas largas sí pueden partirse
-        cambia = true;
-        frag.appendChild(document.createTextNode(t.slice(ult, m.index)));
-        var s = document.createElement('span'); s.className = 'gr-nb'; s.textContent = m[0]; frag.appendChild(s);
-        ult = m.index + m[0].length;
-      }
-      if (!cambia) return;
-      frag.appendChild(document.createTextNode(t.slice(ult)));
-      n.parentNode.replaceChild(frag, n);
-    });
-  }
-  noPartir(raiz);
-  var pendiente = false;
-  new MutationObserver(function (ms) {
-    if (pendiente || !ms.some(function (m) { return [].some.call(m.addedNodes, function (x) { return x.nodeType === 1 && !(x.classList && x.classList.contains('gr-nb')); }); })) return;
-    pendiente = true;
-    requestAnimationFrame(function () { pendiente = false; noPartir(raiz); });
-  }).observe(raiz, { childList: true, subtree: true });
 })();
