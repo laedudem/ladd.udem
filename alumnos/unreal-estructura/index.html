@@ -9,7 +9,6 @@
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,700;1,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300;400;500;600;700&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../../codigo/css/laed-comunidad.css">
 <link rel="stylesheet" href="../../codigo/css/laed-acceso.css">
 <link rel="stylesheet" href="../../codigo/css/laed-ui.css">
@@ -38,61 +37,22 @@
 </header>
 
 <main id="main">
-  <div class="gr-barra">
-    <div class="gr-arriba">
-      <nav class="gr-miga" aria-label="Ruta"><a href="../../index.html#ecosistema">Comunidad LAED</a><span aria-hidden="true">/</span><a href="../index.html">Guías y herramientas</a><span aria-hidden="true">/</span><span aria-current="page">Estructura de proyecto en Unreal Engine</span></nav>
-      <a class="gr-repo" href="https://github.com/laedudem/Estructura-de-proyecto-Unreal-Engine" target="_blank" rel="noopener noreferrer">Repositorio de la guía <span aria-hidden="true">↗</span></a>
-    </div>
-    <nav class="herr-nav gr-hermanas" aria-label="Guías y herramientas" data-desliza><a href="../index.html#biblioteca">Biblioteca</a><a href="../hardware/index.html">Manual de hardware</a><a href="../unreal-render/index.html">Render en UE5 (CVars)</a><a href="../unreal-estructura/index.html" aria-current="page">Proyectos en UE5</a><a href="../referencias/index.html">Referencias de VFX</a></nav>
-  </div>
 
-<div class="rec rec-lateral rec-unreal-estructura" id="contenido" tabindex="-1">
+<header class="c-head gr-head" id="hero">
+  <nav class="c-miga" aria-label="Ruta"><a href="../../index.html#ecosistema">Comunidad LAED</a><span aria-hidden="true">/</span><a href="../index.html">Guías y herramientas</a><span aria-hidden="true">/</span><span aria-current="page">Proyectos en UE5</span></nav>
+  <div class="c-eye">Unreal Engine 5 · Asset Naming · Folder Structure</div>
+  <h1 class="c-title">Naming Conventions &amp; <span>Estructura de Carpetas</span></h1>
+  <p class="c-sub">Guía profesional de organización de assets y carpetas en Unreal Engine 5. Aprende a nombrar correctamente cada tipo de asset y a mantener un proyecto limpio, escalable y listo para producción.</p>
+  <dl class="c-cifras"><div><dt>50+</dt><dd>Prefijos documentados</dd></div><div><dt>8</dt><dd>Categorías de assets</dd></div><div><dt>1</dt><dd>Patrón universal</dd></div><div><dt>UE5</dt><dd>Optimizado para</dd></div></dl>
+  <nav class="herr-nav" aria-label="Guías y herramientas" data-desliza><a href="../index.html#biblioteca">Biblioteca</a><a href="../hardware/index.html">Manual de hardware</a><a href="../unreal-render/index.html">Render en UE5 (CVars)</a><a href="../unreal-estructura/index.html" aria-current="page">Proyectos en UE5</a><a href="../referencias/index.html">Referencias de VFX</a></nav>
+</header>
+<nav class="c-subnav" aria-label="Secciones de la guía"><div class="c-subnav-in"><ul class="c-subnav-links" data-desliza><li class="c-subnav-g" aria-hidden="true">Fundamentos</li><li><a href="#intro">Introducción</a></li><li><a href="#cases">Tipos de Nomenclatura</a></li><li><a href="#pattern">Patrón de Naming</a></li><li class="c-subnav-g" aria-hidden="true">Assets</li><li><a href="#blueprints">Blueprints</a></li><li><a href="#meshes">Meshes</a></li><li><a href="#materials">Materials</a></li><li><a href="#textures">Textures</a></li><li><a href="#animations">Animations</a></li><li><a href="#vfx">VFX &amp; Audio</a></li><li class="c-subnav-g" aria-hidden="true">Estructura</li><li><a href="#folders">Estructura de Carpetas</a></li><li><a href="#example">Ejemplo Guiado</a></li><li><a href="#rules">Reglas de Oro</a></li></ul></div></nav>
+<div class="rec rec-unreal-estructura" id="contenido" tabindex="-1">
 <!-- ═══ SIDEBAR ═══ -->
-<nav class="rec-lado" aria-label="Secciones de la guía">
-  <div class="nav-brand">
-    <span class="engine-tag">Unreal Engine 5</span>
-    <h2>Naming &amp; Folders<br><span>Style Guide</span></h2>
-  </div>
-  <ul data-desliza>
-    <li class="nav-group-label">Fundamentos</li>
-    <li><a href="#intro" class="active"><span class="n">01</span>Introducción</a></li>
-    <li><a href="#cases"><span class="n">02</span>Tipos de Nomenclatura</a></li>
-    <li><a href="#pattern"><span class="n">03</span>Patrón de Naming</a></li>
-    <li class="nav-group-label">Assets</li>
-    <li><a href="#blueprints"><span class="n">04</span>Blueprints</a></li>
-    <li><a href="#meshes"><span class="n">05</span>Meshes</a></li>
-    <li><a href="#materials"><span class="n">06</span>Materials</a></li>
-    <li><a href="#textures"><span class="n">07</span>Textures</a></li>
-    <li><a href="#animations"><span class="n">08</span>Animations</a></li>
-    <li><a href="#vfx"><span class="n">09</span>VFX &amp; Audio</a></li>
-    <li class="nav-group-label">Estructura</li>
-    <li><a href="#folders"><span class="n">10</span>Estructura de Carpetas</a></li>
-    <li><a href="#example"><span class="n">11</span>Ejemplo Guiado</a></li>
-    <li><a href="#rules"><span class="n">12</span>Reglas de Oro</a></li>
-  </ul>
-</nav>
 
 <!-- ═══ MAIN ═══ -->
 <div class="rec-main">
 
-<!-- HERO -->
-<div class="hero" id="hero">
-  <div class="hero-tags">
-    <span class="htag htag-blue">Unreal Engine 5</span>
-    <span class="htag htag-purple">Asset Naming</span>
-    <span class="htag htag-teal">Folder Structure</span>
-  </div>
-  <h1>Naming Conventions<br>&amp; <span class="hi">Estructura</span> de<br><span class="hi2">Carpetas</span></h1>
-  <p class="hero-lead">
-    Guía profesional de organización de assets y carpetas en Unreal Engine 5. Aprende a nombrar correctamente cada tipo de asset y a mantener un proyecto limpio, escalable y listo para producción.
-  </p>
-  <div class="hero-stats">
-    <div class="hstat"><span class="hstat-num">50+</span><span class="hstat-label">Prefijos documentados</span></div>
-    <div class="hstat"><span class="hstat-num">8</span><span class="hstat-label">Categorías de assets</span></div>
-    <div class="hstat"><span class="hstat-num">1</span><span class="hstat-label">Patrón universal</span></div>
-    <div class="hstat"><span class="hstat-num">UE5</span><span class="hstat-label">Optimizado para</span></div>
-  </div>
-</div>
 
 <!-- ── SECTION 1: INTRO ── -->
 <section id="intro">
@@ -232,7 +192,7 @@
   </div>
 
   <div class="prefix-table-wrap">
-    <table class="prefix-table">
+    <table class="prefix-table c-tabla">
       <thead>
         <tr>
           <th>Prefijo</th>
@@ -336,7 +296,7 @@
   </div>
 
   <div class="prefix-table-wrap">
-    <table class="prefix-table">
+    <table class="prefix-table c-tabla">
       <thead>
         <tr>
           <th>Prefijo</th>
@@ -397,7 +357,7 @@
   </div>
 
   <div class="prefix-table-wrap">
-    <table class="prefix-table">
+    <table class="prefix-table c-tabla">
       <thead>
         <tr>
           <th>Prefijo</th>
@@ -464,7 +424,7 @@
   </div>
 
   <div class="prefix-table-wrap">
-    <table class="prefix-table">
+    <table class="prefix-table c-tabla">
       <thead>
         <tr>
           <th>Prefijo / Sufijo</th>
@@ -567,7 +527,7 @@
   </div>
 
   <div class="prefix-table-wrap">
-    <table class="prefix-table">
+    <table class="prefix-table c-tabla">
       <thead>
         <tr>
           <th>Prefijo</th>
@@ -658,7 +618,7 @@
   </div>
 
   <div class="prefix-table-wrap">
-    <table class="prefix-table">
+    <table class="prefix-table c-tabla">
       <thead>
         <tr><th>Prefijo</th><th>Tipo</th><th>Ejemplo</th><th>Descripción</th></tr>
       </thead>
@@ -678,7 +638,7 @@
   </div>
 
   <div class="prefix-table-wrap">
-    <table class="prefix-table">
+    <table class="prefix-table c-tabla">
       <thead>
         <tr><th>Prefijo</th><th>Tipo</th><th>Ejemplo</th><th>Descripción</th></tr>
       </thead>

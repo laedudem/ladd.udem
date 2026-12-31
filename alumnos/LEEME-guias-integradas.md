@@ -15,9 +15,38 @@ Tres guías de LAED, que antes vivían en sitios aparte de GitHub Pages, ahora f
 - **La identidad de cada guía**: su paleta, su tipografía y su hero. Su CSS está en `alumnos/<guía>/<guía>.css`, acotado a `.rec-<guía>` para no mezclarse con Comunidad.
 - **Las funciones originales**: botones «COPIAR», pestañas de etapas, fichas de equipos y comparador con filtros.
 
+## Homologación con Comunidad LAED (30 dic 2026)
+
+Las guías usan los mismos componentes que el resto de la plataforma; solo conservan su color.
+
+| Pieza | Componente de Comunidad (`laed-comunidad.css`) |
+| --- | --- |
+| Encabezado (antes el hero de cada guía) | `.c-head` con `.c-miga`, `.c-eye`, `.c-title`, `.c-sub` y `.c-cifras` |
+| Pasar entre guías | `.herr-nav` |
+| Índice de secciones (antes lateral o barra propia) | `.c-subnav` con `.c-subnav-links` y grupos `.c-subnav-g`, fijo bajo la barra superior |
+| Botones (comenzar, copiar, fabricante, tienda) | `.c-btn` y `.c-btn.ghost` |
+| Etapas del manual de hardware | `.c-tabs` (con teclado: flechas, Inicio y Fin) |
+| Tablas | `.c-tabla` |
+| Filtros del comparador | `.c-select` |
+| Pie | `.c-foot` |
+
+- **Tipografía**: Bebas Neue (títulos), DM Sans (texto) y DM Mono (etiquetas y código), en lugar de Space Grotesk, Quicksand y Space Mono.
+- **Radio**: 3 px (`--radius`) en tarjetas, bloques de código, etiquetas y avisos.
+- **Fondos, bordes y textos**: los neutros de Comunidad.
+- **Color de identidad** (`--accent` en encabezado, submenú, botones, pestañas, enlaces y foco):
+  - Manual de hardware: `#a78bfa`;
+  - Render en UE5: `#00e5ff`;
+  - Proyectos en UE5: `#4f8eff`.
+
+  Los colores de categoría del contenido (niveles, etiquetas, medidores) se conservan.
+- **Sin accesos a GitHub**:
+  - se quitaron el enlace «Repositorio de la guía» y los botones «Repositorio» de la biblioteca;
+  - la biblioteca ya no muestra repositorio cuando la guía vive en Comunidad;
+  - `biblioteca.json` ya no trae `repo` en estas entradas.
+
 ## Qué cambió para integrarlas
 
-- **Navegación de Comunidad**: barra superior, ruta (Comunidad LAED / Guías y herramientas / guía), una barra para pasar entre las guías y el pie de Guías y herramientas.
+- **Navegación de Comunidad**: barra superior, ruta (Comunidad LAED / Guías y herramientas / guía), guías hermanas y pie de Guías y herramientas.
 - **Índice propio de cada guía**: queda fijo bajo la barra de Comunidad y marca la sección que estás leyendo.
   - En tablet y móvil, el índice lateral de las guías de Unreal (antes desaparecía) es una barra deslizable.
   - El manual de hardware ya no usa menú de hamburguesa: sus secciones se deslizan.

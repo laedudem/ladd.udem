@@ -9,7 +9,6 @@
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,700;1,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300;400;500;600;700&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../../codigo/css/laed-comunidad.css">
 <link rel="stylesheet" href="../../codigo/css/laed-acceso.css">
 <link rel="stylesheet" href="../../codigo/css/laed-ui.css">
@@ -38,61 +37,22 @@
 </header>
 
 <main id="main">
-  <div class="gr-barra">
-    <div class="gr-arriba">
-      <nav class="gr-miga" aria-label="Ruta"><a href="../../index.html#ecosistema">Comunidad LAED</a><span aria-hidden="true">/</span><a href="../index.html">Guías y herramientas</a><span aria-hidden="true">/</span><span aria-current="page">Variables de consola para Movie Render Queue</span></nav>
-      <a class="gr-repo" href="https://github.com/laedudem/UE-console-Variables" target="_blank" rel="noopener noreferrer">Repositorio de la guía <span aria-hidden="true">↗</span></a>
-    </div>
-    <nav class="herr-nav gr-hermanas" aria-label="Guías y herramientas" data-desliza><a href="../index.html#biblioteca">Biblioteca</a><a href="../hardware/index.html">Manual de hardware</a><a href="../unreal-render/index.html" aria-current="page">Render en UE5 (CVars)</a><a href="../unreal-estructura/index.html">Proyectos en UE5</a><a href="../referencias/index.html">Referencias de VFX</a></nav>
-  </div>
 
-<div class="rec rec-lateral rec-unreal-render" id="contenido" tabindex="-1">
+<header class="c-head gr-head" id="intro">
+  <nav class="c-miga" aria-label="Ruta"><a href="../../index.html#ecosistema">Comunidad LAED</a><span aria-hidden="true">/</span><a href="../index.html">Guías y herramientas</a><span aria-hidden="true">/</span><span aria-current="page">Render en UE5 (CVars)</span></nav>
+  <div class="c-eye">Unreal Engine 5 · Movie Render Queue · UE 5.4 / 5.5+</div>
+  <h1 class="c-title">Console Variables para <span>Cinemáticas Profesionales</span></h1>
+  <p class="c-sub">La guía definitiva de CVars para Movie Render Queue. Controla calidad, tiempos de render y flujos de trabajo reales para producciones cinematográficas en Unreal Engine 5.</p>
+  <dl class="c-cifras"><div><dt>60+</dt><dd>CVars documentados</dd></div><div><dt>8</dt><dd>Presets listos</dd></div><div><dt>4</dt><dd>Niveles de calidad</dd></div><div><dt>UE5</dt><dd>Optimizado para</dd></div></dl>
+  <nav class="herr-nav" aria-label="Guías y herramientas" data-desliza><a href="../index.html#biblioteca">Biblioteca</a><a href="../hardware/index.html">Manual de hardware</a><a href="../unreal-render/index.html" aria-current="page">Render en UE5 (CVars)</a><a href="../unreal-estructura/index.html">Proyectos en UE5</a><a href="../referencias/index.html">Referencias de VFX</a></nav>
+</header>
+<nav class="c-subnav" aria-label="Secciones de la guía"><div class="c-subnav-in"><ul class="c-subnav-links" data-desliza><li class="c-subnav-g" aria-hidden="true">Fundamentos</li><li><a href="#intro-detail">Introducción</a></li><li><a href="#cvars-core">CVars Esenciales</a></li><li class="c-subnav-g" aria-hidden="true">Calidad</li><li><a href="#quality-tiers">Calidad vs Render Time</a></li><li><a href="#antialiasing">Anti-Aliasing & Sampling</a></li><li class="c-subnav-g" aria-hidden="true">Tecnología</li><li><a href="#lumen">Lumen</a></li><li><a href="#raytracing">Ray Tracing</a></li><li><a href="#pathtracing">Path Tracing</a></li><li class="c-subnav-g" aria-hidden="true">Producción</li><li><a href="#presets">Presets Completos</a></li><li><a href="#optimization">Optimización</a></li><li><a href="#errors">Errores Comunes</a></li></ul></div></nav>
+<div class="rec rec-unreal-render" id="contenido" tabindex="-1">
 <!-- SIDEBAR NAV -->
-<nav id="sidebar" class="rec-lado" aria-label="Secciones de la guía">
-  <div class="nav-logo">
-    <span class="ue-tag">Unreal Engine 5</span>
-    <h2>Movie Render Queue<br><span>CVars Guide</span></h2>
-  </div>
-  <ul data-desliza>
-    <li class="nav-section-label">Fundamentos</li>
-    <li><a href="#intro" class="active"><span class="num">01</span>Introducción</a></li>
-    <li><a href="#cvars-core"><span class="num">02</span>CVars Esenciales</a></li>
-    <li class="nav-section-label">Calidad</li>
-    <li><a href="#quality-tiers"><span class="num">03</span>Calidad vs Render Time</a></li>
-    <li><a href="#antialiasing"><span class="num">04</span>Anti-Aliasing & Sampling</a></li>
-    <li class="nav-section-label">Tecnología</li>
-    <li><a href="#lumen"><span class="num">05</span>Lumen</a></li>
-    <li><a href="#raytracing"><span class="num">06</span>Ray Tracing</a></li>
-    <li><a href="#pathtracing"><span class="num">07</span>Path Tracing</a></li>
-    <li class="nav-section-label">Producción</li>
-    <li><a href="#presets"><span class="num">08</span>Presets Completos</a></li>
-    <li><a href="#optimization"><span class="num">09</span>Optimización</a></li>
-    <li><a href="#errors"><span class="num">10</span>Errores Comunes</a></li>
-  </ul>
-</nav>
 
 <!-- MAIN CONTENT -->
 <div class="rec-main">
 
-<!-- HERO -->
-<div class="hero" id="intro">
-  <div class="hero-eyebrow">
-    <span class="tag-ue">Unreal Engine 5</span>
-    <span class="tag-mrq">Movie Render Queue</span>
-    <span class="tag-v5">UE 5.4 / 5.5+</span>
-  </div>
-  <h1>Console Variables<br>para <span class="accent">Cinemáticas</span><br><span class="accent2">Profesionales</span></h1>
-  <p class="hero-desc">
-    La guía definitiva de CVars para Movie Render Queue. Controla calidad, tiempos de render y 
-    flujos de trabajo reales para producciones cinematográficas en Unreal Engine 5.
-  </p>
-  <div class="hero-stats">
-    <div class="stat"><span class="stat-num">60+</span><span class="stat-label">CVars documentados</span></div>
-    <div class="stat"><span class="stat-num">8</span><span class="stat-label">Presets listos</span></div>
-    <div class="stat"><span class="stat-num">4</span><span class="stat-label">Niveles de calidad</span></div>
-    <div class="stat"><span class="stat-num">UE5</span><span class="stat-label">Optimizado para</span></div>
-  </div>
-</div>
 
 <!-- SECTION 1: INTRO -->
 <section id="intro-detail">
@@ -434,8 +394,8 @@
   <!-- Tabla resumen CVars adicionales -->
   <div class="mt-32">
     <h3 style="font-size: 18px; font-weight: 700; color: #fff; margin-bottom: 16px;">Referencia rápida — CVars adicionales</h3>
-    <div style="border: 1px solid var(--border); border-radius: 10px; overflow: hidden;">
-      <table class="comparison-table">
+    <div style="border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden;">
+      <table class="comparison-table c-tabla">
         <thead>
           <tr>
             <th>CVar</th>
@@ -563,7 +523,7 @@
           <div class="code-block" style="margin:0;">
             <div class="code-header">
               <span class="code-title">PREVIS.preset</span>
-              <button class="copy-btn" data-copiar>COPIAR</button>
+              <button class="c-btn ghost gr-copiar" data-copiar>COPIAR</button>
             </div>
             <pre><span class="comment">; Anti-Aliasing</span>
 <span class="comment">; AA Samples: Temporal=4, Spatial=1</span>
@@ -604,7 +564,7 @@
           <div class="code-block" style="margin:0;">
             <div class="code-header">
               <span class="code-title">BALANCED.preset</span>
-              <button class="copy-btn" data-copiar>COPIAR</button>
+              <button class="c-btn ghost gr-copiar" data-copiar>COPIAR</button>
             </div>
             <pre><span class="comment">; AA Samples: Temporal=8, Spatial=4</span>
 <span class="cvar-key">r.ScreenPercentage</span>           <span class="cvar-val">130</span>
@@ -643,7 +603,7 @@
           <div class="code-block" style="margin:0;">
             <div class="code-header">
               <span class="code-title">CINEMATIC.preset</span>
-              <button class="copy-btn" data-copiar>COPIAR</button>
+              <button class="c-btn ghost gr-copiar" data-copiar>COPIAR</button>
             </div>
             <pre><span class="comment">; AA Samples: Temporal=16, Spatial=8</span>
 <span class="cvar-key">r.ScreenPercentage</span>           <span class="cvar-val">150</span>
@@ -690,7 +650,7 @@
           <div class="code-block" style="margin:0;">
             <div class="code-header">
               <span class="code-title">PATH_TRACER.preset</span>
-              <button class="copy-btn" data-copiar>COPIAR</button>
+              <button class="c-btn ghost gr-copiar" data-copiar>COPIAR</button>
             </div>
             <pre><span class="comment">; Usar con Path Tracer Render Pass en MRQ</span>
 <span class="comment">; Samples: Path Tracer SPP = 4096+</span>
@@ -727,7 +687,7 @@
     <div class="sampling-card">
       <h3 class="gr-h4"><span style="color: var(--accent);">◈</span> Spatial Samples</h3>
       <p>Toman múltiples muestras dentro del mismo frame en posiciones ligeramente desplazadas (sub-pixel jitter). MRQ combina estos samples para reconstruir la imagen final. Elimina aliasing de bordes sin ghosting. Ideal para escenas con movimiento de cámara rápido.</p>
-      <table class="sample-table">
+      <table class="sample-table c-tabla">
         <thead><tr><th>Samples</th><th>Uso</th><th>Tiempo</th></tr></thead>
         <tbody>
           <tr><td>1</td><td>Previs rápida</td><td>×1</td></tr>
@@ -741,7 +701,7 @@
     <div class="sampling-card">
       <h3 class="gr-h4"><span style="color: var(--accent2);">◈</span> Temporal Samples</h3>
       <p>Renderizan el mismo frame en múltiples momentos dentro del intervalo de shutter, reconstruyendo motion blur y suavizando el ruido temporal. Produce el blur de movimiento más cinematográfico. A mayor cantidad, más suave el blur — pero puede causar ghosting con valores extremos.</p>
-      <table class="sample-table">
+      <table class="sample-table c-tabla">
         <thead><tr><th>Samples</th><th>Uso</th><th>Tiempo</th></tr></thead>
         <tbody>
           <tr><td>1</td><td>Sin motion blur MRQ</td><td>×1</td></tr>
@@ -890,7 +850,7 @@
   <div class="code-block mt-24">
     <div class="code-header">
       <span class="code-title">LUMEN_CINEMATIC.preset — Configuración completa recomendada</span>
-      <button class="copy-btn" data-copiar>COPIAR TODO</button>
+      <button class="c-btn ghost gr-copiar" data-copiar>COPIAR TODO</button>
     </div>
     <pre><span class="section-comment">; ===== LUMEN CINEMATIC PRESET =====</span>
 <span class="comment">; Recomendado para: Cinemáticas interiores/exteriores con Lumen</span>
@@ -940,8 +900,8 @@
     </div>
   </div>
 
-  <div style="border: 1px solid var(--border); border-radius: 10px; overflow: hidden; margin-bottom: 24px;">
-    <table class="comparison-table">
+  <div style="border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; margin-bottom: 24px;">
+    <table class="comparison-table c-tabla">
       <thead>
         <tr>
           <th>CVar</th>
@@ -1018,7 +978,7 @@
   <div class="code-block">
     <div class="code-header">
       <span class="code-title">RAY_TRACING_CINEMATIC.preset</span>
-      <button class="copy-btn" data-copiar>COPIAR</button>
+      <button class="c-btn ghost gr-copiar" data-copiar>COPIAR</button>
     </div>
     <pre><span class="section-comment">; ===== RAY TRACING CINEMATIC PRESET =====</span>
 <span class="comment">; Requiere GPU con DXR (DirectX Ray Tracing)</span>
@@ -1118,7 +1078,7 @@
   <div class="code-block mt-8">
     <div class="code-header">
       <span class="code-title">PATH_TRACING_COMPLETE.preset</span>
-      <button class="copy-btn" data-copiar>COPIAR</button>
+      <button class="c-btn ghost gr-copiar" data-copiar>COPIAR</button>
     </div>
     <pre><span class="section-comment">; ===== PATH TRACING COMPLETO =====</span>
 <span class="comment">; Activar en MRQ: Add Render Pass → Path Tracer</span>
@@ -1173,7 +1133,7 @@
       <div class="code-block" style="border:none;border-radius:0;margin:0;">
         <div class="code-header">
           <span class="code-title">GENERAL_CINEMATIC.preset</span>
-          <button class="copy-btn" data-copiar>COPIAR</button>
+          <button class="c-btn ghost gr-copiar" data-copiar>COPIAR</button>
         </div>
         <pre><span class="cvar-key">r.ScreenPercentage</span>              <span class="cvar-val">150</span>
 <span class="cvar-key">r.Lumen.FinalGather.Quality</span>     <span class="cvar-val">4</span>
@@ -1205,7 +1165,7 @@
       <div class="code-block" style="border:none;border-radius:0;margin:0;">
         <div class="code-header">
           <span class="code-title">PRODUCT_CLEAN.preset</span>
-          <button class="copy-btn" data-copiar>COPIAR</button>
+          <button class="c-btn ghost gr-copiar" data-copiar>COPIAR</button>
         </div>
         <pre><span class="cvar-key">r.ScreenPercentage</span>              <span class="cvar-val">200</span>
 <span class="cvar-key">r.PathTracing.MaxBounces</span>        <span class="cvar-val">16</span>
@@ -1233,7 +1193,7 @@
       <div class="code-block" style="border:none;border-radius:0;margin:0;">
         <div class="code-header">
           <span class="code-title">STYLIZED_ANIM.preset</span>
-          <button class="copy-btn" data-copiar>COPIAR</button>
+          <button class="c-btn ghost gr-copiar" data-copiar>COPIAR</button>
         </div>
         <pre><span class="cvar-key">r.ScreenPercentage</span>              <span class="cvar-val">150</span>
 <span class="cvar-key">r.MotionBlurQuality</span>             <span class="cvar-val">4</span>
@@ -1261,7 +1221,7 @@
       <div class="code-block" style="border:none;border-radius:0;margin:0;">
         <div class="code-header">
           <span class="code-title">SOCIAL_MEDIA.preset</span>
-          <button class="copy-btn" data-copiar>COPIAR</button>
+          <button class="c-btn ghost gr-copiar" data-copiar>COPIAR</button>
         </div>
         <pre><span class="cvar-key">r.ScreenPercentage</span>              <span class="cvar-val">120</span>
 <span class="cvar-key">r.Lumen.FinalGather.Quality</span>     <span class="cvar-val">2</span>
@@ -1289,7 +1249,7 @@
       <div class="code-block" style="border:none;border-radius:0;margin:0;">
         <div class="code-header">
           <span class="code-title">4K_CINEMATIC.preset</span>
-          <button class="copy-btn" data-copiar>COPIAR</button>
+          <button class="c-btn ghost gr-copiar" data-copiar>COPIAR</button>
         </div>
         <pre><span class="cvar-key">r.ScreenPercentage</span>              <span class="cvar-val">125</span>
 <span class="cvar-key">r.Lumen.FinalGather.Quality</span>     <span class="cvar-val">4</span>
@@ -1324,7 +1284,7 @@
       <div class="code-block" style="border:none;border-radius:0;margin:0;">
         <div class="code-header">
           <span class="code-title">GAME_TRAILER.preset</span>
-          <button class="copy-btn" data-copiar>COPIAR</button>
+          <button class="c-btn ghost gr-copiar" data-copiar>COPIAR</button>
         </div>
         <pre><span class="cvar-key">r.ScreenPercentage</span>              <span class="cvar-val">140</span>
 <span class="cvar-key">r.Lumen.FinalGather.Quality</span>     <span class="cvar-val">3</span>
@@ -1358,8 +1318,8 @@
 
   <h3 style="font-size: 18px; font-weight: 700; color: #fff; margin-bottom: 16px;">Jerarquía de impacto en render time</h3>
 
-  <div style="border: 1px solid var(--border); border-radius: 10px; overflow: hidden; margin-bottom: 28px;">
-    <table class="comparison-table">
+  <div style="border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; margin-bottom: 28px;">
+    <table class="comparison-table c-tabla">
       <thead>
         <tr>
           <th>Setting</th>
@@ -1528,7 +1488,7 @@
   <div class="code-block">
     <div class="code-header">
       <span class="code-title">PRE-RENDER CHECKLIST</span>
-      <button class="copy-btn" data-copiar>COPIAR</button>
+      <button class="c-btn ghost gr-copiar" data-copiar>COPIAR</button>
     </div>
     <pre><span class="comment">; ============= PRE-RENDER CHECKLIST MRQ =============</span>
 

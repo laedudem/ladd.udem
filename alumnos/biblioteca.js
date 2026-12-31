@@ -123,7 +123,7 @@
   }
 
   function card(r) {
-    var url = safeUrl(r.url), repo = safeUrl(r.repo);
+    var url = safeUrl(r.url), repo = /^https?:/i.test(url) ? safeUrl(r.repo) : '';   // las guías integradas en Comunidad no enlazan a su repositorio
     var secs = (r.secciones || []).length && url ? '<details class="sec"><summary>Ir a una sección (' + r.secciones.length + ')</summary><ol>' +
       r.secciones.map(function (s) { return '<li><a href="' + esc(url + '#' + encodeURIComponent(s.ancla)) + '"' + destino(url) + '>' + esc(s.titulo) + '</a></li>'; }).join('') + '</ol></details>' : '';
     var abrir = r.tipo === 'video' && /\.mp4$/i.test(url)
@@ -174,7 +174,7 @@
 
   function feat() {
     $('feat').innerHTML = B.recursos.filter(function (r) { return r.destacado; }).map(function (r) {
-      var url = safeUrl(r.url), repo = safeUrl(r.repo);
+      var url = safeUrl(r.url), repo = /^https?:/i.test(url) ? safeUrl(r.repo) : '';   // las guías integradas en Comunidad no enlazan a su repositorio
       return '<article class="feat-card"><span class="tag t" style="align-self:flex-start">' + esc(TIPOS[r.tipo]) + '</span><h3>' + esc(r.titulo) + '</h3><p>' + esc(r.resumen) + '</p><div class="logos">' + logos(r) + '</div><div class="go-row">' +
         (url ? '<a class="go" href="' + esc(url) + '"' + destino(url) + '>Abrir ' + esc((TIPOS[r.tipo] || 'guía').toLowerCase()) + '</a>' : '') + (repo ? '<a class="go ghost" href="' + esc(repo) + '" target="_blank" rel="noopener">Repositorio</a>' : '') + '</div></article>';
     }).join('');

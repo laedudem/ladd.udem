@@ -30,8 +30,8 @@
     });
   }
 
-  /* Índice: sección actual (lateral en escritorio, barra deslizable en móvil y barra del manual) */
-  var enlaces = [].slice.call(raiz.querySelectorAll('.rec-lado a[href^="#"], #main-nav a[href^="#"]'));
+  /* Submenú de secciones (patrón .c-subnav de Comunidad): marca la sección que estás leyendo */
+  var enlaces = [].slice.call(document.querySelectorAll('.c-subnav a[href^="#"]'));
   var porId = {};
   enlaces.forEach(function (a) { var id = a.getAttribute('href').slice(1); (porId[id] = porId[id] || []).push(a); });
   var secciones = Object.keys(porId).map(function (id) { return document.getElementById(id); }).filter(Boolean);

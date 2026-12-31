@@ -3,9 +3,6 @@
 .skip{position:absolute;left:-9999px}.skip:focus{left:12px;top:12px;z-index:99;background:var(--accent);color:var(--dark);padding:8px 12px}
 .ref-head, #refs, .ref-pie{padding-left:var(--gutter);padding-right:var(--gutter)}
 .ref-head{padding-bottom:32px}
-.ref-miga{display:flex;flex-wrap:wrap;gap:0 10px;font-size:14px;color:var(--muted);margin-bottom:20px}
-.ref-miga a{color:var(--muted);display:inline-flex;align-items:center;min-height:24px}
-.ref-miga a:hover{color:var(--accent)}
 .ref-lead{max-width:680px;margin-top:16px;font-size:17px;text-wrap:pretty}
 .ref-form{max-width:680px;margin-top:28px}
 .ref-form label{display:block;font-weight:700;margin-bottom:8px}
