@@ -922,3 +922,52 @@ test('Carga · YouTube solo con la declaración de video propio', async () => {
   await assertFails(p.doc('recursos/yt3').set(videoCarga({ video: { proveedor: 'youtube', id: 'dQw4w9WgXcQ', propio: false } })));
   await assertFails(p.doc('recursos/yt4').set(videoCarga({ video: { proveedor: 'youtube', id: 'corto', propio: true } })));
 });
+
+// ── Guías y procesos agrupados (31/12/2026) ─────────
+const grupoCarga = (extra = {}) => { const d = carga({ tipo: 'guia', estructura: 'capitulos', estado: 'borrador', ...extra }); delete d.archivo; return d; };
+const parteVideo = (grupo, n, extra = {}) => videoCarga({ grupo, parte: n, titulo: 'Capítulo ' + n, ...extra });
+test('Grupos · el profesor autorizado crea su grupo y le agrega partes; nadie agrega partes a grupos ajenos', async () => {
+  const p = db('profesor');
+  await assertSucceeds(p.doc('recursos/g1').set(grupoCarga()));
+  await assertSucceeds(p.doc('recursos/g1p1').set(parteVideo('g1', 1)));
+  await assertSucceeds(p.doc('recursos/g1p2').set({ ...carga({ grupo: 'g1', parte: 2, titulo: 'Paso 2', tipo: 'documento' }) }));   // PDF que se sube por partes
+  await assertFails(p.doc('recursos/g1x').set(grupoCarga({ estructura: 'curso' })));                       // estructura desconocida
+  await assertFails(p.doc('recursos/g1y').set({ ...grupoCarga(), video: DRIVE }));                         // el grupo no lleva video
+  await assertFails(p.doc('recursos/g1z').set(parteVideo('noexiste', 1)));
+  await assertFails(p.doc('recursos/g1w').set(parteVideo('g1', 0)));
+  await env.withSecurityRulesDisabled((ctx) => ctx.firestore().doc('perfiles_docentes/profesor2').set({ academias: [], lider: [], subir: true }));
+  await assertFails(db('profesor2').doc('recursos/ajena').set(parteVideo('g1', 3, { autor: 'profesor2' })));
+  await assertFails(db('alumno').doc('recursos/g2').set(grupoCarga({ autor: 'alumno' })));
+});
+test('Grupos · reordenar no pide revisión; editar sí; la parte no cambia de grupo; el alumno solo ve lo publicado', async () => {
+  const p = db('profesor');
+  await assertSucceeds(p.doc('recursos/g3').set(grupoCarga()));
+  await assertSucceeds(p.doc('recursos/g3p1').set(parteVideo('g3', 1)));
+  await assertSucceeds(p.doc('recursos/g3p1').update({ parte: 2, actualizado: TS() }));
+  await assertSucceeds(p.doc('recursos/g3p1').update({ titulo: 'Capítulo nuevo', estado: 'en_revision', actualizado: TS() }));
+  await assertFails(p.doc('recursos/g3p1').update({ grupo: 'g1', actualizado: TS() }));
+  await assertFails(p.doc('recursos/g3p1').update({ estado: 'publicado', actualizado: TS() }));
+  await assertSucceeds(p.doc('recursos/g3').update({ estado: 'en_revision', estructura: 'flujo', actualizado: TS() }));
+  await assertFails(db('alumno').doc('recursos/g3').get());
+});
+test('Grupos · la administración publica el grupo con todas sus partes en un lote; el alumno registra su avance', async () => {
+  const p = db('profesor');
+  await assertSucceeds(p.doc('recursos/g4').set(grupoCarga({ estado: 'en_revision' })));
+  const partes = [];
+  for (let n = 1; n <= 12; n++) { partes.push('g4p' + n); await assertSucceeds(p.doc('recursos/g4p' + n).set(parteVideo('g4', n))); }
+  await assertSucceeds(conBitacora('principal', 'publicar_recurso', 'recursos/g4', (d, b, id) => {
+    b.update(d.doc('recursos/g4'), { estado: 'publicado', audiencia: ['alumno'], mensaje: '', actualizado: TS(), ultimaAccion: id });
+    partes.forEach((x) => b.update(d.doc('recursos/' + x), { estado: 'publicado', audiencia: ['alumno'], actualizado: TS(), ultimaAccion: id }));
+  }));
+  await assertSucceeds(db('alumno').doc('recursos/g4').get());
+  await assertSucceeds(db('alumno').collection('recursos').where('grupo', '==', 'g4').where('estado', '==', 'publicado').where('audiencia', 'array-contains', 'alumno').get());
+  // La rama ligera no deja cambiar contenido
+  await assertFails(conBitacora('principal', 'editar_recurso', 'recursos/g4p1', (d, b, id) =>
+    b.update(d.doc('recursos/g4p1'), { estado: 'publicado', titulo: 'Otro', actualizado: TS(), ultimaAccion: id })));
+  // Avance
+  await assertSucceeds(db('alumno').doc('avance_recursos/alumno').set({ grupos: { g4: ['g4p1', 'g4p2'] }, actualizado: TS() }));
+  await assertSucceeds(db('alumno').doc('avance_recursos/alumno').get());
+  await assertFails(db('exlaed').doc('avance_recursos/alumno').get());
+  await assertFails(db('exlaed').doc('avance_recursos/alumno').set({ grupos: {}, actualizado: TS() }));
+  await assertFails(db('alumno').doc('avance_recursos/alumno').set({ grupos: {}, otra: 1, actualizado: TS() }));
+});

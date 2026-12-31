@@ -284,11 +284,19 @@ service cloud.firestore {
     function validRecurso(d) {
       return d.keys().hasOnly(['titulo', 'resumen', 'tipo', 'disciplina', 'software', 'semestre', 'audiencia', 'estado',
                                'enlace', 'autor', 'creado', 'actualizado', 'ultimaAccion', 'academia',
-                               'origen', 'archivo', 'miniatura', 'materia', 'alcance', 'mensaje', 'orden', 'autorNombre', 'video'])
+                               'origen', 'archivo', 'miniatura', 'materia', 'alcance', 'mensaje', 'orden', 'autorNombre', 'video',
+                               'estructura', 'grupo', 'parte'])
         && (!('origen' in d) || d.origen == 'carga')
         && (!('archivo' in d) || validArchivo(d.archivo))
         // Un recurso es un archivo o un video enlazado, nunca los dos; el video solo existe en recursos cargados
         && (!('video' in d) || (validVideo(d.video) && !('archivo' in d) && esCarga(d) && d.tipo in ['video', 'tutorial']))
+        // Guías y procesos agrupados (31/12/2026): el grupo es un recurso sin archivo ni video; cada parte es un recurso
+        // normal (documento o video) que apunta a su grupo y tiene una posición.
+        && (!('estructura' in d) || (esCarga(d) && d.estructura in ['guia_completa', 'flujo', 'serie', 'capitulos']
+              && !('archivo' in d) && !('video' in d) && !('grupo' in d)))
+        && (!('grupo' in d) || (esCarga(d) && d.grupo is string && d.grupo.matches('^[A-Za-z0-9_-]{1,40}$')
+              && d.parte is int && d.parte >= 1 && d.parte <= 200))
+        && (!('parte' in d) || 'grupo' in d)
         && (!('miniatura' in d) || validMiniatura(d.miniatura))
         && (!('materia' in d) || texto(d.materia, 0, 80))
         && (!('alcance' in d) || d.alcance in ['comunidad', 'materia', 'grupo'])
@@ -318,6 +326,21 @@ service cloud.firestore {
     function sinCamposDeSistema(d) { return !('mensaje' in d) && !('autorNombre' in d) && !('academia' in d); }
     // Al reemplazar el archivo el profesor solo describe el nuevo (nombre, tipo, tamaño); Drive lo asigna el procesador.
     function archivoDelProfesor(d) { return !('archivo' in d) || d.archivo.keys().hasOnly(['nombre', 'mime', 'bytes']); }
+    // Una parte solo se agrega a un grupo propio
+    function grupoPropio(d) {
+      return !('grupo' in d) || (exists(ruta('recursos', d.grupo)) && get(ruta('recursos', d.grupo)).data.autor == request.auth.uid
+        && 'estructura' in get(ruta('recursos', d.grupo)).data);
+    }
+    // Decisión de la administración: solo estado, audiencia y mensaje (lo demás ya se validó al crearlo). Rama ligera para
+    // publicar o retirar un grupo con todas sus partes en un solo lote.
+    function decisionAdmin() {
+      return esAdmin() && cambia(['estado', 'audiencia', 'mensaje', 'actualizado', 'ultimaAccion'])
+        && request.resource.data.estado in estadosRecurso()
+        && request.resource.data.audiencia is list && request.resource.data.audiencia.size() >= 1 && request.resource.data.audiencia.hasOnly(roles())
+        && texto(request.resource.data.get('mensaje', ''), 0, 500)
+        && request.resource.data.actualizado == request.time
+        && conBitacora(['publicar_recurso', 'editar_recurso', 'archivar_recurso']);
+    }
     match /recursos/{id} {
       allow get, list: if (activo() && resource.data.estado == 'publicado' && yo().rol in resource.data.audiencia)
         || (activo() && resource.data.autor == request.auth.uid)
@@ -328,6 +351,7 @@ service cloud.firestore {
           && miniaturaPropia(request.resource.data)
           // Todo lo que se carga pasa por la administración antes de publicarse.
           && request.resource.data.estado in ['borrador', 'subiendo', 'en_revision']
+          && grupoPropio(request.resource.data)
           // Video enlazado: no hay archivo que procesar. Subiendo: siempre con archivo descrito.
           && (!('video' in request.resource.data) || request.resource.data.estado in ['borrador', 'en_revision'])
           && (request.resource.data.estado != 'subiendo' || 'archivo' in request.resource.data))
@@ -347,7 +371,8 @@ service cloud.firestore {
       // La administración va primero: Firestore corta la evaluación en 1000 expresiones y, si el administrador también es
       // profesor autorizado y autor del recurso, recorrer antes las ramas de profesor (cada una valida el documento completo)
       // agotaba el límite y el panel no podía publicar (31/12/2026).
-      allow update: if (esAdmin() && validRecurso(request.resource.data)
+      allow update: if decisionAdmin()
+        || (esAdmin() && validRecurso(request.resource.data)
           && request.resource.data.autor == resource.data.autor && request.resource.data.creado == resource.data.creado
           && conBitacora(['publicar_recurso', 'editar_recurso', 'archivar_recurso']))
         || ('academia' in resource.data && resource.data.autor == request.auth.uid && esLiderDe(resource.data.academia)
@@ -363,9 +388,10 @@ service cloud.firestore {
           && request.resource.data.get('mensaje', null) == resource.data.get('mensaje', null)
           && request.resource.data.get('autorNombre', null) == resource.data.get('autorNombre', null)
           && !('academia' in request.resource.data)
+          && request.resource.data.get('grupo', null) == resource.data.get('grupo', null)
           && (
-            (cambia(['orden', 'actualizado']) && request.resource.data.estado == resource.data.estado)
-            || (cambia(['titulo', 'resumen', 'tipo', 'disciplina', 'software', 'semestre', 'materia', 'alcance', 'audiencia', 'estado', 'actualizado', 'orden', 'miniatura', 'video'])
+            (cambia(['orden', 'parte', 'actualizado']) && request.resource.data.estado == resource.data.estado)
+            || (cambia(['titulo', 'resumen', 'tipo', 'disciplina', 'software', 'semestre', 'materia', 'alcance', 'audiencia', 'estado', 'actualizado', 'orden', 'miniatura', 'video', 'estructura'])
                 && request.resource.data.get('enlace', '') == resource.data.get('enlace', '')
                 && request.resource.data.get('archivo', null) == resource.data.get('archivo', null)
                 && (request.resource.data.get('miniatura', null) == resource.data.get('miniatura', null) || miniaturaPropia(request.resource.data))
@@ -379,6 +405,17 @@ service cloud.firestore {
                 ? request.resource.data.estado in ['borrador', 'publicado', 'archivado']
                 : request.resource.data.estado in ['borrador', 'en_revision', 'archivado']));
       allow delete: if esPrincipal();
+    }
+
+    // ── Avance del alumno en guías y procesos agrupados ──
+    // Partes que cada persona marcó como completadas, por grupo. Solo la propia persona lo lee y lo escribe.
+    match /avance_recursos/{uid} {
+      allow get: if activo() && request.auth.uid == uid;
+      allow create, update: if activo() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['grupos', 'actualizado'])
+        && request.resource.data.grupos is map && request.resource.data.grupos.size() <= 300
+        && request.resource.data.actualizado == request.time;
+      allow list, delete: if false;
     }
 
     // ── Evaluación del valor de cada recurso cargado (solo administración) ──
