@@ -211,7 +211,7 @@ details.sec a:hover{color:var(--accent)}
 .rp-ayuda{color:var(--muted);font-size:13px}
 .rp-previa{display:flex;gap:12px;align-items:center;font-size:14px}
 .rp-previa img,.rp-previa .gr-mini{width:120px;aspect-ratio:16/9;object-fit:cover;border-radius:var(--radius);flex:none;border:1px solid var(--rule)}
-.rp-modo{margin:0;display:grid;grid-template-columns:1fr 1fr;overflow:visible}
+.rp-modo{margin:0;display:grid;grid-template-columns:repeat(3,1fr);overflow:visible}
 .rp-modo .c-tab{white-space:normal;text-align:center;line-height:1.3}
 .rp-reglas{border-left:3px solid var(--accent);background:var(--card);padding:12px 14px;border-radius:var(--radius);display:grid;gap:6px;font-size:14px}
 .rp-reglas p{margin:0}
@@ -221,6 +221,44 @@ details.sec a:hover{color:var(--accent)}
 .rp-propio{display:flex!important;gap:10px;align-items:flex-start;font-size:14px;border:1px solid var(--accent);border-radius:var(--radius);padding:12px}
 .rp-propio[hidden]{display:none!important}
 .rp-propio input{margin-top:3px;flex:none;width:18px;height:18px}
+/* Guías y procesos agrupados: tarjeta con avance, ventana con índice y editor del profesor */
+.rp-avance{height:6px;background:var(--rule);border-radius:999px;overflow:hidden;margin-top:auto}
+.rp-avance span{display:block;height:100%;background:var(--accent);border-radius:999px}
+.rp-avance.grande{height:8px;margin:12px 0 6px}
+.rp-guia{max-width:min(1180px,96vw)}
+.rp-g-cab{padding:18px 64px 12px 20px;border-bottom:1px solid var(--rule)}
+.rp-g-cab h2{margin:2px 0 0;font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:clamp(28px,3.4vw,40px);letter-spacing:.02em;line-height:1}
+.rp-g-cuerpo{display:grid;grid-template-columns:300px minmax(0,1fr)}
+.rp-g-indice{border-right:1px solid var(--rule);padding:12px;max-height:calc(94vh - 110px);overflow:auto}
+.rp-g-indice summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-family:'DM Mono',monospace;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.rp-g-indice ol{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.rp-g-indice button{width:100%;display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:start;text-align:left;background:transparent;border:1px solid transparent;border-radius:var(--radius);padding:8px;color:var(--white);cursor:pointer;font:inherit;font-size:14px;line-height:1.35;min-height:44px}
+.rp-g-indice button:hover,.rp-g-indice button:focus-visible{border-color:var(--rule);background:rgba(255,255,255,.03)}
+.rp-g-indice li[aria-current] button{border-color:var(--accent);background:rgba(255,224,51,.06)}
+.rp-g-indice b{display:block;font-family:'DM Mono',monospace;font-size:11px;font-weight:400;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.rp-g-indice small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.rp-g-n{width:28px;height:28px;border-radius:50%;border:1px solid var(--rule);display:grid;place-items:center;font-family:'DM Mono',monospace;font-size:12px;color:var(--muted);flex:none}
+.rp-g-n.hecho{background:var(--accent);border-color:var(--accent);color:var(--dark,#0d0d0d)}
+.rp-g-parte{padding:16px 20px 22px;display:grid;gap:10px;align-content:start;min-width:0;max-height:calc(94vh - 110px);overflow:auto}
+.rp-g-parte h3{margin:0;font-size:22px;font-weight:500;line-height:1.25}
+.rp-g-parte p{margin:0;line-height:1.55}
+.rp-g-portada{width:100%;max-height:260px;object-fit:cover;border-radius:var(--radius);border:1px solid var(--rule)}
+.rp-g-nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.rp-g-nav .go:last-child{margin-left:auto}
+.rp-g-link{background:none;border:0;padding:0;min-height:44px;color:var(--accent);font:inherit;font-size:14px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:899px){
+  .rp-g-cuerpo{grid-template-columns:1fr}
+  .rp-g-indice{border-right:0;border-bottom:1px solid var(--rule);max-height:none}
+  .rp-g-parte{max-height:none}
+  .rp-g-nav .go{flex:1 1 100%;justify-content:center}
+  .rp-g-nav .go:last-child{margin-left:0}
+}
+.rp-e-sub{margin:14px 0 4px;font-family:'DM Mono',monospace;font-size:12px;font-weight:400;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.rp-partes{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.rp-partes li{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:6px 10px;align-items:start;padding:10px;border:1px solid var(--rule);border-radius:var(--radius);background:var(--card)}
+.rp-partes .rp-acc{grid-column:2/-1}
+.rp-pf{border-top:1px solid var(--rule);padding-top:12px;margin-top:8px}
+.rp-modo-2{grid-template-columns:1fr 1fr!important}
 .rp-como{border:1px solid var(--rule);border-radius:var(--radius);padding:0 14px}
 .rp-como summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-size:14px}
 .rp-como>div{padding:0 0 12px;font-size:14px;display:grid;gap:6px}
@@ -368,7 +406,7 @@ details.sec a:hover{color:var(--accent)}
     <h2>Para <span>profesores</span></h2>
     <p>La biblioteca crece con tus guías breves, tutoriales y videos cortos. Cada recurso es una entrada en <code>alumnos/biblioteca.json</code> y aparece en su disciplina y software sin tocar el diseño.</p>
     <p>Si eres líder de academia, publicas los materiales de tu academia directamente en esta página, en «Materiales de las academias».</p>
-    <p>Si la coordinación te autorizó para cargar recursos, súbelos desde esta página en «Recursos de profesores»: PDF y documentos de Office hasta 20 MB, imágenes hasta 10 MB y videos como enlace de Google Drive u OneDrive. Cada uno pasa por revisión antes de publicarse.</p>
+    <p>Si la coordinación te autorizó para cargar recursos, súbelos desde esta página en «Recursos de profesores»: PDF y documentos de Office hasta 20 MB, imágenes hasta 10 MB y videos como enlace de Google Drive, OneDrive o YouTube propio. También puedes reunir varias partes en una guía, un flujo de trabajo, una serie o un tutorial por capítulos. Cada uno pasa por revisión antes de publicarse.</p>
     <div class="go-row" style="margin-top:18px">
       <a class="go" href="https://github.com/laedudem/ladd.udem/blob/comunidad-fase5/alumnos/CONTRIBUIR.md" target="_blank" rel="noopener">Cómo agregar un recurso</a>
       <a class="go ghost" href="./guias/plantilla-guia.html">Ver plantilla de guía</a>
@@ -386,6 +424,17 @@ details.sec a:hover{color:var(--accent)}
     <button type="button" class="gr-v-cerrar" id="gr-v-cerrar" aria-label="Cerrar">×</button>
     <div class="gr-v-marco" id="gr-v-marco"></div>
     <div class="gr-v-info" id="gr-v-info"></div>
+  </div>
+</dialog>
+
+<dialog class="gr-visor rp-guia" id="rp-guia" aria-labelledby="rp-g-titulo">
+  <div class="gr-v-caja">
+    <button type="button" class="gr-v-cerrar" id="rp-g-cerrar" aria-label="Cerrar la guía">×</button>
+    <div class="rp-g-cab"><p class="gr-rol" id="rp-g-tipo"></p><h2 id="rp-g-titulo"></h2></div>
+    <div class="rp-g-cuerpo">
+      <nav class="rp-g-indice" aria-label="Índice del proceso"><details id="rp-g-det" open><summary id="rp-g-resumen">Índice</summary><ol id="rp-g-lista"></ol></details></nav>
+      <section class="rp-g-parte" id="rp-g-parte"></section>
+    </div>
   </div>
 </dialog>
 

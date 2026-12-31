@@ -133,6 +133,8 @@ Los profesores que autoriza el administrador propietario (en **Cuentas**, «Recu
 - Cuando el profesor reemplaza un archivo, el anterior va a la papelera de Drive. Cuando elimina un recurso, el archivo va a la papelera y se borran el recurso y su evaluación.
 - Las subidas abandonadas (más de 24 horas sin terminar) se borran.
 
+**Guías y procesos agrupados:** un profesor puede reunir varias partes (videos y documentos) en una guía completa, un flujo de trabajo, una serie por volúmenes o un tutorial por capítulos. El grupo es un recurso más (`estructura`) y cada parte es un recurso con `grupo` y `parte`, que pasa por la misma carga y revisión. El procesador evalúa el grupo con sus partes y, si el profesor lo elimina, borra también sus partes y manda sus archivos a la papelera. El avance de cada alumno se guarda en `avance_recursos/{uid}`.
+
 La decisión (publicar, mantener restringido, pedir ajustes o archivar) se toma en **Administración → Recursos** y queda en la bitácora.
 
 **Consumo:** un archivo de 20 MB ocupa unas 43 partes; escribirlas y leerlas usa unas 90 operaciones del plan gratuito (20,000 escrituras y 50,000 lecturas al día). Firestore cobra por almacenamiento solo arriba de 1 GiB, y las partes se borran al procesarse.
