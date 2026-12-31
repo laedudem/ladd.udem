@@ -41,6 +41,8 @@
    Perfiles de sesión: 'alumno', 'egresado' (ExLAED), 'profesor'.
    ───────────────────────────────────────────────────────────── */
 (function (global) {
+  var RAIZ_SITIO = (document.currentScript && document.currentScript.src || '').replace(/codigo\/js\/laed-auth\.js(\?.*)?$/, '');
+  if (!/\/$/.test(RAIZ_SITIO)) RAIZ_SITIO = '';   // sin dirección reconocible: se usa opts.volver como antes
   var KEY = 'laed-session';
   var CFG = global.LAED_FIREBASE || { enabled: false };
   var LOCAL = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
@@ -254,7 +256,10 @@
     [].forEach.call(document.body.children, function (e) { if (e !== g && e.id !== 'laed-prueba' && !e.inert && !/^(SCRIPT|STYLE)$/.test(e.tagName)) { e.inert = true; e.setAttribute('data-laed-inerte', ''); } });
   }
 
-  function raiz(opts) { return String(opts.volver || '../index.html').replace(/index\.html$/, ''); }
+  /* Raíz del sitio, tomada de la dirección de este script (codigo/js/laed-auth.js), igual que la barra (laed-ui).
+     Antes se deducía de opts.volver: en las páginas a dos carpetas de la raíz (alumnos/hardware/, alumnos/referencias/…)
+     «Olvidé mi contraseña» y «Solicita acceso» llevaban a /alumnos/acceso/, que no existe (404 de Firebase Hosting). */
+  function raiz(opts) { return RAIZ_SITIO || String(opts.volver || '../index.html').replace(/index\.html$/, ''); }
   function cabecera(opts) {
     return '<a class="laed-gate-back" href="' + esc(opts.volver || '../index.html') + '">' + T('← Volver a LAED', '← Back to LAED') + '</a>' +
       '<div class="laed-gate-eye">' + T('Comunidad LAED · UDEM', 'LAED Community · UDEM') + '</div>' +
