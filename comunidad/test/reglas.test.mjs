@@ -887,3 +887,27 @@ test('Carga · video enlazado: Drive, OneDrive o el OneDrive de UDEM; nunca otro
   await assertFails(p.doc('recursos/v1').update({ archivo: { nombre: 'g.pdf', mime: 'application/pdf', bytes: 10 }, estado: 'subiendo', actualizado: TS() }));
   await assertFails(db('profesor2').doc('recursos/v1').update({ titulo: 'Otro', actualizado: TS() }));
 });
+
+// Reproduce el panel de Recursos: documento procesado (con su evaluación) y videos enlazados; publicar en un solo lote.
+test('Carga · el panel publica documentos procesados y videos enlazados en un lote (bitácora + recurso + evaluación)', async () => {
+  const PROC = { titulo: 'Guía de iluminación', resumen: 'Tres puntos y HDRI.', tipo: 'guia', audiencia: ['alumno', 'profesor'], estado: 'en_revision',
+    origen: 'carga', alcance: 'comunidad', materia: '', orden: 1, autor: 'profesor', autorNombre: 'Profe Prueba', disciplina: 'Iluminación 3D', software: 'Autodesk Maya', semestre: 5,
+    archivo: { nombre: 'iluminacion.pdf', mime: 'application/pdf', bytes: 2400000, driveId: 'AAAAAAAAAAAAAAAAAAAA', ver: 'https://drive.google.com/file/d/AAAAAAAAAAAAAAAAAAAA/preview' },
+    enlace: 'https://drive.google.com/file/d/AAAAAAAAAAAAAAAAAAAA/view', miniatura: 'data:image/png;base64,' + 'A'.repeat(1000), creado: new Date(), actualizado: new Date() };
+  const EVAL = { utilidad: 3, relevancia: 2, aplicabilidad: 2, alcance: 3, puntaje: 10, clase: 'comunitario', etiqueta: 'x', razones: ['a'], notas: '', decision: 'pendiente',
+    evaluado: new Date(), reemplazo: false, revisado: null, revisadoPor: '' };
+  const VID = { ...PROC, tipo: 'video', video: { proveedor: 'drive', id: 'A1b2C3d4E5f6G7h8I9j0K1l2' }, enlace: '' }; delete VID.archivo; delete VID.miniatura;
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    const f = ctx.firestore();
+    await f.doc('recursos/pdoc').set(PROC); await f.doc('recursos_eval/pdoc').set(EVAL);
+    await f.doc('recursos/pvid').set(VID); await f.doc('recursos_eval/pvid').set(EVAL);
+    await f.doc('recursos/pvid2').set({ ...VID, video: { proveedor: 'sharepoint', url: 'https://udemedumx-my.sharepoint.com/:v:/g/personal/p/E1' } });   // sin evaluación todavía
+  });
+  const publicar = (id, conEval) => conBitacora('principal', 'publicar_recurso', 'recursos/' + id, (d, b, acc) => {
+    b.update(d.doc('recursos/' + id), { estado: 'publicado', audiencia: ['alumno', 'profesor'], mensaje: '', actualizado: TS(), ultimaAccion: acc });
+    if (conEval) b.update(d.doc('recursos_eval/' + id), { decision: 'publicar', notas: 'Buena para 5.º', revisado: TS(), revisadoPor: 'principal', ultimaAccion: acc });
+  });
+  await assertSucceeds(publicar('pdoc', true));
+  await assertSucceeds(publicar('pvid', true));
+  await assertSucceeds(publicar('pvid2', false));
+});

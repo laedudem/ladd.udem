@@ -157,6 +157,9 @@ async function decidir(r, accion, estado, ui) {
     aviso($('a-estado'), estado ? '«' + r.titulo + '»: ' + ESTADOS[estado].toLowerCase() + '.' : 'Notas guardadas.', 'ok');
   } catch (e) {
     ui.b.disabled = false;
-    fallo(e && e.code === 'prueba' ? 'En la vista de prueba no se guardan cambios.' : 'No se pudo guardar la decisión. Revisa tu conexión e inténtalo otra vez.');
+    console.error('Recursos · decisión no guardada', e && e.code, e && e.message);
+    fallo(e && e.code === 'prueba' ? 'En la vista de prueba no se guardan cambios.'
+      : e && e.code === 'permission-denied' ? 'Las reglas de la base de datos rechazaron el cambio (' + (r.video ? 'video' : (r.archivo && r.archivo.mime) || 'sin archivo') + '). Avísale al soporte técnico con este mensaje.'
+      : 'No se pudo guardar la decisión. Revisa tu conexión e inténtalo otra vez.');
   }
 }
