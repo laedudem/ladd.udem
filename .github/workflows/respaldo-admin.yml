@@ -10,7 +10,7 @@
 # propietario fuera de GitHub. Los registros de este workflow solo muestran conteos.
 #
 # Autenticación sin llaves (Workload Identity Federation) con una cuenta de servicio SOLO DE LECTURA.
-# Recuperación: ver respaldo/LEEME.md.
+# Recuperación: ver respaldo/LEEME.md. Proyecto respaldado: variable RESPALDO_PROYECTO (comunidad-laed desde el piloto).
 name: Respaldo administrativo (cifrado)
 on:
   schedule:
