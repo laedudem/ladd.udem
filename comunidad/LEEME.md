@@ -258,3 +258,24 @@ El piloto usa el proyecto definitivo `comunidad-laed` en **su propia dirección*
 - Ningún rol vio algo que no le corresponde.
 - Un visitante sin sesión no obtiene contenido restringido.
 - Los problemas encontrados están corregidos.
+
+
+## Fase 5 · paso 7 · Comunidad abierta en el sitio publicado (31 de diciembre de 2026)
+
+- `codigo/js/laed-firebase-config.js`: `definitivo.enabled = true`.
+- `codigo/js/laed-ui.js`: `COMUNIDAD_ACTIVA = true`.
+- La rama `comunidad-fase5` se integra a `main`, que es lo que publica GitHub Pages en `https://laedudem.github.io/ladd.udem/`.
+- El padrón sigue siendo el del piloto hasta la Fase 8: solo entran sus personas y quien sea aprobado por solicitud.
+
+**Antes de integrar:**
+1. App Check: **Aplicar** en Firestore y luego en Authentication (consola de Firebase, proyecto `comunidad-laed`).
+2. Clave de la API restringida a `comunidad-laed.web.app`, `comunidad-laed.firebaseapp.com` y `laedudem.github.io`.
+
+**Después de integrar (Apps Script de producción → Propiedades):**
+- `ACCESO_URL` = `https://laedudem.github.io/ladd.udem/acceso/index.html?listo=1` (regreso después de crear la contraseña).
+- `PANEL_URL` = `https://laedudem.github.io/ladd.udem/acceso/solicitudes.html` (enlace de los avisos a la administración).
+
+**Comprobación:**
+- Entrar, salir y «Olvidé mi contraseña» desde `laedudem.github.io/ladd.udem/acceso/`.
+- Abrir cada módulo desde el menú.
+- Un visitante sin sesión no ve contenido restringido.

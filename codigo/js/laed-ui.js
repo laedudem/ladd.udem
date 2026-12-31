@@ -62,7 +62,7 @@
      están apagadas: el menú y la página principal las muestran como «Próximamente», sin enlace.
      Para encenderlas: publicar esas carpetas (rama comunidad-laed), activar Firebase
      (laed-firebase-config.js) y cambiar esto a true. */
-  var COMUNIDAD_ACTIVA = false;
+  var COMUNIDAD_ACTIVA = true;   // paso 7: Comunidad abierta en laedudem.github.io (31/12/2026)
   /* Piloto y vista previa: en las direcciones propias de Firebase Hosting (comunidad-laed y
      comunidad-laed-pruebas) la Comunidad se enlaza; el acceso lo siguen cerrando la cuenta y las reglas.
      En laedudem.github.io manda el interruptor de arriba. */

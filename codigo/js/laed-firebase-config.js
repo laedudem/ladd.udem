@@ -39,7 +39,7 @@
       appCheckSiteKey: '6LelRVMuAAAAANX8axPUtcXw0O-nj40BTcyG-V6d'
     },
     definitivo: {
-      enabled: false,   // ← sitio publicado: se cambia a true solo con la autorización de la coordinación (paso 7)
+      enabled: true,    // ← sitio publicado abierto (paso 7, autorizado por la coordinación el 31/12/2026)
       piloto: true,     // ← abierto solo en comunidad-laed.web.app para el piloto (paso 6)
       config: {
         apiKey: 'AIzaSyAvI98-BxiLVm81e_bPW0Byjq9JMsuH9Cw',
