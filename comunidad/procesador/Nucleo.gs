@@ -430,17 +430,28 @@ function fichaNueva(padron, ahora) {
    El navegador manda el archivo en partes (subidas/{id}/partes/{n}); el procesador lo une, lo guarda en la
    carpeta institucional de Drive y deja una evaluación para el administrador (recursos_eval/{id}).
    La evaluación es orientativa: nunca rechaza ni publica sola; la decisión la toma el administrador. */
-var MAX_PARTES = 80;
-var MAX_BYTES = { image: 10485760, video: 52428800, audio: 26214400, application: 26214400, text: 5242880 };   // 10, 50, 25, 25 y 5 MB
+var MAX_PARTES = 45;   // 20 MB en partes de 650 KB
+/* Formatos admitidos (31/12/2026): documentos de consulta hasta 20 MB e imágenes sueltas hasta 10 MB. Los videos no se
+   suben: se enlazan desde Drive u OneDrive. Firma = cómo empieza el archivo en base64 (evita, p. ej., un .exe renombrado a .pdf). */
+var MB_ = 1048576;
+var FORMATOS_DOC = {
+  'application/pdf': { max: 20 * MB_, firma: /^JVBERi/ },                                                             // %PDF
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document': { max: 20 * MB_, firma: /^UEsDB/ },     // ZIP de Office
+  'application/vnd.openxmlformats-officedocument.presentationml.presentation': { max: 20 * MB_, firma: /^UEsDB/ },
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': { max: 20 * MB_, firma: /^UEsDB/ },
+  'text/plain': { max: 20 * MB_, firma: null }, 'text/markdown': { max: 20 * MB_, firma: null },
+  'image/jpeg': { max: 10 * MB_, firma: /^\/9j\// }, 'image/png': { max: 10 * MB_, firma: /^iVBORw0KGgo/ }, 'image/webp': { max: 10 * MB_, firma: /^UklGR/ }
+};
 
 /** ¿Las partes recibidas forman el archivo declarado? Devuelve { ok, error }. */
 function revisarSubida(sub, partes) {
   if (!sub || !sub.recurso) return { ok: false, error: 'Subida sin recurso.' };
-  var familia = String(sub.mime || '').split('/')[0];
-  if (!MAX_BYTES[familia]) return { ok: false, error: 'Tipo de archivo no admitido: ' + sub.mime };
-  if (!(sub.bytes > 0) || sub.bytes > MAX_BYTES[familia]) return { ok: false, error: 'El archivo supera el tamaño permitido para ' + familia + '.' };
+  var f = FORMATOS_DOC[String(sub.mime || '')];
+  if (!f) return { ok: false, error: 'Formato no admitido (' + String(sub.mime || 'desconocido').slice(0, 80) + '). Usa PDF, Word, PowerPoint, Excel, texto o una imagen JPG, PNG o WebP; los videos se comparten como enlace.' };
+  if (!(sub.bytes > 0) || sub.bytes > f.max) return { ok: false, error: 'El archivo supera ' + Math.round(f.max / MB_) + ' MB.' };
   if (!(sub.partes >= 1) || sub.partes > MAX_PARTES) return { ok: false, error: 'Número de partes fuera de rango.' };
   if (!partes || partes.length !== sub.partes || partes.some(function (x) { return typeof x !== 'string' || !x.length; })) return { ok: false, error: 'Faltan partes del archivo.' };
+  if (f.firma && !f.firma.test(partes[0])) return { ok: false, error: 'El contenido del archivo no corresponde a su formato. Vuelve a exportarlo y súbelo otra vez.' };
   return { ok: true };
 }
 
@@ -473,6 +484,7 @@ function evaluarRecurso(r) {
   var aplic = { guia: 3, tutorial: 3, plantilla: 3, video: 2, documento: 1, enlace: 1, docente: 0 }[r.tipo];
   if (aplic === undefined) aplic = 1;
   if (r.tipo === 'docente') razones.push('Es material docente (para profesores).');
+  if (r.video) razones.push('Video enlazado desde ' + (r.video.proveedor === 'drive' ? 'Google Drive' : r.video.proveedor === 'sharepoint' ? 'OneDrive UDEM' : 'OneDrive') + '; no ocupa almacenamiento de la plataforma.');
   // Utilidad: descripción clara y contenido de práctica profesional
   var utilidad = (resumen.length >= 80 ? 2 : resumen.length >= 20 ? 1 : 0) + (comunidad >= 2 ? 1 : 0);
   if (resumen.length < 20) razones.push('La descripción es muy breve para que un alumno sepa para qué sirve.');
@@ -500,5 +512,5 @@ if (typeof module !== 'undefined') {
     planearAvisos: planearAvisos, tocaResumenRafaga: tocaResumenRafaga, tocaResumenDiario: tocaResumenDiario,
     correoSolicitud: correoSolicitud, correoRafaga: correoRafaga, correoDiario: correoDiario, correoAlerta: correoAlerta,
     prepararCatalogo: prepararCatalogo, prepararContactosEstudios: prepararContactosEstudios, fichaNueva: fichaNueva,
-    revisarSubida: revisarSubida, evaluarRecurso: evaluarRecurso, nombreArchivo: nombreArchivo };
+    revisarSubida: revisarSubida, evaluarRecurso: evaluarRecurso, nombreArchivo: nombreArchivo, FORMATOS_DOC: FORMATOS_DOC };
 }

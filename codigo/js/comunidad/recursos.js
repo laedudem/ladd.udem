@@ -22,6 +22,7 @@ const fecha = (f) => { const m = ms(f); return m ? new Date(m).toLocaleString('e
 const kb = (b) => (b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round((b || 0) / 1024)) + ' KB');
 const miniOk = (u) => /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(u || '');
 const driveOk = (id) => /^[A-Za-z0-9_-]{10,80}$/.test(id || '');
+const V = window.LAEDVideo;   // codigo/js/laed-video.js (videos enlazados de Drive u OneDrive)
 const el = (tag, props = {}, ...hijos) => { const e = Object.assign(document.createElement(tag), props); e.append(...hijos.filter((h) => h != null)); return e; };
 
 async function conBitacora(accion, objetivo, detalle, cambios) {
@@ -91,7 +92,7 @@ function fila(r) {
     el('div', { className: 'r-dato' },
       el('div', { className: 'c-fila' }, el('strong', { textContent: r.titulo }), el('span', { className: 's-meta', textContent: ESTADOS[r.estado] || r.estado }), insignia(ev)),
       el('span', { className: 'c-ayuda', textContent: meta }),
-      el('span', { className: 'c-ayuda', textContent: (r.archivo ? r.archivo.nombre + ' · ' + kb(r.archivo.bytes) + ' · ' : '') + 'Actualizado ' + fecha(r.actualizado) })),
+      el('span', { className: 'c-ayuda', textContent: (r.video ? 'Video enlazado en ' + V.nombre(r.video) + ' · ' : r.archivo ? r.archivo.nombre + ' · ' + kb(r.archivo.bytes) + ' · ' : '') + 'Actualizado ' + fecha(r.actualizado) })),
     el('div', { className: 'c-fila r-acc' }, abrir));
 }
 
@@ -99,16 +100,22 @@ function detalle(r) {
   const ev = evals.get(r.id) || null, d = $('detalle'), c = $('dt-cuerpo');
   const cerrar = el('button', { type: 'button', className: 'a-x', textContent: '×' }); cerrar.setAttribute('aria-label', 'Cerrar');
   cerrar.addEventListener('click', () => d.close());
-  const previa = driveOk(r.archivo && r.archivo.driveId)
-    ? el('div', { className: 'r-previa' }, Object.assign(document.createElement('iframe'), { src: 'https://drive.google.com/file/d/' + r.archivo.driveId + '/preview', title: 'Vista previa de ' + r.titulo, loading: 'lazy' }))
-    : el('p', { className: 'c-aviso', textContent: r.estado === 'subiendo' ? 'El archivo todavía se está procesando. Vuelve en unos minutos.' : 'Este recurso no tiene archivo en la carpeta.' });
+  const marco = (src) => el('div', { className: 'r-previa' }, Object.assign(document.createElement('iframe'), { src, title: 'Vista previa de ' + r.titulo, loading: 'lazy', allow: 'autoplay; fullscreen', referrerPolicy: 'strict-origin-when-cross-origin' }));
+  const vSrc = r.video ? V.insertar(r.video) : '', vAbrir = r.video ? V.abrir(r.video) : '';
+  const previa = r.video
+    ? el('div', {}, vSrc ? marco(vSrc) : el('p', { className: 'c-aviso', textContent: 'Este enlace de ' + V.nombre(r.video) + ' no se puede mostrar dentro de la página; se publicará con el botón «Abrir».' }),
+        vAbrir ? el('p', {}, el('a', { href: vAbrir, target: '_blank', rel: 'noopener noreferrer', textContent: 'Abrir el video en ' + V.nombre(r.video) + ' ↗' })) : null,
+        r.video.proveedor !== 'drive' ? el('p', { className: 'c-ayuda', textContent: 'OneDrive no se puede revisar automáticamente: confirma aquí que el video se ve sin pedir permisos (prueba también en una ventana privada).' }) : null)
+    : driveOk(r.archivo && r.archivo.driveId)
+      ? marco('https://drive.google.com/file/d/' + r.archivo.driveId + '/preview')
+      : el('p', { className: 'c-aviso', textContent: r.estado === 'subiendo' ? 'El archivo todavía se está procesando. Vuelve en unos minutos.' : 'Este recurso no tiene archivo en la carpeta.' });
   const evalBox = el('section', { className: 'r-evalbox' }, el('h3', { textContent: 'Evaluación (solo administración)' }));
   if (ev) {
     evalBox.append(insignia(ev), el('dl', { className: 'r-puntos' }, ...[['Utilidad', ev.utilidad], ['Relevancia', ev.relevancia], ['Aplicabilidad', ev.aplicabilidad], ['Alcance', ev.alcance]].map(([t, v]) =>
       el('div', {}, el('dt', { textContent: t }), el('dd', {}, el('meter', { min: 0, max: 3, value: v || 0, title: (v || 0) + ' de 3' }), el('span', { textContent: (v || 0) + ' / 3' }))))),
       el('ul', { className: 'r-razones' }, ...(ev.razones || []).map((t) => el('li', { textContent: t }))),
       ev.reemplazo ? el('p', { className: 'c-ayuda', textContent: 'El profesor reemplazó el archivo; la evaluación es del archivo nuevo.' }) : null);
-  } else evalBox.append(el('p', { className: 'c-ayuda', textContent: 'La evaluación aparece cuando el procesador recibe el archivo.' }));
+  } else evalBox.append(el('p', { className: 'c-ayuda', textContent: r.video ? 'La evaluación aparece en unos minutos, cuando el procesador revisa el enlace.' : 'La evaluación aparece cuando el procesador recibe el archivo.' }));
   const aud = el('fieldset', { className: 'r-aud' }, el('legend', { textContent: 'Quién lo verá al publicarse' }),
     ...Object.keys(AUD).map((k) => { const i = el('input', { type: 'checkbox', name: 'aud', value: k, checked: (r.audiencia || []).includes(k) }); return el('label', {}, i, ' ' + AUD[k]); }));
   const msj = el('textarea', { id: 'dt-mensaje', rows: 2, maxLength: 500, value: r.mensaje || '' });
@@ -120,7 +127,7 @@ function detalle(r) {
     el('p', { className: 'c-ayuda', textContent: [TIPOS[r.tipo], r.autorNombre || 'Profesor', r.disciplina, r.software, r.semestre ? r.semestre + '.º semestre' : '', r.materia ? 'Materia: ' + r.materia : '', 'Propuesto para: ' + (ALCANCE[r.alcance] || '—')].filter(Boolean).join(' · ') }),
     r.resumen ? el('p', { textContent: r.resumen }) : null,
     previa,
-    r.enlace && /^https:\/\/drive\.google\.com\//.test(r.enlace) ? el('p', {}, el('a', { href: r.enlace, target: '_blank', rel: 'noopener noreferrer', textContent: 'Abrir el archivo en Drive ↗' })) : null,
+    !r.video && r.enlace && /^https:\/\/drive\.google\.com\//.test(r.enlace) ? el('p', {}, el('a', { href: r.enlace, target: '_blank', rel: 'noopener noreferrer', textContent: 'Abrir el archivo en Drive ↗' })) : null,
     evalBox, aud,
     el('div', { className: 'c-campo' }, el('label', { htmlFor: 'dt-mensaje', textContent: 'Mensaje para el profesor (lo verá si pides ajustes)' }), msj),
     el('div', { className: 'c-campo' }, el('label', { htmlFor: 'dt-notas', textContent: 'Notas internas (solo administración)' }), notas),
@@ -136,7 +143,7 @@ async function decidir(r, accion, estado, ui) {
   const fallo = (t) => { ui.m.hidden = false; ui.m.dataset.tipo = 'error'; ui.m.textContent = t; };
   if (/[<>{}\\]/.test(mensaje + notas)) return fallo('Los textos no pueden llevar < > { } ni \\.');
   if (estado === 'publicado' && !audiencia.length) return fallo('Elige quién lo verá antes de publicarlo.');
-  if (estado === 'publicado' && !(r.archivo && driveOk(r.archivo.driveId))) return fallo('El archivo todavía no está en la carpeta; espera a que termine de procesarse.');
+  if (estado === 'publicado' && !(r.video ? V.valido(r.video) : (r.archivo && driveOk(r.archivo.driveId)))) return fallo(r.video ? 'El enlace del video no es válido.' : 'El archivo todavía no está en la carpeta; espera a que termine de procesarse.');
   if (estado === 'ajustes' && !mensaje) return fallo('Escribe al profesor qué necesita ajustar.');
   const decision = { publicado: 'publicar', restringido: 'restringir', ajustes: 'ajustes', archivado: 'archivar' }[estado] || ((evals.get(r.id) || {}).decision || 'pendiente');
   ui.b.disabled = true;

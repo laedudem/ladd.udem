@@ -850,3 +850,40 @@ test('Carga · el administrador publica, restringe o pide ajustes con bitácora;
   await assertSucceeds(db('alumno').doc('recursos/rev1').get());
 });
 
+
+// ── Carga simplificada (31/12/2026): documentos e imágenes; videos solo como enlace de Drive u OneDrive ──
+const DRIVE = { proveedor: 'drive', id: 'A1b2C3d4E5f6G7h8I9j0K1l2' };
+const videoCarga = (extra = {}) => { const d = carga({ tipo: 'video', estado: 'en_revision', video: DRIVE, ...extra }); delete d.archivo; return d; };
+test('Carga · formatos: documentos hasta 20 MB e imágenes hasta 10 MB; video, audio y ZIP no se suben', async () => {
+  const p = db('profesor');
+  await assertSucceeds(p.doc('recursos/f1').set(carga({ archivo: { nombre: 'g.docx', mime: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', bytes: 20971520 } })));
+  await assertSucceeds(p.doc('recursos/f2').set(carga({ archivo: { nombre: 'l.png', mime: 'image/png', bytes: 10485760 } })));
+  await assertFails(p.doc('recursos/f3').set(carga({ archivo: { nombre: 'l.png', mime: 'image/png', bytes: 10485761 } })));
+  await assertFails(p.doc('recursos/f4').set(carga({ archivo: { nombre: 'g.pdf', mime: 'application/pdf', bytes: 20971521 } })));
+  for (const [n, mime] of [['v.mp4', 'video/mp4'], ['a.mp3', 'audio/mpeg'], ['z.zip', 'application/zip'], ['d.doc', 'application/msword'], ['g.gif', 'image/gif']])
+    await assertFails(p.doc('recursos/f-' + n).set(carga({ archivo: { nombre: n, mime, bytes: 1000 } })));
+  await assertSucceeds(p.doc('recursos/f1b').set(carga({ archivo: { nombre: 'g.pdf', mime: 'application/pdf', bytes: 5000000 } })));
+  await assertFails(p.doc('subidas/sub_0000000009').set(subida({ recurso: 'f1b', mime: 'video/mp4', nombre: 'v.mp4' })));
+  await assertFails(p.doc('subidas/sub_0000000010').set(subida({ recurso: 'f1b', partes: 46 })));
+  await assertSucceeds(p.doc('subidas/sub_0000000011').set(subida({ recurso: 'f1b', bytes: 5000000, partes: 8 })));
+});
+test('Carga · video enlazado: Drive, OneDrive o el OneDrive de UDEM; nunca otros sitios ni junto a un archivo', async () => {
+  const p = db('profesor');
+  await assertSucceeds(p.doc('recursos/v1').set(videoCarga()));
+  await assertSucceeds(p.doc('recursos/v2').set(videoCarga({ video: { proveedor: 'onedrive', url: 'https://onedrive.live.com/embed?resid=ABC%21123&authkey=!XYZ' } })));
+  await assertSucceeds(p.doc('recursos/v3').set(videoCarga({ video: { proveedor: 'sharepoint', url: 'https://udemedumx-my.sharepoint.com/personal/profe_udem_edu/_layouts/15/embed.aspx?UniqueId=1234-abcd&embed=%7B%7D' } })));
+  await assertFails(p.doc('recursos/v4').set(videoCarga({ video: { proveedor: 'sharepoint', url: 'https://otra-my.sharepoint.com/personal/x' } })));
+  await assertFails(p.doc('recursos/v5').set(videoCarga({ video: { proveedor: 'onedrive', url: 'https://evil.example.com/embed?x' } })));
+  await assertFails(p.doc('recursos/v6').set(videoCarga({ video: { proveedor: 'onedrive', url: 'https://onedrive.live.com/embed?x="><script>' } })));
+  await assertFails(p.doc('recursos/v7').set(videoCarga({ video: { proveedor: 'drive', id: 'corto' } })));
+  await assertFails(p.doc('recursos/v8').set(videoCarga({ video: { proveedor: 'youtube', id: 'A1b2C3d4E5f6G7h8I9j0K1l2' } })));
+  await assertFails(p.doc('recursos/v9').set({ ...videoCarga(), archivo: { nombre: 'g.pdf', mime: 'application/pdf', bytes: 10 } }));   // no los dos
+  await assertFails(p.doc('recursos/v10').set(videoCarga({ estado: 'subiendo' })));                     // un video no se procesa como archivo
+  await assertFails(p.doc('recursos/v11').set(videoCarga({ estado: 'publicado' })));                    // pasa por revisión
+  await assertFails(p.doc('recursos/v12').set(videoCarga({ tipo: 'guia' })));
+  await assertFails(db('profesor2').doc('recursos/v13').set(videoCarga({ autor: 'profesor2' })));        // sin autorización
+  // Editar el enlace vuelve a revisión; no se puede convertir en archivo
+  await assertSucceeds(p.doc('recursos/v1').update({ video: { proveedor: 'drive', id: 'Z9y8X7w6V5u4T3s2R1q0P9o8' }, estado: 'en_revision', actualizado: TS() }));
+  await assertFails(p.doc('recursos/v1').update({ archivo: { nombre: 'g.pdf', mime: 'application/pdf', bytes: 10 }, estado: 'subiendo', actualizado: TS() }));
+  await assertFails(db('profesor2').doc('recursos/v1').update({ titulo: 'Otro', actualizado: TS() }));
+});

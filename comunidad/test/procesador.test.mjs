@@ -688,14 +688,14 @@ test('recursos: une las partes, guarda en Drive, pasa a revisión con nombre del
   conDrive();
   db.set('miembros/uprof', { clave: 'P30001', rol: 'profesor', estado: 'activa' });
   recursoCarga('rc1');
-  subidaLista('s1', 'rc1', ['QUJD', 'REVG']);
+  subidaLista('s1', 'rc1', ['JVBERi0x', 'REVG']);
   ciclo();
   const r = en('recursos/rc1');
   assert.equal(r.estado, 'en_revision');
   assert.equal(r.autorNombre, 'Pablo Profe');
   assert.match(r.enlace, /^https:\/\/drive\.google\.com\/file\/d\/drv1abcdefghij\/view$/);
   assert.equal(r.archivo.driveId, 'drv1abcdefghij');
-  assert.equal(ctx.__archivos.get('drv1abcdefghij').datos, 'QUJDREVG');
+  assert.equal(ctx.__archivos.get('drv1abcdefghij').datos, 'JVBERi0xREVG');
   assert.equal(ctx.__archivos.get('drv1abcdefghij').nombre, 'rc1 · iluminacion.pdf');
   const ev = en('recursos_eval/rc1');
   assert.equal(ev.clase, 'comunitario'); assert.equal(ev.decision, 'pendiente'); assert.ok(ev.razones.length);
@@ -705,7 +705,7 @@ test('recursos: une las partes, guarda en Drive, pasa a revisión con nombre del
 test('recursos: miniatura de Drive cuando el navegador no pudo (PDF) y reintento en ciclos siguientes', () => {
   conDrive();
   db.set('miembros/uprof', { clave: 'P30001', rol: 'profesor', estado: 'activa' });
-  recursoCarga('rc2'); subidaLista('s2', 'rc2', ['QUJD']);
+  recursoCarga('rc2'); subidaLista('s2', 'rc2', ['JVBERi0x']);
   ciclo();
   assert.equal(en('recursos/rc2').miniatura, undefined);
   ctx.__mini.set('drv1abcdefghij', 'data:image/png;base64,AAAA');
@@ -718,7 +718,7 @@ test('recursos: reemplazo manda el archivo anterior a la papelera y conserva las
   db.set('miembros/uprof', { clave: 'P30001', rol: 'profesor', estado: 'activa' });
   recursoCarga('rc3', { archivo: { nombre: 'nuevo.pdf', mime: 'application/pdf', bytes: 4, driveId: 'viejoabcdefghij' }, miniatura: 'data:image/jpeg;base64,BBBB' });
   db.set('recursos_eval/rc3', { notas: 'Revisar con la academia de 3D', decision: 'publicar' });
-  subidaLista('s3', 'rc3', ['QUJD']);
+  subidaLista('s3', 'rc3', ['JVBERi0x']);
   ciclo();
   assert.deepEqual(ctx.__papelera, ['viejoabcdefghij']);
   assert.equal(en('recursos_eval/rc3').notas, 'Revisar con la academia de 3D');
@@ -732,9 +732,9 @@ test('recursos: partes incompletas o subida ajena no se guardan; eliminar borra 
   db.set('miembros/uprof', { clave: 'P30001', rol: 'profesor', estado: 'activa' });
   recursoCarga('rc4');
   db.set('subidas/s4', { autor: 'uprof', recurso: 'rc4', nombre: 'x.pdf', mime: 'application/pdf', bytes: 8, partes: 2, estado: 'lista', creado: new Date(reloj) });
-  db.set('subidas/s4/partes/0', { d: 'QUJD' });
+  db.set('subidas/s4/partes/0', { d: 'JVBERi0x' });
   recursoCarga('rc5', { autor: 'otro' });
-  subidaLista('s5', 'rc5', ['QUJD']);
+  subidaLista('s5', 'rc5', ['JVBERi0x']);
   recursoCarga('rc6', { estado: 'eliminar', archivo: { nombre: 'a.pdf', mime: 'application/pdf', bytes: 4, driveId: 'borrarabcdefghij' } });
   db.set('recursos_eval/rc6', { notas: '' });
   ciclo();
@@ -752,7 +752,7 @@ test('recursos: la evaluación distingue material de una clase de material para 
 });
 
 test('recursos: sin carpeta configurada no hace nada', () => {
-  recursoCarga('rc7'); subidaLista('s7', 'rc7', ['QUJD']);
+  recursoCarga('rc7'); subidaLista('s7', 'rc7', ['JVBERi0x']);
   ciclo();
   assert.equal(en('recursos/rc7').estado, 'subiendo');
 });
@@ -780,4 +780,52 @@ test('reenviar invitaciones: solo cuentas «invitadas» del rol pedido, al corre
   assert.equal(n.enviadas, 3);   // Ana otra vez, Caro y Eva; nunca la cuenta activa ni la dada de baja
   assert.ok(!enlaces.includes('beto@udem.edu') && !enlaces.includes('dani@udem.edu') && enlaces.includes('eva@gmail.com'));
   assert.equal(en('miembros/u2').estado, 'activa');
+});
+
+/* ── Carga simplificada (31/12/2026) ── */
+test('recursos: formatos no admitidos o archivos disfrazados regresan al profesor con el motivo', () => {
+  conDrive();
+  recursoCarga('rf1'); subidaLista('sf1', 'rf1', ['AAAA'], { mime: 'video/mp4', nombre: 'clase.mp4' });
+  recursoCarga('rf2'); subidaLista('sf2', 'rf2', ['TVqQAAMAAAAE']);                       // un .exe renombrado a .pdf
+  recursoCarga('rf3'); subidaLista('sf3', 'rf3', ['iVBORw0KGgoAAA'], { mime: 'image/png', nombre: 'lamina.png', bytes: 11 * 1048576 });
+  ciclo();
+  assert.match(en('recursos/rf1').mensaje, /Formato no admitido.*enlace/);
+  assert.match(en('recursos/rf2').mensaje, /no corresponde a su formato/);
+  assert.match(en('recursos/rf3').mensaje, /supera 10 MB/);
+  assert.equal(ctx.__archivos.size, 0);
+});
+
+const videoCarga = (id, video, d) => db.set('recursos/' + id, { titulo: 'Clase de rigging', resumen: 'Explicación del pipeline de rigging facial paso a paso.', tipo: 'video',
+  disciplina: 'Rigging', audiencia: ['alumno'], estado: 'en_revision', origen: 'carga', enlace: '', video, autor: 'uprof', creado: new Date(reloj), actualizado: new Date(reloj), ...d });
+function conVideos(archivos) {
+  conDrive();
+  ctx.__videos = archivos;
+  vm.runInContext(`DriveApp = { getFileById: function (id) { var f = __videos[id]; if (!f) throw new Error('sin acceso');
+    return { isTrashed: function () { return false; }, getMimeType: function () { return f.mime; }, getSharingAccess: function () { return f.acceso; }, getSharingPermission: function () { return f.permiso; } }; } };`, ctx);
+}
+test('videos: Drive bien compartido pasa a la administración con miniatura; sin permiso o editable vuelve al profesor', () => {
+  conVideos({
+    bien000000000000000000: { mime: 'video/mp4', acceso: 'ANYONE_WITH_LINK', permiso: 'VIEW' },
+    udem000000000000000000: { mime: 'video/mp4', acceso: 'DOMAIN_WITH_LINK', permiso: 'VIEW' },
+    edit000000000000000000: { mime: 'video/quicktime', acceso: 'ANYONE_WITH_LINK', permiso: 'EDIT' },
+    pdf0000000000000000000: { mime: 'application/pdf', acceso: 'ANYONE_WITH_LINK', permiso: 'VIEW' } });
+  ctx.__mini.set('bien000000000000000000', 'data:image/png;base64,AAAA');
+  videoCarga('v1', { proveedor: 'drive', id: 'bien000000000000000000' });
+  videoCarga('v2', { proveedor: 'drive', id: 'udem000000000000000000' });
+  videoCarga('v3', { proveedor: 'drive', id: 'edit000000000000000000' });
+  videoCarga('v4', { proveedor: 'drive', id: 'pdf0000000000000000000' });
+  videoCarga('v5', { proveedor: 'drive', id: 'borrado000000000000000' });
+  videoCarga('v6', { proveedor: 'sharepoint', url: 'https://udemedumx-my.sharepoint.com/personal/p/_layouts/15/embed.aspx?UniqueId=1' });
+  ciclo();
+  assert.equal(en('recursos/v1').estado, 'en_revision'); assert.equal(en('recursos/v1').miniatura, 'data:image/png;base64,AAAA');
+  assert.equal(en('recursos_eval/v1').decision, 'pendiente');
+  assert.equal(en('recursos/v2').estado, 'ajustes'); assert.match(en('recursos/v2').mensaje, /Cualquier persona con el enlace/);
+  assert.match(en('recursos/v3').mensaje, /editar/);
+  assert.match(en('recursos/v4').mensaje, /no es un video/);
+  assert.match(en('recursos/v5').mensaje, /No se pudo abrir/);
+  assert.equal(en('recursos/v6').estado, 'en_revision');
+  assert.ok(en('recursos_eval/v6').razones.some((t) => /OneDrive no se revisa/.test(t)));
+  assert.equal(ctx.__archivos.size, 0);                                         // nunca se descarga ni se copia un video
+  // Ya revisado: no se vuelve a revisar en el siguiente ciclo
+  const antes = bitacora().length; ciclo(); assert.equal(bitacora().length, antes);
 });

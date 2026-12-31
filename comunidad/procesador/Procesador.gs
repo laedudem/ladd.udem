@@ -615,6 +615,7 @@ function cargarCatalogos() {
    (PDF y documentos) y se deja la evaluación en recursos_eval/{id}, que solo lee el administrador.
    Al reemplazar, el archivo anterior va a la papelera de Drive; al eliminar, también el documento. */
 var SUBIDAS_POR_CICLO = 3;
+var VIDEOS_POR_CICLO = 10;   // enlaces de video revisados por ciclo (solo metadatos de Drive)
 var NUEVAS_MINIATURAS_ = [];
 var SUBIDA_VENCIDA_MS = 24 * HORA_MS;
 
@@ -625,6 +626,20 @@ function driveGuardar_(carpetaId, nombre, mime, b64partes) {
   var f = DriveApp.getFolderById(carpetaId).createFile(Utilities.newBlob(bytes, mime, nombre));
   f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
   return { id: f.getId(), bytes: bytes.length };
+}
+/* Revisa un video de Drive sin descargarlo: que exista, sea video y se comparta para verse (no para editarse). */
+function driveRevisarVideo_(id) {
+  var COMO = ' En Drive: Compartir → Acceso general → «Cualquier persona con el enlace» con el rol «Lector», y vuelve a enviarlo a revisión.';
+  var f;
+  try { f = DriveApp.getFileById(id); } catch (e) { return { ok: false, error: 'No se pudo abrir el video con ese enlace: puede estar restringido o haberse borrado.' + COMO }; }
+  try {
+    if (f.isTrashed && f.isTrashed()) return { ok: false, error: 'El video está en la papelera de Drive.' };
+    if (!/^video\//.test(String(f.getMimeType()))) return { ok: false, error: 'El enlace de Drive no es un video. Para documentos usa «Documento o guía».' };
+    var acceso = String(f.getSharingAccess()), permiso = String(f.getSharingPermission());
+    if (acceso !== 'ANYONE_WITH_LINK' && acceso !== 'ANYONE') return { ok: false, error: 'El video solo lo pueden ver personas invitadas o de UDEM, y a muchos les aparecerá «Necesitas permiso».' + COMO };
+    if (permiso !== 'VIEW' && permiso !== 'COMMENT') return { ok: false, error: 'Cualquier persona con el enlace puede editar el video. Cambia el rol a «Lector».' };
+    return { ok: true, mini: driveMiniatura_(id) };
+  } catch (e) { return { ok: false, error: 'No se pudieron revisar los permisos del video.' + COMO }; }
 }
 function drivePapelera_(id) { try { DriveApp.getFileById(id).setTrashed(true); } catch (e) {} }
 function driveMiniatura_(id) {
@@ -647,7 +662,7 @@ function borrarSubida_(sub) {
 }
 
 function recursosCargados_(ahora) {
-  var c = cfg_(), n = { cargados: 0, eliminados: 0, miniaturas: 0, vencidas: 0, errores: 0 };
+  var c = cfg_(), n = { cargados: 0, videos: 0, eliminados: 0, miniaturas: 0, vencidas: 0, errores: 0 };
   if (!c.carpetaRecursos) return 'sin carpeta de recursos';
   // 1. Subidas listas → Drive
   fsConsultar('subidas', [['estado', '==', 'lista']], SUBIDAS_POR_CICLO).forEach(function (sub) {
@@ -677,6 +692,28 @@ function recursosCargados_(ahora) {
     if (anterior && anterior !== g.id) drivePapelera_(anterior);
     borrarSubida_(sub); n.cargados++;
   });
+  // 1b. Videos enlazados (Drive u OneDrive) que llegaron a revisión o cambiaron desde la última evaluación.
+  //     Drive: se confirma que es un video compartido como «Cualquier persona con el enlace · Lector». OneDrive no se puede
+  //     revisar desde aquí: queda la evaluación y la administración confirma en la vista previa. Nunca se descarga el video.
+  fsConsultar('recursos', [['estado', '==', 'en_revision']], 40).forEach(function (r) {
+    if (r.origen !== 'carga' || !r.video || n.videos >= VIDEOS_POR_CICLO) return;
+    var previa = fsObtener('recursos_eval/' + r.__id), cuando = function (d) { return d instanceof Date ? d.getTime() : 0; };
+    if (previa && previa.evaluado && cuando(r.actualizado) <= cuando(previa.evaluado)) return;   // ya revisado tal como está
+    var rev = r.video.proveedor === 'drive' ? driveRevisarVideo_(r.video.id) : { ok: true };
+    var datos = { autorNombre: nombreAutor_(r.autor), actualizado: TS };
+    if (!rev.ok) Object.assign(datos, { estado: 'ajustes', mensaje: rev.error });
+    else if (rev.mini && !r.miniatura) datos.miniatura = rev.mini;
+    var ev = evaluarRecurso(r);
+    if (r.video.proveedor !== 'drive') ev.razones.push('OneDrive no se revisa automáticamente: confirma en la vista previa que se ve sin pedir permisos.');
+    if (!rev.ok) ev.razones.push('Devuelto al profesor: ' + rev.error);
+    fsLote([
+      { ruta: 'recursos/' + r.__id, datos: datos, unir: true },
+      { ruta: 'recursos_eval/' + r.__id, datos: Object.assign(ev, { notas: (previa && previa.notas) || '', decision: rev.ok ? 'pendiente' : 'ajustes', evaluado: TS,
+          reemplazo: Boolean(previa), revisado: (previa && previa.revisado) || null, revisadoPor: (previa && previa.revisadoPor) || '' }) },
+      bitacora_('editar_recurso', 'recursos/' + r.__id, rev.ok ? 'Video enlazado revisado; pasa a revisión de la administración.' : 'Video enlazado con problema de permisos: ' + rev.error)
+    ]);
+    n.videos++; if (!rev.ok) n.errores++;
+  });
   // 2. Eliminaciones pedidas por el autor
   fsConsultar('recursos', [['estado', '==', 'eliminar']], 20).forEach(function (r) {
     if (r.origen !== 'carga') return;
@@ -699,6 +736,6 @@ function recursosCargados_(ahora) {
   fsConsultar('subidas', [['estado', '==', 'cargando']], 50).forEach(function (sub) {
     if (sub.creado instanceof Date && ahora.getTime() - sub.creado.getTime() > SUBIDA_VENCIDA_MS) { borrarSubida_(sub); n.vencidas++; }
   });
-  return n.cargados + ' cargados, ' + n.eliminados + ' eliminados, ' + n.miniaturas + ' miniaturas, ' + n.vencidas + ' vencidas, ' + n.errores + ' con error';
+  return n.cargados + ' cargados, ' + n.videos + ' videos revisados, ' + n.eliminados + ' eliminados, ' + n.miniaturas + ' miniaturas, ' + n.vencidas + ' vencidas, ' + n.errores + ' con error';
 }
 

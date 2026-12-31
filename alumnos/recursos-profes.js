@@ -2,8 +2,10 @@
    - Todos los perfiles con cuenta ven los recursos PUBLICADOS cuya audiencia incluye su rol.
    - Solo los profesores autorizados por el administrador propietario (perfiles_docentes/{uid}.subir) suben,
      editan, ordenan, reemplazan y eliminan SUS recursos. Las reglas de Firestore repiten cada restricción.
-   - El archivo se manda en partes a subidas/{id}; el procesador lo guarda en la carpeta institucional de Drive,
-     pone la miniatura de PDF y documentos y deja una evaluación que solo ve el administrador.
+   - Documentos (PDF, Office, texto) e imágenes: el archivo se manda en partes a subidas/{id}; el procesador lo guarda
+     en la carpeta institucional de Drive, pone la miniatura y deja una evaluación que solo ve el administrador.
+   - Videos: no se suben. El profesor pega el enlace de Google Drive u OneDrive (laed-video.js) y solo se guarda eso;
+     el procesador revisa los permisos de los de Drive.
    - Nada se publica sin la revisión del administrador. Esta página nunca lee la evaluación ni notas internas. */
 (function () {
   'use strict';
@@ -18,17 +20,20 @@
   /* Estado tal como lo ve el profesor: sin evaluación ni notas internas */
   var ESTADO = { borrador: 'Borrador', subiendo: 'Procesando el archivo', en_revision: 'En revisión', publicado: 'Publicado',
     restringido: 'No publicado en la comunidad', ajustes: 'Requiere ajustes', archivado: 'Archivado', eliminar: 'Eliminando' };
-  /* Formatos que la plataforma muestra (vista previa de Drive) y límite por tipo; iguales a los del procesador */
-  var MB = 1048576, LIMITE = { image: 10 * MB, video: 50 * MB, audio: 25 * MB, application: 25 * MB, text: 5 * MB };
-  var ACEPTA = '.pdf,.jpg,.jpeg,.png,.webp,.gif,.mp4,.mov,.webm,.mp3,.wav,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.zip';
-  var MIME_EXT = { pdf: 'application/pdf', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', gif: 'image/gif',
-    mp4: 'video/mp4', mov: 'video/quicktime', webm: 'video/webm', mp3: 'audio/mpeg', wav: 'audio/wav', txt: 'text/plain', zip: 'application/zip',
-    doc: 'application/msword', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-    ppt: 'application/vnd.ms-powerpoint', pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
-    xls: 'application/vnd.ms-excel', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' };
+  /* Formatos admitidos y límites (31/12/2026): iguales a los de las reglas y el procesador.
+     Documentos hasta 20 MB; imágenes sueltas (infografías, láminas) hasta 10 MB. Videos, audio y ZIP no se suben. */
+  var MB = 1048576, LIMITE_DOC = 20 * MB, LIMITE_IMG = 10 * MB;
+  var ACEPTA = '.pdf,.docx,.pptx,.xlsx,.txt,.md,.jpg,.jpeg,.png,.webp';
+  var MIME_EXT = { pdf: 'application/pdf', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp',
+    txt: 'text/plain', md: 'text/markdown',
+    docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+    xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' };
+  var NO_ADMITIDOS = /^(mp4|mov|m4v|avi|mkv|webm|wmv|mp3|wav|m4a|aac|zip|rar|7z|exe|dmg|doc|ppt|xls|gif|heic|psd|ai|blend|ma|mb|fbx|obj)$/;
+  var V = window.LAEDVideo;
   var PARTE = 650000;   // bytes por parte (en base64 quedan < 900 000 caracteres, el límite de las reglas)
 
-  var S, FB, LISTA = [], MIOS = [], filtro = '', editando = null;
+  var S, FB, LISTA = [], MIOS = [], filtro = '', editando = null, modo = 'doc';
 
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function driveId(r) { return r && r.archivo && /^[A-Za-z0-9_-]{10,80}$/.test(r.archivo.driveId || '') ? r.archivo.driveId : ''; }
@@ -73,24 +78,30 @@
       '<div class="empty"><b>Todavía no hay recursos de profesores.</b><p>Cuando la coordinación publique los materiales que suben los profesores, aparecerán aquí.</p></div>';
   }
   function tarjeta(x) {
-    var m = mini(x.miniatura), video = /^video\//.test((x.archivo || {}).mime || '');
+    var m = mini(x.miniatura), video = !!x.video, dentro = video ? V.insertar(x.video) : '', fuera = video ? V.abrir(x.video) : '';
     var meta = [x.autorNombre, x.disciplina, x.software, x.semestre ? x.semestre + '.º semestre' : ''].filter(Boolean).join(' · ');
     return '<article class="gr-card">' +
       '<div class="gr-mini' + (m ? '' : ' vacia') + '" data-ini="' + esc((TIPOS[x.tipo] || 'R').slice(0, 2).toUpperCase()) + '"' + (video ? ' data-video' : '') + '>' + (m ? '<img src="' + m + '" alt="" loading="lazy">' : '') + '</div>' +
       '<div class="gr-cuerpo"><p class="gr-rol">' + esc(TIPOS[x.tipo] || 'Recurso') + '</p><h3>' + esc(x.titulo) + '</h3>' +
       (meta ? '<p class="gr-meta">' + esc(meta) + '</p>' : '') + (x.resumen ? '<p class="gr-obs">' + esc(x.resumen) + '</p>' : '<p class="gr-obs"></p>') +
-      '<div class="gr-acc">' + (driveId(x) ? '<button type="button" class="gr-ver" data-ver="' + esc(x.id) + '">Ver recurso</button>' : '') +
-      (https(x.enlace) ? '<a class="gr-fuente" href="' + esc(x.enlace) + '" target="_blank" rel="noopener noreferrer">Abrir o descargar ↗</a>' : '') + '</div></div></article>';
+      '<div class="gr-acc">' + (video
+        ? (dentro ? '<button type="button" class="gr-ver" data-ver="' + esc(x.id) + '">Ver video</button>' : '') +
+          (fuera ? '<a class="gr-fuente" href="' + esc(fuera) + '" target="_blank" rel="noopener noreferrer">Abrir en ' + esc(V.nombre(x.video)) + ' ↗</a>' : '')
+        : (driveId(x) ? '<button type="button" class="gr-ver" data-ver="' + esc(x.id) + '">Ver recurso</button>' : '') +
+          (https(x.enlace) ? '<a class="gr-fuente" href="' + esc(x.enlace) + '" target="_blank" rel="noopener noreferrer">Abrir o descargar ↗</a>' : '')) + '</div></div></article>';
   }
 
   /* Visor (laed-visor.css): vista previa de Drive dentro de la página */
   function ver(x) {
-    var d = $('gr-visor'), id = driveId(x); if (!d || !id) return;
-    $('gr-v-marco').innerHTML = '<iframe src="https://drive.google.com/file/d/' + id + '/preview" title="' + esc(x.titulo) + '" allow="autoplay; fullscreen" loading="lazy"></iframe>';
+    var d = $('gr-visor'), src = x.video ? V.insertar(x.video) : (driveId(x) ? 'https://drive.google.com/file/d/' + driveId(x) + '/preview' : '');
+    if (!d || !src) return;
+    $('gr-v-marco').innerHTML = '<iframe src="' + esc(src) + '" title="' + esc(x.titulo) + '" allow="autoplay; fullscreen" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>';
+    var fuera = x.video ? V.abrir(x.video) : https(x.enlace);
     var meta = [TIPOS[x.tipo], x.autorNombre, x.disciplina, x.software].filter(Boolean).join(' · ');
     $('gr-v-info').innerHTML = '<h3 id="gr-v-nombre">' + esc(x.titulo) + '</h3>' + (meta ? '<p class="gr-v-meta">' + esc(meta) + '</p>' : '') +
       (x.resumen ? '<p>' + esc(x.resumen) + '</p>' : '') +
-      '<div class="gr-v-enlaces">' + (https(x.enlace) ? '<a href="' + esc(x.enlace) + '" target="_blank" rel="noopener noreferrer">Abrir o descargar ↗</a>' : '') + '</div>';
+      (x.video ? '<p class="gr-v-meta">Si el video no carga, ábrelo en ' + esc(V.nombre(x.video)) + '.</p>' : '') +
+      '<div class="gr-v-enlaces">' + (fuera ? '<a href="' + esc(fuera) + '" target="_blank" rel="noopener noreferrer">' + (x.video ? 'Abrir en ' + esc(V.nombre(x.video)) : 'Abrir o descargar') + ' ↗</a>' : '') + '</div>';
     if (d.showModal) d.showModal(); else d.setAttribute('open', '');
     $('gr-v-cerrar').focus();
   }
@@ -120,20 +131,49 @@
   function opciones(lista, sel, vacio) {
     return (vacio ? '<option value="">' + vacio + '</option>' : '') + lista.map(function (x) { var v = Array.isArray(x) ? x[0] : x, t = Array.isArray(x) ? x[1] : x; return '<option value="' + esc(v) + '"' + (v === sel ? ' selected' : '') + '>' + esc(t) + '</option>'; }).join('');
   }
+  /* Ayuda para compartir videos sin errores de permisos */
+  var AYUDA_VIDEO =
+    '<details class="ancho rp-como"><summary>Cómo compartir el video para que se vea aquí</summary>' +
+    '<div><p><b>Google Drive (recomendado)</b></p><ol>' +
+      '<li>Sube el video a tu Drive y espera a que termine de procesarse (en Drive ya se reproduce).</li>' +
+      '<li>Clic derecho en el video → <b>Compartir</b> → en «Acceso general» elige <b>Cualquier persona con el enlace</b> y el rol <b>Lector</b>.</li>' +
+      '<li><b>Copiar enlace</b> y pégalo aquí.</li></ol>' +
+      '<p>Si lo dejas «Restringido» o «Solo UDEM», a muchas personas les aparecerá «Necesitas permiso». Nunca lo compartas como «Editor».</p>' +
+    '<p><b>OneDrive de UDEM</b></p><ol>' +
+      '<li>En OneDrive (web), selecciona el video → <b>⋯</b> → <b>Insertar</b> → <b>Generar</b>.</li>' +
+      '<li>Copia el código que aparece y pégalo aquí completo.</li></ol>' +
+      '<p>Solo lo verán dentro de la página quienes tengan abierta su cuenta de Microsoft UDEM; en Safari y iPhone suele abrirse en OneDrive. Si solo pegas un enlace de «Compartir», aparecerá el botón «Abrir en OneDrive».</p>' +
+    '<p><b>OneDrive personal</b>: igual que arriba, con <b>Insertar</b>. Los enlaces cortos 1drv.ms solo se abren en OneDrive.</p></div></details>';
+
   function formulario(x) {
     editando = x || null;
-    var r = x || { tipo: 'guia', alcance: 'comunidad', audiencia: ['alumno', 'profesor'] };
+    if (x) modo = x.video ? 'video' : 'doc';
+    var esVideo = modo === 'video';
+    var r = x || { tipo: esVideo ? 'video' : 'guia', alcance: 'comunidad', audiencia: ['alumno', 'profesor'] };
     var aud = function (v, t) { return '<label><input type="checkbox" name="aud" value="' + v + '"' + ((r.audiencia || []).indexOf(v) >= 0 ? ' checked' : '') + '> ' + t + '</label>'; };
+    var tipos = Object.keys(TIPOS).filter(function (k) { return esVideo ? k === 'video' || k === 'tutorial' : k !== 'video'; });
+    var pestanas = x ? '' :
+      '<div class="c-tabs rp-modo" role="tablist" aria-label="Qué vas a compartir">' +
+        '<button class="c-tab" type="button" role="tab" id="rp-m-doc" aria-selected="' + !esVideo + '" tabindex="' + (esVideo ? -1 : 0) + '" aria-controls="rp-f">Documento o guía</button>' +
+        '<button class="c-tab" type="button" role="tab" id="rp-m-video" aria-selected="' + esVideo + '" tabindex="' + (esVideo ? 0 : -1) + '" aria-controls="rp-f">Video de Drive u OneDrive</button></div>';
+    var reglas = esVideo
+      ? '<div class="rp-reglas"><p><b>Los videos no se suben a la plataforma.</b> Pega el enlace de Google Drive u OneDrive; el video sigue en tu cuenta y aquí solo se muestra.</p>' +
+        '<p class="rp-ayuda">Se admiten: Google Drive (recomendado), OneDrive de UDEM y OneDrive personal. No se admiten: archivos de video, YouTube u otros sitios.</p></div>'
+      : '<div class="rp-reglas"><p><b>Se admiten:</b> PDF (recomendado), Word (.docx), PowerPoint (.pptx), Excel (.xlsx) y texto (.txt, .md) hasta 20 MB; imágenes JPG, PNG o WebP hasta 10 MB.</p>' +
+        '<p class="rp-ayuda"><b>No se admiten:</b> videos (compártelos como enlace en «Video de Drive u OneDrive»), audio, ZIP, formatos antiguos de Office (.doc, .ppt, .xls) ni archivos de software 3D.</p></div>';
     $('rp-form').innerHTML =
-      '<h3 id="rp-form-t">' + (x ? 'Editar recurso' : 'Subir un recurso') + '</h3>' +
-      '<p class="aca-msg">' + (x ? 'Al guardar cambios, el recurso vuelve a revisión. Para cambiar solo el archivo, usa «Reemplazar archivo».'
-        : 'PDF, imágenes, videos, documentos de Office, audio, texto o ZIP. Imágenes hasta 10 MB, videos hasta 50 MB y lo demás hasta 25 MB. La coordinación lo revisa antes de publicarlo.') + '</p>' +
+      '<h3 id="rp-form-t">' + (x ? (esVideo ? 'Editar video' : 'Editar recurso') : 'Compartir un recurso') + '</h3>' + pestanas + reglas +
+      '<p class="aca-msg">' + (x ? 'Al guardar cambios, el recurso vuelve a revisión.' + (esVideo ? '' : ' Para cambiar solo el archivo, usa «Reemplazar archivo».') : 'La coordinación revisa cada recurso antes de publicarlo.') + '</p>' +
       '<form class="aca-form" id="rp-f" novalidate>' +
-        (x ? '' : '<label class="ancho">Archivo<input type="file" name="archivo" accept="' + ACEPTA + '" required aria-describedby="rp-archivo-ayuda"><small id="rp-archivo-ayuda" class="rp-ayuda">Se genera una miniatura al elegir el archivo.</small></label>' +
-          '<div class="ancho rp-previa" id="rp-previa" hidden></div>') +
+        (esVideo
+          ? '<label class="ancho">Enlace del video<textarea name="video" rows="2" maxlength="1200" required aria-describedby="rp-video-ayuda" placeholder="https://drive.google.com/file/d/…">' + esc(x && x.video ? V.comoTexto(x.video) : '') + '</textarea>' +
+              '<small id="rp-video-ayuda" class="rp-ayuda">Enlace de «Compartir» de Drive, o el código «Insertar» de OneDrive.</small></label>' +
+            AYUDA_VIDEO + '<div class="ancho rp-previa rp-previa-video" id="rp-previa" hidden></div>'
+          : (x ? '' : '<label class="ancho">Archivo<input type="file" name="archivo" accept="' + ACEPTA + '" required aria-describedby="rp-archivo-ayuda"><small id="rp-archivo-ayuda" class="rp-ayuda">PDF, Word, PowerPoint, Excel o texto hasta 20 MB; imagen hasta 10 MB.</small></label>' +
+            '<div class="ancho rp-previa" id="rp-previa" hidden></div>')) +
         '<label class="ancho">Título<input name="titulo" maxlength="120" required value="' + esc(r.titulo || '') + '"></label>' +
         '<label class="ancho">Descripción para alumnos<textarea name="resumen" maxlength="600" rows="3">' + esc(r.resumen || '') + '</textarea></label>' +
-        '<label>Tipo<select name="tipo">' + opciones(Object.keys(TIPOS).map(function (k) { return [k, TIPOS[k]]; }), r.tipo) + '</select></label>' +
+        '<label>Tipo<select name="tipo">' + opciones(tipos.map(function (k) { return [k, TIPOS[k]]; }), tipos.indexOf(r.tipo) >= 0 ? r.tipo : tipos[0]) + '</select></label>' +
         '<label>Disciplina<select name="disciplina">' + opciones(DISCIPLINAS, r.disciplina, 'Sin disciplina') + '</select></label>' +
         '<label>Software<select name="software">' + opciones(SOFTWARE, r.software, 'Sin software') + '</select></label>' +
         '<label>Semestre<select name="semestre">' + opciones([1, 2, 3, 4, 5, 6, 7, 8, 9].map(function (n) { return [String(n), n + '.º']; }), r.semestre ? String(r.semestre) : '', 'Cualquiera') + '</select></label>' +
@@ -143,12 +183,42 @@
         '<div class="ancho rp-barra" id="rp-barra" hidden><progress id="rp-prog" max="100" value="0"></progress><span id="rp-pct" aria-live="polite"></span></div>' +
         '<p class="aca-msg ancho" id="rp-m" role="status" aria-live="polite"></p>' +
         '<div class="go-row ancho">' + (x ? '<button class="go ghost" type="button" id="rp-cancelar">Cancelar</button>' : '') +
-          '<button class="go" type="submit">' + (x ? 'Guardar y enviar a revisión' : 'Subir y enviar a revisión') + '</button></div>' +
+          '<button class="go" type="submit">' + (x ? 'Guardar y enviar a revisión' : esVideo ? 'Guardar y enviar a revisión' : 'Subir y enviar a revisión') + '</button></div>' +
       '</form>';
     var fm = $('rp-f');
-    fm.addEventListener('submit', x ? guardarEdicion : subirNuevo);
-    if (x) $('rp-cancelar').addEventListener('click', function () { formulario(); });
+    fm.addEventListener('submit', x ? guardarEdicion : (esVideo ? guardarVideo : subirNuevo));
+    if (x) $('rp-cancelar').addEventListener('click', function () { modo = 'doc'; formulario(); });
     if (fm.archivo) fm.archivo.addEventListener('change', function () { previa(fm.archivo.files[0]); });
+    if (fm.video) {
+      var t = null;
+      fm.video.addEventListener('input', function () { clearTimeout(t); t = setTimeout(function () { previaVideo(fm.video.value); }, 400); });
+      if (fm.video.value) previaVideo(fm.video.value);
+    }
+    if (!x) {
+      var cambiar = function (m) { if (m === modo) return; modo = m; formulario(); $(m === 'video' ? 'rp-m-video' : 'rp-m-doc').focus(); };
+      $('rp-m-doc').addEventListener('click', function () { cambiar('doc'); });
+      $('rp-m-video').addEventListener('click', function () { cambiar('video'); });
+      document.querySelector('.rp-modo').addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft' || e.key === 'Home' || e.key === 'End') { e.preventDefault(); cambiar(e.key === 'Home' ? 'doc' : e.key === 'End' ? 'video' : (modo === 'doc' ? 'video' : 'doc')); }
+      });
+    }
+  }
+
+  /* Vista previa del video tal como se verá publicado */
+  function previaVideo(texto) {
+    var box = $('rp-previa'), m = $('rp-m'), r = V.leer(texto);
+    if (!String(texto || '').trim()) { box.hidden = true; m.textContent = ''; return null; }
+    m.className = 'aca-msg ancho' + (r.error ? ' err' : ''); m.textContent = r.error || '';
+    if (r.error) { box.hidden = true; return null; }
+    var src = V.insertar(r.video), fuera = V.abrir(r.video);
+    box.hidden = false;
+    box.innerHTML = src
+      ? '<div class="rp-marco"><iframe src="' + esc(src) + '" title="Vista previa del video" allow="autoplay; fullscreen" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>' +
+        '<p class="rp-ayuda">' + esc(V.nombre(r.video)) + ' · Si aquí aparece «Necesitas permiso» o un recuadro en blanco, revisa cómo está compartido el video.' +
+        (r.video.proveedor === 'drive' ? ' Al recibirlo, la plataforma revisa que esté como «Cualquier persona con el enlace · Lector».' : '') + '</p>'
+      : '<p class="rp-ayuda"><b>' + esc(V.nombre(r.video)) + ':</b> este enlace no se puede mostrar dentro de la página; se publicará con el botón «Abrir en ' + esc(V.nombre(r.video)) + '». Para verlo dentro, usa el código «Insertar».</p>' +
+        '<p><a href="' + esc(fuera) + '" target="_blank" rel="noopener noreferrer">Probar el enlace ↗</a></p>';
+    return r.video;
   }
 
   function campos(fm) {
@@ -171,34 +241,35 @@
   }
   function errorDeArchivo(file) {
     if (!file) return 'Elige un archivo.';
-    var mime = tipoDe(file), fam = mime.split('/')[0];
-    if (!mime) return 'Ese formato no se puede mostrar en la plataforma. Usa PDF, imagen, video, audio, Office, texto o ZIP.';
-    if (file.size > LIMITE[fam]) return 'El archivo pesa ' + kb(file.size) + '; el máximo para este tipo es ' + kb(LIMITE[fam]) + '. Para videos más largos, súbelo a YouTube o Drive y comparte el enlace con la coordinación.';
+    var ext = (String(file.name).split('.').pop() || '').toLowerCase(), mime = tipoDe(file);
+    if (!mime) {
+      if (/^(mp4|mov|m4v|avi|mkv|webm|wmv)$/.test(ext)) return 'Los videos no se suben: compártelo como enlace en la pestaña «Video de Drive u OneDrive».';
+      if (/^(doc|ppt|xls)$/.test(ext)) return 'Ese es un formato antiguo de Office. Guárdalo como .' + ext + 'x o como PDF.';
+      return 'Ese formato no se admite' + (NO_ADMITIDOS.test(ext) ? '' : ' (.' + ext + ')') + '. Usa PDF, Word, PowerPoint, Excel, texto o una imagen JPG, PNG o WebP.';
+    }
     if (file.size === 0) return 'El archivo está vacío.';
+    var tope = /^image\//.test(mime) ? LIMITE_IMG : LIMITE_DOC;
+    if (file.size > tope) return 'El archivo pesa ' + kb(file.size) + '; el máximo es ' + kb(tope) + (/^image\//.test(mime) ? ' por imagen.' : '. Si es un PDF, expórtalo con menor calidad de imagen o divídelo.');
     return '';
   }
 
-  /* Miniatura en el navegador: imágenes y el primer segundo de los videos. PDF y documentos: la pone el procesador desde Drive. */
+  /* Miniatura en el navegador para imágenes; PDF y documentos: la pone el procesador desde Drive. */
   function miniatura(file) {
     var mime = tipoDe(file);
-    var dibujar = function (fuente, w, h) {
-      var ancho = 480, alto = Math.round(ancho * h / w) || 270, c = document.createElement('canvas');
-      c.width = ancho; c.height = Math.min(alto, 480);
-      c.getContext('2d').drawImage(fuente, 0, 0, c.width, c.height);
-      var d = c.toDataURL('image/jpeg', 0.72);
-      if (d.length > 140000) d = c.toDataURL('image/jpeg', 0.5);
-      return d.length <= 140000 ? d : '';
-    };
     return new Promise(function (res) {
+      if (!/^image\/(jpeg|png|webp)$/.test(mime)) { res(''); return; }
       var url = URL.createObjectURL(file), fin = function (d) { URL.revokeObjectURL(url); res(d || ''); };
-      if (/^image\/(jpeg|png|webp|gif)$/.test(mime)) {
-        var img = new Image(); img.onload = function () { try { fin(dibujar(img, img.naturalWidth, img.naturalHeight)); } catch (e) { fin(''); } }; img.onerror = function () { fin(''); }; img.src = url;
-      } else if (/^video\//.test(mime)) {
-        var v = document.createElement('video'); v.muted = true; v.preload = 'metadata'; v.playsInline = true;
-        v.onloadeddata = function () { try { v.currentTime = Math.min(1, (v.duration || 2) / 2); } catch (e) { fin(''); } };
-        v.onseeked = function () { try { fin(dibujar(v, v.videoWidth, v.videoHeight)); } catch (e) { fin(''); } };
-        v.onerror = function () { fin(''); }; setTimeout(function () { fin(''); }, 6000); v.src = url;
-      } else fin('');
+      var img = new Image();
+      img.onload = function () {
+        try {
+          var ancho = 480, c = document.createElement('canvas');
+          c.width = ancho; c.height = Math.min(Math.round(ancho * img.naturalHeight / img.naturalWidth) || 270, 480);
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          var d = c.toDataURL('image/jpeg', 0.72); if (d.length > 140000) d = c.toDataURL('image/jpeg', 0.5);
+          fin(d.length <= 140000 ? d : '');
+        } catch (e) { fin(''); }
+      };
+      img.onerror = function () { fin(''); }; img.src = url;
     });
   }
   var MINI_LISTA = '';
@@ -207,11 +278,11 @@
     var err = errorDeArchivo(file);
     m.className = 'aca-msg ancho' + (err ? ' err' : ''); m.textContent = err;
     if (err || !file) { box.hidden = true; return; }
-    box.hidden = false; box.innerHTML = '<span class="rp-ayuda">Preparando la miniatura…</span>';
+    box.hidden = false; box.innerHTML = '<span class="rp-ayuda">Preparando la vista previa…</span>';
     miniatura(file).then(function (d) {
       MINI_LISTA = d;
-      box.innerHTML = (d ? '<img src="' + d + '" alt="">' : '<span class="gr-mini vacia" data-ini="' + esc(tipoDe(file).split('/')[1].slice(0, 3).toUpperCase()) + '"></span>') +
-        '<span><b>' + esc(file.name) + '</b><br><span class="rp-ayuda">' + esc(kb(file.size)) + (d ? ' · miniatura lista' : ' · la miniatura se genera al recibir el archivo') + '</span></span>';
+      box.innerHTML = (d ? '<img src="' + d + '" alt="">' : '<span class="gr-mini vacia" data-ini="' + esc((String(file.name).split('.').pop() || '').slice(0, 4).toUpperCase()) + '"></span>') +
+        '<span><b>' + esc(file.name) + '</b><br><span class="rp-ayuda">' + esc(kb(file.size)) + ' · formato admitido' + (d ? ' · miniatura lista' : ' · la miniatura se genera al recibir el archivo') + '</span></span>';
     });
   }
 
@@ -269,17 +340,36 @@
     });
   }
 
+  /* Video enlazado: no hay archivo; se guarda el enlace y pasa directo a revisión */
+  function guardarVideo(e) {
+    e.preventDefault();
+    var fm = $('rp-f'), m = $('rp-m'), btn = fm.querySelector('[type=submit]');
+    var lv = V.leer(fm.video.value), v = campos(fm), err = lv.error || errorDeCampos(v);
+    m.className = 'aca-msg ancho err'; m.textContent = err; if (err) return;
+    btn.disabled = true; m.className = 'aca-msg ancho'; m.textContent = 'Guardando…';
+    var f = FB.fs, ref = f.doc(f.collection(FB.db, 'recursos'));
+    var orden = MIOS.reduce(function (a, r) { return Math.max(a, r.orden || 0); }, 0) + 1;
+    var doc = Object.assign(v, { estado: 'en_revision', enlace: '', origen: 'carga', video: lv.video,
+      orden: Math.min(orden, 9999), autor: S.uid, creado: f.serverTimestamp(), actualizado: f.serverTimestamp() });
+    f.setDoc(ref, doc).then(function () {
+      modo = 'video'; formulario();
+      $('rp-m').className = 'aca-msg ancho'; $('rp-m').textContent = 'Video guardado. Pasa a revisión de la coordinación' + (lv.video.proveedor === 'drive' ? '; en unos minutos la plataforma revisa sus permisos de Drive.' : '.');
+      return misRecursos();
+    }).catch(function () { btn.disabled = false; m.className = 'aca-msg ancho err'; m.textContent = 'No se pudo guardar. Revisa tu conexión e inténtalo de nuevo.'; });
+  }
+
   function guardarEdicion(e) {
     e.preventDefault();
     var fm = $('rp-f'), m = $('rp-m'), btn = fm.querySelector('[type=submit]'), x = editando;
-    var v = campos(fm), err = errorDeCampos(v);
+    var v = campos(fm), lv = fm.video ? V.leer(fm.video.value) : null, err = (lv && lv.error) || errorDeCampos(v);
     m.className = 'aca-msg ancho err'; m.textContent = err; if (err || !x) return;
     var f = FB.fs, del = f.deleteField();
     var cambios = Object.assign(v, { estado: 'en_revision', actualizado: f.serverTimestamp() });
+    if (lv) cambios.video = lv.video;
     ['disciplina', 'software', 'semestre'].forEach(function (k) { if (!(k in v) && k in x) cambios[k] = del; });
     btn.disabled = true;
     f.updateDoc(f.doc(FB.db, 'recursos', x.id), cambios).then(function () {
-      formulario(); $('rp-m').className = 'aca-msg ancho'; $('rp-m').textContent = 'Cambios guardados. El recurso está otra vez en revisión.';
+      modo = 'doc'; formulario(); $('rp-m').className = 'aca-msg ancho'; $('rp-m').textContent = 'Cambios guardados. El recurso está otra vez en revisión.';
       return misRecursos();
     }).catch(function () { btn.disabled = false; m.textContent = 'No se pudieron guardar los cambios.'; });
   }
@@ -317,16 +407,17 @@
         var acc = [];
         if (est !== 'subiendo') {
           acc.push('<button class="go ghost" type="button" data-acc="editar" data-id="' + esc(x.id) + '">Editar</button>');
-          acc.push('<button class="go ghost" type="button" data-acc="reemplazar" data-id="' + esc(x.id) + '">Reemplazar archivo</button>');
+          if (!x.video) acc.push('<button class="go ghost" type="button" data-acc="reemplazar" data-id="' + esc(x.id) + '">Reemplazar archivo</button>');
           if (est === 'archivado' || est === 'restringido' || est === 'ajustes' || est === 'borrador') acc.push('<button class="go ghost" type="button" data-acc="revision" data-id="' + esc(x.id) + '">Enviar a revisión</button>');
           else if (est !== 'archivado') acc.push('<button class="go ghost" type="button" data-acc="archivar" data-id="' + esc(x.id) + '">Archivar</button>');
         } else acc.push('<button class="go ghost" type="button" data-acc="reemplazar" data-id="' + esc(x.id) + '">Volver a subir</button>');
-        if (driveId(x)) acc.push('<button class="go ghost" type="button" data-ver="' + esc(x.id) + '">Ver</button>');
+        if (x.video ? V.insertar(x.video) : driveId(x)) acc.push('<button class="go ghost" type="button" data-ver="' + esc(x.id) + '">Ver</button>');
+        else if (x.video && V.abrir(x.video)) acc.push('<a class="go ghost" href="' + esc(V.abrir(x.video)) + '" target="_blank" rel="noopener noreferrer">Abrir ↗</a>');
         acc.push('<button class="go ghost rp-borrar" type="button" data-acc="eliminar" data-id="' + esc(x.id) + '">Eliminar</button>');
         return '<li class="rp-mio">' +
           '<span class="rp-mini' + (m ? '' : ' vacia') + '">' + (m ? '<img src="' + m + '" alt="" loading="lazy">' : esc((TIPOS[x.tipo] || 'R').slice(0, 2).toUpperCase())) + '</span>' +
           '<span class="rp-dato"><b>' + esc(x.titulo) + '</b><span class="rp-estado" data-estado="' + esc(est) + '">' + esc(ESTADO[est] || est) + '</span>' +
-            '<span class="rp-ayuda">' + esc([TIPOS[x.tipo], x.disciplina, x.archivo ? x.archivo.nombre + ' · ' + kb(x.archivo.bytes || 0) : ''].filter(Boolean).join(' · ')) + '</span>' +
+            '<span class="rp-ayuda">' + esc([TIPOS[x.tipo], x.disciplina, x.video ? 'Video en ' + V.nombre(x.video) : x.archivo ? x.archivo.nombre + ' · ' + kb(x.archivo.bytes || 0) : ''].filter(Boolean).join(' · ')) + '</span>' +
             (est === 'ajustes' && x.mensaje ? '<span class="rp-nota">Coordinación: ' + esc(x.mensaje) + '</span>' : '') + '</span>' +
           '<span class="rp-orden"><button type="button" class="rp-mover" data-acc="subir" data-id="' + esc(x.id) + '" aria-label="Subir «' + esc(x.titulo) + '»"' + (i === 0 ? ' disabled' : '') + '>↑</button>' +
             '<button type="button" class="rp-mover" data-acc="bajar" data-id="' + esc(x.id) + '" aria-label="Bajar «' + esc(x.titulo) + '»"' + (i === MIOS.length - 1 ? ' disabled' : '') + '>↓</button></span>' +

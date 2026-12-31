@@ -252,10 +252,26 @@ service cloud.firestore {
     // subidas/{id}; el procesador (Apps Script, sin pasar por estas reglas) lo pasa a la carpeta institucional de Drive,
     // escribe enlace, archivo.driveId, miniatura y autorNombre, y deja la evaluación en recursos_eval/{id} (solo administración).
     function estadosRecurso() { return ['borrador', 'en_revision', 'publicado', 'archivado', 'subiendo', 'restringido', 'ajustes', 'eliminar']; }
+    // Formatos admitidos (31/12/2026): documentos que sirven como guía o consulta hasta 20 MB e imágenes sueltas hasta 10 MB.
+    // Los videos no se suben: se enlazan desde Google Drive u OneDrive (campo video).
+    function mimesDoc() {
+      return ['application/pdf', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+              'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+              'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'text/plain', 'text/markdown',
+              'image/jpeg', 'image/png', 'image/webp'];
+    }
+    function tamanoDoc(mime, bytes) { return bytes is int && bytes > 0 && bytes <= (mime.matches('^image/.*') ? 10485760 : 20971520); }
+    function validVideo(v) {
+      return v is map && v.keys().hasOnly(['proveedor', 'id', 'url'])
+        && ((v.proveedor == 'drive' && v.keys().hasOnly(['proveedor', 'id']) && v.id is string && v.id.matches('^[A-Za-z0-9_-]{20,80}$'))
+          || (v.proveedor == 'onedrive' && v.keys().hasOnly(['proveedor', 'url']) && v.url is string
+              && v.url.matches('^https://(onedrive[.]live[.]com|1drv[.]ms)/[^\\s<>"\'`\\\\]{1,590}$'))
+          || (v.proveedor == 'sharepoint' && v.keys().hasOnly(['proveedor', 'url']) && v.url is string
+              && v.url.matches('^https://udemedumx-my[.]sharepoint[.]com/[^\\s<>"\'`\\\\]{1,790}$')));
+    }
     function validArchivo(a) {
       return a is map && a.keys().hasOnly(['nombre', 'mime', 'bytes', 'driveId', 'ver'])
-        && texto(a.nombre, 1, 140) && a.mime is string && a.mime.matches('^(image|video|audio|application|text)/[A-Za-z0-9.+-]{1,100}$')
-        && a.bytes is int && a.bytes > 0 && a.bytes <= 52428800
+        && texto(a.nombre, 1, 140) && a.mime is string && a.mime in mimesDoc() && tamanoDoc(a.mime, a.bytes)
         && (!('driveId' in a) || (a.driveId is string && a.driveId.matches('^[A-Za-z0-9_-]{10,80}$')))
         && (!('ver' in a) || urlHttps(a.ver));
     }
@@ -266,9 +282,11 @@ service cloud.firestore {
     function validRecurso(d) {
       return d.keys().hasOnly(['titulo', 'resumen', 'tipo', 'disciplina', 'software', 'semestre', 'audiencia', 'estado',
                                'enlace', 'autor', 'creado', 'actualizado', 'ultimaAccion', 'academia',
-                               'origen', 'archivo', 'miniatura', 'materia', 'alcance', 'mensaje', 'orden', 'autorNombre'])
+                               'origen', 'archivo', 'miniatura', 'materia', 'alcance', 'mensaje', 'orden', 'autorNombre', 'video'])
         && (!('origen' in d) || d.origen == 'carga')
         && (!('archivo' in d) || validArchivo(d.archivo))
+        // Un recurso es un archivo o un video enlazado, nunca los dos; el video solo existe en recursos cargados
+        && (!('video' in d) || (validVideo(d.video) && !('archivo' in d) && esCarga(d) && d.tipo in ['video', 'tutorial']))
         && (!('miniatura' in d) || validMiniatura(d.miniatura))
         && (!('materia' in d) || texto(d.materia, 0, 80))
         && (!('alcance' in d) || d.alcance in ['comunidad', 'materia', 'grupo'])
@@ -307,7 +325,10 @@ service cloud.firestore {
           && sinCamposDeSistema(request.resource.data) && archivoDelProfesor(request.resource.data)
           && miniaturaPropia(request.resource.data)
           // Todo lo que se carga pasa por la administración antes de publicarse.
-          && request.resource.data.estado in ['borrador', 'subiendo', 'en_revision'])
+          && request.resource.data.estado in ['borrador', 'subiendo', 'en_revision']
+          // Video enlazado: no hay archivo que procesar. Subiendo: siempre con archivo descrito.
+          && (!('video' in request.resource.data) || request.resource.data.estado in ['borrador', 'en_revision'])
+          && (request.resource.data.estado != 'subiendo' || 'archivo' in request.resource.data))
         || (puedeSubir() && !esCarga(request.resource.data) && validRecurso(request.resource.data)
           && request.resource.data.autor == request.auth.uid && request.resource.data.creado == request.time
           && !('academia' in request.resource.data)
@@ -336,7 +357,7 @@ service cloud.firestore {
           && !('academia' in request.resource.data)
           && (
             (cambia(['orden', 'actualizado']) && request.resource.data.estado == resource.data.estado)
-            || (cambia(['titulo', 'resumen', 'tipo', 'disciplina', 'software', 'semestre', 'materia', 'alcance', 'audiencia', 'estado', 'actualizado', 'orden', 'miniatura'])
+            || (cambia(['titulo', 'resumen', 'tipo', 'disciplina', 'software', 'semestre', 'materia', 'alcance', 'audiencia', 'estado', 'actualizado', 'orden', 'miniatura', 'video'])
                 && request.resource.data.get('enlace', '') == resource.data.get('enlace', '')
                 && request.resource.data.get('archivo', null) == resource.data.get('archivo', null)
                 && (request.resource.data.get('miniatura', null) == resource.data.get('miniatura', null) || miniaturaPropia(request.resource.data))
@@ -379,9 +400,9 @@ service cloud.firestore {
         && request.resource.data.autor == request.auth.uid
         && request.resource.data.estado == 'cargando' && request.resource.data.creado == request.time
         && texto(request.resource.data.nombre, 1, 140)
-        && request.resource.data.mime is string && request.resource.data.mime.matches('^(image|video|audio|application|text)/[A-Za-z0-9.+-]{1,100}$')
-        && request.resource.data.bytes is int && request.resource.data.bytes > 0 && request.resource.data.bytes <= 52428800
-        && request.resource.data.partes is int && request.resource.data.partes >= 1 && request.resource.data.partes <= 80
+        && request.resource.data.mime is string && request.resource.data.mime in mimesDoc()
+        && tamanoDoc(request.resource.data.mime, request.resource.data.bytes)
+        && request.resource.data.partes is int && request.resource.data.partes >= 1 && request.resource.data.partes <= 45
         && request.resource.data.recurso is string && request.resource.data.recurso.matches('^[A-Za-z0-9_-]{1,40}$')
         && exists(ruta('recursos', request.resource.data.recurso))
         && get(ruta('recursos', request.resource.data.recurso)).data.autor == request.auth.uid
