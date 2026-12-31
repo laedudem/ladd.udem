@@ -184,12 +184,13 @@
   function verify(s) {
     if (CERRADO) { write(null); return Promise.resolve(null); }
     if (DEMO) return Promise.resolve(simAplicar(s));
-    if (!s) return Promise.resolve(null);
+    /* Sin sesión guardada en esta página, se reutiliza la de Firebase si ya entraste en otra
+       (por ejemplo, en el panel de administración): así no se pide la contraseña otra vez al cambiar de módulo. */
     return firebase().then(function (fb) {
       return new Promise(function (res) {
         var off = fb.authMod.onAuthStateChanged(fb.auth, function (u) {
           off();
-          if (!u || u.uid !== s.uid) { write(null); res(null); return; }
+          if (!u || (s && u.uid !== s.uid)) { write(null); res(null); return; }
           sesionDe(fb, u).then(function (s2) {
             write(s2);
             var vista = simAplicar(s2);
@@ -232,7 +233,7 @@
     opts = opts || {};
     document.documentElement.classList.add('laed-locked');
     verify(read()).then(function (s) {
-      if (s && permitido(opts, s.perfil)) {
+      if (s && permitido(opts, s.perfil, s)) {
         abrir();
         opts.onReady && opts.onReady(s);
         return;
@@ -267,7 +268,9 @@
       '<p class="laed-gate-help">' + T('Por ahora no necesitas registrarte ni enviar datos.', 'There is nothing to sign up for or fill in yet.') + '</p></div>';
   }
 
-  function permitido(opts, perfil) {
+  function permitido(opts, perfil, s) {
+    // El administrador propietario conserva acceso a todos los módulos (no en la vista de prueba, que imita a otro rol).
+    if (s && s.admin === 'principal' && !s.prueba) return true;
     if (opts.soloPerfil) return perfil === opts.soloPerfil;
     if (opts.opciones) return opts.opciones.indexOf(perfil) >= 0;
     return true;
@@ -300,7 +303,7 @@
       err.textContent = ''; btn.disabled = true; btn.textContent = T('Entrando…', 'Signing in…');
       signIn(correo.value, pass.value).then(function (s) {
         pass.value = '';
-        if (!permitido(opts, s.perfil)) {
+        if (!permitido(opts, s.perfil, s)) {
           err.textContent = T('Esta sección es solo para ', 'This section is only for ') + nombresPermitidos(opts) + '.';
           btn.disabled = false; btn.textContent = T('Entrar', 'Sign in');
           return;

@@ -86,7 +86,31 @@
      y ellos usan Prácticas profesionales (desde 7.º semestre). */
   function sesion() { try { return window.LAEDAuth && LAEDAuth.current(); } catch (e) { return null; } }
   function visiblePara(c) { var s = sesion(); return !c[4] || !s || s.perfil === c[4] || Boolean(s.admin); }
+  /* Administración: quien tiene nivel de administración (sin vista de prueba) ve siempre el acceso a su panel,
+     en la barra de Comunidad y en el menú lateral. Los demás roles no lo ven; las páginas del panel y las reglas
+     de Firestore siguen exigiendo la cuenta de administración. */
+  function marcarAdmin() {
+    var s = sesion(), es = !!(s && (s.admin === 'principal' || s.admin === 'auxiliar') && !s.prueba);
+    document.querySelectorAll('.c-links').forEach(function (ul) {
+      var li = ul.querySelector('[data-lu-admin]');
+      if (es && !li) {
+        li = document.createElement('li'); li.setAttribute('data-lu-admin', '');
+        li.innerHTML = '<a href="' + esc(RAIZ + 'acceso/index.html') + '">' + (en() ? 'Admin' : 'Administración') + '</a>';
+        ul.appendChild(li);
+      } else if (!es && li) li.remove();
+    });
+    var g = panel.querySelector('#lu-g-comunidad');
+    if (g) {
+      var it = g.querySelector('[data-lu-admin]');
+      if (es && !it) {
+        it = document.createElement('li'); it.setAttribute('data-lu-admin', '');
+        it.innerHTML = '<a href="' + esc(RAIZ + 'acceso/index.html') + '" class="lu-pag"><span>' + (en() ? 'Administration panel' : 'Panel de administración') + '</span><small>' + (en() ? 'Your account' : 'Tu cuenta') + '</small></a>';
+        g.appendChild(it);
+      } else if (!es && it) it.remove();
+    }
+  }
   function ocultarExclusivos() {
+    marcarAdmin();
     COMUNIDAD.forEach(function (c) {
       if (visiblePara(c)) return;
       document.querySelectorAll('.c-links a[href$="' + c[0] + 'index.html"]').forEach(function (a) { var li = a.closest('li'); (li || a).hidden = true; });
@@ -143,7 +167,7 @@
         }).join('') +
       '</div>';
     panel.querySelector('.lu-x').addEventListener('click', function () { cerrar(); });
-    marcarSeccion();
+    marcarSeccion(); marcarAdmin();
   }
   // Acordeón: un grupo abierto a la vez
   panel.addEventListener('click', function (e) {

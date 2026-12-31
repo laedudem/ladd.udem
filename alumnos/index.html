@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="../codigo/css/laed-comunidad.css">
 <link rel="stylesheet" href="../codigo/css/laed-acceso.css">
 <link rel="stylesheet" href="../codigo/css/laed-ui.css">
+<link rel="stylesheet" href="../codigo/css/laed-visor.css">
 <style>
 /* ── BIBLIOTECA ALUMNOS ── */
 .wrap{padding-left:var(--gutter);padding-right:var(--gutter)}
@@ -123,6 +124,16 @@
 .docs-cat{display:grid;gap:8px}
 .docs-cat+.docs-cat{margin-top:16px}
 .docs-cat-t{font-family:'DM Mono',monospace;font-size:12px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0}
+/* Escritorio: las categorías se acomodan en dos columnas (antes una sola fila por software a todo lo ancho, con mucho espacio vacío).
+   column + break-inside: cada categoría queda completa en su columna y abrir un software no deja huecos. */
+@media(min-width:960px){
+  .docsdir{display:block;columns:2;column-gap:24px}
+  .docs-cat{break-inside:avoid;margin-bottom:24px}
+  .docs-cat+.docs-cat{margin-top:0}
+  .docs-otros{column-span:all}
+  .docs-sw summary{min-height:56px}
+  .docs-sw .docs-mods{grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr))}
+}
 .docs-canales a{padding-top:12px}
 .docs-canales small{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 .docs-canales a[data-tipo="youtube"] small,.docs-canales a[data-tipo="video"] small{color:#ff6b6b}
@@ -188,6 +199,44 @@ details.sec a:hover{color:var(--accent)}
 .aca-msg.err{color:#ff8a80}
 .aca-mios{list-style:none;display:grid;gap:6px}
 .aca-mios li{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--rule);padding:8px 0;font-size:14px}
+/* Recursos de profesores: tarjetas y visor de laed-visor.css; formulario y lista con los estilos de academias */
+.rp{padding-top:48px;padding-bottom:24px}
+.rp .gr-cuerpo h3{font-size:17px}
+.rp-mios{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:959px){.rp-mios{grid-template-columns:1fr}}
+.rp-mios[hidden],.aca-lider[hidden],.rp-barra[hidden],.rp-previa[hidden]{display:none}
+.rp-lista-mios{display:grid;gap:10px}
+.rp-lista-mios h3,.rp-form h3{font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:30px;letter-spacing:.03em;line-height:1}
+.rp-form{display:grid;gap:12px}
+.rp-ayuda{color:var(--muted);font-size:13px}
+.rp-previa{display:flex;gap:12px;align-items:center;font-size:14px}
+.rp-previa img,.rp-previa .gr-mini{width:120px;aspect-ratio:16/9;object-fit:cover;border-radius:var(--radius);flex:none;border:1px solid var(--rule)}
+.rp-barra{display:flex;gap:10px;align-items:center;font-family:'DM Mono',monospace;font-size:12px;color:var(--muted)}
+.rp-barra progress{flex:1;height:8px;accent-color:var(--accent)}
+.rp-mio{display:grid!important;grid-template-columns:88px minmax(0,1fr) auto;gap:8px 12px;align-items:start}
+.rp-mini{width:88px;aspect-ratio:16/9;border-radius:var(--radius);overflow:hidden;background:var(--mid);display:grid;place-items:center;font-family:'Bebas Neue',sans-serif;font-size:22px;color:var(--accent)}
+.rp-mini img{width:100%;height:100%;object-fit:cover}
+.rp-dato{display:grid;gap:3px;min-width:0}
+.rp-dato b{font-size:15px;overflow-wrap:anywhere}
+.rp-estado{justify-self:start;font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);border:1px solid var(--rule);border-radius:var(--radius);padding:2px 8px}
+.rp-estado[data-estado=publicado]{color:var(--ok,#5fd48a);border-color:currentColor}
+.rp-estado[data-estado=ajustes]{color:var(--accent);border-color:currentColor}
+.rp-nota{font-size:13px;color:var(--white);border-left:2px solid var(--accent);padding-left:8px}
+.rp-orden{display:flex;flex-direction:column;gap:4px}
+.rp-mover{width:44px;height:44px;border:1px solid var(--rule);border-radius:var(--radius);background:transparent;color:var(--white);cursor:pointer;font-size:16px}
+.rp-mover:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+.rp-mover:disabled{opacity:.35;cursor:default}
+.rp-acc{grid-column:2/-1;margin-top:2px}
+.rp-acc .go{min-height:40px;padding:0 12px;font-size:11px}
+.rp-borrar{color:#ff8a80!important;border-color:#ff8a80!important}
+.rp-vacio{color:var(--muted);font-size:14px}
+@media(max-width:599px){.rp-mio{grid-template-columns:64px minmax(0,1fr) auto}.rp-mini{width:64px}.rp-acc{grid-column:1/-1}}
+/* Confirmar eliminación: ventana de Comunidad (transiciones de dialog en laed-ui.css) */
+.rp-confirmar{border:1px solid var(--rule);border-radius:var(--radius);background:var(--card);color:var(--white);padding:24px;max-width:min(480px,92vw)}
+.rp-confirmar::backdrop{background:rgba(0,0,0,.7)}
+.rp-confirmar h3{font-size:20px;margin-bottom:8px}
+.rp-confirmar p{color:var(--muted);font-size:15px;margin-bottom:18px}
+.rp-borrar-si{background:#ff8a80!important;color:var(--dark)!important}
 .prof{padding-top:64px;padding-bottom:72px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:32px;align-items:start}
 @media(max-width:900px){.prof{grid-template-columns:1fr}}
 .prof h2{font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:clamp(34px,3.8vw,54px);line-height:1;letter-spacing:.04em}
@@ -235,7 +284,7 @@ details.sec a:hover{color:var(--accent)}
   <h1 class="c-title">Guías y herramientas de soporte <span>para tu trayectoria</span></h1>
   <p class="c-sub">Biblioteca de consulta de LAED: guías, tutoriales y videos cortos organizados por disciplina y por software.</p>
   <div class="lib-search"><input id="q" type="search" placeholder="Busca un tema, software o sección (ej. Lumen, matriz, carpetas)" aria-label="Buscar en la biblioteca"></div>
-  <nav class="herr-nav" aria-label="Partes de Guías y herramientas" data-desliza><a href="#feat-l">Destacadas</a><a href="#biblioteca">Biblioteca</a><a href="./hardware/index.html">Manual de hardware</a><a href="./unreal-render/index.html">Render en UE5 (CVars)</a><a href="./unreal-estructura/index.html">Proyectos en UE5</a><a href="./referencias/index.html">Referencias de VFX</a><a href="#profesores">Profesores</a></nav>
+  <nav class="herr-nav" aria-label="Partes de Guías y herramientas" data-desliza><a href="#feat-l">Destacadas</a><a href="#biblioteca">Biblioteca</a><a href="./hardware/index.html">Manual de hardware</a><a href="./unreal-render/index.html">Render en UE5 (CVars)</a><a href="./unreal-estructura/index.html">Proyectos en UE5</a><a href="./referencias/index.html">Referencias de VFX</a><a href="#recursos-profes">Recursos de profesores</a><a href="#profesores">Profesores</a></nav>
 </section>
 
 <section class="wrap feat" aria-labelledby="feat-l">
@@ -274,6 +323,23 @@ details.sec a:hover{color:var(--accent)}
   <div class="docsdir" id="docsdir"></div>
 </div></section>
 
+<section class="wrap rp" id="recursos-profes" aria-labelledby="rp-l" hidden>
+  <h2 class="lbl" id="rp-l">Recursos de profesores</h2>
+  <p class="aca-intro">Guías, tutoriales, plantillas, videos y documentos que comparten los profesores de LAED. La coordinación revisa cada uno antes de publicarlo.</p>
+  <div class="aca-filtro" id="rp-filtro" role="group" aria-label="Filtrar por disciplina"></div>
+  <p class="gr-cuenta" id="rp-cuenta" aria-live="polite"></p>
+  <div class="gr-lista" id="rp-lista"></div>
+  <div class="aca-lider rp-mios" id="rp-mios" hidden>
+    <div class="rp-form" id="rp-form" aria-labelledby="rp-form-t"></div>
+    <div class="rp-lista-mios">
+      <h3>Mis recursos</h3>
+      <p class="aca-msg" id="rp-mios-m" role="status" aria-live="polite"></p>
+      <div class="rp-barra" id="rp-barra-l" hidden><progress id="rp-prog-l" max="100" value="0"></progress><span id="rp-pct-l" aria-live="polite"></span></div>
+      <ul class="aca-mios rp-mios-lista" id="rp-mios-lista"></ul>
+    </div>
+  </div>
+</section>
+
 <section class="wrap aca" id="academias" aria-labelledby="aca-l" hidden>
   <h2 class="lbl" id="aca-l">Materiales de las academias</h2>
   <p class="aca-intro">Guías, plantillas y documentos que publican los líderes de cada academia: Fundamentos, Animación 2D, Animación 3D, Personajes, Escenarios, VFX, Videojuegos y las demás.</p>
@@ -287,6 +353,7 @@ details.sec a:hover{color:var(--accent)}
     <h2>Para <span>profesores</span></h2>
     <p>La biblioteca crece con tus guías breves, tutoriales y videos cortos. Cada recurso es una entrada en <code>alumnos/biblioteca.json</code> y aparece en su disciplina y software sin tocar el diseño.</p>
     <p>Si eres líder de academia, publicas los materiales de tu academia directamente en esta página, en «Materiales de las academias».</p>
+    <p>Si la coordinación te autorizó para cargar recursos, súbelos desde esta página en «Recursos de profesores»: PDF, imágenes, videos y documentos, con su miniatura. Cada uno pasa por revisión antes de publicarse.</p>
     <div class="go-row" style="margin-top:18px">
       <a class="go" href="https://github.com/laedudem/ladd.udem/blob/comunidad-fase5/alumnos/CONTRIBUIR.md" target="_blank" rel="noopener">Cómo agregar un recurso</a>
       <a class="go ghost" href="./guias/plantilla-guia.html">Ver plantilla de guía</a>
@@ -298,6 +365,22 @@ details.sec a:hover{color:var(--accent)}
     <li>Coordinación revisa y publica el cambio en GitHub.</li>
   </ol>
 </section>
+
+<dialog class="gr-visor" id="gr-visor" aria-labelledby="gr-v-nombre">
+  <div class="gr-v-caja">
+    <button type="button" class="gr-v-cerrar" id="gr-v-cerrar" aria-label="Cerrar">×</button>
+    <div class="gr-v-marco" id="gr-v-marco"></div>
+    <div class="gr-v-info" id="gr-v-info"></div>
+  </div>
+</dialog>
+
+<dialog class="rp-confirmar" id="rp-confirmar" aria-labelledby="rp-confirmar-t">
+  <form method="dialog">
+    <h3 id="rp-confirmar-t">¿Eliminar el recurso?</h3>
+    <p>Se quita de Comunidad LAED y el archivo pasa a la papelera de la carpeta institucional. No se puede deshacer desde aquí.</p>
+    <div class="go-row"><button class="go ghost" value="no">Cancelar</button><button class="go rp-borrar-si" value="si">Eliminar</button></div>
+  </form>
+</dialog>
 
 <div class="vmodal" id="vm" role="dialog" aria-modal="true" aria-labelledby="vm-t">
   <div class="vmodal-box">
@@ -317,6 +400,7 @@ details.sec a:hover{color:var(--accent)}
 <script src="../codigo/js/laed-ui.js"></script>
 <script src="../codigo/js/laed-software.js"></script>
 <script src="./academias.js"></script>
+<script src="./recursos-profes.js"></script>
 <script src="./biblioteca.js"></script>
 </body>
 </html>

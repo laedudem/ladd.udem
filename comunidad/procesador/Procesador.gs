@@ -9,6 +9,8 @@
  *   5. Cuentas invitadas       → al crear su contraseña: correo verificado y ficha «activa».
  *   6. Prácticas               → aviso de solicitudes nuevas y envío al estudio de las autorizadas.
  *   8. Catálogos (Fase 5)      → cada 30 minutos, carga a Firestore los listados de la carpeta privada de Drive.
+ *   9. Recursos cargados   → archivos de profesores autorizados a Drive, miniatura, evaluación para la administración,
+ *                                reemplazos y eliminaciones (Guías y herramientas).
  *   7. Avisos (Fase 4)         → correos a la administración: solicitudes por decidir (sueltas o en
  *                                resumen por hora si llega una ráfaga), resumen diario y alertas.
  *
@@ -44,6 +46,7 @@ function procesar() {
     resumen.push(tarea_('invitadas', cuentasInvitadas_));
     resumen.push(tarea_('prácticas', function () { return practicas_(desde); }));
     resumen.push(tarea_('catálogos', function () { return catalogosSiToca_(inicio); }));
+    resumen.push(tarea_('recursos', function () { return recursosCargados_(inicio); }));
     resumen.push(tarea_('avisos', function () { return avisos_(desde, inicio); }));
     p.setProperty('ULTIMO_CICLO', String(inicio.getTime()));
   } finally {
@@ -582,3 +585,98 @@ function cargarCatalogos() {
   console.log('Cargados: ' + (r.cargados.join(' · ') || 'ninguno') + ' · sin cambios: ' + r.iguales.length);
   if (r.errores.length) console.log('Con error (no se cargaron): ' + r.errores.join(' · '));
 }
+
+/* ── 9. Recursos que cargan los profesores en Guías (30/12/2026) ─────────────
+   El navegador del profesor autorizado escribe el archivo en partes (subidas/{id}/partes/{n}) y marca la subida
+   «lista». Aquí se une, se guarda en la carpeta institucional RECURSOS_CARPETA_ID (Drive, sin costo), se comparte
+   con enlace de solo lectura, se pone el nombre del autor, se genera la miniatura si el navegador no pudo
+   (PDF y documentos) y se deja la evaluación en recursos_eval/{id}, que solo lee el administrador.
+   Al reemplazar, el archivo anterior va a la papelera de Drive; al eliminar, también el documento. */
+var SUBIDAS_POR_CICLO = 3;
+var NUEVAS_MINIATURAS_ = [];
+var SUBIDA_VENCIDA_MS = 24 * HORA_MS;
+
+// Acceso a Drive (separado para poder probar el resto sin Drive).
+function driveGuardar_(carpetaId, nombre, mime, b64partes) {
+  var bytes = [];
+  b64partes.forEach(function (b) { bytes = bytes.concat(Utilities.base64Decode(b)); });
+  var f = DriveApp.getFolderById(carpetaId).createFile(Utilities.newBlob(bytes, mime, nombre));
+  f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+  return { id: f.getId(), bytes: bytes.length };
+}
+function drivePapelera_(id) { try { DriveApp.getFileById(id).setTrashed(true); } catch (e) {} }
+function driveMiniatura_(id) {
+  try {
+    var b = DriveApp.getFileById(id).getThumbnail();
+    if (!b) return '';
+    var d = Utilities.base64Encode(b.getBytes());
+    return d.length <= 140000 ? 'data:' + (b.getContentType() || 'image/png') + ';base64,' + d : '';
+  } catch (e) { return ''; }
+}
+function nombreAutor_(uid) {
+  var m = fsObtener('miembros/' + uid), pd = m && m.clave ? fsObtener('padron/' + m.clave) : null;
+  return pd && pd.nombre ? String(pd.nombre).slice(0, 80) : '';
+}
+function borrarSubida_(sub) {
+  var cambios = [];
+  for (var i = 0; i < Math.min(sub.partes || 0, MAX_PARTES); i++) cambios.push({ ruta: 'subidas/' + sub.__id + '/partes/' + i, borrar: true });
+  cambios.push({ ruta: 'subidas/' + sub.__id, borrar: true });
+  fsLote(cambios);
+}
+
+function recursosCargados_(ahora) {
+  var c = cfg_(), n = { cargados: 0, eliminados: 0, miniaturas: 0, vencidas: 0, errores: 0 };
+  if (!c.carpetaRecursos) return 'sin carpeta de recursos';
+  // 1. Subidas listas → Drive
+  fsConsultar('subidas', [['estado', '==', 'lista']], SUBIDAS_POR_CICLO).forEach(function (sub) {
+    var rid = sub.recurso, r = fsObtener('recursos/' + rid);
+    if (!r || r.autor !== sub.autor || r.estado !== 'subiendo') { borrarSubida_(sub); return; }
+    var partes = [];
+    for (var i = 0; i < Math.min(sub.partes || 0, MAX_PARTES); i++) { var p = fsObtener('subidas/' + sub.__id + '/partes/' + i); partes.push(p ? p.d : null); }
+    var rev = revisarSubida(sub, partes);
+    if (!rev.ok) {
+      n.errores++;
+      fsLote([{ ruta: 'recursos/' + rid, datos: { estado: 'ajustes', mensaje: 'No se pudo recibir el archivo: ' + rev.error + ' Vuelve a subirlo.', actualizado: TS }, unir: true },
+        bitacora_('editar_recurso', 'recursos/' + rid, 'Carga fallida: ' + rev.error)]);
+      borrarSubida_(sub); return;
+    }
+    var g = driveGuardar_(c.carpetaRecursos, nombreArchivo(rid, sub.nombre), sub.mime, partes);
+    var anterior = r.archivo && r.archivo.driveId;
+    var archivo = { nombre: String(sub.nombre).slice(0, 140), mime: sub.mime, bytes: g.bytes, driveId: g.id, ver: 'https://drive.google.com/file/d/' + g.id + '/preview' };
+    var datos = { archivo: archivo, enlace: 'https://drive.google.com/file/d/' + g.id + '/view', estado: 'en_revision', autorNombre: nombreAutor_(r.autor), actualizado: TS };
+    if (!r.miniatura) { var mini = driveMiniatura_(g.id); if (mini) datos.miniatura = mini; else NUEVAS_MINIATURAS_.push({ id: rid, driveId: g.id, intentos: 0 }); }
+    var ev = evaluarRecurso(Object.assign({}, r, { archivo: archivo })), previa = fsObtener('recursos_eval/' + rid);
+    fsLote([
+      { ruta: 'recursos/' + rid, datos: datos, unir: true },
+      { ruta: 'recursos_eval/' + rid, datos: Object.assign(ev, { notas: (previa && previa.notas) || '', decision: 'pendiente', evaluado: TS,
+          reemplazo: Boolean(anterior), revisado: (previa && previa.revisado) || null, revisadoPor: (previa && previa.revisadoPor) || '' }) },
+      bitacora_('editar_recurso', 'recursos/' + rid, (anterior ? 'Archivo reemplazado' : 'Archivo recibido') + ' (' + Math.round(g.bytes / 1024) + ' KB). Pasa a revisión.')
+    ]);
+    if (anterior && anterior !== g.id) drivePapelera_(anterior);
+    borrarSubida_(sub); n.cargados++;
+  });
+  // 2. Eliminaciones pedidas por el autor
+  fsConsultar('recursos', [['estado', '==', 'eliminar']], 20).forEach(function (r) {
+    if (r.origen !== 'carga') return;
+    if (r.archivo && r.archivo.driveId) drivePapelera_(r.archivo.driveId);
+    fsLote([{ ruta: 'recursos/' + r.__id, borrar: true }, { ruta: 'recursos_eval/' + r.__id, borrar: true },
+      bitacora_('archivar_recurso', 'recursos/' + r.__id, 'Recurso eliminado por su autor; el archivo quedó en la papelera de Drive.')]);
+    n.eliminados++;
+  });
+  // 3. Miniaturas que Drive todavía no tenía (PDF y documentos tardan unos minutos). La lista vive en las propiedades
+  //    del script para no consultar toda la colección en cada ciclo (cuidar las lecturas del plan gratuito).
+  var props = PropertiesService.getScriptProperties(), pend = leerJson_(props, 'MINIATURAS_PENDIENTES', []), siguen = [];
+  pend.forEach(function (x) {
+    var mini = driveMiniatura_(x.driveId), r = mini ? fsObtener('recursos/' + x.id) : null;
+    if (mini && r && r.archivo && r.archivo.driveId === x.driveId && !r.miniatura) { fsLote([{ ruta: 'recursos/' + x.id, datos: { miniatura: mini }, unir: true }]); n.miniaturas++; }
+    else if (!mini && (x.intentos || 0) < 12) siguen.push({ id: x.id, driveId: x.driveId, intentos: (x.intentos || 0) + 1 });
+  });
+  props.setProperty('MINIATURAS_PENDIENTES', JSON.stringify(siguen.concat(NUEVAS_MINIATURAS_).slice(-50)));
+  NUEVAS_MINIATURAS_ = [];
+  // 4. Subidas abandonadas (el navegador se cerró a la mitad): se borran a las 24 h
+  fsConsultar('subidas', [['estado', '==', 'cargando']], 50).forEach(function (sub) {
+    if (sub.creado instanceof Date && ahora.getTime() - sub.creado.getTime() > SUBIDA_VENCIDA_MS) { borrarSubida_(sub); n.vencidas++; }
+  });
+  return n.cargados + ' cargados, ' + n.eliminados + ' eliminados, ' + n.miniaturas + ' miniaturas, ' + n.vencidas + ' vencidas, ' + n.errores + ' con error';
+}
+

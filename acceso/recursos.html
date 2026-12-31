@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://www.google.com https://www.recaptcha.net; connect-src 'self' https://*.googleapis.com https://www.google.com https://www.recaptcha.net; frame-src https://drive.google.com https://www.google.com https://www.recaptcha.net https://comunidad-laed.firebaseapp.com https://comunidad-laed-pruebas.firebaseapp.com; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; base-uri 'none'; form-action 'self'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Recursos de profesores · Comunidad LAED</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500&display=swap">
+<link rel="stylesheet" href="../codigo/css/comunidad-acceso.css">
+<link rel="stylesheet" href="../codigo/css/laed-acceso.css">
+</head>
+<body>
+<header class="c-top">
+  <a class="c-marca" href="../index.html">Comunidad <span>LAED</span></a>
+  <nav class="c-nav" aria-label="Administración">
+    <a href="./">Inicio</a>
+    <a href="./solicitudes.html" data-solo-admin hidden>Solicitudes</a>
+    <a href="./historial.html" data-solo-admin hidden>Historial</a>
+    <a href="./cuentas.html" data-solo-propietario hidden>Cuentas</a>
+    <a href="./contactos.html" data-solo-propietario hidden>Contactos</a>
+    <a href="./semestres.html" data-solo-propietario hidden>Responsables</a>
+    <a href="./supervision.html" data-solo-propietario hidden>Supervisión</a>
+    <a href="./festivales.html" data-solo-propietario hidden>Festivales</a>
+    <a href="./recursos.html" aria-current="page" data-solo-propietario hidden>Recursos</a>
+    <button class="c-salir" type="button" data-salir data-solo-admin hidden aria-label="Cerrar sesión"><span class="c-largo">Cerrar sesión</span><span class="c-corto" aria-hidden="true">Salir</span></button>
+  </nav>
+  <span class="c-prueba" id="c-prueba" hidden>Entorno de prueba</span>
+</header>
+<main class="c-main ancho">
+  <a class="c-volver" href="./">← Volver al inicio</a>
+  <p class="c-eye">Administrador propietario · Guías y herramientas</p>
+  <h1>Recursos de <span>profesores</span></h1>
+  <p class="c-lead">Lo que suben los profesores autorizados llega aquí antes de publicarse. Cada recurso trae una evaluación orientativa (utilidad, relevancia, aplicabilidad y alcance) que solo ves tú: sugiere si sirve a toda la comunidad o a una clase, materia o grupo. Tú decides si se publica, queda restringido o necesita ajustes.</p>
+  <p class="c-aviso" id="a-estado" role="status" aria-live="polite">Cargando…</p>
+  <div id="contenido" hidden>
+    <div class="a-kpis" id="kpis"></div>
+    <div class="a-filtros">
+      <div class="c-campo c-m0"><label for="f-estado">Estado</label><select id="f-estado"></select></div>
+      <div class="c-campo c-m0"><label for="f-clase">Evaluación</label><select id="f-clase"><option value="">Todas</option><option value="comunitario">Valor para toda la comunidad</option><option value="revisar">Revisar: podría servir a la comunidad</option><option value="especifico">Uso académico específico</option></select></div>
+      <div class="c-campo c-m0"><label for="f-texto">Buscar</label><input id="f-texto" type="search" autocomplete="off" placeholder="Título, profesor o materia"></div>
+    </div>
+    <p class="c-ayuda c-mt" id="conteo"></p>
+    <ul class="a-filas c-mt" id="lista"></ul>
+    <p class="c-ayuda c-mt">Para autorizar o retirar a un profesor la carga de recursos, ve a <a href="./cuentas.html">Cuentas</a>. La evaluación la calcula el procesador al recibir cada archivo; nunca rechaza ni publica sola.</p>
+  </div>
+</main>
+<dialog class="a-dlg" id="detalle" aria-labelledby="dt-titulo"><div class="a-dlg-in" id="dt-cuerpo"></div></dialog>
+<script src="../codigo/js/laed-firebase-config.js"></script>
+<script src="../codigo/js/comunidad/entorno.js"></script>
+<script type="module" src="../codigo/js/comunidad/recursos.js"></script>
+</body>
+</html>

@@ -109,6 +109,7 @@ function fila(p) {
   });
   li.append(cab, meta, tipo);
   if (f && academias.length) li.append(editorAcademias(p, f, pf));
+  if (f && pf && (f.rol || p.rol) === 'profesor') li.append(editorCarga(p, f, pf));
   if (propio || (f && f.admin === 'principal')) {
     const nota = document.createElement('p'); nota.className = 'c-ayuda'; nota.textContent = 'Es tu cuenta: tu rol y tu estado solo se cambian desde la consola de Firebase.';
     li.append(nota); return li;
@@ -284,6 +285,26 @@ $('ac-iniciales').addEventListener('click', async () => {
 $('filtro-academia').addEventListener('change', pintar);
 
 /* Academias y liderazgo de un profesor (perfiles_docentes/{uid}) */
+/* Carga de recursos en Guías y herramientas: solo los profesores que autorice el propietario.
+   Autorizar no da otros permisos: el profesor administra únicamente sus recursos y todo pasa por revisión. */
+function editorCarga(p, f, pf) {
+  const det = document.createElement('details'); det.className = 'a-subroles';
+  const sum = document.createElement('summary'); sum.textContent = 'Recursos en Guías y herramientas' + (pf.subir ? ' · autorizado' : ''); det.append(sum);
+  const l = document.createElement('label'); l.className = 'a-check';
+  const i = document.createElement('input'); i.type = 'checkbox'; i.checked = pf.subir === true;
+  l.append(i, ' Puede subir, editar y eliminar sus propios recursos (la coordinación revisa cada uno antes de publicarlo)');
+  const msg = document.createElement('p'); msg.className = 'c-aviso'; msg.hidden = true;
+  const g = boton('Guardar autorización', async () => {
+    try {
+      await conBitacora('autorizar_carga', 'perfiles_docentes/' + f.uid, `${nombre(p)}: ${i.checked ? 'autorizado' : 'sin autorización'} para cargar recursos en Guías.`, (lote, id) =>
+        lote.set(F.doc(db, 'perfiles_docentes', f.uid), { academias: pf.academias || [], lider: pf.lider || [], subir: i.checked, actualizado: F.serverTimestamp(), actualizadoPor: yo.uid, ultimaAccion: id }));
+      aviso(msg, i.checked ? 'Autorización guardada: ya puede subir recursos desde Guías y herramientas.' : 'Autorización retirada.', 'ok'); cargar();
+    } catch (err) { aviso(msg, falla(err), 'error'); }
+  });
+  det.append(l, g, msg);
+  return det;
+}
+
 function editorAcademias(p, f, pf) {
   const det = document.createElement('details'); det.className = 'a-subroles';
   const sum = document.createElement('summary'); sum.textContent = 'Academias y liderazgo'; det.append(sum);
@@ -304,7 +325,7 @@ function editorAcademias(p, f, pf) {
     const aca = filas.filter((x) => x.i1.checked).map((x) => x.id), lid = filas.filter((x) => x.i2.checked).map((x) => x.id);
     try {
       await conBitacora('asignar_academias', 'perfiles_docentes/' + f.uid, `${nombre(p)}: academias ${aca.map(nombreAcademia).join(', ') || 'ninguna'}; líder de ${lid.map(nombreAcademia).join(', ') || 'ninguna'}.`, (lote, id) =>
-        lote.set(F.doc(db, 'perfiles_docentes', f.uid), { academias: aca, lider: lid, actualizado: F.serverTimestamp(), actualizadoPor: yo.uid, ultimaAccion: id }));
+        lote.set(F.doc(db, 'perfiles_docentes', f.uid), { academias: aca, lider: lid, subir: pf.subir === true, actualizado: F.serverTimestamp(), actualizadoPor: yo.uid, ultimaAccion: id }));
       aviso(msg, 'Academias guardadas.', 'ok'); cargar();
     } catch (err) { aviso(msg, falla(err), 'error'); }
   });

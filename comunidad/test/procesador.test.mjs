@@ -27,7 +27,7 @@ function nuevoContexto() {
     cfg_: () => ({ proyecto: 'demo', adminCorreo: 'coordinacion@udem.edu', invitarPadron: props.get('INVITAR_PADRON') === 'si',
       invitacionesDia: Number(props.get('INVITACIONES_DIA') || 100), hojaPadron: '',
       avisos: props.get('AVISOS') === 'si', avisosPorHora: 5, resumenHora: 8, panel: 'https://demo.web.app/solicitudes',
-      carpetaCatalogos: props.get('CATALOGOS_CARPETA_ID') || '' }),
+      carpetaCatalogos: props.get('CATALOGOS_CARPETA_ID') || '', carpetaRecursos: props.get('RECURSOS_CARPETA_ID') || '' }),
     fsObtener: (ruta) => (db.has(ruta) ? Object.assign(copia(db.get(ruta)), { __id: ruta.split('/').pop(), __ruta: ruta }) : null),
     fsConsultar: (col, filtros = [], limite = 500) => [...db.entries()]
       .filter(([r]) => r.split('/').length === 2 && r.startsWith(col + '/'))
@@ -37,6 +37,7 @@ function nuevoContexto() {
     fsLote: (cambios) => {
       for (const c of cambios) if (c.crear && db.has(c.ruta)) throw new Error('ya existe: ' + c.ruta);
       for (const c of cambios) {
+        if (c.borrar) { db.delete(c.ruta); continue; }
         const datos = {};
         for (const [k, v] of Object.entries(c.datos || {})) datos[k] = v === TS ? ahora() : v;
         const base = c.unir && db.has(c.ruta) ? db.get(c.ruta) : {};
@@ -665,3 +666,94 @@ test('avisos: si la bolsa lleva más de 36 horas sin actualizarse llega una aler
   assert.match(avisos()[0].subject, /bolsa de trabajo no se ha actualizado/);
   assert.equal(en('catalogos/vacantes').datos, '{"total":45}');
 });
+
+/* ── Recursos cargados por profesores (30/12/2026) ─────────── */
+function conDrive() {
+  props.set('RECURSOS_CARPETA_ID', 'carpetaR');
+  ctx.__archivos = new Map(); ctx.__papelera = []; ctx.__mini = new Map(); let n = 0;
+  vm.runInContext(`
+    driveGuardar_ = function (carpeta, nombre, mime, partes) { var id = 'drv' + (++__n.v) + 'abcdefghij'; __archivos.set(id, { carpeta: carpeta, nombre: nombre, mime: mime, datos: partes.join('') }); return { id: id, bytes: partes.join('').length }; };
+    drivePapelera_ = function (id) { __papelera.push(id); };
+    driveMiniatura_ = function (id) { return __mini.get(id) || ''; };`, Object.assign(ctx, { __n: { v: n } }));
+}
+const recursoCarga = (id, d) => db.set('recursos/' + id, { titulo: 'Guía de iluminación', resumen: 'Paso a paso para iluminar un personaje con tres puntos, HDRI y el pipeline del estudio.',
+  tipo: 'guia', disciplina: 'Iluminación 3D', software: 'Autodesk Maya', audiencia: ['alumno', 'profesor'], estado: 'subiendo', enlace: '', origen: 'carga',
+  archivo: { nombre: 'iluminacion.pdf', mime: 'application/pdf', bytes: 8 }, alcance: 'comunidad', autor: 'uprof', creado: new Date(reloj), actualizado: new Date(reloj), ...d });
+const subidaLista = (sid, rid, partes, d) => {
+  db.set('subidas/' + sid, { autor: 'uprof', recurso: rid, nombre: 'iluminacion.pdf', mime: 'application/pdf', bytes: 8, partes: partes.length, estado: 'lista', creado: new Date(reloj), ...d });
+  partes.forEach((p, i) => db.set('subidas/' + sid + '/partes/' + i, { d: p }));
+};
+
+test('recursos: une las partes, guarda en Drive, pasa a revisión con nombre del autor y deja la evaluación solo para la administración', () => {
+  conDrive();
+  db.set('miembros/uprof', { clave: 'P30001', rol: 'profesor', estado: 'activa' });
+  recursoCarga('rc1');
+  subidaLista('s1', 'rc1', ['QUJD', 'REVG']);
+  ciclo();
+  const r = en('recursos/rc1');
+  assert.equal(r.estado, 'en_revision');
+  assert.equal(r.autorNombre, 'Pablo Profe');
+  assert.match(r.enlace, /^https:\/\/drive\.google\.com\/file\/d\/drv1abcdefghij\/view$/);
+  assert.equal(r.archivo.driveId, 'drv1abcdefghij');
+  assert.equal(ctx.__archivos.get('drv1abcdefghij').datos, 'QUJDREVG');
+  assert.equal(ctx.__archivos.get('drv1abcdefghij').nombre, 'rc1 · iluminacion.pdf');
+  const ev = en('recursos_eval/rc1');
+  assert.equal(ev.clase, 'comunitario'); assert.equal(ev.decision, 'pendiente'); assert.ok(ev.razones.length);
+  assert.equal(en('subidas/s1'), undefined); assert.equal(en('subidas/s1/partes/0'), undefined);
+});
+
+test('recursos: miniatura de Drive cuando el navegador no pudo (PDF) y reintento en ciclos siguientes', () => {
+  conDrive();
+  db.set('miembros/uprof', { clave: 'P30001', rol: 'profesor', estado: 'activa' });
+  recursoCarga('rc2'); subidaLista('s2', 'rc2', ['QUJD']);
+  ciclo();
+  assert.equal(en('recursos/rc2').miniatura, undefined);
+  ctx.__mini.set('drv1abcdefghij', 'data:image/png;base64,AAAA');
+  ciclo();
+  assert.equal(en('recursos/rc2').miniatura, 'data:image/png;base64,AAAA');
+});
+
+test('recursos: reemplazo manda el archivo anterior a la papelera y conserva las notas internas', () => {
+  conDrive();
+  db.set('miembros/uprof', { clave: 'P30001', rol: 'profesor', estado: 'activa' });
+  recursoCarga('rc3', { archivo: { nombre: 'nuevo.pdf', mime: 'application/pdf', bytes: 4, driveId: 'viejoabcdefghij' }, miniatura: 'data:image/jpeg;base64,BBBB' });
+  db.set('recursos_eval/rc3', { notas: 'Revisar con la academia de 3D', decision: 'publicar' });
+  subidaLista('s3', 'rc3', ['QUJD']);
+  ciclo();
+  assert.deepEqual(ctx.__papelera, ['viejoabcdefghij']);
+  assert.equal(en('recursos_eval/rc3').notas, 'Revisar con la academia de 3D');
+  assert.equal(en('recursos_eval/rc3').decision, 'pendiente');
+  assert.equal(en('recursos_eval/rc3').reemplazo, true);
+  assert.equal(en('recursos/rc3').miniatura, 'data:image/jpeg;base64,BBBB');
+});
+
+test('recursos: partes incompletas o subida ajena no se guardan; eliminar borra el documento y manda el archivo a la papelera', () => {
+  conDrive();
+  db.set('miembros/uprof', { clave: 'P30001', rol: 'profesor', estado: 'activa' });
+  recursoCarga('rc4');
+  db.set('subidas/s4', { autor: 'uprof', recurso: 'rc4', nombre: 'x.pdf', mime: 'application/pdf', bytes: 8, partes: 2, estado: 'lista', creado: new Date(reloj) });
+  db.set('subidas/s4/partes/0', { d: 'QUJD' });
+  recursoCarga('rc5', { autor: 'otro' });
+  subidaLista('s5', 'rc5', ['QUJD']);
+  recursoCarga('rc6', { estado: 'eliminar', archivo: { nombre: 'a.pdf', mime: 'application/pdf', bytes: 4, driveId: 'borrarabcdefghij' } });
+  db.set('recursos_eval/rc6', { notas: '' });
+  ciclo();
+  assert.equal(en('recursos/rc4').estado, 'ajustes'); assert.match(en('recursos/rc4').mensaje, /Faltan partes/);
+  assert.equal(ctx.__archivos.size, 0);
+  assert.equal(en('subidas/s5'), undefined); assert.equal(en('recursos/rc5').estado, 'subiendo');
+  assert.equal(en('recursos/rc6'), undefined); assert.equal(en('recursos_eval/rc6'), undefined); assert.deepEqual(ctx.__papelera, ['borrarabcdefghij']);
+});
+
+test('recursos: la evaluación distingue material de una clase de material para la comunidad, sin descartarlo', () => {
+  const ev = vm.runInContext(`evaluarRecurso({ titulo: 'Rúbrica del parcial', resumen: 'Rúbrica de la entrega del grupo 3', tipo: 'documento', alcance: 'grupo', materia: 'Animación 3D I' })`, ctx);
+  assert.equal(ev.clase, 'especifico');
+  const ev2 = vm.runInContext(`evaluarRecurso({ titulo: 'Plantilla de rig', resumen: 'Plantilla base para rig de bípedo', tipo: 'plantilla', software: 'Maya', alcance: 'materia' })`, ctx);
+  assert.equal(ev2.clase, 'revisar');
+});
+
+test('recursos: sin carpeta configurada no hace nada', () => {
+  recursoCarga('rc7'); subidaLista('s7', 'rc7', ['QUJD']);
+  ciclo();
+  assert.equal(en('recursos/rc7').estado, 'subiendo');
+});
+

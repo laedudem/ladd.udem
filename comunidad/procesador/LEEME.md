@@ -94,12 +94,36 @@ Para las cuentas que ya existían antes de esta versión, ejecuta una vez **`rec
 4. Fichas cambiadas por la administración: suspender, bloquear o reactivar la cuenta.
 5. Cuentas invitadas que ya crearon su contraseña: correo verificado y ficha activa.
 6. Prácticas: aviso a la coordinación de cada solicitud nueva y envío al estudio de las que un profesor autorizó. La revisión de que quien aprobó es profesor ahora busca la ficha por clave en `miembros` (antes buscaba un correo `<matrícula>@laed.udem` que no existía).
+7. Recursos de profesores: guarda en Drive los archivos que suben los profesores autorizados, crea la miniatura y deja la evaluación para la administración (ver abajo).
 
 Cada acción queda en la bitácora (`auditoria`) con actor `procesador`.
 
 ## Consumo del plan gratuito
 
 Cada ciclo hace pocas consultas pequeñas (solo lo que cambió desde el ciclo anterior): unas 2,000 lecturas al día de las 50,000 gratuitas. Con cuentas de Google Workspace, Apps Script permite 6 horas de activadores al día; cada ciclo tarda segundos.
+
+## Recursos de profesores en Guías y herramientas
+
+Los profesores que autoriza el administrador propietario (en **Cuentas**, «Recursos en Guías y herramientas») suben archivos desde *Guías y herramientas*. El plan gratuito de Firebase no incluye Storage, así que el navegador manda el archivo en partes a Firestore (`subidas/{id}/partes`) y el procesador lo junta y lo guarda en una carpeta de Drive de la cuenta institucional. Después borra las partes.
+
+**Puesta en marcha (una vez):**
+
+1. En el Drive de la cuenta institucional, crea una carpeta solo para esto (por ejemplo «Comunidad LAED · Recursos de profesores»). Copia su ID: es la parte de la dirección que sigue a `/folders/`.
+2. En Apps Script, **Configuración del proyecto → Propiedades de la secuencia de comandos**, agrega `RECURSOS_CARPETA_ID` con ese ID.
+3. Pega las versiones nuevas de `Nucleo.gs`, `Servicios.gs`, `Procesador.gs` y `appsscript.json`. El permiso de Drive cambió de solo lectura a lectura y escritura, así que ejecuta `procesar` una vez a mano y acepta la nueva autorización.
+
+**Qué hace cada ciclo (hasta 3 archivos por ciclo):**
+
+- Revisa tipo y tamaño (imágenes hasta 10 MB, videos hasta 50 MB, audio y documentos hasta 25 MB, texto hasta 5 MB). Si algo no cuadra, el recurso pasa a «Requiere ajustes» con el motivo.
+- Guarda el archivo en la carpeta con acceso de **lectura para quien tenga el enlace** (así se ve la vista previa dentro de la página). El enlace solo se muestra a personas con sesión y al público que la administración elija; aun así, quien lo reciba de otra persona podría abrirlo. No subas material confidencial.
+- Si el navegador no pudo hacer la miniatura (PDF, documentos), la toma de Drive.
+- Calcula una evaluación orientativa (utilidad, relevancia, aplicabilidad y alcance, de 0 a 3) y la guarda en `recursos_eval`, que solo lee el administrador propietario. Nunca descarta un recurso: solo sugiere si sirve a toda la comunidad o a una materia o grupo.
+- Cuando el profesor reemplaza un archivo, el anterior va a la papelera de Drive. Cuando elimina un recurso, el archivo va a la papelera y se borran el recurso y su evaluación.
+- Las subidas abandonadas (más de 24 horas sin terminar) se borran.
+
+La decisión (publicar, mantener restringido, pedir ajustes o archivar) se toma en **Administración → Recursos** y queda en la bitácora.
+
+**Consumo:** cada archivo de 50 MB ocupa unas 80 partes; escribirlas y leerlas usa unas 170 operaciones del plan gratuito (20,000 escrituras y 50,000 lecturas al día). Firestore cobra por almacenamiento solo arriba de 1 GiB, y las partes se borran al procesarse.
 
 ## Contactos de prácticas de los estudios (Fase 5)
 

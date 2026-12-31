@@ -4,6 +4,22 @@ import { configurado, auth, A, miFicha, aviso } from './comun.js';
 import { simulacionActiva, banda } from './prueba.js';
 
 const ADMIN = ['principal', 'auxiliar'];
+
+/* Ir a Comunidad: desde cualquier página del panel se vuelve a la página principal y a los módulos sin cerrar sesión.
+   La sesión es la misma (Firebase, en esta pestaña); cada módulo sigue pidiendo su propio permiso. */
+const MODULOS = [['../index.html', 'Página principal'], ['../alumnos/index.html', 'Guías y herramientas'], ['../practicas/index.html', 'Prácticas profesionales'],
+  ['../festivales/index.html', 'Ruta de festivales'], ['../bolsa/index.html', 'Bolsa de trabajo'], ['../exlaed/index.html', 'ExLAED']];
+(function irAComunidad() {
+  const top = document.querySelector('.c-top'), marca = top && top.querySelector('.c-marca');
+  if (!marca || top.querySelector('.c-modulos')) return;
+  const d = document.createElement('details'); d.className = 'c-modulos';
+  const s = document.createElement('summary'); s.textContent = 'Ir a Comunidad'; d.append(s);
+  const ul = document.createElement('ul');
+  MODULOS.forEach(([href, txt]) => { const li = document.createElement('li'), a = document.createElement('a'); a.href = href; a.textContent = txt; li.append(a); ul.append(li); });
+  d.append(ul); marca.after(d);
+  document.addEventListener('click', (e) => { if (d.open && !d.contains(e.target)) d.open = false; });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && d.open) { d.open = false; s.focus(); } });
+})();
 export const esAdmin = (ficha) => Boolean(ficha && ficha.estado === 'activa' && ADMIN.includes(ficha.admin));
 
 // Muestra u oculta los enlaces que solo ve la administración y conecta «Cerrar sesión».

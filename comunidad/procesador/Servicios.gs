@@ -23,7 +23,8 @@ function cfg_() {
     resumenHora: (function (h) { return isNaN(h) ? 8 : Math.min(23, Math.max(0, h)); })(parseInt(p.getProperty('RESUMEN_HORA') || '8', 10)),
     panel: p.getProperty('PANEL_URL') || ('https://' + proyecto + '.web.app/acceso/solicitudes.html'),
     // Fase 5 · carpeta privada de Drive con los catálogos (referencias.json, etc.)
-    carpetaCatalogos: p.getProperty('CATALOGOS_CARPETA_ID') || ''
+    carpetaCatalogos: p.getProperty('CATALOGOS_CARPETA_ID') || '',
+    carpetaRecursos: p.getProperty('RECURSOS_CARPETA_ID') || ''
   };
 }
 
@@ -91,9 +92,11 @@ function fsConsultar(coleccion, filtros, limite) {
  * cambios: [{ ruta, datos, crear: true|false, unir: true|false, agregarA: { campo: [elementos] } }]
  *  - crear: falla si el documento ya existe
  *  - unir: solo cambia los campos indicados (si no, reemplaza el documento)
+ *  - borrar: elimina el documento (sin datos)
  */
 function fsLote(cambios) {
   var escrituras = cambios.map(function (c) {
+    if (c.borrar) return { delete: fsBase_() + '/' + c.ruta };          // borrar: { ruta, borrar: true }
     var campos = {}, transformaciones = [];
     Object.keys(c.datos || {}).forEach(function (k) {
       var v = c.datos[k];

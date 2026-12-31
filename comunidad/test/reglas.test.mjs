@@ -75,6 +75,8 @@ beforeEach(async () => {
     await d.doc('sistema/periodo_practicas').set({ id: 'PR27' });
     await d.doc('academias/animacion-3d').set({ nombre: 'Animación 3D', activa: true, orden: 3 });
     await d.doc('perfiles_docentes/profesor2').set({ academias: ['animacion-3d', 'vfx'], lider: ['animacion-3d'] });
+    // «profesor» está autorizado para cargar recursos en Guías; «profesor2» no.
+    await d.doc('perfiles_docentes/profesor').set({ academias: [], lider: [], subir: true });
     await d.doc('catalogos/practicas-vacantes').set({ audiencia: ['alumno', 'profesor'], version: 1, datos: '{}' });
     await d.doc('aprobaciones/apr_exlaed').set({ uid: 'exlaed', nombre: 'Ana Prueba', correo: 'ana@example.com', rol: 'exlaed', clave: '200001', origen: 'padron_solicitud', aprobadoPor: 'procesador', aprobadoPorNombre: 'Automática: coincidió con el padrón', aprobado: new Date('2026-12-26T14:00:00Z'), solicitud: null, registrado: new Date('2026-12-26T14:00:00Z') });
   });
@@ -765,3 +767,86 @@ test('festivales · calendario: acepta los campos del directorio ampliado y vali
   for (const x of [{ tipo: 'fiesta' }, { obras: ['podcast'] }, { actividad: 'quizá' }, { consultado: '30/12/2026' }, { cat: 'Música' }])
     await assertFails(conBitacora('principal', 'editar_festival', FC, (d, b, id) => b.update(d.doc(FC), { ...x, actualizado: TS(), actualizadoPor: 'principal', ultimaAccion: id })));
 });
+
+// ── Carga de recursos de profesores en Guías (30/12/2026) ─────────
+const carga = (extra = {}) => ({ titulo: 'Guía de iluminación', resumen: 'Tres puntos y HDRI.', tipo: 'guia', audiencia: ['alumno', 'profesor'],
+  estado: 'subiendo', enlace: '', origen: 'carga', archivo: { nombre: 'iluminacion.pdf', mime: 'application/pdf', bytes: 120000 },
+  alcance: 'comunidad', materia: '', autor: 'profesor', creado: TS(), actualizado: TS(), ...extra });
+const subida = (extra = {}) => ({ autor: 'profesor', recurso: 'rc1', nombre: 'iluminacion.pdf', mime: 'application/pdf', bytes: 120000, partes: 1, estado: 'cargando', creado: TS(), ...extra });
+const MINI = 'data:image/jpeg;base64,' + 'A'.repeat(400);
+
+test('Carga · profesor autorizado crea su recurso y sube el archivo por partes', async () => {
+  await assertSucceeds(db('profesor').doc('recursos/rc1').set(carga({ miniatura: MINI })));
+  await assertSucceeds(db('profesor').doc('subidas/sub_0000000001').set(subida()));
+  await assertSucceeds(db('profesor').doc('subidas/sub_0000000001/partes/0').set({ d: 'QUJD' }));
+  await assertFails(db('profesor').doc('subidas/sub_0000000001/partes/1').set({ d: 'QUJD' }));          // más partes que las declaradas
+  await assertSucceeds(db('profesor').doc('subidas/sub_0000000001').update({ estado: 'lista' }));
+  await assertFails(db('profesor').doc('subidas/sub_0000000001/partes/0').get());                      // nadie lee las partes
+  await assertFails(db('profesor').doc('subidas/sub_0000000001').get());
+});
+test('Carga · profesor no autorizado, alumno y ExLAED no pueden cargar', async () => {
+  await assertFails(db('profesor2').doc('recursos/rc2').set(carga({ autor: 'profesor2' })));
+  await assertFails(db('alumno').doc('recursos/rc3').set(carga({ autor: 'alumno' })));
+  await assertFails(db('exlaed').doc('recursos/rc4').set(carga({ autor: 'exlaed' })));
+  await assertFails(db('profesor2').doc('recursos/rc5').set(recurso({ autor: 'profesor2' })));         // tampoco por enlace
+});
+test('Carga · el profesor no publica directo, no escribe campos del sistema ni miniaturas externas', async () => {
+  await assertFails(db('profesor').doc('recursos/rc6').set(carga({ estado: 'publicado' })));
+  await assertFails(db('profesor').doc('recursos/rc7').set(carga({ mensaje: 'Aprobado' })));
+  await assertFails(db('profesor').doc('recursos/rc8').set(carga({ autorNombre: 'Otro nombre' })));
+  await assertFails(db('profesor').doc('recursos/rc9').set(carga({ miniatura: 'https://example.com/pixel.png' })));
+  await assertFails(db('profesor').doc('recursos/rc10').set(carga({ archivo: { nombre: 'x.pdf', mime: 'application/pdf', bytes: 10, driveId: 'abcdefghijklmn' } })));
+  await assertFails(db('profesor').doc('recursos/rc11').set(carga({ archivo: { nombre: 'x.pdf', mime: 'application/pdf', bytes: 60000000 } })));
+});
+test('Carga · edita, reordena, reemplaza y pide eliminar solo sus recursos', async () => {
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    await ctx.firestore().doc('recursos/pub1').set({ titulo: 'Guía publicada', resumen: '', tipo: 'guia', audiencia: ['alumno'], estado: 'publicado', enlace: 'https://drive.google.com/file/d/abcdefghijk/view',
+      origen: 'carga', archivo: { nombre: 'a.pdf', mime: 'application/pdf', bytes: 10, driveId: 'abcdefghijk' }, autor: 'profesor', autorNombre: 'Profe Prueba', creado: new Date(), actualizado: new Date(), mensaje: '' });
+    await ctx.firestore().doc('recursos/ajeno').set({ titulo: 'De otro', resumen: '', tipo: 'guia', audiencia: ['alumno'], estado: 'publicado', enlace: 'https://drive.google.com/file/d/zzzzzzzzzzz/view',
+      origen: 'carga', autor: 'principal', creado: new Date(), actualizado: new Date() });
+  });
+  const p = db('profesor');
+  await assertSucceeds(p.doc('recursos/pub1').update({ orden: 3, actualizado: TS() }));                 // reordenar: sigue publicado
+  await assertFails(p.doc('recursos/pub1').update({ titulo: 'Nuevo título', actualizado: TS() }));      // editar sin volver a revisión
+  await assertSucceeds(p.doc('recursos/pub1').update({ titulo: 'Nuevo título', estado: 'en_revision', actualizado: TS() }));
+  await assertFails(p.doc('recursos/pub1').update({ enlace: 'https://example.com/otro', estado: 'en_revision', actualizado: TS() }));
+  await assertSucceeds(p.doc('recursos/pub1').update({ archivo: { nombre: 'b.pdf', mime: 'application/pdf', bytes: 20 }, estado: 'subiendo', actualizado: TS() }));
+  await assertFails(p.doc('recursos/pub1').update({ estado: 'publicado', actualizado: TS() }));
+  await assertSucceeds(p.doc('recursos/pub1').update({ estado: 'eliminar', actualizado: TS() }));
+  await assertFails(p.doc('recursos/ajeno').update({ estado: 'eliminar', actualizado: TS() }));
+  await assertFails(p.doc('recursos/pub1').delete());                                                    // borrar el documento lo hace el procesador
+});
+test('Carga · la evaluación solo la ve y la ajusta el administrador propietario', async () => {
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    await ctx.firestore().doc('recursos_eval/pub1').set({ clase: 'comunitario', puntaje: 9, razones: ['x'], notas: '', decision: 'pendiente' });
+  });
+  await assertFails(db('profesor').doc('recursos_eval/pub1').get());
+  await assertFails(db('alumno').doc('recursos_eval/pub1').get());
+  await assertFails(db('auxiliar').doc('recursos_eval/pub1').get());
+  await assertSucceeds(db('principal').doc('recursos_eval/pub1').get());
+  await assertFails(db('principal').doc('recursos_eval/pub1').update({ decision: 'publicar', notas: 'ok', revisado: TS(), revisadoPor: 'principal' }));   // sin bitácora
+  await assertSucceeds(conBitacora('principal', 'evaluar_recurso', 'recursos/pub1', (d, b, id) =>
+    b.update(d.doc('recursos_eval/pub1'), { decision: 'publicar', notas: 'Sirve a 3D y VFX', revisado: TS(), revisadoPor: 'principal', ultimaAccion: id })));
+  await assertFails(db('profesor').doc('recursos_eval/nuevo').set({ clase: 'comunitario' }));
+});
+test('Carga · solo el propietario autoriza a un profesor para cargar; el profesor no se autoriza solo', async () => {
+  await assertFails(db('profesor2').doc('perfiles_docentes/profesor2').set({ academias: ['animacion-3d', 'vfx'], lider: ['animacion-3d'], subir: true, actualizado: TS(), actualizadoPor: 'profesor2' }));
+  await assertFails(conBitacora('auxiliar', 'autorizar_carga', 'perfiles_docentes/profesor2', (d, b, id) =>
+    b.set(d.doc('perfiles_docentes/profesor2'), { academias: ['animacion-3d', 'vfx'], lider: ['animacion-3d'], subir: true, actualizado: TS(), actualizadoPor: 'auxiliar', ultimaAccion: id })));
+  await assertSucceeds(conBitacora('principal', 'autorizar_carga', 'perfiles_docentes/profesor2', (d, b, id) =>
+    b.set(d.doc('perfiles_docentes/profesor2'), { academias: ['animacion-3d', 'vfx'], lider: ['animacion-3d'], subir: true, actualizado: TS(), actualizadoPor: 'principal', ultimaAccion: id })));
+});
+test('Carga · el administrador publica, restringe o pide ajustes con bitácora; los alumnos solo ven lo publicado', async () => {
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    await ctx.firestore().doc('recursos/rev1').set({ titulo: 'Rúbrica del parcial', resumen: '', tipo: 'documento', audiencia: ['alumno'], estado: 'en_revision',
+      enlace: 'https://drive.google.com/file/d/abcdefghijk/view', origen: 'carga', autor: 'profesor', creado: new Date(), actualizado: new Date() });
+  });
+  await assertFails(db('alumno').doc('recursos/rev1').get());
+  await assertSucceeds(db('profesor').doc('recursos/rev1').get());
+  await assertSucceeds(conBitacora('principal', 'editar_recurso', 'recursos/rev1', (d, b, id) =>
+    b.update(d.doc('recursos/rev1'), { estado: 'ajustes', mensaje: 'Agrega una descripción para los alumnos.', actualizado: TS(), ultimaAccion: id })));
+  await assertSucceeds(conBitacora('principal', 'publicar_recurso', 'recursos/rev1', (d, b, id) =>
+    b.update(d.doc('recursos/rev1'), { estado: 'publicado', mensaje: '', actualizado: TS(), ultimaAccion: id })));
+  await assertSucceeds(db('alumno').doc('recursos/rev1').get());
+});
+
