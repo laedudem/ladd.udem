@@ -20,7 +20,7 @@ protegerPropietario($('a-estado'), (user) => { yo = user; $('contenido').hidden 
 const ms = (f) => (f && f.toMillis ? f.toMillis() : f instanceof Date ? f.getTime() : 0);
 const fecha = (f) => { const m = ms(f); return m ? new Date(m).toLocaleString('es-MX', { dateStyle: 'medium', timeStyle: 'short' }) : ''; };
 const kb = (b) => (b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round((b || 0) / 1024)) + ' KB');
-const miniOk = (u) => /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(u || '');
+const miniOk = (u) => /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(u || '') || !!(window.LAEDVideo && window.LAEDVideo.miniaturaExterna(u));
 const driveOk = (id) => /^[A-Za-z0-9_-]{10,80}$/.test(id || '');
 const V = window.LAEDVideo;   // codigo/js/laed-video.js (videos enlazados de Drive u OneDrive)
 const el = (tag, props = {}, ...hijos) => { const e = Object.assign(document.createElement(tag), props); e.append(...hijos.filter((h) => h != null)); return e; };
@@ -105,7 +105,8 @@ function detalle(r) {
   const previa = r.video
     ? el('div', {}, vSrc ? marco(vSrc) : el('p', { className: 'c-aviso', textContent: 'Este enlace de ' + V.nombre(r.video) + ' no se puede mostrar dentro de la página; se publicará con el botón «Abrir».' }),
         vAbrir ? el('p', {}, el('a', { href: vAbrir, target: '_blank', rel: 'noopener noreferrer', textContent: 'Abrir el video en ' + V.nombre(r.video) + ' ↗' })) : null,
-        r.video.proveedor !== 'drive' ? el('p', { className: 'c-ayuda', textContent: 'OneDrive no se puede revisar automáticamente: confirma aquí que el video se ve sin pedir permisos (prueba también en una ventana privada).' }) : null)
+        r.video.proveedor === 'youtube' ? el('p', { className: 'c-ayuda', textContent: 'YouTube: el profesor declaró que el video es de su autoría, exclusivo para UDEM y sin distribución externa. Revisa en la evaluación el canal que reporta YouTube y que el video esté «No listado».' })
+        : r.video.proveedor !== 'drive' ? el('p', { className: 'c-ayuda', textContent: 'OneDrive no se puede revisar automáticamente: confirma aquí que el video se ve sin pedir permisos (prueba también en una ventana privada).' }) : null)
     : driveOk(r.archivo && r.archivo.driveId)
       ? marco('https://drive.google.com/file/d/' + r.archivo.driveId + '/preview')
       : el('p', { className: 'c-aviso', textContent: r.estado === 'subiendo' ? 'El archivo todavía se está procesando. Vuelve en unos minutos.' : 'Este recurso no tiene archivo en la carpeta.' });

@@ -38,7 +38,7 @@
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function driveId(r) { return r && r.archivo && /^[A-Za-z0-9_-]{10,80}$/.test(r.archivo.driveId || '') ? r.archivo.driveId : ''; }
   function https(u) { return /^https:\/\/[A-Za-z0-9.-]+\.[A-Za-z]{2,}(\/[^\s<>"']*)?$/.test(u || '') ? u : ''; }
-  function mini(u) { return /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(u || '') ? u : ''; }
+  function mini(u) { return /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(u || '') ? u : V.miniaturaExterna(u); }
   function kb(b) { return b >= MB ? (b / MB).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB'; }
   function ms(t) { return t && t.toMillis ? t.toMillis() : 0; }
 
@@ -143,7 +143,11 @@
       '<li>En OneDrive (web), selecciona el video → <b>⋯</b> → <b>Insertar</b> → <b>Generar</b>.</li>' +
       '<li>Copia el código que aparece y pégalo aquí completo.</li></ol>' +
       '<p>Solo lo verán dentro de la página quienes tengan abierta su cuenta de Microsoft UDEM; en Safari y iPhone suele abrirse en OneDrive. Si solo pegas un enlace de «Compartir», aparecerá el botón «Abrir en OneDrive».</p>' +
-    '<p><b>OneDrive personal</b>: igual que arriba, con <b>Insertar</b>. Los enlaces cortos 1drv.ms solo se abren en OneDrive.</p></div></details>';
+    '<p><b>OneDrive personal</b>: igual que arriba, con <b>Insertar</b>. Los enlaces cortos 1drv.ms solo se abren en OneDrive.</p>' +
+    '<p><b>YouTube (solo videos propios)</b></p><ol>' +
+      '<li>Únicamente videos que tú desarrollaste, exclusivos para UDEM y sin distribución externa.</li>' +
+      '<li>En YouTube Studio → <b>Visibilidad</b> elige <b>No listado</b> (no «Privado»: los privados no se pueden ver aquí) y deja activada la opción <b>Permitir inserción</b>.</li>' +
+      '<li>En el video: <b>Compartir → Copiar</b> y pégalo aquí. Marca la declaración de autoría.</li></ol></div></details>';
 
   function formulario(x) {
     editando = x || null;
@@ -158,7 +162,7 @@
         '<button class="c-tab" type="button" role="tab" id="rp-m-video" aria-selected="' + esVideo + '" tabindex="' + (esVideo ? 0 : -1) + '" aria-controls="rp-f">Video de Drive u OneDrive</button></div>';
     var reglas = esVideo
       ? '<div class="rp-reglas"><p><b>Los videos no se suben a la plataforma.</b> Pega el enlace de Google Drive u OneDrive; el video sigue en tu cuenta y aquí solo se muestra.</p>' +
-        '<p class="rp-ayuda">Se admiten: Google Drive (recomendado), OneDrive de UDEM y OneDrive personal. No se admiten: archivos de video, YouTube u otros sitios.</p></div>'
+        '<p class="rp-ayuda">Se admiten: Google Drive (recomendado), OneDrive de UDEM, OneDrive personal y YouTube solo para videos propios, exclusivos para UDEM y sin distribución externa. No se admiten: archivos de video ni otros sitios.</p></div>'
       : '<div class="rp-reglas"><p><b>Se admiten:</b> PDF (recomendado), Word (.docx), PowerPoint (.pptx), Excel (.xlsx) y texto (.txt, .md) hasta 20 MB; imágenes JPG, PNG o WebP hasta 10 MB.</p>' +
         '<p class="rp-ayuda"><b>No se admiten:</b> videos (compártelos como enlace en «Video de Drive u OneDrive»), audio, ZIP, formatos antiguos de Office (.doc, .ppt, .xls) ni archivos de software 3D.</p></div>';
     $('rp-form').innerHTML =
@@ -168,6 +172,8 @@
         (esVideo
           ? '<label class="ancho">Enlace del video<textarea name="video" rows="2" maxlength="1200" required aria-describedby="rp-video-ayuda" placeholder="https://drive.google.com/file/d/…">' + esc(x && x.video ? V.comoTexto(x.video) : '') + '</textarea>' +
               '<small id="rp-video-ayuda" class="rp-ayuda">Enlace de «Compartir» de Drive, o el código «Insertar» de OneDrive.</small></label>' +
+            '<label class="ancho rp-propio" id="rp-propio-l" hidden><input type="checkbox" name="propio"' + (x && x.video && x.video.propio ? ' checked' : '') + '> ' +
+              '<span>Declaro que este video es <b>de mi autoría</b> (lo desarrollé yo), es <b>exclusivo para la comunidad UDEM</b> y <b>no tiene distribución externa</b>. En YouTube está como «No listado».</span></label>' +
             AYUDA_VIDEO + '<div class="ancho rp-previa rp-previa-video" id="rp-previa" hidden></div>'
           : (x ? '' : '<label class="ancho">Archivo<input type="file" name="archivo" accept="' + ACEPTA + '" required aria-describedby="rp-archivo-ayuda"><small id="rp-archivo-ayuda" class="rp-ayuda">PDF, Word, PowerPoint, Excel o texto hasta 20 MB; imagen hasta 10 MB.</small></label>' +
             '<div class="ancho rp-previa" id="rp-previa" hidden></div>')) +
@@ -206,16 +212,18 @@
 
   /* Vista previa del video tal como se verá publicado */
   function previaVideo(texto) {
-    var box = $('rp-previa'), m = $('rp-m'), r = V.leer(texto);
+    var box = $('rp-previa'), m = $('rp-m'), r = V.leer(texto), pl = $('rp-propio-l');
+    if (pl) pl.hidden = !(r.video && r.video.proveedor === 'youtube');
     if (!String(texto || '').trim()) { box.hidden = true; m.textContent = ''; return null; }
     m.className = 'aca-msg ancho' + (r.error ? ' err' : ''); m.textContent = r.error || '';
     if (r.error) { box.hidden = true; return null; }
-    var src = V.insertar(r.video), fuera = V.abrir(r.video);
+    var src = V.insertar(Object.assign({}, r.video, r.video.proveedor === 'youtube' ? { propio: true } : {})), fuera = V.abrir(Object.assign({}, r.video, { propio: true }));
     box.hidden = false;
     box.innerHTML = src
       ? '<div class="rp-marco"><iframe src="' + esc(src) + '" title="Vista previa del video" allow="autoplay; fullscreen" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>' +
         '<p class="rp-ayuda">' + esc(V.nombre(r.video)) + ' · Si aquí aparece «Necesitas permiso» o un recuadro en blanco, revisa cómo está compartido el video.' +
-        (r.video.proveedor === 'drive' ? ' Al recibirlo, la plataforma revisa que esté como «Cualquier persona con el enlace · Lector».' : '') + '</p>'
+        (r.video.proveedor === 'drive' ? ' Al recibirlo, la plataforma revisa que esté como «Cualquier persona con el enlace · Lector».' : '') +
+        (r.video.proveedor === 'youtube' ? ' Si dice «Video privado» o «no disponible», cámbialo a «No listado» y permite la inserción.' : '') + '</p>'
       : '<p class="rp-ayuda"><b>' + esc(V.nombre(r.video)) + ':</b> este enlace no se puede mostrar dentro de la página; se publicará con el botón «Abrir en ' + esc(V.nombre(r.video)) + '». Para verlo dentro, usa el código «Insertar».</p>' +
         '<p><a href="' + esc(fuera) + '" target="_blank" rel="noopener noreferrer">Probar el enlace ↗</a></p>';
     return r.video;
@@ -340,11 +348,18 @@
     });
   }
 
+  /* YouTube: solo con la declaración de autoría y exclusividad marcada */
+  function conDeclaracion(fm, lv) {
+    if (lv.error || lv.video.proveedor !== 'youtube') return lv;
+    if (!(fm.propio && fm.propio.checked)) return { error: 'Para usar YouTube, marca la declaración: el video es de tu autoría, exclusivo para UDEM y sin distribución externa.' };
+    return { video: { proveedor: 'youtube', id: lv.video.id, propio: true } };
+  }
+
   /* Video enlazado: no hay archivo; se guarda el enlace y pasa directo a revisión */
   function guardarVideo(e) {
     e.preventDefault();
     var fm = $('rp-f'), m = $('rp-m'), btn = fm.querySelector('[type=submit]');
-    var lv = V.leer(fm.video.value), v = campos(fm), err = lv.error || errorDeCampos(v);
+    var lv = conDeclaracion(fm, V.leer(fm.video.value)), v = campos(fm), err = lv.error || errorDeCampos(v);
     m.className = 'aca-msg ancho err'; m.textContent = err; if (err) return;
     btn.disabled = true; m.className = 'aca-msg ancho'; m.textContent = 'Guardando…';
     var f = FB.fs, ref = f.doc(f.collection(FB.db, 'recursos'));
@@ -353,7 +368,7 @@
       orden: Math.min(orden, 9999), autor: S.uid, creado: f.serverTimestamp(), actualizado: f.serverTimestamp() });
     f.setDoc(ref, doc).then(function () {
       modo = 'video'; formulario();
-      $('rp-m').className = 'aca-msg ancho'; $('rp-m').textContent = 'Video guardado. Pasa a revisión de la coordinación' + (lv.video.proveedor === 'drive' ? '; en unos minutos la plataforma revisa sus permisos de Drive.' : '.');
+      $('rp-m').className = 'aca-msg ancho'; $('rp-m').textContent = 'Video guardado. Pasa a revisión de la coordinación' + (lv.video.proveedor === 'drive' ? '; en unos minutos la plataforma revisa sus permisos de Drive.' : lv.video.proveedor === 'youtube' ? '; en unos minutos la plataforma revisa que se pueda insertar.' : '.');
       return misRecursos();
     }).catch(function () { btn.disabled = false; m.className = 'aca-msg ancho err'; m.textContent = 'No se pudo guardar. Revisa tu conexión e inténtalo de nuevo.'; });
   }
@@ -361,7 +376,7 @@
   function guardarEdicion(e) {
     e.preventDefault();
     var fm = $('rp-f'), m = $('rp-m'), btn = fm.querySelector('[type=submit]'), x = editando;
-    var v = campos(fm), lv = fm.video ? V.leer(fm.video.value) : null, err = (lv && lv.error) || errorDeCampos(v);
+    var v = campos(fm), lv = fm.video ? conDeclaracion(fm, V.leer(fm.video.value)) : null, err = (lv && lv.error) || errorDeCampos(v);
     m.className = 'aca-msg ancho err'; m.textContent = err; if (err || !x) return;
     var f = FB.fs, del = f.deleteField();
     var cambios = Object.assign(v, { estado: 'en_revision', actualizado: f.serverTimestamp() });

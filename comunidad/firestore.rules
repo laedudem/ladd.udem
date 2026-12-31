@@ -253,7 +253,7 @@ service cloud.firestore {
     // escribe enlace, archivo.driveId, miniatura y autorNombre, y deja la evaluación en recursos_eval/{id} (solo administración).
     function estadosRecurso() { return ['borrador', 'en_revision', 'publicado', 'archivado', 'subiendo', 'restringido', 'ajustes', 'eliminar']; }
     // Formatos admitidos (31/12/2026): documentos que sirven como guía o consulta hasta 20 MB e imágenes sueltas hasta 10 MB.
-    // Los videos no se suben: se enlazan desde Google Drive u OneDrive (campo video).
+    // Los videos no se suben: se enlazan desde Google Drive, OneDrive o YouTube propio (campo video).
     function mimesDoc() {
       return ['application/pdf', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
               'application/vnd.openxmlformats-officedocument.presentationml.presentation',
@@ -262,8 +262,10 @@ service cloud.firestore {
     }
     function tamanoDoc(mime, bytes) { return bytes is int && bytes > 0 && bytes <= (mime.matches('^image/.*') ? 10485760 : 20971520); }
     function validVideo(v) {
-      return v is map && v.keys().hasOnly(['proveedor', 'id', 'url'])
+      return v is map && v.keys().hasOnly(['proveedor', 'id', 'url', 'propio'])
         && ((v.proveedor == 'drive' && v.keys().hasOnly(['proveedor', 'id']) && v.id is string && v.id.matches('^[A-Za-z0-9_-]{20,80}$'))
+          // YouTube solo con la declaración del profesor: video propio, exclusivo para UDEM y sin distribución externa
+          || (v.proveedor == 'youtube' && v.keys().hasOnly(['proveedor', 'id', 'propio']) && v.id is string && v.id.matches('^[A-Za-z0-9_-]{11}$') && v.propio == true)
           || (v.proveedor == 'onedrive' && v.keys().hasOnly(['proveedor', 'url']) && v.url is string
               && v.url.matches('^https://(onedrive[.]live[.]com|1drv[.]ms)/[^\\s<>"\'`\\\\]{1,590}$'))
           || (v.proveedor == 'sharepoint' && v.keys().hasOnly(['proveedor', 'url']) && v.url is string
@@ -342,7 +344,13 @@ service cloud.firestore {
         || (validRecurso(request.resource.data) && 'academia' in request.resource.data && esLiderDe(request.resource.data.academia)
           && request.resource.data.autor == request.auth.uid && request.resource.data.creado == request.time
           && request.resource.data.estado in ['borrador', 'publicado'] && conBitacora(['publicar_recurso', 'editar_recurso']));
-      allow update: if ('academia' in resource.data && resource.data.autor == request.auth.uid && esLiderDe(resource.data.academia)
+      // La administración va primero: Firestore corta la evaluación en 1000 expresiones y, si el administrador también es
+      // profesor autorizado y autor del recurso, recorrer antes las ramas de profesor (cada una valida el documento completo)
+      // agotaba el límite y el panel no podía publicar (31/12/2026).
+      allow update: if (esAdmin() && validRecurso(request.resource.data)
+          && request.resource.data.autor == resource.data.autor && request.resource.data.creado == resource.data.creado
+          && conBitacora(['publicar_recurso', 'editar_recurso', 'archivar_recurso']))
+        || ('academia' in resource.data && resource.data.autor == request.auth.uid && esLiderDe(resource.data.academia)
           && validRecurso(request.resource.data) && request.resource.data.academia == resource.data.academia
           && cambia(['titulo', 'resumen', 'tipo', 'disciplina', 'software', 'semestre', 'audiencia', 'estado', 'enlace', 'actualizado', 'ultimaAccion'])
           && request.resource.data.estado in ['borrador', 'publicado', 'archivado']
@@ -369,10 +377,7 @@ service cloud.firestore {
           && validRecurso(request.resource.data) && cambia(['titulo', 'resumen', 'tipo', 'disciplina', 'software', 'semestre', 'audiencia', 'estado', 'enlace', 'actualizado'])
           && (request.resource.data.audiencia == ['profesor']
                 ? request.resource.data.estado in ['borrador', 'publicado', 'archivado']
-                : request.resource.data.estado in ['borrador', 'en_revision', 'archivado']))
-        || (esAdmin() && validRecurso(request.resource.data)
-          && request.resource.data.autor == resource.data.autor && request.resource.data.creado == resource.data.creado
-          && conBitacora(['publicar_recurso', 'editar_recurso', 'archivar_recurso']));
+                : request.resource.data.estado in ['borrador', 'en_revision', 'archivado']));
       allow delete: if esPrincipal();
     }
 

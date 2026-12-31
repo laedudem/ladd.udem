@@ -627,6 +627,22 @@ function driveGuardar_(carpetaId, nombre, mime, b64partes) {
   f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
   return { id: f.getId(), bytes: bytes.length };
 }
+/* YouTube: con oEmbed (público, sin descargar nada) se sabe si el video existe y se puede insertar, y de qué canal es.
+   Un video «Privado» o con la inserción desactivada responde 401/403. No distingue «Público» de «No listado»: eso lo confirma la administración. */
+function youtubeOembed_(id) {
+  var r = UrlFetchApp.fetch('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent('https://www.youtube.com/watch?v=' + id), { muteHttpExceptions: true });
+  return { codigo: r.getResponseCode(), datos: r.getResponseCode() === 200 ? JSON.parse(r.getContentText()) : null };
+}
+function youtubeRevisar_(id) {
+  var COMO = ' En YouTube Studio: Visibilidad «No listado» y deja activada «Permitir inserción»; después vuelve a enviarlo a revisión.';
+  var o;
+  try { o = youtubeOembed_(id); } catch (e) { return { ok: true }; }   // sin respuesta de YouTube: lo decide la administración
+  if (o.codigo === 401 || o.codigo === 403) return { ok: false, error: 'El video es privado o no permite insertarse en otras páginas.' + COMO };
+  if (o.codigo === 404 || o.codigo === 400) return { ok: false, error: 'YouTube no encuentra ese video: puede haberse borrado o el enlace está incompleto.' };
+  if (o.codigo !== 200 || !o.datos) return { ok: true };
+  var mini = /^https:\/\/i\.ytimg\.com\/vi\/[A-Za-z0-9_-]{11}\/[a-z0-9_]+\.jpg$/.test(o.datos.thumbnail_url || '') ? o.datos.thumbnail_url : '';
+  return { ok: true, autor: o.datos.author_name || '', mini: mini };
+}
 /* Revisa un video de Drive sin descargarlo: que exista, sea video y se comparta para verse (no para editarse). */
 function driveRevisarVideo_(id) {
   var COMO = ' En Drive: Compartir → Acceso general → «Cualquier persona con el enlace» con el rol «Lector», y vuelve a enviarlo a revisión.';
@@ -699,12 +715,14 @@ function recursosCargados_(ahora) {
     if (r.origen !== 'carga' || !r.video || n.videos >= VIDEOS_POR_CICLO) return;
     var previa = fsObtener('recursos_eval/' + r.__id), cuando = function (d) { return d instanceof Date ? d.getTime() : 0; };
     if (previa && previa.evaluado && cuando(r.actualizado) <= cuando(previa.evaluado)) return;   // ya revisado tal como está
-    var rev = r.video.proveedor === 'drive' ? driveRevisarVideo_(r.video.id) : { ok: true };
+    var rev = r.video.proveedor === 'drive' ? driveRevisarVideo_(r.video.id) : r.video.proveedor === 'youtube' ? youtubeRevisar_(r.video.id) : { ok: true };
     var datos = { autorNombre: nombreAutor_(r.autor), actualizado: TS };
     if (!rev.ok) Object.assign(datos, { estado: 'ajustes', mensaje: rev.error });
     else if (rev.mini && !r.miniatura) datos.miniatura = rev.mini;
     var ev = evaluarRecurso(r);
-    if (r.video.proveedor !== 'drive') ev.razones.push('OneDrive no se revisa automáticamente: confirma en la vista previa que se ve sin pedir permisos.');
+    if (r.video.proveedor === 'onedrive' || r.video.proveedor === 'sharepoint') ev.razones.push('OneDrive no se revisa automáticamente: confirma en la vista previa que se ve sin pedir permisos.');
+    if (r.video.proveedor === 'youtube') ev.razones.push('YouTube: el profesor declaró que es propio, exclusivo para UDEM y sin distribución externa.' +
+      (rev.autor ? ' Canal según YouTube: «' + String(rev.autor).replace(/[<>{}\\]/g, '').slice(0, 80) + '».' : '') + ' Confirma que es su canal y que el video está «No listado».');
     if (!rev.ok) ev.razones.push('Devuelto al profesor: ' + rev.error);
     fsLote([
       { ruta: 'recursos/' + r.__id, datos: datos, unir: true },

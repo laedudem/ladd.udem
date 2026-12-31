@@ -902,6 +902,9 @@ test('Carga · el panel publica documentos procesados y videos enlazados en un l
     await f.doc('recursos/pdoc').set(PROC); await f.doc('recursos_eval/pdoc').set(EVAL);
     await f.doc('recursos/pvid').set(VID); await f.doc('recursos_eval/pvid').set(EVAL);
     await f.doc('recursos/pvid2').set({ ...VID, video: { proveedor: 'sharepoint', url: 'https://udemedumx-my.sharepoint.com/:v:/g/personal/p/E1' } });   // sin evaluación todavía
+    // Caso real del piloto: el administrador también es profesor autorizado y autor del recurso
+    await f.doc('perfiles_docentes/principal').set({ academias: [], lider: [], subir: true });
+    await f.doc('recursos/pdoc2').set({ ...PROC, autor: 'principal' }); await f.doc('recursos_eval/pdoc2').set(EVAL);
   });
   const publicar = (id, conEval) => conBitacora('principal', 'publicar_recurso', 'recursos/' + id, (d, b, acc) => {
     b.update(d.doc('recursos/' + id), { estado: 'publicado', audiencia: ['alumno', 'profesor'], mensaje: '', actualizado: TS(), ultimaAccion: acc });
@@ -910,4 +913,12 @@ test('Carga · el panel publica documentos procesados y videos enlazados en un l
   await assertSucceeds(publicar('pdoc', true));
   await assertSucceeds(publicar('pvid', true));
   await assertSucceeds(publicar('pvid2', false));
+  await assertSucceeds(publicar('pdoc2', true));
+});
+test('Carga · YouTube solo con la declaración de video propio', async () => {
+  const p = db('profesor');
+  await assertSucceeds(p.doc('recursos/yt1').set(videoCarga({ video: { proveedor: 'youtube', id: 'dQw4w9WgXcQ', propio: true } })));
+  await assertFails(p.doc('recursos/yt2').set(videoCarga({ video: { proveedor: 'youtube', id: 'dQw4w9WgXcQ' } })));
+  await assertFails(p.doc('recursos/yt3').set(videoCarga({ video: { proveedor: 'youtube', id: 'dQw4w9WgXcQ', propio: false } })));
+  await assertFails(p.doc('recursos/yt4').set(videoCarga({ video: { proveedor: 'youtube', id: 'corto', propio: true } })));
 });

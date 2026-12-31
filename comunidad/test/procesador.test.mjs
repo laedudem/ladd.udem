@@ -829,3 +829,17 @@ test('videos: Drive bien compartido pasa a la administración con miniatura; sin
   // Ya revisado: no se vuelve a revisar en el siguiente ciclo
   const antes = bitacora().length; ciclo(); assert.equal(bitacora().length, antes);
 });
+test('videos: YouTube propio se revisa con oEmbed; privado o inexistente vuelve al profesor; el canal queda para la administración', () => {
+  conVideos({});
+  ctx.__yt = { okokokokok1: [200, { author_name: 'Profe LAED', thumbnail_url: 'https://i.ytimg.com/vi/okokokokok1/hqdefault.jpg' }], privado0001: [401, null], borrado0001: [404, null] };
+  vm.runInContext('youtubeOembed_ = function (id) { var x = __yt[id]; return { codigo: x[0], datos: x[1] }; };', ctx);
+  videoCarga('y1', { proveedor: 'youtube', id: 'okokokokok1', propio: true });
+  videoCarga('y2', { proveedor: 'youtube', id: 'privado0001', propio: true });
+  videoCarga('y3', { proveedor: 'youtube', id: 'borrado0001', propio: true });
+  ciclo();
+  assert.equal(en('recursos/y1').estado, 'en_revision');
+  assert.equal(en('recursos/y1').miniatura, 'https://i.ytimg.com/vi/okokokokok1/hqdefault.jpg');
+  assert.ok(en('recursos_eval/y1').razones.some((t) => /Canal según YouTube: «Profe LAED»/.test(t)));
+  assert.match(en('recursos/y2').mensaje, /privado/); assert.equal(en('recursos/y2').estado, 'ajustes');
+  assert.match(en('recursos/y3').mensaje, /no encuentra/);
+});
