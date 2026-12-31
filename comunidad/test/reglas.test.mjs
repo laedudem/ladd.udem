@@ -955,10 +955,12 @@ test('Grupos · la administración publica el grupo con todas sus partes en un l
   await assertSucceeds(p.doc('recursos/g4').set(grupoCarga({ estado: 'en_revision' })));
   const partes = [];
   for (let n = 1; n <= 12; n++) { partes.push('g4p' + n); await assertSucceeds(p.doc('recursos/g4p' + n).set(parteVideo('g4', n))); }
-  await assertSucceeds(conBitacora('principal', 'publicar_recurso', 'recursos/g4', (d, b, id) => {
-    b.update(d.doc('recursos/g4'), { estado: 'publicado', audiencia: ['alumno'], mensaje: '', actualizado: TS(), ultimaAccion: id });
-    partes.forEach((x) => b.update(d.doc('recursos/' + x), { estado: 'publicado', audiencia: ['alumno'], actualizado: TS(), ultimaAccion: id }));
-  }));
+  // Como el panel: lotes de hasta 5 documentos (Firestore limita las expresiones evaluadas por petición)
+  const docs = ['g4', ...partes];
+  for (let i = 0; i < docs.length; i += 5) {
+    await assertSucceeds(conBitacora('principal', 'publicar_recurso', 'recursos/g4', (d, b, id) =>
+      docs.slice(i, i + 5).forEach((x) => b.update(d.doc('recursos/' + x), { estado: 'publicado', audiencia: ['alumno'], mensaje: '', actualizado: TS(), ultimaAccion: id }))));
+  }
   await assertSucceeds(db('alumno').doc('recursos/g4').get());
   await assertSucceeds(db('alumno').collection('recursos').where('grupo', '==', 'g4').where('estado', '==', 'publicado').where('audiencia', 'array-contains', 'alumno').get());
   // La rama ligera no deja cambiar contenido

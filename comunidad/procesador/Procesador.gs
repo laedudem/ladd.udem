@@ -615,6 +615,7 @@ function cargarCatalogos() {
    (PDF y documentos) y se deja la evaluación en recursos_eval/{id}, que solo lee el administrador.
    Al reemplazar, el archivo anterior va a la papelera de Drive; al eliminar, también el documento. */
 var SUBIDAS_POR_CICLO = 3;
+var ETIQUETA_ESTRUCTURA = { guia_completa: 'Guía completa', flujo: 'Flujo de trabajo', serie: 'Serie por volúmenes', capitulos: 'Tutorial por capítulos' };
 var VIDEOS_POR_CICLO = 10;   // enlaces de video revisados por ciclo (solo metadatos de Drive)
 var NUEVAS_MINIATURAS_ = [];
 var SUBIDA_VENCIDA_MS = 24 * HORA_MS;
@@ -712,23 +713,33 @@ function recursosCargados_(ahora) {
   //     Drive: se confirma que es un video compartido como «Cualquier persona con el enlace · Lector». OneDrive no se puede
   //     revisar desde aquí: queda la evaluación y la administración confirma en la vista previa. Nunca se descarga el video.
   fsConsultar('recursos', [['estado', '==', 'en_revision']], 40).forEach(function (r) {
-    if (r.origen !== 'carga' || !r.video || n.videos >= VIDEOS_POR_CICLO) return;
+    // También los grupos (guías y procesos agrupados): no tienen archivo; se evalúan con sus partes.
+    if (r.origen !== 'carga' || !(r.video || r.estructura) || n.videos >= VIDEOS_POR_CICLO) return;
     var previa = fsObtener('recursos_eval/' + r.__id), cuando = function (d) { return d instanceof Date ? d.getTime() : 0; };
     if (previa && previa.evaluado && cuando(r.actualizado) <= cuando(previa.evaluado)) return;   // ya revisado tal como está
-    var rev = r.video.proveedor === 'drive' ? driveRevisarVideo_(r.video.id) : r.video.proveedor === 'youtube' ? youtubeRevisar_(r.video.id) : { ok: true };
+    var rev = r.estructura ? { ok: true } : r.video.proveedor === 'drive' ? driveRevisarVideo_(r.video.id) : r.video.proveedor === 'youtube' ? youtubeRevisar_(r.video.id) : { ok: true };
     var datos = { autorNombre: nombreAutor_(r.autor), actualizado: TS };
     if (!rev.ok) Object.assign(datos, { estado: 'ajustes', mensaje: rev.error });
     else if (rev.mini && !r.miniatura) datos.miniatura = rev.mini;
     var ev = evaluarRecurso(r);
-    if (r.video.proveedor === 'onedrive' || r.video.proveedor === 'sharepoint') ev.razones.push('OneDrive no se revisa automáticamente: confirma en la vista previa que se ve sin pedir permisos.');
-    if (r.video.proveedor === 'youtube') ev.razones.push('YouTube: el profesor declaró que es propio, exclusivo para UDEM y sin distribución externa.' +
+    if (r.estructura) {
+      var partes = fsConsultar('recursos', [['grupo', '==', r.__id]], 200).filter(function (x) { return x.estado !== 'eliminar'; });
+      var videos = partes.filter(function (x) { return x.video; }).length;
+      ev.razones.push(ETIQUETA_ESTRUCTURA[r.estructura] + ' con ' + partes.length + (partes.length === 1 ? ' parte' : ' partes') + ' (' + videos + ' en video, ' + (partes.length - videos) + ' documentos).');
+      if (partes.length < 2) ev.razones.push('Tiene menos de dos partes: quizá funcione mejor como recurso individual.');
+      var pend = partes.filter(function (x) { return x.estado === 'subiendo' || x.estado === 'ajustes'; }).length;
+      if (pend) ev.razones.push(pend + (pend === 1 ? ' parte todavía se procesa o requiere ajustes.' : ' partes todavía se procesan o requieren ajustes.'));
+      if (partes.length >= 3) { ev.utilidad = Math.min(3, ev.utilidad + 1); ev.puntaje = ev.utilidad + ev.relevancia + ev.aplicabilidad + ev.alcance; }
+    }
+    if (r.video && (r.video.proveedor === 'onedrive' || r.video.proveedor === 'sharepoint')) ev.razones.push('OneDrive no se revisa automáticamente: confirma en la vista previa que se ve sin pedir permisos.');
+    if (r.video && r.video.proveedor === 'youtube') ev.razones.push('YouTube: el profesor declaró que es propio, exclusivo para UDEM y sin distribución externa.' +
       (rev.autor ? ' Canal según YouTube: «' + String(rev.autor).replace(/[<>{}\\]/g, '').slice(0, 80) + '».' : '') + ' Confirma que es su canal y que el video está «No listado».');
     if (!rev.ok) ev.razones.push('Devuelto al profesor: ' + rev.error);
     fsLote([
       { ruta: 'recursos/' + r.__id, datos: datos, unir: true },
       { ruta: 'recursos_eval/' + r.__id, datos: Object.assign(ev, { notas: (previa && previa.notas) || '', decision: rev.ok ? 'pendiente' : 'ajustes', evaluado: TS,
           reemplazo: Boolean(previa), revisado: (previa && previa.revisado) || null, revisadoPor: (previa && previa.revisadoPor) || '' }) },
-      bitacora_('editar_recurso', 'recursos/' + r.__id, rev.ok ? 'Video enlazado revisado; pasa a revisión de la administración.' : 'Video enlazado con problema de permisos: ' + rev.error)
+      bitacora_('editar_recurso', 'recursos/' + r.__id, r.estructura ? 'Guía agrupada evaluada; pasa a revisión de la administración.' : rev.ok ? 'Video enlazado revisado; pasa a revisión de la administración.' : 'Video enlazado con problema de permisos: ' + rev.error)
     ]);
     n.videos++; if (!rev.ok) n.errores++;
   });
@@ -736,6 +747,12 @@ function recursosCargados_(ahora) {
   fsConsultar('recursos', [['estado', '==', 'eliminar']], 20).forEach(function (r) {
     if (r.origen !== 'carga') return;
     if (r.archivo && r.archivo.driveId) drivePapelera_(r.archivo.driveId);
+    // Grupo eliminado: se van con él todas sus partes (y sus archivos a la papelera)
+    if (r.estructura) fsConsultar('recursos', [['grupo', '==', r.__id]], 200).forEach(function (x) {
+      if (x.autor !== r.autor) return;
+      if (x.archivo && x.archivo.driveId) drivePapelera_(x.archivo.driveId);
+      fsLote([{ ruta: 'recursos/' + x.__id, borrar: true }, { ruta: 'recursos_eval/' + x.__id, borrar: true }]);
+    });
     fsLote([{ ruta: 'recursos/' + r.__id, borrar: true }, { ruta: 'recursos_eval/' + r.__id, borrar: true },
       bitacora_('archivar_recurso', 'recursos/' + r.__id, 'Recurso eliminado por su autor; el archivo quedó en la papelera de Drive.')]);
     n.eliminados++;

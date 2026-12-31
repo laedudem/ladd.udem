@@ -326,6 +326,27 @@ service cloud.firestore {
     function sinCamposDeSistema(d) { return !('mensaje' in d) && !('autorNombre' in d) && !('academia' in d); }
     // Al reemplazar el archivo el profesor solo describe el nuevo (nombre, tipo, tamaño); Drive lo asigna el procesador.
     function archivoDelProfesor(d) { return !('archivo' in d) || d.archivo.keys().hasOnly(['nombre', 'mime', 'bytes']); }
+    // Cambios del profesor sobre un recurso cargado: se valida solo lo que cambia (el documento ya se validó completo al
+    // crearse). Validar todo en cada cambio superaba el límite de 1000 expresiones de Firestore (31/12/2026).
+    function validCambiosCarga(d) {
+      let a = d.diff(resource.data).affectedKeys();
+      return d.estado in estadosRecurso() && d.actualizado == request.time
+        && (!('titulo' in a) || texto(d.titulo, 3, 120))
+        && (!('resumen' in a) || texto(d.resumen, 0, 600))
+        && (!('tipo' in a) || (d.tipo in ['guia', 'tutorial', 'plantilla', 'documento', 'video', 'docente'] && (!('video' in d) || d.tipo in ['video', 'tutorial'])))
+        && (!('disciplina' in a) || !('disciplina' in d) || d.disciplina in disciplinas())
+        && (!('software' in a) || !('software' in d) || texto(d.software, 0, 60))
+        && (!('semestre' in a) || !('semestre' in d) || (d.semestre is int && d.semestre >= 1 && d.semestre <= 10))
+        && (!('materia' in a) || !('materia' in d) || texto(d.materia, 0, 80))
+        && (!('alcance' in a) || !('alcance' in d) || d.alcance in ['comunidad', 'materia', 'grupo'])
+        && (!('audiencia' in a) || (d.audiencia is list && d.audiencia.size() >= 1 && d.audiencia.hasOnly(roles())))
+        && (!('orden' in a) || (d.orden is int && d.orden >= 0 && d.orden <= 9999))
+        && (!('parte' in a) || ('grupo' in d && d.parte is int && d.parte >= 1 && d.parte <= 200))
+        && (!('miniatura' in a) || !('miniatura' in d) || validMiniatura(d.miniatura))
+        && (!('archivo' in a) || (validArchivo(d.archivo) && !('video' in d) && !('estructura' in d)))
+        && (!('video' in a) || (validVideo(d.video) && !('archivo' in d) && !('estructura' in d) && d.tipo in ['video', 'tutorial']))
+        && (!('estructura' in a) || (d.estructura in ['guia_completa', 'flujo', 'serie', 'capitulos'] && !('archivo' in d) && !('video' in d)));
+    }
     // Una parte solo se agrega a un grupo propio
     function grupoPropio(d) {
       return !('grupo' in d) || (exists(ruta('recursos', d.grupo)) && get(ruta('recursos', d.grupo)).data.autor == request.auth.uid
@@ -382,13 +403,8 @@ service cloud.firestore {
           && conBitacora(['publicar_recurso', 'editar_recurso', 'archivar_recurso']))
         // Recurso cargado: el profesor autorizado edita, reemplaza, organiza, archiva o pide eliminar los suyos.
         // Cualquier cambio de contenido vuelve a revisión; solo reordenar (orden) conserva el estado.
-        || (puedeSubir() && resource.data.autor == request.auth.uid && esCarga(resource.data) && esCarga(request.resource.data)
-          && validRecurso(request.resource.data)
-          && request.resource.data.autor == resource.data.autor && request.resource.data.creado == resource.data.creado
-          && request.resource.data.get('mensaje', null) == resource.data.get('mensaje', null)
-          && request.resource.data.get('autorNombre', null) == resource.data.get('autorNombre', null)
-          && !('academia' in request.resource.data)
-          && request.resource.data.get('grupo', null) == resource.data.get('grupo', null)
+        || (resource.data.autor == request.auth.uid && esCarga(resource.data) && puedeSubir()
+          && validCambiosCarga(request.resource.data)
           && (
             (cambia(['orden', 'parte', 'actualizado']) && request.resource.data.estado == resource.data.estado)
             || (cambia(['titulo', 'resumen', 'tipo', 'disciplina', 'software', 'semestre', 'materia', 'alcance', 'audiencia', 'estado', 'actualizado', 'orden', 'miniatura', 'video', 'estructura'])

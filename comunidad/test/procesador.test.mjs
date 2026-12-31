@@ -843,3 +843,22 @@ test('videos: YouTube propio se revisa con oEmbed; privado o inexistente vuelve 
   assert.match(en('recursos/y2').mensaje, /privado/); assert.equal(en('recursos/y2').estado, 'ajustes');
   assert.match(en('recursos/y3').mensaje, /no encuentra/);
 });
+test('grupos: se evalúan con sus partes y al eliminarlos se van sus partes y archivos', () => {
+  conVideos({ cap1000000000000000001: { mime: 'video/mp4', acceso: 'ANYONE_WITH_LINK', permiso: 'VIEW' } });
+  db.set('recursos/g1', { titulo: 'Rigging facial', resumen: 'Proceso completo del pipeline de rigging facial, del blendshape al control.', tipo: 'guia', estructura: 'capitulos',
+    disciplina: 'Rigging', audiencia: ['alumno'], estado: 'en_revision', origen: 'carga', enlace: '', autor: 'uprof', creado: new Date(reloj), actualizado: new Date(reloj) });
+  videoCarga('g1p1', { proveedor: 'drive', id: 'cap1000000000000000001' }, { grupo: 'g1', parte: 1 });
+  videoCarga('g1p2', { proveedor: 'sharepoint', url: 'https://udemedumx-my.sharepoint.com/personal/p/_layouts/15/embed.aspx?UniqueId=2' }, { grupo: 'g1', parte: 2 });
+  db.set('recursos/g1p3', { titulo: 'Hoja de controles', tipo: 'documento', audiencia: ['alumno'], estado: 'en_revision', origen: 'carga', enlace: '', autor: 'uprof', grupo: 'g1', parte: 3,
+    archivo: { nombre: 'controles.pdf', mime: 'application/pdf', bytes: 10, driveId: 'pdfdrive00001abc' }, creado: new Date(reloj), actualizado: new Date(reloj) });
+  ciclo();
+  const ev = en('recursos_eval/g1');
+  assert.ok(ev && ev.razones.some((t) => /Tutorial por capítulos con 3 partes \(2 en video, 1 documentos\)/.test(t)));
+  assert.equal(en('recursos/g1').estado, 'en_revision');
+  assert.equal(en('recursos/g1p1').estado, 'en_revision');                     // la parte en video también se revisó
+  db.set('recursos/g1', { ...en('recursos/g1'), estado: 'eliminar' });
+  ciclo();
+  assert.equal(en('recursos/g1'), undefined);
+  assert.equal(en('recursos/g1p1'), undefined); assert.equal(en('recursos/g1p3'), undefined);
+  assert.ok(ctx.__papelera.includes('pdfdrive00001abc'));
+});
