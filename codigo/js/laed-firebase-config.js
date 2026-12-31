@@ -57,7 +57,8 @@
   var p = PROYECTOS[entorno === 'piloto' ? 'definitivo' : entorno];
   global.LAED_FIREBASE = {
     entorno: entorno,
-    enabled: entorno === 'piloto' ? (p.enabled || !!p.piloto) : p.enabled,
+    // En localhost se conserva el modo de demostración (sin servidor) aunque el sitio publicado esté abierto
+    enabled: /^(localhost|127\.0\.0\.1|\[::1\])$/.test(host) ? false : entorno === 'piloto' ? (p.enabled || !!p.piloto) : p.enabled,
     config: p.config,
     appCheckSiteKey: p.appCheckSiteKey,
     sdkVersion: '12.19.0'
