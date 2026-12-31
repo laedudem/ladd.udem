@@ -74,7 +74,7 @@
       Object.keys(PARTES_PUB).forEach(function (g) { PARTES_PUB[g].sort(function (a, b) { return (a.parte || 0) - (b.parte || 0); }); });
       LISTA = todos.filter(function (x) { return !x.grupo && (!x.estructura || (PARTES_PUB[x.id] || []).length); })
         .sort(function (a, b) { return ms(b.actualizado) - ms(a.actualizado); });
-      pintar();
+      pintar(); avisarBiblioteca();
       return cargarAvance();
     }).catch(function () {
       $('rp-lista').innerHTML = '<div class="empty"><b>No se pudieron cargar los recursos.</b><p>Revisa tu conexión y recarga la página.</p></div>';
@@ -156,7 +156,7 @@
     var f = FB.fs;
     return f.getDoc(f.doc(FB.db, 'avance_recursos', S.uid)).then(function (d) {
       AVANCE = d.exists() && d.data().grupos && typeof d.data().grupos === 'object' ? d.data().grupos : {};
-      pintar();
+      pintar(); avisarBiblioteca();
     }).catch(function () {});
   }
   function guardarAvance() {
@@ -779,5 +779,17 @@
     });
   });
 
-  window.LAEDRecursosProfes = { iniciar: iniciar };
+  /* La biblioteca principal («Toda la biblioteca», disciplinas, software y búsqueda) también muestra lo publicado por
+     los profesores; se abre con la misma ventana de esta sección. */
+  function avisarBiblioteca() { try { document.dispatchEvent(new CustomEvent('laed:recursos-profes')); } catch (e) {} }
+  function publicados() {
+    return LISTA.map(function (x) { var o = Object.assign({}, x); if (x.estructura) { o.partes = (PARTES_PUB[x.id] || []).length; o.hechas = avanceDe(x); } return o; });
+  }
+  function abrir(id) {
+    var x = LISTA.filter(function (r) { return r.id === id; })[0]; if (!x) return;
+    if (x.estructura) abrirGuia(x, -1);
+    else if (x.video ? V.insertar(x.video) : driveId(x)) ver(x);
+    else { var u = x.video ? V.abrir(x.video) : https(x.enlace); if (u) window.open(u, '_blank', 'noopener'); }
+  }
+  window.LAEDRecursosProfes = { iniciar: iniciar, publicados: publicados, abrir: abrir, ESTRUCTURA: ESTRUCTURA };
 })();
