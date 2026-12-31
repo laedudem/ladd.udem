@@ -63,6 +63,12 @@
      Para encenderlas: publicar esas carpetas (rama comunidad-laed), activar Firebase
      (laed-firebase-config.js) y cambiar esto a true. */
   var COMUNIDAD_ACTIVA = false;
+  /* Piloto y vista previa: en las direcciones propias de Firebase Hosting (comunidad-laed y
+     comunidad-laed-pruebas) la Comunidad se enlaza; el acceso lo siguen cerrando la cuenta y las reglas.
+     En laedudem.github.io manda el interruptor de arriba. */
+  if (/^comunidad-laed(-pruebas)?\.(web\.app|firebaseapp\.com)$/.test(location.hostname)) COMUNIDAD_ACTIVA = true;
+  /* Páginas que todavía no existen en esta rama: siguen como «Próximamente» aunque la Comunidad esté activa. */
+  var SIN_PAGINA = /(^|\/)actualiza\//;
   var RUTA_PRIVADA = /(^|\/)(alumnos|bolsa|practicas|festivales|exlaed|actualiza)\/(index\.html)?(#.*)?$/;
 
   /* 6.º dato true = página publicada: se enlaza aunque COMUNIDAD_ACTIVA sea false (el acceso lo cierra laed-auth.js) */
@@ -126,7 +132,7 @@
             return '<li><a href="' + esc(href) + '" data-sec="' + esc(it[0]) + '">' + esc(E ? it[2] : it[1]) + '</a></li>';
           }).join('') + (g.paginas ? COMUNIDAD.filter(visiblePara).map(function (c) {
             var actual = aqui.slice(-c[0].length - 1) === '/' + c[0];
-            if (!COMUNIDAD_ACTIVA && !c[5]) return '<li><span class="lu-pag lu-prox" aria-disabled="true"><span>' + esc(E ? c[2] : c[1]) + '</span><small>' + (E ? 'Coming soon' : 'Próximamente') + '</small></span></li>';
+            if ((!COMUNIDAD_ACTIVA && !c[5]) || SIN_PAGINA.test(c[0])) return '<li><span class="lu-pag lu-prox" aria-disabled="true"><span>' + esc(E ? c[2] : c[1]) + '</span><small>' + (E ? 'Coming soon' : 'Próximamente') + '</small></span></li>';
             return '<li><a href="' + esc(RAIZ + c[0] + 'index.html') + '" class="lu-pag"' + (actual ? ' aria-current="page"' : '') + '><span>' + esc(E ? c[2] : c[1]) + '</span><small>' + esc(E && c[5] ? 'Requires an account' : c[3]) + '</small></a></li>';
           }).join('') : '');
           return '<div class="lu-g' + (open ? ' open' : '') + '" role="group">' +
@@ -239,12 +245,12 @@
   /* Con Comunidad apagada, ningún enlace de la página lleva a una sección con acceso:
      se convierten en elementos informativos marcados «Próximamente». */
   function apagarComunidad() {
-    if (COMUNIDAD_ACTIVA) return;
-    document.documentElement.classList.add('comunidad-off');
+    if (!COMUNIDAD_ACTIVA) document.documentElement.classList.add('comunidad-off');
     [].forEach.call(document.querySelectorAll('a[href]'), function (a) {
       if (a.closest('#lu-panel')) return;
       var h = a.getAttribute('href');
-      if (!RUTA_PRIVADA.test(h.replace(/^\.\//, ''))) return;
+      var r = h.replace(/^\.\//, '');
+      if (COMUNIDAD_ACTIVA ? !SIN_PAGINA.test(r) : !RUTA_PRIVADA.test(r)) return;
       var d = document.createElement(a.classList.contains('eco-card') ? 'div' : 'span');
       d.className = a.className + ' laed-prox';
       d.setAttribute('aria-disabled', 'true');
