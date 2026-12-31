@@ -59,6 +59,14 @@ a{color:var(--accent)}
   .c-menu-list{display:none}
   .c-session{margin-left:auto;gap:10px}
 }
+/* Teléfonos: la marca no cabía junto a los botones y se salía 23 px. El botón del menú queda solo con su icono
+   (su nombre sigue disponible para lectores de pantalla) y los espacios se ajustan. */
+@media(max-width:479px){
+  .c-nav{gap:12px}
+  .c-session{gap:8px}
+  .c-menu{min-width:44px;min-height:44px;padding:0 12px;justify-content:center}
+  .c-menu span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+}
 
 
 /* Encabezado de subpágina */
@@ -135,7 +143,7 @@ html{scroll-padding-top:calc(var(--c-nav-h) + 72px)}
 .c-tabla thead th{background:var(--mid);color:var(--muted);font-family:'DM Mono',monospace;font-size:12px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
 .c-tabla tbody tr:last-child td{border-bottom:0}
 /* Selector */
-.c-select{min-height:46px;padding:10px 12px;border-radius:var(--radius);border:1px solid var(--rule);background:var(--card);color:var(--white);font:15px/1.3 'DM Sans',sans-serif;cursor:pointer}
+.c-select{min-height:46px;padding:10px 12px;border-radius:var(--radius);border:1px solid var(--rule);background:var(--card);color:var(--white);font:16px/1.3 'DM Sans',sans-serif;cursor:pointer}
 .c-select:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 3px rgba(255,255,255,.12)}
 /* Grupo de botones */
 .c-acciones{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}

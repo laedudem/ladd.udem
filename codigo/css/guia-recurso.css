@@ -21,10 +21,14 @@
 
 /* ── Neutros de Comunidad dentro de cada guía (fondos, bordes y textos) ──
    Valores de laed-comunidad.css escritos literalmente: las guías usan los mismos nombres de variable. */
-.gr-pag .rec-hardware{--void:#0d0d0d;--obsidian:#141414;--deep:#141414;--surface:#1c1c1c;--card:#1c1c1c;--border:#444444;--muted:#474747;
+.gr-pag .rec-hardware{--void:#0d0d0d;--obsidian:#141414;--deep:#141414;--surface:#1c1c1c;--card:#1c1c1c;--border:#444444;--muted:#9a9a9a;
+  --violet-glow:#a78bfa;   /* etiquetas en violeta: #7c3aed daba 2.9:1 sobre las tarjetas; el violeta de la guía (#a78bfa) da más de 6:1 */
   --text-primary:#F0EDE6;--text-secondary:#d2cec6;--text-muted:#9a9a9a}
 .gr-pag .rec-unreal-render{--bg:#0d0d0d;--surface:#141414;--surface2:#1c1c1c;--border:#444444;--border2:#444444;
-  --text:#F0EDE6;--text-soft:#d2cec6;--text-muted:#9a9a9a;--code-bg:#0d0d0d;--font-ui:'DM Sans',sans-serif;--font-mono:'DM Mono',monospace}
+  --text:#F0EDE6;--text-soft:#d2cec6;--text-muted:#9a9a9a;--code-bg:#0d0d0d;--font-ui:'DM Sans',sans-serif;--font-mono:'DM Mono',monospace;
+  --accent2:#a78bfa}   /* títulos de los presets: #7c3aed daba 3.4:1 sobre el fondo del código */
+.gr-pag .rec-unreal-render pre .comment{color:#8a93a3}   /* comentarios de los presets: #4a5568 daba 2.6:1 */
+.gr-pag .rec-unreal-render .footer-bottom-compat{color:var(--text-muted)}
 .gr-pag .rec-unreal-estructura{--bg:#0d0d0d;--surface:#141414;--surface2:#1c1c1c;--surface3:#1c1c1c;--border:#444444;--border2:#444444;
   --text:#F0EDE6;--soft:#d2cec6;--muted:#9a9a9a;--code-bg:#0d0d0d;--font-ui:'DM Sans',sans-serif;--font-mono:'DM Mono',monospace}
 
@@ -58,7 +62,7 @@
 
 /* Pestañas de etapas (.c-tabs): subtítulo de cada nivel */
 .gr-pag .rec-hardware .c-tabs{margin-bottom:28px}
-.gr-pag .rec-hardware .gr-tab-sub{color:var(--muted);text-transform:none;letter-spacing:.02em}
+.gr-pag .rec-hardware .gr-tab-sub{color:var(--text-muted);text-transform:none;letter-spacing:.02em}
 .gr-pag .rec-hardware .stage-tab[aria-selected=true] .gr-tab-sub{color:var(--white)}
 /* El panel de la etapa elegida entra con un fundido breve */
 .gr-pag .rec-hardware .stage-panel.active{transition:opacity 220ms var(--lu-curva,ease),transform 220ms var(--lu-curva,ease)}
@@ -107,3 +111,16 @@
 .gr-pag .rec-unreal-render .meter-fill{transition:none}
 .gr-pag .rec .code-header{gap:8px}
 .gr-pag .rec .code-title{min-width:0;overflow-wrap:anywhere}
+
+/* ── Auditoría (31 dic): textos que no cabían en su caja ── */
+/* Nombres de software de la matriz y números de los pasos: no se encogen (la tabla ya se desliza a lo ancho) */
+.gr-pag .rec-hardware .data-table td div[style*="gap:9px"]>*,
+.gr-pag .rec-hardware div[style*="gap:10px;align-items:flex-start"]>span:first-child{flex:none}
+/* Etiquetas de «qué actualizar»: en móvil pasan a otro renglón en lugar de salirse */
+@media(max-width:599px){.gr-pag .rec-hardware .upgrade-row span{white-space:normal!important}}   /* !important: el nowrap viene escrito en línea */
+/* Comandos, variables y rutas: son códigos, pueden partirse en cualquier punto */
+.gr-pag .rec :is(code,.inline-code),.gr-pag .rec-unreal-estructura .tree-header span{overflow-wrap:anywhere}
+/* Árboles de carpetas: conservan su forma y se deslizan a lo ancho en pantallas angostas */
+.gr-pag .rec-unreal-estructura .tree-body pre{overflow-x:auto}
+/* Palabras con guion (precio-rendimiento, 1–2, full-tower): no se parten entre renglones (las marca guia-recurso.js) */
+.gr-pag .rec .gr-nb{white-space:nowrap}

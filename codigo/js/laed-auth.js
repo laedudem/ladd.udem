@@ -258,7 +258,7 @@
   function cabecera(opts) {
     return '<a class="laed-gate-back" href="' + esc(opts.volver || '../index.html') + '">' + T('← Volver a LAED', '← Back to LAED') + '</a>' +
       '<div class="laed-gate-eye">' + T('Comunidad LAED · UDEM', 'LAED Community · UDEM') + '</div>' +
-      '<h1 id="laed-gate-title" class="laed-gate-title">' + ((E() && opts.tituloEn) || opts.titulo || T('Ingresa a <span>Comunidad LAED</span>', 'Sign in to <span>LAED Community</span>')) + '</h1>';
+      '<h2 id="laed-gate-title" class="laed-gate-title">' + ((E() && opts.tituloEn) || opts.titulo || T('Ingresa a <span>Comunidad LAED</span>', 'Sign in to <span>LAED Community</span>')) + '</h2>';
   }
 
   /* Aviso del modo cerrado, en el idioma de la página */

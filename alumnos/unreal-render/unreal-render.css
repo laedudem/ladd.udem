@@ -50,7 +50,7 @@
     font-size: var(--text-base);
     line-height: var(--leading-normal);
     display: flex;
-    min-height: 100vh;
+    min-height: 100svh;
     overflow-x: hidden;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
