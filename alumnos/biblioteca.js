@@ -28,13 +28,30 @@
       tipo: E ? (x.estructura === 'capitulos' ? 'tutorial' : 'guia') : (TIPO_PROF[x.tipo] || 'guia'),
       estructura: E ? E.nombre : '', partes: x.partes || 0, partesNombre: E ? E.partes : '', hechas: x.hechas || 0,
       disciplinas: DIS_PROF[x.disciplina] ? [DIS_PROF[x.disciplina]] : [], software: s ? [s.id] : [],
-      actualizado: f ? f.toISOString().slice(0, 10) : '' };
+      actualizado: f ? f.toISOString().slice(0, 10) : '', ts: f ? f.getTime() : 0 };
   }
   function todos() { return B ? B.recursos.concat(PROF) : PROF; }
   document.addEventListener('laed:recursos-profes', function () {
     PROF = window.LAEDRecursosProfes ? LAEDRecursosProfes.publicados().map(deProfesores) : [];
-    if (B && $('res')) render();
+    if (B && $('res')) { render(); nuevos(); }
   });
+
+  /* Lo más reciente que publican los profesores: siempre arriba, antes de las guías destacadas del catálogo */
+  var NUEVOS = 4;
+  function nuevos() {
+    var sec = $('nuevos'); if (!sec) return;
+    var l = PROF.slice().sort(function (a, b) { return b.ts - a.ts; }).slice(0, NUEVOS);
+    sec.hidden = !l.length;
+    var nav = document.querySelector('[data-nuevos]'); if (nav) nav.hidden = !l.length;
+    $('nuevos-grid').innerHTML = l.map(function (r) {
+      return '<article class="feat-card feat-profe"><div class="meta"><span class="tag t">' + esc(r.estructura || TIPOS[r.tipo] || 'Recurso') + '</span>' +
+        (r.partes ? '<span class="tag">' + r.partes + ' ' + esc(r.partesNombre) + '</span>' : '') + '</div>' +
+        '<h3>' + esc(r.titulo) + '</h3>' + (r.resumen ? '<p>' + esc(r.resumen) + '</p>' : '') +
+        '<div class="by">' + esc(r.autor) + (r.actualizado ? ' · ' + esc(fecha(r.actualizado)) : '') + '</div>' +
+        '<div class="go-row"><button class="go" type="button" data-profe="' + esc(r.profe) + '">' + (r.partes ? (r.hechas && r.hechas < r.partes ? 'Continuar' : 'Abrir guía') : 'Ver recurso') + '</button></div></article>';
+    }).join('');
+    $('nuevos-n').textContent = PROF.length > l.length ? 'Ver los ' + PROF.length + ' recursos de profesores' : 'Ver todos los recursos de profesores';
+  }
 
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function safeUrl(u) {
@@ -65,7 +82,10 @@
       if (S.tipo && r.tipo !== S.tipo) return false;
       if (q && texto(r).indexOf(q) < 0) return false;
       return true;
-    }).sort(function (a, b) { return (b.actualizado || '').localeCompare(a.actualizado || ''); });
+    }).sort(function (a, b) {
+      if (!!a.profe !== !!b.profe) return a.profe ? -1 : 1;
+      return a.profe ? b.ts - a.ts : (b.actualizado || '').localeCompare(a.actualizado || '');
+    });
   }
   function cuenta(eje, id) {
     return todos().filter(function (r) { return ((eje === 'd' ? r.disciplinas : r.software) || []).indexOf(id) >= 0; }).length;
@@ -242,6 +262,10 @@
       S.eje = 's'; S.cat = b.getAttribute('data-sw'); render();
       $('biblioteca').scrollIntoView({ behavior: 'smooth' });
     });
+    if ($('nuevos-grid')) $('nuevos-grid').addEventListener('click', function (e) {
+      var pr = e.target.closest('[data-profe]');
+      if (pr && window.LAEDRecursosProfes) LAEDRecursosProfes.abrir(pr.getAttribute('data-profe'));
+    });
     $('res').addEventListener('click', function (e) {
       var pr = e.target.closest('[data-profe]');
       if (pr) { if (window.LAEDRecursosProfes) LAEDRecursosProfes.abrir(pr.getAttribute('data-profe')); return; }
@@ -271,7 +295,7 @@
       var h = (location.hash || '').slice(1);
       if (B.disciplinas.some(function (d) { return d.id === h; })) { S.eje = 'd'; S.cat = h; }
       else if (B.software.some(function (x) { return x.id === h; })) { S.eje = 's'; S.cat = h; }
-      bind(); feat(); render();
+      bind(); nuevos(); feat(); render();
       if (h && h !== 'biblioteca' && S.cat !== 'todo') setTimeout(function () { $('biblioteca').scrollIntoView(); }, 50);
     }).catch(function () {
       $('res').innerHTML = '<div class="empty"><b>No se pudo cargar la biblioteca.</b><p>Revisa tu conexión y vuelve a intentarlo.</p></div>';
