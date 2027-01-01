@@ -388,7 +388,7 @@
     if (!file) return 'Elige un archivo.';
     var ext = (String(file.name).split('.').pop() || '').toLowerCase(), mime = tipoDe(file);
     if (!mime) {
-      if (/^(mp4|mov|m4v|avi|mkv|webm|wmv)$/.test(ext)) return 'Los videos no se suben: compártelo como enlace en la pestaña «Video de Drive u OneDrive».';
+      if (/^(mp4|mov|m4v|avi|mkv|webm|wmv)$/.test(ext)) return 'Los videos no se suben: compártelo como enlace en la pestaña «Video».';
       if (/^(doc|ppt|xls)$/.test(ext)) return 'Ese es un formato antiguo de Office. Guárdalo como .' + ext + 'x o como PDF.';
       return 'Ese formato no se admite' + (NO_ADMITIDOS.test(ext) ? '' : ' (.' + ext + ')') + '. Usa PDF, Word, PowerPoint, Excel, texto o una imagen JPG, PNG o WebP.';
     }
