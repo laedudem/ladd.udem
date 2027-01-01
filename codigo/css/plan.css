@@ -39,10 +39,10 @@
 .pl-area-txt{display:flex;flex-direction:column;gap:6px;min-width:0}
 .pl-area-h .pl-area-t{font-size:clamp(24px,2.4vw,30px)}
 .pl-area-h .pl-area-c{margin:0;white-space:nowrap}
-.pl-panel{display:grid;grid-template-rows:1fr;transition:grid-template-rows .35s ease}
+.pl-panel{display:grid;grid-template-rows:1fr;transition:grid-template-rows .3s cubic-bezier(.22,.61,.36,1)}
 .pl-panel-in{overflow:hidden;min-height:0;container-type:inline-size}
 #plan.js .pl-area:not(.abierta) .pl-panel{grid-template-rows:0fr}
-#plan.js .pl-area:not(.abierta) .pl-panel-in{visibility:hidden;transition:visibility 0s .35s}
+#plan.js .pl-area:not(.abierta) .pl-panel-in{visibility:hidden;transition:visibility 0s .3s}
 .pl-area.abierta .pl-area-h{border-bottom:1px solid var(--rule)}
 .pl-desc{font-size:15.5px;line-height:1.7;color:var(--muted);max-width:880px;padding:24px 24px 0}
 @media (max-width:599px){

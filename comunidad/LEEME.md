@@ -140,6 +140,7 @@ Solo la cuenta con `admin: "principal"` ve y usa estas páginas; las reglas de F
 
 - **Cuentas** (`acceso/cuentas.html`): alta directa de profesores y de colaboradores de administración (profesor con nivel `auxiliar`). Escribe `padron/{clave}` con `origen: "alta_manual"` e `invitar: true`; el procesador crea la cuenta, la ficha con el rol correcto y envía el enlace para crear contraseña, aunque `INVITAR_PADRON` esté apagado. Desde la lista se activa o desactiva una cuenta (`miembros/{uid}.estado`), se nombra o quita a un colaborador (`miembros/{uid}.admin`), se editan nombre, correo y cargo (`padron`) y se reenvía la invitación. No hay registro público de profesores ni administradores; nadie puede crear un nivel `principal` desde el sitio; un auxiliar no puede dar altas ni nombrar administradores.
 - **Contactos** (`acceso/contactos.html`): contactos de los estudios con convenio en `estudios_privado/{estudio}/contactos/{correo}`. Varios por estudio; el mismo correo no se repite en un estudio; se editan y se desactivan, no se borran. Los profesores los ven en Prácticas › Seguimiento (casos de convenio sin respuesta); los alumnos nunca. Sustituye al archivo `contactos-estudios.json` de Drive.
+- **Festivales** (`acceso/festivales.html`): calendario de la Ruta de festivales en `festivales_catalogo/f<num>`, con estados borrador, publicado y archivado y con datos de verificación por festival. Alumnos, ExLAED y profesores ven solo lo publicado. Ver `festivales/LEEME.md`.
 - Cada alta y cada cambio va en el mismo lote con su registro en `auditoria` (acciones `alta_cuenta`, `editar_cuenta`, `invitar_cuenta`, `alta_contacto_estudio`, `editar_contacto_estudio`, `desactivar_contacto_estudio`).
 
 ## Prácticas descartadas (registro interno)
@@ -166,3 +167,115 @@ Solo el administrador propietario usa estas páginas (las reglas de Firestore lo
 - **Actividad administrativa.** En Historial se consulta toda la bitácora del panel, por tipo, con quién y cuándo.
 - **Índice.** `firestore.indexes.json` tiene el índice de «Materiales de las academias». Se despliega junto con las reglas: `deploy --only firestore`.
 - **Respaldo cifrado** de toda esta información en la rama `respaldo-admin`: ver `respaldo/LEEME.md`.
+
+## Fase 5 · paso 6 · Piloto en el proyecto definitivo
+
+El piloto usa el proyecto definitivo `comunidad-laed` en **su propia dirección**, `https://comunidad-laed.web.app`.
+
+- El sitio publicado (`laedudem.github.io`) sigue cerrado hasta el paso 7.
+- `codigo/js/laed-firebase-config.js` abre el definitivo solo en esa dirección (`piloto: true`).
+- Entran solo las personas de la **hoja del padrón del piloto**. El padrón real se carga en la Fase 8.
+
+### Participantes sugeridos (7 a 9 personas)
+
+- Tú (administrador propietario).
+- 1 colaborador de administración.
+- 2 profesores: uno responsable de prácticas del semestre en curso y otro líder de una academia.
+- 3 alumnos de 7.º semestre o más.
+- 2 ExLAED.
+
+### Pasos (Cloud Shell y consolas, con tu cuenta institucional)
+
+1. **Reglas e índice en el definitivo:**
+   `cd ~/ladd.udem && git pull origin comunidad-fase5 && cd comunidad && npx -y firebase-tools@latest deploy --only firestore --project comunidad-laed`
+2. **App Check del definitivo:**
+   - En Google Cloud → reCAPTCHA (proyecto `comunidad-laed`), crea una clave **Web** por puntuación (sin casilla) con los dominios `comunidad-laed.web.app`, `comunidad-laed.firebaseapp.com` y `laedudem.github.io`.
+   - En Firebase → App Check → app web → reCAPTCHA Enterprise, pega la clave.
+   - Manda la clave (es pública) para ponerla en `appCheckSiteKey`.
+   - Activa **Aplicar** en Firestore y Authentication solo cuando las métricas muestren peticiones verificadas.
+3. **Restringir la clave de la API:**
+   - Google Cloud → APIs y servicios → Credenciales → *Browser key (auto created by Firebase)*.
+   - En **Restricciones de aplicación**, elige *Sitios web* y agrega `https://comunidad-laed.web.app/*`, `https://comunidad-laed.firebaseapp.com/*` y `https://laedudem.github.io/*`.
+   - No cambies las restricciones de API.
+4. **Hoja del padrón del piloto:** una hoja nueva, privada, con los mismos encabezados del padrón (`procesador/LEEME.md`) y solo los participantes. Los correos se escriben en la hoja, nunca en el chat.
+5. **Procesador de producción:**
+   - Crea otro proyecto de Apps Script, *Procesador Comunidad LAED (producción)*, y pega `appsscript.json`, `Nucleo.gs`, `Servicios.gs` y `Procesador.gs` actuales.
+   - Propiedades:
+
+     | Propiedad | Valor |
+     | --- | --- |
+     | `PROYECTO_ID` | `comunidad-laed` |
+     | `PADRON_HOJA_ID` | la hoja del piloto |
+     | `PRINCIPAL_CLAVE` | tu clave |
+     | `PRINCIPAL_NOMBRE` | tu nombre |
+     | `PRINCIPAL_CORREO` | tu correo |
+     | `INVITAR_PADRON` | `si` (la hoja solo tiene a los participantes) |
+     | `INVITACIONES_DIA` | `20` |
+     | `CATALOGOS_CARPETA_ID` | carpeta de Drive de producción con los `.json` |
+
+   - Ejecuta, en orden: `probarConexion`, `crearPrincipal`, `revisarPadron`, `cargarPadron`, `revisarCatalogos`, `cargarCatalogos` e `instalarActivador`.
+   - **Apaga el activador del procesador de pruebas** si ya no lo usas, para no gastar el cupo de correos.
+6. **Publicar las páginas del piloto:**
+   `cd ~/ladd.udem && npx -y firebase-tools@latest deploy --only hosting --config firebase.vista.json --project comunidad-laed`
+7. **En el panel del piloto** (`https://comunidad-laed.web.app/acceso/`):
+   - Responsables: semestre en curso y responsable.
+   - Cuentas: academias.
+   - Contactos de los estudios con convenio.
+8. **Respaldo:** cuando el piloto tenga datos, crea la variable `RESPALDO_PROYECTO = comunidad-laed` (ver `respaldo/LEEME.md`).
+
+### Qué prueba cada participante (una semana)
+
+- **Todos:**
+  - Recibir la invitación.
+  - Crear contraseña.
+  - Entrar.
+  - Cerrar sesión.
+  - «Olvidé mi contraseña».
+- **Alumno:**
+  - Estudios y vacantes de prácticas.
+  - Registrar un contacto con convenio y una aplicación externa con evidencia.
+  - Completar un registro devuelto.
+- **Profesor responsable:**
+  - Cotejar.
+  - Devolver.
+  - Dar seguimiento.
+  - Cerrar.
+- **Líder de academia:** publicar y archivar un material en Guías.
+- **ExLAED:**
+  - Bolsa.
+  - Bitácora de postulaciones.
+  - Cover letter.
+- **Colaborador:** solicitudes de acceso (aprobar o rechazar una de prueba).
+- **Propietario:**
+  - Supervisión.
+  - Actividad administrativa.
+  - Cuentas.
+  - Responsables.
+  - Avisos por correo.
+
+**Terminado cuando:**
+- Todos entraron sin ayuda.
+- Ningún rol vio algo que no le corresponde.
+- Un visitante sin sesión no obtiene contenido restringido.
+- Los problemas encontrados están corregidos.
+
+
+## Fase 5 · paso 7 · Comunidad abierta en el sitio publicado (31 de diciembre de 2026)
+
+- `codigo/js/laed-firebase-config.js`: `definitivo.enabled = true`.
+- `codigo/js/laed-ui.js`: `COMUNIDAD_ACTIVA = true`.
+- La rama `comunidad-fase5` se integra a `main`, que es lo que publica GitHub Pages en `https://laedudem.github.io/ladd.udem/`.
+- El padrón sigue siendo el del piloto hasta la Fase 8: solo entran sus personas y quien sea aprobado por solicitud.
+
+**Antes de integrar:**
+1. App Check: **Aplicar** en Firestore y luego en Authentication (consola de Firebase, proyecto `comunidad-laed`).
+2. Clave de la API restringida a `comunidad-laed.web.app`, `comunidad-laed.firebaseapp.com` y `laedudem.github.io`.
+
+**Después de integrar (Apps Script de producción → Propiedades):**
+- `ACCESO_URL` = `https://laedudem.github.io/ladd.udem/acceso/index.html?listo=1` (regreso después de crear la contraseña).
+- `PANEL_URL` = `https://laedudem.github.io/ladd.udem/acceso/solicitudes.html` (enlace de los avisos a la administración).
+
+**Comprobación:**
+- Entrar, salir y «Olvidé mi contraseña» desde `laedudem.github.io/ladd.udem/acceso/`.
+- Abrir cada módulo desde el menú.
+- Un visitante sin sesión no ve contenido restringido.

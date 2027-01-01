@@ -6,14 +6,20 @@
    el registro cerrado, App Check y el padrón):
      pruebas     comunidad-laed-pruebas  → vista previa en comunidad-laed-pruebas.web.app
      definitivo  comunidad-laed          → sitio publicado (laedudem.github.io)
+                                           y piloto en comunidad-laed.web.app
+
+   Piloto (Fase 5, paso 6): el proyecto definitivo se abre SOLO en su propia
+   dirección de Firebase Hosting (comunidad-laed.web.app), con piloto = true.
+   El sitio publicado sigue cerrado mientras enabled = false. Entran solo las
+   personas del padrón del piloto (la hoja que lee el procesador de producción).
 
    enabled = false  → en esa dirección NADIE entra: las páginas con acceso
                       muestran que se abrirán cuando se den de alta las cuentas.
    En localhost, con enabled = false, hay MODO DEMOSTRACIÓN sin servidor.
 
-   Para abrir la Comunidad en el sitio publicado (Fase 5, con autorización
-   de la coordinación): pegar la clave de App Check del definitivo y
-   cambiar enabled a true en «definitivo».
+   Para abrir la Comunidad en el sitio publicado (Fase 5, paso 7, con
+   autorización de la coordinación): cambiar enabled a true en «definitivo».
+   La clave de App Check del definitivo ya está puesta.
 
    Las cuentas son el correo de cada persona con una contraseña propia de
    15 caracteres o más. Las crea el procesador (Apps Script) desde el padrón
@@ -33,7 +39,8 @@
       appCheckSiteKey: '6LelRVMuAAAAANX8axPUtcXw0O-nj40BTcyG-V6d'
     },
     definitivo: {
-      enabled: false,   // ← se cambia a true solo con la autorización de la coordinación
+      enabled: true,    // ← sitio publicado abierto (paso 7, autorizado por la coordinación el 31/12/2026)
+      piloto: true,     // ← abierto solo en comunidad-laed.web.app para el piloto (paso 6)
       config: {
         apiKey: 'AIzaSyAvI98-BxiLVm81e_bPW0Byjq9JMsuH9Cw',
         authDomain: 'comunidad-laed.firebaseapp.com',
@@ -41,14 +48,17 @@
         appId: '1:266410677469:web:a382fe21e914c171e47734',
         messagingSenderId: '266410677469'
       },
-      appCheckSiteKey: ''   // pendiente: clave web de reCAPTCHA Enterprise del definitivo
+      appCheckSiteKey: '6LeVHFQuAAAAALb0UTJA1shotRRKEBPYA-Lw0Hf7'   // reCAPTCHA Enterprise «Comunidad LAED web» (29/12/2026): comunidad-laed.web.app, comunidad-laed.firebaseapp.com, laedudem.github.io
     }
   };
-  var entorno = /^comunidad-laed-pruebas\./.test(location.hostname) ? 'pruebas' : 'definitivo';
-  var p = PROYECTOS[entorno];
+  var host = location.hostname;
+  var entorno = /^comunidad-laed-pruebas\./.test(host) ? 'pruebas'
+    : /^comunidad-laed\.(web\.app|firebaseapp\.com)$/.test(host) ? 'piloto' : 'definitivo';
+  var p = PROYECTOS[entorno === 'piloto' ? 'definitivo' : entorno];
   global.LAED_FIREBASE = {
     entorno: entorno,
-    enabled: p.enabled,
+    // En localhost se conserva el modo de demostración (sin servidor) aunque el sitio publicado esté abierto
+    enabled: /^(localhost|127\.0\.0\.1|\[::1\])$/.test(host) ? false : entorno === 'piloto' ? (p.enabled || !!p.piloto) : p.enabled,
     config: p.config,
     appCheckSiteKey: p.appCheckSiteKey,
     sdkVersion: '12.19.0'

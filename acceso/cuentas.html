@@ -24,6 +24,8 @@
     <a href="./contactos.html" data-solo-propietario hidden>Contactos</a>
     <a href="./semestres.html" data-solo-propietario hidden>Responsables</a>
     <a href="./supervision.html" data-solo-propietario hidden>Supervisión</a>
+    <a href="./festivales.html" data-solo-propietario hidden>Festivales</a>
+    <a href="./recursos.html" data-solo-propietario hidden>Recursos</a>
     <button class="c-salir" type="button" data-salir data-solo-admin hidden aria-label="Cerrar sesión"><span class="c-largo">Cerrar sesión</span><span class="c-corto" aria-hidden="true">Salir</span></button>
   </nav>
   <span class="c-prueba" id="c-prueba" hidden>Entorno de prueba</span>
@@ -39,7 +41,7 @@
       <h2>Dar de alta</h2>
       <div class="c-campo"><label for="al-tipo">Tipo de cuenta</label>
         <select id="al-tipo" required><option value="profesor">Profesor</option><option value="colaborador">Colaborador de administración (profesor con permisos de administración auxiliar)</option></select></div>
-      <div class="c-campo"><label for="al-clave">Clave de nómina o clave interna</label>
+      <div class="c-campo"><label for="al-clave">Número de nómina</label>
         <input id="al-clave" required maxlength="12" autocomplete="off" aria-describedby="al-clave-a"><span class="c-ayuda" id="al-clave-a">De 4 a 12 letras o números. Identifica a la persona en el padrón; nunca es su contraseña.</span></div>
       <div class="c-campo"><label for="al-nombre">Nombre completo</label><input id="al-nombre" required maxlength="80" autocomplete="off"></div>
       <div class="c-campo"><label for="al-correo">Correo institucional</label>

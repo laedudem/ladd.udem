@@ -3,7 +3,7 @@
 .wrap{padding-left:var(--gutter);padding-right:var(--gutter)}
 .lbl{font-family:'DM Mono',monospace;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);margin-bottom:12px}
 .pp-head{padding-top:56px;padding-bottom:40px;border-bottom:1px solid var(--rule);margin-bottom:32px}
-.pp-head h1{font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:clamp(52px,8vw,104px);line-height:.9;letter-spacing:.02em}
+/* El título usa .c-title y la ceja .c-eye de Comunidad (misma escala que Guías, Bolsa y Festivales) */
 .pp-head h1 span{color:var(--accent)}
 .pp-intro{max-width:760px;margin-top:16px;font-size:17px;opacity:.9}
 .pp-flow{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:26px;max-width:900px}
@@ -23,7 +23,7 @@
 
 .pp-filters{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) auto;gap:8px;align-items:center}
 @media(max-width:900px){.pp-filters{grid-template-columns:1fr 1fr}.pp-filters input[type=search]{grid-column:1/-1}}
-.pp-filters input,.pp-filters select,.pp-form input,.pp-form select,.pp-form textarea,.pp-dlg textarea{width:100%;min-height:46px;font:15px 'DM Sans',sans-serif;color:var(--white);background:var(--card);border:1px solid var(--rule);border-radius:var(--radius);padding:0 12px}
+.pp-filters input,.pp-filters select,.pp-form input,.pp-form select,.pp-form textarea,.pp-dlg textarea{width:100%;min-height:46px;font:16px 'DM Sans',sans-serif;color:var(--white);background:var(--card);border:1px solid var(--rule);border-radius:var(--radius);padding:0 12px}
 .pp-form textarea,.pp-dlg textarea{padding:10px 12px;min-height:110px;resize:vertical}
 .pp-form input[type=file]{padding:10px 12px}
 .pp-filters :focus,.pp-form :focus,.pp-dlg textarea:focus{border-color:var(--accent);outline:none}
@@ -76,7 +76,9 @@ dialog .pp-logo,.pp-de .pp-logo{width:168px;height:96px;padding:12px}
 .pp-dlg-in{background:var(--mid);border:1px solid var(--rule);border-top:3px solid var(--accent);border-radius:var(--radius);padding:28px;position:relative;display:grid;gap:14px}
 @media(max-width:560px){.pp-dlg-in{padding:20px 16px}}
 .pp-dlg h2{font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:40px;line-height:.95;letter-spacing:.03em;padding-right:40px}
-.pp-x{position:absolute;top:10px;right:10px;width:44px;height:44px;background:none;border:0;color:var(--white);font-size:28px;cursor:pointer}
+/* Cerrar: mismo botón en todas las ventanas de contenido de la plataforma */
+.pp-x{position:absolute;top:12px;right:12px;width:44px;height:44px;display:grid;place-items:center;padding:0;background:transparent;border:1px solid var(--rule);border-radius:var(--radius);color:var(--white);font-size:24px;line-height:1;cursor:pointer}
+.pp-x:hover,.pp-x:focus-visible{border-color:var(--accent);color:var(--accent)}
 .pp-x:hover{color:var(--accent)}
 .pp-form label{display:grid;gap:6px;font-size:14px;color:var(--white)}
 .pp-form label small{color:var(--muted)}
@@ -97,7 +99,7 @@ dialog .pp-logo,.pp-de .pp-logo{width:168px;height:96px;padding:12px}
 
 /* Seguimiento */
 .pp-steps{list-style:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;counter-reset:s}
-.pp-steps li{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--faint);border-top:3px solid var(--faint);padding-top:8px}
+.pp-steps li{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);border-top:3px solid var(--faint);padding-top:8px}
 .pp-steps li.done{color:var(--white);border-top-color:var(--accent)}
 .pp-steps li.now{color:var(--accent);border-top-color:var(--accent);font-weight:700}
 @media(max-width:599px){.pp-steps li{letter-spacing:.01em;hyphens:auto}}
@@ -106,7 +108,7 @@ dialog .pp-logo,.pp-de .pp-logo{width:168px;height:96px;padding:12px}
 .pp-app h3{font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:28px;line-height:1;letter-spacing:.03em}
 .st{font-family:'DM Mono',monospace;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:4px 8px;border-radius:var(--radius);border:1px solid currentColor}
 .st-pendiente{color:var(--muted)}.st-en_revision{color:#9cc7ff}.st-devuelta{color:#ffb86b}.st-aprobada{color:var(--ok)}
-.st-enviando{color:var(--accent)}.st-enviada{color:var(--accent)}.st-respuesta{color:var(--ok)}.st-rechazada,.st-error_envio{color:var(--bad)}.st-retirada{color:var(--faint)}
+.st-enviando{color:var(--accent)}.st-enviada{color:var(--accent)}.st-respuesta{color:var(--ok)}.st-rechazada,.st-error_envio{color:var(--bad)}.st-retirada{color:var(--muted)}
 .pp-msg{font-size:14px;border-left:3px solid #ffb86b;padding-left:12px}
 .pp-hist{list-style:none;display:grid;gap:6px;font-size:13px;color:var(--muted);border-left:1px solid var(--rule);padding-left:14px}
 .pp-hist b{color:var(--white);font-weight:500}
@@ -119,7 +121,7 @@ dialog .pp-logo,.pp-de .pp-logo{width:168px;height:96px;padding:12px}
 /* Auditoría · En móvil las pestañas se reparten el ancho y su texto puede ocupar dos líneas: nada queda cortado */
 @media(max-width:599px){
   .pp-tabs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);overflow:visible}
-  .pp-tabs button{white-space:normal;padding:10px 8px;font-size:11.5px;letter-spacing:.08em;line-height:1.3;text-align:center}
+  .pp-tabs button{white-space:normal;padding:10px 4px;font-size:11.5px;letter-spacing:.02em;line-height:1.3;text-align:center}   /* con 5 pestañas, «Seguimiento» no cabía con .08em */
 }
 
 /* Vacantes de prácticas (vacantes-practicas.js) */
@@ -162,15 +164,19 @@ dialog .pp-logo,.pp-de .pp-logo{width:168px;height:96px;padding:12px}
 .pp-guia{background:var(--card);border-radius:var(--radius);padding:18px 20px;margin-bottom:16px;display:grid;gap:12px}
 .pp-guia .pp-dl dd{white-space:normal}
 .pp-campo{display:grid;gap:6px;font-size:14px}
-.pp-campo select{min-height:46px;background:var(--card);color:var(--white);border:1px solid var(--rule);border-radius:var(--radius);padding:0 10px;font:15px 'DM Sans',sans-serif}
+.pp-campo select{min-height:46px;background:var(--card);color:var(--white);border:1px solid var(--rule);border-radius:var(--radius);padding:0 10px;font:16px 'DM Sans',sans-serif}
 .pp-evs{display:flex;flex-wrap:wrap;gap:8px}
 .pp-ev{background:var(--card);border:1px solid var(--rule);border-radius:var(--radius);padding:10px}
 .pp-ev img{display:block;max-width:100%;max-height:70vh;margin:0 auto 6px;object-fit:contain;background:#fff}
 .pp-mod{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;padding:2px 6px;border-radius:var(--radius);border:1px solid var(--rule);margin-right:6px;white-space:nowrap}
 .pp-mod-convenio{border-color:var(--accent);color:var(--accent)}
 .pp-steps4{grid-template-columns:repeat(4,minmax(0,1fr))}
-.st-registrado{color:var(--accent)}.st-en_seguimiento{color:#9cc7ff}.st-cerrada{color:var(--ok)}.st-no_valida{color:var(--bad)}.st-anterior{color:var(--faint)}
+.st-registrado{color:var(--accent)}.st-en_seguimiento{color:#9cc7ff}.st-cerrada{color:var(--ok)}.st-no_valida{color:var(--bad)}.st-anterior{color:var(--muted)}
 .pp-dlg [hidden]{display:none!important}
 
 .pp-periodo{margin:0 0 16px;padding:12px 16px;border:1px solid var(--rule);border-left:3px solid var(--accent);border-radius:var(--radius,6px);font-size:14px;line-height:1.5}
 .pp-atraso{color:var(--err,#ff6b6b);font-weight:500}
+
+/* Pestañas fijas bajo la barra superior (patrón .c-subnav de Comunidad). El contenedor .lu-desl lo crea laed-ui. */
+.lu-desl:has(>.pp-tabs){position:sticky;top:var(--c-nav-h);z-index:40;background:var(--dark);box-shadow:0 0 0 100vmax var(--dark);clip-path:inset(0 -100vmax);margin-bottom:24px}
+.lu-desl>.pp-tabs{margin-bottom:0}

@@ -22,19 +22,26 @@
 @media(max-width:599px){:root{--page-x:20px}}
 .sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;min-width:0}
-html,body{max-width:100%;overflow-x:hidden}
+/* body con clip (no hidden): con hidden se vuelve contenedor de desplazamiento y la barra sticky deja de fijarse */
+html,body{max-width:100%}
+html{overflow-x:hidden}
+body{overflow-x:clip}
 body{background:var(--dark);color:var(--white);font-family:'DM Sans',sans-serif;font-size:16px;line-height:1.6}
 a{color:var(--accent)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* Movimiento reducido = menos, no cero: sin desplazamientos ni escalas; quedan fundidos y cambios de color breves */
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:1ms!important;animation-iteration-count:1!important;transition-property:opacity,color,background-color,border-color,visibility,display,overlay!important;transition-duration:120ms!important;transition-behavior:allow-discrete!important}}
 
 /* Barra superior de las subpáginas (misma en todas) */
-.c-nav{position:sticky;top:0;z-index:50;height:64px;display:flex;align-items:center;gap:24px;padding:0 var(--gutter);background:rgba(13,13,13,.96);backdrop-filter:blur(14px);border-bottom:1px solid var(--rule)}
-.c-brand{display:flex;align-items:center;gap:10px;min-height:44px;color:var(--white);text-decoration:none;font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:.06em;line-height:1;white-space:nowrap}
+:root{--c-nav-h:64px}
+@media(max-width:959px){:root{--c-nav-h:56px}}
+.c-nav{position:sticky;top:0;z-index:50;height:var(--c-nav-h);display:flex;align-items:center;gap:24px;padding:0 var(--gutter);background:rgba(13,13,13,.96);backdrop-filter:blur(14px);border-bottom:1px solid var(--rule)}
+.c-brand{flex:none;display:flex;align-items:center;gap:10px;min-height:44px;color:var(--white);text-decoration:none;font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:.06em;line-height:1;white-space:nowrap}
 .c-brand span{color:var(--accent)}
-.c-menu-list{margin-left:auto}
-.c-links{display:flex;gap:4px;list-style:none;align-items:center}
-.c-links a{display:inline-flex;align-items:center;min-height:44px;padding:0 10px;color:var(--muted);text-decoration:none;font-family:'DM Mono',monospace;font-size:13px;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;border-bottom:2px solid transparent}
+.c-menu-list{margin-left:auto;flex:0 1 auto;min-width:0;display:flex;justify-content:flex-end}
+.c-menu-list>.lu-desl{--lu-desl-fondo:#0d0d0d}
+.c-links{display:flex;gap:0;list-style:none;align-items:center}
+.c-links a{display:inline-flex;align-items:center;min-height:44px;padding:0 8px;color:var(--muted);text-decoration:none;font-family:'DM Mono',monospace;font-size:13px;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;border-bottom:2px solid transparent}
 .c-links a:hover{color:var(--white)}
 .c-links a[aria-current=page]{color:var(--accent);border-bottom-color:var(--accent)}
 .c-session{display:flex;align-items:center;gap:16px;flex:none}
@@ -52,7 +59,15 @@ a{color:var(--accent)}
   .c-menu-list{display:none}
   .c-session{margin-left:auto;gap:10px}
 }
-@media(max-width:959px){.c-nav{height:56px}}
+/* Teléfonos: la marca no cabía junto a los botones y se salía 23 px. El botón del menú queda solo con su icono
+   (su nombre sigue disponible para lectores de pantalla) y los espacios se ajustan. */
+@media(max-width:479px){
+  .c-nav{gap:12px}
+  .c-session{gap:8px}
+  .c-menu{min-width:44px;min-height:44px;padding:0 12px;justify-content:center}
+  .c-menu span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+}
+
 
 /* Encabezado de subpágina */
 .c-head{padding:56px var(--gutter) 40px;border-bottom:1px solid var(--rule)}
@@ -68,8 +83,68 @@ a{color:var(--accent)}
 .c-btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}
 
 
+/* Navegación a las herramientas de una sección (Bolsa, Festivales): botones de contorno debajo del encabezado */
+.herr-nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.herr-nav a{font-family:'DM Mono',monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--white);border:1px solid var(--rule);border-radius:var(--radius);padding:10px 14px;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+.herr-nav a:hover{border-color:var(--accent);color:var(--accent)}
+.herr-nav a[aria-current]{border-color:var(--accent);color:var(--accent)}
+/* Con indicador de desplazamiento (data-desliza): una sola fila que se desliza, en vez de varias filas en móvil.
+   Se aplica desde el HTML (no espera al script) para que la página no salte al cargar. */
+.herr-nav[data-desliza]{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.herr-nav[data-desliza]::-webkit-scrollbar{display:none}
+.herr-nav[data-desliza] a{flex:none;white-space:nowrap}
+
 /* Pie compartido */
 .c-foot{border-top:1px solid var(--rule);padding:32px var(--gutter);align-items:center;display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between;font-size:13px;color:var(--muted)}
 .c-foot a{display:inline-flex;align-items:center;min-height:44px;color:var(--muted);text-decoration:none}
 .c-foot a:hover{color:var(--accent)}
 @media(max-width:959px){.c-foot{padding:24px var(--gutter);flex-direction:column;align-items:flex-start}}
+
+/* ── Menú de cada módulo fijo bajo la barra superior (sticky header) ──
+   Mismo comportamiento en Prácticas, Bolsa y Festivales: queda a la vista al bajar,
+   sin tapar contenido: los destinos de ancla dejan libre la altura de las dos barras. */
+.c-subnav{position:sticky;top:var(--c-nav-h);z-index:40;background:var(--dark);border-bottom:1px solid var(--rule)}
+html{scroll-padding-top:calc(var(--c-nav-h) + 72px)}
+
+/* ── Componentes de contenido compartidos ──
+   Las mismas medidas que ya usan Festivales y Prácticas, disponibles para cualquier módulo
+   (hoy: Manual de hardware, Render en UE5 y Proyectos en UE5). Cada módulo solo cambia --accent. */
+/* Ruta (migas) */
+.c-miga,.ref-miga{display:flex;flex-wrap:wrap;gap:0 10px;font-size:14px;color:var(--muted);margin-bottom:20px}
+.c-miga a,.ref-miga a{color:var(--muted);display:inline-flex;align-items:center;min-height:24px}
+.c-miga a:hover,.ref-miga a:hover{color:var(--accent)}
+.c-miga [aria-current]{color:var(--white)}
+/* Submenú de secciones fijo (mismo patrón que la subnavegación de Festivales) */
+.c-subnav-in{display:flex;align-items:center;gap:16px;padding:8px var(--gutter);min-height:60px}
+.c-subnav-in>.lu-desl{flex:1;min-width:0;--lu-desl-fondo:var(--dark)}
+.c-subnav-links{display:flex;gap:2px;list-style:none;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0}
+.c-subnav-links::-webkit-scrollbar{display:none}
+.c-subnav-links li{flex:none;display:flex}
+.c-subnav-links a{display:flex;align-items:center;min-height:44px;padding:0 10px;color:var(--muted);text-decoration:none;font-family:'DM Mono',monospace;font-size:13px;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;border-bottom:2px solid transparent;transition:color var(--lu-rapido,150ms) ease,border-color var(--lu-rapido,150ms) ease}
+.c-subnav-links a:hover{color:var(--white)}
+.c-subnav-links a[aria-current]{color:var(--white);border-bottom-color:var(--accent)}
+.c-subnav-g{display:flex;align-items:center;padding:0 6px 0 16px;font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.c-subnav-g:first-child{padding-left:0}
+.c-subnav-g:not(:first-child){border-left:1px solid var(--rule);margin-left:8px}
+/* Pestañas subrayadas */
+.c-tabs{display:flex;gap:0;margin-bottom:20px;border-bottom:1px solid var(--rule);overflow-x:auto;scrollbar-width:none}
+.c-tabs::-webkit-scrollbar{display:none}
+.c-tabs [role=tab]{flex:none;min-height:48px;padding:14px 18px;margin-bottom:-1px;border:0;border-bottom:3px solid transparent;background:none;color:var(--muted);font:400 13px/1.2 'DM Mono',monospace;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;cursor:pointer}
+.c-tabs [role=tab]:hover{color:var(--white)}
+.c-tabs [role=tab][aria-selected=true]{color:var(--white);border-bottom-color:var(--accent)}
+/* Cifras (número + etiqueta) */
+.c-cifras{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(150px,100%),1fr));gap:8px;margin-top:28px;max-width:760px}
+.c-cifras div{padding:12px;background:var(--card);border-radius:var(--radius)}
+.c-cifras dt{font-family:'Bebas Neue',sans-serif;font-size:34px;font-weight:400;line-height:1;color:var(--accent)}
+.c-cifras dd{margin-top:4px;font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);line-height:1.4}
+/* Tablas */
+.c-tabla{width:100%;border-collapse:collapse}
+.c-tabla th,.c-tabla td{padding:12px 16px;text-align:left;border-bottom:1px solid var(--rule);vertical-align:top;line-height:1.5}
+.c-tabla thead th{background:var(--mid);color:var(--muted);font-family:'DM Mono',monospace;font-size:12px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
+.c-tabla tbody tr:last-child td{border-bottom:0}
+/* Selector */
+.c-select{min-height:46px;padding:10px 12px;border-radius:var(--radius);border:1px solid var(--rule);background:var(--card);color:var(--white);font:16px/1.3 'DM Sans',sans-serif;cursor:pointer}
+.c-select:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 3px rgba(255,255,255,.12)}
+/* Grupo de botones */
+.c-acciones{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+

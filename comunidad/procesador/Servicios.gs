@@ -21,9 +21,13 @@ function cfg_() {
     avisos: (p.getProperty('AVISOS') || 'si') !== 'no',
     avisosPorHora: Math.max(1, parseInt(p.getProperty('AVISOS_POR_HORA') || '5', 10) || 5),
     resumenHora: (function (h) { return isNaN(h) ? 8 : Math.min(23, Math.max(0, h)); })(parseInt(p.getProperty('RESUMEN_HORA') || '8', 10)),
-    panel: p.getProperty('PANEL_URL') || ('https://' + proyecto + '.web.app/solicitudes'),
+    panel: p.getProperty('PANEL_URL') || ('https://' + proyecto + '.web.app/acceso/solicitudes.html'),
+    // Después de crear la contraseña, la página de Firebase ofrece «Continuar» hacia aquí. El dominio debe estar en
+    // Authentication → Dominios autorizados. Al publicar en laedudem.github.io, cambia ACCESO_URL a esa dirección.
+    acceso: p.getProperty('ACCESO_URL') || ('https://' + proyecto + '.web.app/acceso/index.html?listo=1'),
     // Fase 5 · carpeta privada de Drive con los catálogos (referencias.json, etc.)
-    carpetaCatalogos: p.getProperty('CATALOGOS_CARPETA_ID') || ''
+    carpetaCatalogos: p.getProperty('CATALOGOS_CARPETA_ID') || '',
+    carpetaRecursos: p.getProperty('RECURSOS_CARPETA_ID') || ''
   };
 }
 
@@ -91,9 +95,11 @@ function fsConsultar(coleccion, filtros, limite) {
  * cambios: [{ ruta, datos, crear: true|false, unir: true|false, agregarA: { campo: [elementos] } }]
  *  - crear: falla si el documento ya existe
  *  - unir: solo cambia los campos indicados (si no, reemplaza el documento)
+ *  - borrar: elimina el documento (sin datos)
  */
 function fsLote(cambios) {
   var escrituras = cambios.map(function (c) {
+    if (c.borrar) return { delete: fsBase_() + '/' + c.ruta };          // borrar: { ruta, borrar: true }
     var campos = {}, transformaciones = [];
     Object.keys(c.datos || {}).forEach(function (k) {
       var v = c.datos[k];
@@ -155,7 +161,15 @@ function enviarEnlaceContrasena(correo) {
   var p = PropertiesService.getScriptProperties(), hoy = Utilities.formatDate(new Date(), 'America/Monterrey', 'yyyy-MM-dd');
   var clave = 'ENVIOS_' + hoy, n = parseInt(p.getProperty(clave) || '0', 10);
   if (n >= cfg_().invitacionesDia) return false;   // se reintenta mañana
-  http_('post', itUrl_(':sendOobCode'), { requestType: 'PASSWORD_RESET', email: normCorreo(correo) });
+  var datos = { requestType: 'PASSWORD_RESET', email: normCorreo(correo), continueUrl: cfg_().acceso };
+  try { http_('post', itUrl_(':sendOobCode'), datos); }
+  catch (e) {
+    // Si Firebase no acepta la dirección de regreso (dominio no autorizado), el correo sale igual, sin «Continuar».
+    if (!/CONTINUE_URI|continueUrl|DOMAIN/i.test(String(e && e.message))) throw e;
+    console.error('ACCESO_URL no autorizada en Firebase; el enlace sale sin botón «Continuar»: ' + cfg_().acceso);
+    delete datos.continueUrl;
+    http_('post', itUrl_(':sendOobCode'), datos);
+  }
   p.setProperty(clave, String(n + 1));
   return true;
 }

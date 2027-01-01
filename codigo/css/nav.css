@@ -14,7 +14,7 @@ nav{position:fixed;top:0;left:0;right:0;z-index:500;height:64px;display:flex;ali
 .lang-btn{display:flex;align-items:center;gap:6px;background:none;border:1px solid transparent;color:rgba(255,255,255,.55);font:inherit;cursor:pointer;padding:5px 7px;transition:color .2s,border-color .2s;min-height:40px}
 .lang-btn:hover{color:#fff}
 .lang-btn.active{color:#fff;border-color:var(--rule)}
-.lang-sep{color:rgba(255,255,255,.3)}
+.lang-sep{color:rgba(255,255,255,.55)}
 @media (max-width:640px){
   .nav-right{gap:10px}
   .lang-switch{font-size:11px;gap:2px}

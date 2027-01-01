@@ -13,7 +13,7 @@ Corre con **tu cuenta institucional** cada 5 minutos. Usa los permisos de esa cu
 
 ## Instalación (una sola vez)
 
-1. Entra a <https://script.google.com> con tu cuenta institucional (la que es **Propietario** del proyecto de Firebase) y crea un proyecto llamado *Procesador Comunidad LAED*.
+1. Entra a <https://script.google.com> con tu cuenta institucional (la que es **Propietario** del proyecto de Firebase) y crea un proyecto llamado *Procesador Comunidad LAED* (uno por proyecto de Firebase: pruebas y producción; ver «Fase 5 · paso 6» en `../LEEME.md`).
 2. **Configuración del proyecto** (engrane) → marca **Mostrar el archivo de manifiesto «appsscript.json»**. Abre `appsscript.json` en el editor y reemplaza su contenido por el de este repositorio.
 3. Crea tres archivos de secuencia de comandos con los nombres `Nucleo`, `Servicios` y `Procesador`, y pega en cada uno el contenido del archivo `.gs` correspondiente. Borra el archivo `Código.gs` vacío.
 4. **Configuración del proyecto → Propiedades de la secuencia de comandos**. Agrega:
@@ -28,6 +28,7 @@ Corre con **tu cuenta institucional** cada 5 minutos. Usa los permisos de esa cu
    | `INVITACIONES_DIA` | `100` (máximo 140; Firebase permite 150 correos de contraseña al día y se deja margen para «Olvidé mi contraseña») |
    | `INVITAR_PADRON` | `no` (con `si`, todo el padrón recibe invitación sin pedir acceso, en tandas diarias) |
    | `PADRON_HOJA_ID` | ID de la hoja de cálculo del padrón (ver abajo) |
+   | `PANEL_URL` | Opcional. Por omisión, `https://<PROYECTO_ID>.web.app/acceso/solicitudes.html` (el enlace de los avisos) |
 
 5. En el editor elige la función **`probarConexion`** y pulsa **Ejecutar**. Google te pedirá autorizar los permisos: revisa que la cuenta sea la institucional y acepta. El registro debe terminar con «Conexión correcta. No se escribió nada.»
 6. Ejecuta **`crearPrincipal`**. Te llega el correo de Firebase: crea tu contraseña (15 caracteres o más). En el siguiente ciclo tu cuenta queda activa como administrador principal.
@@ -37,16 +38,20 @@ Corre con **tu cuenta institucional** cada 5 minutos. Usa los permisos de esa cu
 
 Crea una hoja de cálculo **privada** en tu Drive institucional, compartida solo con quien administre. La primera fila lleva estos encabezados:
 
-| clave | nombre | rol | correo | generacion | estado |
-| --- | --- | --- | --- | --- | --- |
-| 100001 | Nombre Apellido | alumno | nombre.apellido@udem.edu | | activo |
-| 200001 | Nombre Apellido | exlaed | correo.personal@gmail.com | 2019 | activo |
-| P30001 | Nombre Apellido | profesor | nombre.apellido@udem.edu | | activo |
+| matricula | nomina | nombre | rol | correo | generacion | estado |
+| --- | --- | --- | --- | --- | --- | --- |
+| 100001 | | Nombre Apellido | alumno | nombre.apellido@udem.edu | | activo |
+| 200001 | | Nombre Apellido | exlaed | correo.personal@gmail.com | 2019 | activo |
+| | 30001 | Nombre Apellido | profesor | nombre.apellido@udem.edu | | activo |
+
+- `matricula` para alumnos y ExLAED; `nomina` para profesores (y colaboradores). Los encabezados aceptan acentos (`matrícula`, `nómina`). Una hoja anterior con una sola columna `clave` también funciona.
 
 - `rol`: `alumno`, `exlaed` o `profesor`. Alumnos y profesores con correo `@udem.edu`; ExLAED con su correo personal y su `generacion`.
 - `estado`: `activo` o `baja`. Una baja deshabilita la cuenta y cierra sus sesiones.
 - Para pasar a alguien de **Alumno a ExLAED**, cambia su `rol` a `exlaed`, su `correo` al personal, agrega su `generacion` y vuelve a cargar: el procesador cambia el rol y le manda el enlace al correo nuevo.
 - El ID de la hoja es la parte de la dirección entre `/d/` y `/edit`.
+
+El ciclo solo revisa las filas del padrón que cambiaron desde el ciclo anterior. **Si cambias `INVITAR_PADRON` a `si` después de cargar el padrón, vuelve a ejecutar `cargarPadron`**: así las filas cuentan como cambiadas y el siguiente ciclo manda las invitaciones (respetando `INVITACIONES_DIA`).
 
 Primero ejecuta **`revisarPadron`**: muestra cuántas filas son válidas, por rol, y los errores, sin escribir nada. Si todo está bien, ejecuta **`cargarPadron`**. La hoja nunca se sube al repositorio.
 
@@ -89,12 +94,54 @@ Para las cuentas que ya existían antes de esta versión, ejecuta una vez **`rec
 4. Fichas cambiadas por la administración: suspender, bloquear o reactivar la cuenta.
 5. Cuentas invitadas que ya crearon su contraseña: correo verificado y ficha activa.
 6. Prácticas: aviso a la coordinación de cada solicitud nueva y envío al estudio de las que un profesor autorizó. La revisión de que quien aprobó es profesor ahora busca la ficha por clave en `miembros` (antes buscaba un correo `<matrícula>@laed.udem` que no existía).
+7. Recursos de profesores: guarda en Drive los archivos que suben los profesores autorizados, crea la miniatura y deja la evaluación para la administración (ver abajo).
 
 Cada acción queda en la bitácora (`auditoria`) con actor `procesador`.
 
 ## Consumo del plan gratuito
 
 Cada ciclo hace pocas consultas pequeñas (solo lo que cambió desde el ciclo anterior): unas 2,000 lecturas al día de las 50,000 gratuitas. Con cuentas de Google Workspace, Apps Script permite 6 horas de activadores al día; cada ciclo tarda segundos.
+
+## Invitaciones del padrón por prioridad
+
+Con `INVITAR_PADRON = si`, en cada ciclo el procesador invita a quien está en el padrón y todavía no tiene cuenta, hasta el cupo diario `INVITACIONES_DIA` (máximo 140). Primero ExLAED, luego alumnos y al final profesores; dentro de cada grupo, por clave. Manda hasta 25 por ciclo. Al día siguiente sigue con quien falte, sin volver a cargar la hoja. Cuando ya no quedan pendientes, deja de revisar hasta el día siguiente o hasta que se ejecute `cargarPadron`.
+
+## Reenviar invitaciones caducadas
+
+Después de crear la contraseña, la página de Firebase muestra **«Continuar»** y regresa a `acceso/` con el aviso «Tu contraseña quedó lista». La dirección sale de la propiedad `ACCESO_URL`; si no existe, usa `https://<PROYECTO_ID>.web.app/acceso/index.html?listo=1`. Al publicar en `laedudem.github.io`, cambia `ACCESO_URL` a esa dirección (el dominio debe estar en *Authentication → Dominios autorizados*). Si Firebase la rechaza, el correo sale igual, sin el botón.
+
+El enlace para crear contraseña que manda Firebase caduca en 1 hora. Para mandar uno nuevo a quien todavía no creó su contraseña, en el editor de Apps Script elige la función y pulsa **Ejecutar**:
+
+- `reenviarInvitacionesAlumnos`: solo alumnos con la cuenta «invitada».
+- `reenviarInvitaciones`: todas las cuentas «invitadas» (alumnos, ExLAED y profesores).
+
+Usa el correo del padrón, respeta el cupo diario (`INVITACIONES_DIA`) y deja cada envío en la bitácora. En el registro de ejecución dice cuántas salieron y cuántas faltan por cupo; si faltan, vuelve a ejecutarla al día siguiente. No toca cuentas activas ni dadas de baja. Cada persona también puede pedir el enlace en **acceso → Olvidé mi contraseña**.
+
+## Recursos de profesores en Guías y herramientas
+
+Los profesores que autoriza el administrador propietario (en **Cuentas**, «Recursos en Guías y herramientas») suben archivos desde *Guías y herramientas*. El plan gratuito de Firebase no incluye Storage, así que el navegador manda el archivo en partes a Firestore (`subidas/{id}/partes`) y el procesador lo junta y lo guarda en una carpeta de Drive de la cuenta institucional. Después borra las partes.
+
+**Puesta en marcha (una vez):**
+
+1. En el Drive de la cuenta institucional, crea una carpeta solo para esto (por ejemplo «Comunidad LAED · Recursos de profesores»). Copia su ID: es la parte de la dirección que sigue a `/folders/`.
+2. En Apps Script, **Configuración del proyecto → Propiedades de la secuencia de comandos**, agrega `RECURSOS_CARPETA_ID` con ese ID.
+3. Pega las versiones nuevas de `Nucleo.gs`, `Servicios.gs`, `Procesador.gs` y `appsscript.json`. El permiso de Drive cambió de solo lectura a lectura y escritura, así que ejecuta `procesar` una vez a mano y acepta la nueva autorización.
+
+**Qué hace cada ciclo (hasta 3 archivos por ciclo):**
+
+- Revisa formato, tamaño y que el contenido corresponda al formato: PDF, Word, PowerPoint, Excel y texto hasta 20 MB; imágenes JPG, PNG o WebP hasta 10 MB. Videos, audio, ZIP y formatos antiguos de Office no se admiten. Si algo no cuadra, el recurso pasa a «Requiere ajustes» con el motivo.
+- **Videos:** no se suben. El profesor pega el enlace de Google Drive u OneDrive y solo se guarda el enlace. En cada ciclo, el procesador revisa los videos de Drive que llegaron a revisión: que el archivo sea un video compartido como «Cualquier persona con el enlace · Lector». Si no, el recurso vuelve al profesor con las instrucciones. Los de OneDrive no se pueden revisar desde aquí; la administración los confirma en la vista previa. El video nunca se descarga ni se copia. **YouTube** solo se acepta para videos propios del profesor, exclusivos para UDEM y sin distribución externa: el profesor lo declara al guardarlo (se recomienda «No listado»). El procesador consulta oEmbed de YouTube: si el video es privado, no permite insertarse o no existe, vuelve al profesor; si está bien, deja en la evaluación el nombre del canal para que la administración confirme que es del profesor.
+- Guarda el archivo en la carpeta con acceso de **lectura para quien tenga el enlace** (así se ve la vista previa dentro de la página). El enlace solo se muestra a personas con sesión y al público que la administración elija; aun así, quien lo reciba de otra persona podría abrirlo. No subas material confidencial.
+- Si el navegador no pudo hacer la miniatura (PDF, documentos), la toma de Drive.
+- Calcula una evaluación orientativa (utilidad, relevancia, aplicabilidad y alcance, de 0 a 3) y la guarda en `recursos_eval`, que solo lee el administrador propietario. Nunca descarta un recurso: solo sugiere si sirve a toda la comunidad o a una materia o grupo.
+- Cuando el profesor reemplaza un archivo, el anterior va a la papelera de Drive. Cuando elimina un recurso, el archivo va a la papelera y se borran el recurso y su evaluación.
+- Las subidas abandonadas (más de 24 horas sin terminar) se borran.
+
+**Guías y procesos agrupados:** un profesor puede reunir varias partes (videos y documentos) en una guía completa, un flujo de trabajo, una serie por volúmenes o un tutorial por capítulos. El grupo es un recurso más (`estructura`) y cada parte es un recurso con `grupo` y `parte`, que pasa por la misma carga y revisión. El procesador evalúa el grupo con sus partes y, si el profesor lo elimina, borra también sus partes y manda sus archivos a la papelera. El avance de cada alumno se guarda en `avance_recursos/{uid}`.
+
+La decisión (publicar, mantener restringido, pedir ajustes o archivar) se toma en **Administración → Recursos** y queda en la bitácora.
+
+**Consumo:** un archivo de 20 MB ocupa unas 43 partes; escribirlas y leerlas usa unas 90 operaciones del plan gratuito (20,000 escrituras y 50,000 lecturas al día). Firestore cobra por almacenamiento solo arriba de 1 GiB, y las partes se borran al procesarse.
 
 ## Contactos de prácticas de los estudios (Fase 5)
 

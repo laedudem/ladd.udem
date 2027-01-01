@@ -57,6 +57,8 @@ const PLAN = [
     sub: { col: 'asignaciones', campos: ['uid', 'anterior', 'asignado', 'asignadoPor', 'origen'] } },
   { doc: 'sistema/periodo_practicas', campos: ['id', ...T] },
   { grupo: 'estudios_privado', sub: { col: 'contactos', campos: ['estudio_id', 'estudio_nombre', 'nombre', 'correo', 'cargo', 'telefono', 'otros', 'estado', 'relacion', 'creado', 'creadoPor', ...T] } },
+  { col: 'festivales_catalogo', campos: ['num', 'n', 'co', 'ci', 'cat', 'tags', 'lv', 'status', 'dl', 'month', 'fee', 'st', 'url', 'note',
+    'edicion', 'deadline', 'fuente', 'verificado', 'estado', 'creado', 'creadoPor', ...T] },
   { col: 'catalogos', ids: ['estudios', 'practicas-curadas', 'vacantes-curadas', 'biblioteca', 'referencias'], campos: ['audiencia', 'datos', 'huella', 'bytes', 'archivo', 'version', 'actualizado'] },
 ];
 // Defensa adicional: si un campo con estos nombres llegara a la lista, el respaldo se detiene.

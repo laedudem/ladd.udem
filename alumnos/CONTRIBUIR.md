@@ -2,6 +2,8 @@
 
 La página **Guías y herramientas de soporte para tu trayectoria** (`alumnos/index.html`) se arma sola a partir de `alumnos/biblioteca.json`. Para publicar algo nuevo solo se agrega una entrada en ese archivo; no hay que tocar el diseño ni el código.
 
+> **Profesores autorizados:** ya no necesitas GitHub para compartir un recurso. Si la coordinación te dio permiso de carga, entra con tu cuenta a *Guías y herramientas* y usa «Recursos de profesores»: subes un documento (PDF, Word, PowerPoint, Excel o texto, hasta 20 MB) o una imagen (hasta 10 MB), o pegas el enlace de un video de Google Drive u OneDrive; se genera su miniatura y la coordinación lo revisa antes de publicarlo. Desde ahí también editas, ordenas, reemplazas o eliminas tus recursos. Esta guía sigue sirviendo para la biblioteca curada de `biblioteca.json`.
+
 ## Tipos de recurso
 
 | Tipo (`tipo`) | Qué es | Dónde vive |

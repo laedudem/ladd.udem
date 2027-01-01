@@ -91,7 +91,7 @@ function fila(p) {
   est.textContent = f ? (ESTADOS[f.estado] || f.estado) : pd.estado === 'baja' ? 'Baja' : pd.invitar ? 'Alta registrada: la invitación sale en máximo 5 minutos' : 'Sin cuenta todavía';
   cab.append(n, est);
   const meta = document.createElement('div'); meta.className = 's-meta';
-  meta.textContent = ['Clave ' + p.clave, pd.correo || '', pd.cargo || '', pd.origen === 'alta_manual' ? 'Alta desde el panel' : pd.origen === 'carga' ? 'Padrón' : ''].filter(Boolean).join(' · ');
+  meta.textContent = ['Nómina ' + p.clave, pd.correo || '', pd.cargo || '', pd.origen === 'alta_manual' ? 'Alta desde el panel' : pd.origen === 'carga' ? 'Padrón' : ''].filter(Boolean).join(' · ');
   const tipo = document.createElement('div');
   tipo.className = 'c-fila';
   const t = document.createElement('span'); t.className = f && f.admin ? 'a-nivel' : 's-meta';
@@ -109,6 +109,7 @@ function fila(p) {
   });
   li.append(cab, meta, tipo);
   if (f && academias.length) li.append(editorAcademias(p, f, pf));
+  if (f && pf && (f.rol || p.rol) === 'profesor') li.append(editorCarga(p, f, pf));
   if (propio || (f && f.admin === 'principal')) {
     const nota = document.createElement('p'); nota.className = 'c-ayuda'; nota.textContent = 'Es tu cuenta: tu rol y tu estado solo se cambian desde la consola de Firebase.';
     li.append(nota); return li;
@@ -192,7 +193,7 @@ async function darBajaPadron(p) {
 }
 
 function validar(d, edicion) {
-  if (!edicion && !CLAVE.test(d.clave)) return 'La clave debe tener de 4 a 12 letras o números, sin espacios.';
+  if (!edicion && !CLAVE.test(d.clave)) return 'El número de nómina debe tener de 4 a 12 letras o números, sin espacios.';
   if (!NOMBRE.test(d.nombre)) return 'Escribe el nombre completo (solo letras).';
   if (!CORREO_UDEM.test(d.correo) || d.correo.length > 120) return 'Usa un correo institucional @udem.edu o @udem.edu.mx.';
   if (d.cargo.length > 80 || SIN_SIMBOLOS.test(d.cargo)) return 'El cargo no puede llevar < > { } ni pasar de 80 caracteres.';
@@ -216,8 +217,8 @@ $('f-alta').addEventListener('submit', async (e) => {
   try {
     // Sin duplicados: ni la clave ni el correo pueden estar ya en el padrón.
     const existe = await F.getDoc(F.doc(db, 'padron', d.clave));
-    if (existe.exists()) { aviso(msg, 'Esa clave ya está en el padrón. Búscala en la lista para editarla o reactivarla.', 'error'); return; }
-    if (await correoOcupado(d.correo, null)) { aviso(msg, 'Ese correo ya está registrado en el padrón con otra clave.', 'error'); return; }
+    if (existe.exists()) { aviso(msg, 'Ese número de nómina ya está en el padrón. Búscalo en la lista para editarlo o reactivarlo.', 'error'); return; }
+    if (await correoOcupado(d.correo, null)) { aviso(msg, 'Ese correo ya está registrado en el padrón con otro número de nómina o matrícula.', 'error'); return; }
     if (!confirm(`Dar de alta a ${d.nombre} (${d.correo}) como ${colaborador ? 'colaborador de administración' : 'profesor'} y enviarle la invitación. ¿Continuar?`)) return;
     await conBitacora('alta_cuenta', 'padron/' + d.clave, `Alta directa como ${colaborador ? 'colaborador de administración (profesor + auxiliar)' : 'profesor'}.`, (lote, id) =>
       lote.set(F.doc(db, 'padron', d.clave), { clave: d.clave, nombre: d.nombre, rol: 'profesor', correo: d.correo, cargo: d.cargo,
@@ -284,6 +285,26 @@ $('ac-iniciales').addEventListener('click', async () => {
 $('filtro-academia').addEventListener('change', pintar);
 
 /* Academias y liderazgo de un profesor (perfiles_docentes/{uid}) */
+/* Carga de recursos en Guías y herramientas: solo los profesores que autorice el propietario.
+   Autorizar no da otros permisos: el profesor administra únicamente sus recursos y todo pasa por revisión. */
+function editorCarga(p, f, pf) {
+  const det = document.createElement('details'); det.className = 'a-subroles';
+  const sum = document.createElement('summary'); sum.textContent = 'Recursos en Guías y herramientas' + (pf.subir ? ' · autorizado' : ''); det.append(sum);
+  const l = document.createElement('label'); l.className = 'a-check';
+  const i = document.createElement('input'); i.type = 'checkbox'; i.checked = pf.subir === true;
+  l.append(i, ' Puede subir, editar y eliminar sus propios recursos (la coordinación revisa cada uno antes de publicarlo)');
+  const msg = document.createElement('p'); msg.className = 'c-aviso'; msg.hidden = true;
+  const g = boton('Guardar autorización', async () => {
+    try {
+      await conBitacora('autorizar_carga', 'perfiles_docentes/' + f.uid, `${nombre(p)}: ${i.checked ? 'autorizado' : 'sin autorización'} para cargar recursos en Guías.`, (lote, id) =>
+        lote.set(F.doc(db, 'perfiles_docentes', f.uid), { academias: pf.academias || [], lider: pf.lider || [], subir: i.checked, actualizado: F.serverTimestamp(), actualizadoPor: yo.uid, ultimaAccion: id }));
+      aviso(msg, i.checked ? 'Autorización guardada: ya puede subir recursos desde Guías y herramientas.' : 'Autorización retirada.', 'ok'); cargar();
+    } catch (err) { aviso(msg, falla(err), 'error'); }
+  });
+  det.append(l, g, msg);
+  return det;
+}
+
 function editorAcademias(p, f, pf) {
   const det = document.createElement('details'); det.className = 'a-subroles';
   const sum = document.createElement('summary'); sum.textContent = 'Academias y liderazgo'; det.append(sum);
@@ -304,7 +325,7 @@ function editorAcademias(p, f, pf) {
     const aca = filas.filter((x) => x.i1.checked).map((x) => x.id), lid = filas.filter((x) => x.i2.checked).map((x) => x.id);
     try {
       await conBitacora('asignar_academias', 'perfiles_docentes/' + f.uid, `${nombre(p)}: academias ${aca.map(nombreAcademia).join(', ') || 'ninguna'}; líder de ${lid.map(nombreAcademia).join(', ') || 'ninguna'}.`, (lote, id) =>
-        lote.set(F.doc(db, 'perfiles_docentes', f.uid), { academias: aca, lider: lid, actualizado: F.serverTimestamp(), actualizadoPor: yo.uid, ultimaAccion: id }));
+        lote.set(F.doc(db, 'perfiles_docentes', f.uid), { academias: aca, lider: lid, subir: pf.subir === true, actualizado: F.serverTimestamp(), actualizadoPor: yo.uid, ultimaAccion: id }));
       aviso(msg, 'Academias guardadas.', 'ok'); cargar();
     } catch (err) { aviso(msg, falla(err), 'error'); }
   });

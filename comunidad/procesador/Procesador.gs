@@ -9,6 +9,8 @@
  *   5. Cuentas invitadas       → al crear su contraseña: correo verificado y ficha «activa».
  *   6. Prácticas               → aviso de solicitudes nuevas y envío al estudio de las autorizadas.
  *   8. Catálogos (Fase 5)      → cada 30 minutos, carga a Firestore los listados de la carpeta privada de Drive.
+ *   9. Recursos cargados   → archivos de profesores autorizados a Drive, miniatura, evaluación para la administración,
+ *                                reemplazos y eliminaciones (Guías y herramientas).
  *   7. Avisos (Fase 4)         → correos a la administración: solicitudes por decidir (sueltas o en
  *                                resumen por hora si llega una ráfaga), resumen diario y alertas.
  *
@@ -42,8 +44,10 @@ function procesar() {
     resumen.push(tarea_('padrón', function () { return padronActualizado_(desde); }));
     resumen.push(tarea_('fichas', function () { return fichasActualizadas_(desde); }));
     resumen.push(tarea_('invitadas', cuentasInvitadas_));
+    resumen.push(tarea_('invitaciones pendientes', function () { return invitacionesPendientes_(inicio); }));
     resumen.push(tarea_('prácticas', function () { return practicas_(desde); }));
     resumen.push(tarea_('catálogos', function () { return catalogosSiToca_(inicio); }));
+    resumen.push(tarea_('recursos', function () { return recursosCargados_(inicio); }));
     resumen.push(tarea_('avisos', function () { return avisos_(desde, inicio); }));
     p.setProperty('ULTIMO_CICLO', String(inicio.getTime()));
   } finally {
@@ -187,12 +191,40 @@ function padronActualizado_(desde) {
       return;
     }
     if (pd.uid) { n += sincronizar_(pd.uid, pd); return; }
-    // Invitaciones escalonadas del padrón: solo si INVITAR_PADRON = si. Si no, la persona entra por «Solicitar acceso».
-    if (c.invitarPadron && pd.estado === 'activo' && cupoDisponible_()) {
-      var r = invitar_(pd, 'padron/' + pd.__id, { origen: 'invitacion_padron' }); if (r === 'invitada') inv++;
-    }
+    // Las invitaciones del padrón (INVITAR_PADRON = si) las manda invitacionesPendientes_, en orden de prioridad.
+    if (c.invitarPadron && pd.estado === 'activo') PropertiesService.getScriptProperties().deleteProperty('PADRON_SIN_PENDIENTES');
   });
   return n + ' cambios, ' + inv + ' invitaciones';
+}
+
+/* ── 3b. Invitaciones pendientes del padrón ───────────────────
+   Con INVITAR_PADRON = si, invita cada día a quien está en el padrón y todavía no tiene cuenta, hasta el cupo diario
+   (INVITACIONES_DIA). Primero ExLAED, luego alumnos y al final profesores; dentro de cada grupo, por clave.
+   Antes solo se invitaba a quien cambiaba en la hoja durante ese ciclo, y el resto esperaba a que se volviera a cargar.
+   Para cuidar las lecturas: hasta 25 invitaciones por ciclo, solo mientras haya cupo, y si ya no hay pendientes no se
+   vuelve a revisar hasta el día siguiente (o hasta que se cargue el padrón otra vez). */
+var ORDEN_INVITACION = { exlaed: 0, alumno: 1, profesor: 2 };
+var INVITACIONES_POR_CICLO = 25;
+function invitacionesPendientes_(ahora) {
+  var c = cfg_();
+  if (!c.invitarPadron) return 'desactivadas';
+  if (!cupoDisponible_()) return 'sin cupo hoy';
+  var p = PropertiesService.getScriptProperties(), hoy = Utilities.formatDate(ahora, 'America/Monterrey', 'yyyy-MM-dd');
+  if (p.getProperty('PADRON_SIN_PENDIENTES') === hoy) return 'sin pendientes';
+  var orden = function (r) { return ORDEN_INVITACION.hasOwnProperty(r) ? ORDEN_INVITACION[r] : 9; };
+  var lista = fsConsultar('padron', [['estado', '==', 'activo']], 3000)
+    .filter(function (pd) { return !pd.uid && pd.correo && pd.origen !== 'alta_manual'; })
+    .sort(function (a, b) { return orden(a.rol) - orden(b.rol) || String(a.clave).localeCompare(String(b.clave)); });
+  if (!lista.length) { p.setProperty('PADRON_SIN_PENDIENTES', hoy); return 'sin pendientes'; }
+  var inv = 0, intentos = 0;
+  for (var i = 0; i < lista.length && intentos < INVITACIONES_POR_CICLO; i++) {
+    if (!cupoDisponible_()) break;
+    intentos++;
+    var r = invitar_(lista[i], 'padron/' + lista[i].__id, { origen: 'invitacion_padron' });
+    if (r === 'limite') break;
+    if (r === 'invitada' || r === 'reenviada') inv++;
+  }
+  return inv + ' invitaciones, ' + Math.max(0, lista.length - inv) + ' pendientes';
 }
 
 /* ── 4. Fichas actualizadas por la administración ──────────── */
@@ -303,7 +335,8 @@ function crearPrincipal() {
   console.log('Listo. Revisa ' + dato.correo + ' y crea tu contraseña (15 caracteres o más) con el enlace del correo.');
 }
 
-/** Lee la hoja del padrón: primera fila con encabezados clave, nombre, rol, correo, generacion, estado. */
+/** Lee la hoja del padrón: primera fila con encabezados matricula y nomina (o clave), nombre, rol, correo, generacion, estado.
+    Alumnos y ExLAED llevan su matrícula; profesores, su número de nómina. Los acentos de los encabezados no importan. */
 function leerHojaPadron_() {
   var id = cfg_().hojaPadron;
   if (!id) throw new Error('Falta la propiedad PADRON_HOJA_ID con el ID de la hoja de cálculo del padrón.');
@@ -326,6 +359,28 @@ function revisarPadron() {
   mal.slice(0, 50).forEach(function (f) { console.log('Fila ' + f.fila + ': ' + f.errores.join('; ')); });
 }
 
+/* ── Reenviar invitaciones (se ejecuta a mano desde el editor) ──
+   El enlace para crear contraseña que manda Firebase caduca en 1 hora. Estas funciones mandan uno nuevo a las
+   cuentas que siguen «invitadas» (aún no crean su contraseña), al correo del padrón. Respetan el cupo diario
+   (INVITACIONES_DIA): si no alcanza, vuelve a ejecutarla al día siguiente y sigue con las que falten.
+   No crea cuentas, no cambia roles ni toca a quien ya entró. Cada envío queda en la bitácora. */
+function reenviarInvitaciones() { return reenviarInvitacionesDe_(null); }
+function reenviarInvitacionesAlumnos() { return reenviarInvitacionesDe_('alumno'); }
+function reenviarInvitacionesDe_(rol) {
+  var lista = fsConsultar('miembros', [['estado', '==', 'invitada']], 1000), n = { enviadas: 0, sinPadron: 0, faltan: 0 };
+  lista.forEach(function (f) {
+    if (rol && f.rol !== rol) return;
+    var pd = f.clave ? fsObtener('padron/' + normClave(f.clave)) : null;
+    if (!pd || pd.estado !== 'activo' || !pd.correo) { n.sinPadron++; return; }
+    if (!cupoDisponible_() || !enviarEnlaceContrasena(pd.correo)) { n.faltan++; return; }
+    fsLote([bitacora_('invitar_cuenta', 'miembros/' + f.__id, 'Invitación reenviada (reenviarInvitaciones' + (rol ? ', ' + rol : '') + ').')]);
+    n.enviadas++;
+  });
+  console.log('Invitaciones reenviadas: ' + n.enviadas + ' · sin cupo hoy (vuelve a ejecutarla mañana): ' + n.faltan +
+    ' · sin registro activo en el padrón: ' + n.sinPadron);
+  return n;
+}
+
 function cargarPadron() {
   var filas = leerHojaPadron_().filter(function (f) { return f.ok; });
   var cambios = [], nuevos = 0, actualizados = 0;
@@ -338,6 +393,7 @@ function cargarPadron() {
   });
   cambios.push(bitacora_('cargar_padron', 'padron', nuevos + ' nuevos, ' + actualizados + ' actualizados desde la hoja.'));
   fsLote(cambios);
+  PropertiesService.getScriptProperties().deleteProperty('PADRON_SIN_PENDIENTES');   // que el siguiente ciclo revise las invitaciones
   console.log('Padrón cargado: ' + nuevos + ' nuevos, ' + actualizados + ' actualizados. Los cambios de rol, correo o baja se aplican en el siguiente ciclo.');
 }
 
@@ -581,3 +637,170 @@ function cargarCatalogos() {
   console.log('Cargados: ' + (r.cargados.join(' · ') || 'ninguno') + ' · sin cambios: ' + r.iguales.length);
   if (r.errores.length) console.log('Con error (no se cargaron): ' + r.errores.join(' · '));
 }
+
+/* ── 9. Recursos que cargan los profesores en Guías (30/12/2026) ─────────────
+   El navegador del profesor autorizado escribe el archivo en partes (subidas/{id}/partes/{n}) y marca la subida
+   «lista». Aquí se une, se guarda en la carpeta institucional RECURSOS_CARPETA_ID (Drive, sin costo), se comparte
+   con enlace de solo lectura, se pone el nombre del autor, se genera la miniatura si el navegador no pudo
+   (PDF y documentos) y se deja la evaluación en recursos_eval/{id}, que solo lee el administrador.
+   Al reemplazar, el archivo anterior va a la papelera de Drive; al eliminar, también el documento. */
+var SUBIDAS_POR_CICLO = 3;
+var ETIQUETA_ESTRUCTURA = { guia_completa: 'Guía completa', flujo: 'Flujo de trabajo', serie: 'Serie por volúmenes', capitulos: 'Tutorial por capítulos' };
+var VIDEOS_POR_CICLO = 10;   // enlaces de video revisados por ciclo (solo metadatos de Drive)
+var NUEVAS_MINIATURAS_ = [];
+var SUBIDA_VENCIDA_MS = 24 * HORA_MS;
+
+// Acceso a Drive (separado para poder probar el resto sin Drive).
+function driveGuardar_(carpetaId, nombre, mime, b64partes) {
+  var bytes = [];
+  b64partes.forEach(function (b) { bytes = bytes.concat(Utilities.base64Decode(b)); });
+  var f = DriveApp.getFolderById(carpetaId).createFile(Utilities.newBlob(bytes, mime, nombre));
+  f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+  return { id: f.getId(), bytes: bytes.length };
+}
+/* YouTube: con oEmbed (público, sin descargar nada) se sabe si el video existe y se puede insertar, y de qué canal es.
+   Un video «Privado» o con la inserción desactivada responde 401/403. No distingue «Público» de «No listado»: eso lo confirma la administración. */
+function youtubeOembed_(id) {
+  var r = UrlFetchApp.fetch('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent('https://www.youtube.com/watch?v=' + id), { muteHttpExceptions: true });
+  return { codigo: r.getResponseCode(), datos: r.getResponseCode() === 200 ? JSON.parse(r.getContentText()) : null };
+}
+function youtubeRevisar_(id) {
+  var COMO = ' En YouTube Studio: Visibilidad «No listado» y deja activada «Permitir inserción»; después vuelve a enviarlo a revisión.';
+  var o;
+  try { o = youtubeOembed_(id); } catch (e) { return { ok: true }; }   // sin respuesta de YouTube: lo decide la administración
+  if (o.codigo === 401 || o.codigo === 403) return { ok: false, error: 'El video es privado o no permite insertarse en otras páginas.' + COMO };
+  if (o.codigo === 404 || o.codigo === 400) return { ok: false, error: 'YouTube no encuentra ese video: puede haberse borrado o el enlace está incompleto.' };
+  if (o.codigo !== 200 || !o.datos) return { ok: true };
+  var mini = /^https:\/\/i\.ytimg\.com\/vi\/[A-Za-z0-9_-]{11}\/[a-z0-9_]+\.jpg$/.test(o.datos.thumbnail_url || '') ? o.datos.thumbnail_url : '';
+  return { ok: true, autor: o.datos.author_name || '', mini: mini };
+}
+/* Revisa un video de Drive sin descargarlo: que exista, sea video y se comparta para verse (no para editarse). */
+function driveRevisarVideo_(id) {
+  var COMO = ' En Drive: Compartir → Acceso general → «Cualquier persona con el enlace» con el rol «Lector», y vuelve a enviarlo a revisión.';
+  var f;
+  try { f = DriveApp.getFileById(id); } catch (e) { return { ok: false, error: 'No se pudo abrir el video con ese enlace: puede estar restringido o haberse borrado.' + COMO }; }
+  try {
+    if (f.isTrashed && f.isTrashed()) return { ok: false, error: 'El video está en la papelera de Drive.' };
+    if (!/^video\//.test(String(f.getMimeType()))) return { ok: false, error: 'El enlace de Drive no es un video. Para documentos usa «Documento o guía».' };
+    var acceso = String(f.getSharingAccess()), permiso = String(f.getSharingPermission());
+    if (acceso !== 'ANYONE_WITH_LINK' && acceso !== 'ANYONE') return { ok: false, error: 'El video solo lo pueden ver personas invitadas o de UDEM, y a muchos les aparecerá «Necesitas permiso».' + COMO };
+    if (permiso !== 'VIEW' && permiso !== 'COMMENT') return { ok: false, error: 'Cualquier persona con el enlace puede editar el video. Cambia el rol a «Lector».' };
+    return { ok: true, mini: driveMiniatura_(id) };
+  } catch (e) { return { ok: false, error: 'No se pudieron revisar los permisos del video.' + COMO }; }
+}
+function drivePapelera_(id) { try { DriveApp.getFileById(id).setTrashed(true); } catch (e) {} }
+function driveMiniatura_(id) {
+  try {
+    var b = DriveApp.getFileById(id).getThumbnail();
+    if (!b) return '';
+    var d = Utilities.base64Encode(b.getBytes());
+    return d.length <= 140000 ? 'data:' + (b.getContentType() || 'image/png') + ';base64,' + d : '';
+  } catch (e) { return ''; }
+}
+function nombreAutor_(uid) {
+  var m = fsObtener('miembros/' + uid), pd = m && m.clave ? fsObtener('padron/' + m.clave) : null;
+  return pd && pd.nombre ? String(pd.nombre).slice(0, 80) : '';
+}
+function borrarSubida_(sub) {
+  var cambios = [];
+  for (var i = 0; i < Math.min(sub.partes || 0, MAX_PARTES); i++) cambios.push({ ruta: 'subidas/' + sub.__id + '/partes/' + i, borrar: true });
+  cambios.push({ ruta: 'subidas/' + sub.__id, borrar: true });
+  fsLote(cambios);
+}
+
+function recursosCargados_(ahora) {
+  var c = cfg_(), n = { cargados: 0, videos: 0, eliminados: 0, miniaturas: 0, vencidas: 0, errores: 0 };
+  if (!c.carpetaRecursos) return 'sin carpeta de recursos';
+  // 1. Subidas listas → Drive
+  fsConsultar('subidas', [['estado', '==', 'lista']], SUBIDAS_POR_CICLO).forEach(function (sub) {
+    var rid = sub.recurso, r = fsObtener('recursos/' + rid);
+    if (!r || r.autor !== sub.autor || r.estado !== 'subiendo') { borrarSubida_(sub); return; }
+    var partes = [];
+    for (var i = 0; i < Math.min(sub.partes || 0, MAX_PARTES); i++) { var p = fsObtener('subidas/' + sub.__id + '/partes/' + i); partes.push(p ? p.d : null); }
+    var rev = revisarSubida(sub, partes);
+    if (!rev.ok) {
+      n.errores++;
+      fsLote([{ ruta: 'recursos/' + rid, datos: { estado: 'ajustes', mensaje: 'No se pudo recibir el archivo: ' + rev.error + ' Vuelve a subirlo.', actualizado: TS }, unir: true },
+        bitacora_('editar_recurso', 'recursos/' + rid, 'Carga fallida: ' + rev.error)]);
+      borrarSubida_(sub); return;
+    }
+    var g = driveGuardar_(c.carpetaRecursos, nombreArchivo(rid, sub.nombre), sub.mime, partes);
+    var anterior = r.archivo && r.archivo.driveId;
+    var archivo = { nombre: String(sub.nombre).slice(0, 140), mime: sub.mime, bytes: g.bytes, driveId: g.id, ver: 'https://drive.google.com/file/d/' + g.id + '/preview' };
+    var datos = { archivo: archivo, enlace: 'https://drive.google.com/file/d/' + g.id + '/view', estado: 'en_revision', autorNombre: nombreAutor_(r.autor), actualizado: TS };
+    if (!r.miniatura) { var mini = driveMiniatura_(g.id); if (mini) datos.miniatura = mini; else NUEVAS_MINIATURAS_.push({ id: rid, driveId: g.id, intentos: 0 }); }
+    var ev = evaluarRecurso(Object.assign({}, r, { archivo: archivo })), previa = fsObtener('recursos_eval/' + rid);
+    fsLote([
+      { ruta: 'recursos/' + rid, datos: datos, unir: true },
+      { ruta: 'recursos_eval/' + rid, datos: Object.assign(ev, { notas: (previa && previa.notas) || '', decision: 'pendiente', evaluado: TS,
+          reemplazo: Boolean(anterior), revisado: (previa && previa.revisado) || null, revisadoPor: (previa && previa.revisadoPor) || '' }) },
+      bitacora_('editar_recurso', 'recursos/' + rid, (anterior ? 'Archivo reemplazado' : 'Archivo recibido') + ' (' + Math.round(g.bytes / 1024) + ' KB). Pasa a revisión.')
+    ]);
+    if (anterior && anterior !== g.id) drivePapelera_(anterior);
+    borrarSubida_(sub); n.cargados++;
+  });
+  // 1b. Videos enlazados (Drive u OneDrive) que llegaron a revisión o cambiaron desde la última evaluación.
+  //     Drive: se confirma que es un video compartido como «Cualquier persona con el enlace · Lector». OneDrive no se puede
+  //     revisar desde aquí: queda la evaluación y la administración confirma en la vista previa. Nunca se descarga el video.
+  fsConsultar('recursos', [['estado', '==', 'en_revision']], 40).forEach(function (r) {
+    // También los grupos (guías y procesos agrupados): no tienen archivo; se evalúan con sus partes.
+    if (r.origen !== 'carga' || !(r.video || r.estructura) || n.videos >= VIDEOS_POR_CICLO) return;
+    var previa = fsObtener('recursos_eval/' + r.__id), cuando = function (d) { return d instanceof Date ? d.getTime() : 0; };
+    if (previa && previa.evaluado && cuando(r.actualizado) <= cuando(previa.evaluado)) return;   // ya revisado tal como está
+    var rev = r.estructura ? { ok: true } : r.video.proveedor === 'drive' ? driveRevisarVideo_(r.video.id) : r.video.proveedor === 'youtube' ? youtubeRevisar_(r.video.id) : { ok: true };
+    var datos = { autorNombre: nombreAutor_(r.autor), actualizado: TS };
+    if (!rev.ok) Object.assign(datos, { estado: 'ajustes', mensaje: rev.error });
+    else if (rev.mini && !r.miniatura) datos.miniatura = rev.mini;
+    var ev = evaluarRecurso(r);
+    if (r.estructura) {
+      var partes = fsConsultar('recursos', [['grupo', '==', r.__id]], 200).filter(function (x) { return x.estado !== 'eliminar'; });
+      var videos = partes.filter(function (x) { return x.video; }).length;
+      ev.razones.push(ETIQUETA_ESTRUCTURA[r.estructura] + ' con ' + partes.length + (partes.length === 1 ? ' parte' : ' partes') + ' (' + videos + ' en video, ' + (partes.length - videos) + ' documentos).');
+      if (partes.length < 2) ev.razones.push('Tiene menos de dos partes: quizá funcione mejor como recurso individual.');
+      var pend = partes.filter(function (x) { return x.estado === 'subiendo' || x.estado === 'ajustes'; }).length;
+      if (pend) ev.razones.push(pend + (pend === 1 ? ' parte todavía se procesa o requiere ajustes.' : ' partes todavía se procesan o requieren ajustes.'));
+      if (partes.length >= 3) { ev.utilidad = Math.min(3, ev.utilidad + 1); ev.puntaje = ev.utilidad + ev.relevancia + ev.aplicabilidad + ev.alcance; }
+    }
+    if (r.video && (r.video.proveedor === 'onedrive' || r.video.proveedor === 'sharepoint')) ev.razones.push('OneDrive no se revisa automáticamente: confirma en la vista previa que se ve sin pedir permisos.');
+    if (r.video && r.video.proveedor === 'youtube') ev.razones.push('YouTube: el profesor declaró que es propio, exclusivo para UDEM y sin distribución externa.' +
+      (rev.autor ? ' Canal según YouTube: «' + String(rev.autor).replace(/[<>{}\\]/g, '').slice(0, 80) + '».' : '') + ' Confirma que es su canal y que el video está «No listado».');
+    if (!rev.ok) ev.razones.push('Devuelto al profesor: ' + rev.error);
+    fsLote([
+      { ruta: 'recursos/' + r.__id, datos: datos, unir: true },
+      { ruta: 'recursos_eval/' + r.__id, datos: Object.assign(ev, { notas: (previa && previa.notas) || '', decision: rev.ok ? 'pendiente' : 'ajustes', evaluado: TS,
+          reemplazo: Boolean(previa), revisado: (previa && previa.revisado) || null, revisadoPor: (previa && previa.revisadoPor) || '' }) },
+      bitacora_('editar_recurso', 'recursos/' + r.__id, r.estructura ? 'Guía agrupada evaluada; pasa a revisión de la administración.' : rev.ok ? 'Video enlazado revisado; pasa a revisión de la administración.' : 'Video enlazado con problema de permisos: ' + rev.error)
+    ]);
+    n.videos++; if (!rev.ok) n.errores++;
+  });
+  // 2. Eliminaciones pedidas por el autor
+  fsConsultar('recursos', [['estado', '==', 'eliminar']], 20).forEach(function (r) {
+    if (r.origen !== 'carga') return;
+    if (r.archivo && r.archivo.driveId) drivePapelera_(r.archivo.driveId);
+    // Grupo eliminado: se van con él todas sus partes (y sus archivos a la papelera)
+    if (r.estructura) fsConsultar('recursos', [['grupo', '==', r.__id]], 200).forEach(function (x) {
+      if (x.autor !== r.autor) return;
+      if (x.archivo && x.archivo.driveId) drivePapelera_(x.archivo.driveId);
+      fsLote([{ ruta: 'recursos/' + x.__id, borrar: true }, { ruta: 'recursos_eval/' + x.__id, borrar: true }]);
+    });
+    fsLote([{ ruta: 'recursos/' + r.__id, borrar: true }, { ruta: 'recursos_eval/' + r.__id, borrar: true },
+      bitacora_('archivar_recurso', 'recursos/' + r.__id, 'Recurso eliminado por su autor; el archivo quedó en la papelera de Drive.')]);
+    n.eliminados++;
+  });
+  // 3. Miniaturas que Drive todavía no tenía (PDF y documentos tardan unos minutos). La lista vive en las propiedades
+  //    del script para no consultar toda la colección en cada ciclo (cuidar las lecturas del plan gratuito).
+  var props = PropertiesService.getScriptProperties(), pend = leerJson_(props, 'MINIATURAS_PENDIENTES', []), siguen = [];
+  pend.forEach(function (x) {
+    var mini = driveMiniatura_(x.driveId), r = mini ? fsObtener('recursos/' + x.id) : null;
+    if (mini && r && r.archivo && r.archivo.driveId === x.driveId && !r.miniatura) { fsLote([{ ruta: 'recursos/' + x.id, datos: { miniatura: mini }, unir: true }]); n.miniaturas++; }
+    else if (!mini && (x.intentos || 0) < 12) siguen.push({ id: x.id, driveId: x.driveId, intentos: (x.intentos || 0) + 1 });
+  });
+  props.setProperty('MINIATURAS_PENDIENTES', JSON.stringify(siguen.concat(NUEVAS_MINIATURAS_).slice(-50)));
+  NUEVAS_MINIATURAS_ = [];
+  // 4. Subidas abandonadas (el navegador se cerró a la mitad): se borran a las 24 h
+  fsConsultar('subidas', [['estado', '==', 'cargando']], 50).forEach(function (sub) {
+    if (sub.creado instanceof Date && ahora.getTime() - sub.creado.getTime() > SUBIDA_VENCIDA_MS) { borrarSubida_(sub); n.vencidas++; }
+  });
+  return n.cargados + ' cargados, ' + n.videos + ' videos revisados, ' + n.eliminados + ' eliminados, ' + n.miniaturas + ' miniaturas, ' + n.vencidas + ' vencidas, ' + n.errores + ' con error';
+}
+

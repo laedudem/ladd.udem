@@ -122,12 +122,15 @@ function creoContrasena(u) {
 
 /** Valida una fila del padrón (hoja de cálculo) con los mismos criterios que firestore.rules. */
 function validarFilaPadron(f, anioActual) {
+  // La hoja puede traer «matricula» (alumnos y ExLAED), «nomina» (profesores) o «clave».
+  var rolFila = String(f.rol || '').trim().toLowerCase();
+  var id = rolFila === 'profesor' ? (f.nomina || f.matricula || f.clave) : (f.matricula || f.nomina || f.clave);
   var e = [], d = {
-    clave: normClave(f.clave), nombre: String(f.nombre || '').trim().replace(/\s+/g, ' '),
+    clave: normClave(id), nombre: String(f.nombre || '').trim().replace(/\s+/g, ' '),
     rol: String(f.rol || '').trim().toLowerCase(), correo: normCorreo(f.correo),
     estado: String(f.estado || 'activo').trim().toLowerCase() || 'activo'
   };
-  if (!/^[A-Z0-9]{4,12}$/.test(d.clave)) e.push('clave inválida');
+  if (!/^[A-Z0-9]{4,12}$/.test(d.clave)) e.push(rolFila === 'profesor' ? 'nómina inválida' : 'matrícula inválida');
   if (!nombreValido(d.nombre)) e.push('nombre inválido');
   if (ROLES.indexOf(d.rol) < 0) e.push('rol inválido (alumno, exlaed o profesor)');
   if (d.rol === 'exlaed') { if (!correoValido(d.correo)) e.push('correo inválido'); }
@@ -422,6 +425,84 @@ function fichaNueva(padron, ahora) {
   return f;
 }
 
+
+/* ── Recursos que cargan los profesores en Guías (30/12/2026) ──────────────
+   El navegador manda el archivo en partes (subidas/{id}/partes/{n}); el procesador lo une, lo guarda en la
+   carpeta institucional de Drive y deja una evaluación para el administrador (recursos_eval/{id}).
+   La evaluación es orientativa: nunca rechaza ni publica sola; la decisión la toma el administrador. */
+var MAX_PARTES = 45;   // 20 MB en partes de 650 KB
+/* Formatos admitidos (31/12/2026): documentos de consulta hasta 20 MB e imágenes sueltas hasta 10 MB. Los videos no se
+   suben: se enlazan desde Drive u OneDrive. Firma = cómo empieza el archivo en base64 (evita, p. ej., un .exe renombrado a .pdf). */
+var MB_ = 1048576;
+var FORMATOS_DOC = {
+  'application/pdf': { max: 20 * MB_, firma: /^JVBERi/ },                                                             // %PDF
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document': { max: 20 * MB_, firma: /^UEsDB/ },     // ZIP de Office
+  'application/vnd.openxmlformats-officedocument.presentationml.presentation': { max: 20 * MB_, firma: /^UEsDB/ },
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': { max: 20 * MB_, firma: /^UEsDB/ },
+  'text/plain': { max: 20 * MB_, firma: null }, 'text/markdown': { max: 20 * MB_, firma: null },
+  'image/jpeg': { max: 10 * MB_, firma: /^\/9j\// }, 'image/png': { max: 10 * MB_, firma: /^iVBORw0KGgo/ }, 'image/webp': { max: 10 * MB_, firma: /^UklGR/ }
+};
+
+/** ¿Las partes recibidas forman el archivo declarado? Devuelve { ok, error }. */
+function revisarSubida(sub, partes) {
+  if (!sub || !sub.recurso) return { ok: false, error: 'Subida sin recurso.' };
+  var f = FORMATOS_DOC[String(sub.mime || '')];
+  if (!f) return { ok: false, error: 'Formato no admitido (' + String(sub.mime || 'desconocido').slice(0, 80) + '). Usa PDF, Word, PowerPoint, Excel, texto o una imagen JPG, PNG o WebP; los videos se comparten como enlace.' };
+  if (!(sub.bytes > 0) || sub.bytes > f.max) return { ok: false, error: 'El archivo supera ' + Math.round(f.max / MB_) + ' MB.' };
+  if (!(sub.partes >= 1) || sub.partes > MAX_PARTES) return { ok: false, error: 'Número de partes fuera de rango.' };
+  if (!partes || partes.length !== sub.partes || partes.some(function (x) { return typeof x !== 'string' || !x.length; })) return { ok: false, error: 'Faltan partes del archivo.' };
+  if (f.firma && !f.firma.test(partes[0])) return { ok: false, error: 'El contenido del archivo no corresponde a su formato. Vuelve a exportarlo y súbelo otra vez.' };
+  return { ok: true };
+}
+
+var PALABRAS_CLASE = ['tarea', 'examen', 'parcial', 'rúbrica', 'rubrica', 'calificación', 'calificacion', 'lista de asistencia', 'asistencia',
+  'grupo ', 'sección', 'seccion', 'entrega', 'fecha de entrega', 'syllabus', 'temario', 'programa de la materia', 'mi clase', 'esta clase', 'equipo '];
+var PALABRAS_COMUNIDAD = ['guía', 'guia', 'tutorial', 'referencia', 'plantilla', 'pipeline', 'flujo de trabajo', 'buenas prácticas', 'buenas practicas',
+  'paso a paso', 'nomenclatura', 'atajos', 'checklist', 'portafolio', 'demo reel', 'industria', 'estudio', 'producción', 'produccion'];
+function cuantas_(texto, lista) { var t = ' ' + texto.toLowerCase() + ' '; return lista.filter(function (w) { return t.indexOf(w) >= 0; }).length; }
+
+/**
+ * Evalúa utilidad, relevancia, aplicabilidad y alcance (0 a 3 cada una) y sugiere una clase:
+ *   'comunitario' (sirve a toda la comunidad), 'revisar' (podría servir; conviene revisarlo) o 'especifico'
+ *   (uso académico de una clase, materia o grupo). Devuelve también las razones, en palabras sencillas.
+ */
+function evaluarRecurso(r) {
+  r = r || {};
+  var texto = [r.titulo, r.resumen, r.materia].join(' ');
+  var razones = [], resumen = String(r.resumen || '').trim();
+  var clase = cuantas_(texto, PALABRAS_CLASE), comunidad = cuantas_(texto, PALABRAS_COMUNIDAD);
+  // Alcance: lo que declara el profesor, matizado por el texto
+  var alcance = r.alcance === 'comunidad' ? 3 : r.alcance === 'materia' ? 1 : r.alcance === 'grupo' ? 0 : 2;
+  if (r.alcance === 'grupo') razones.push('El profesor lo indicó para un grupo específico.');
+  else if (r.alcance === 'materia') razones.push('El profesor lo indicó para una materia' + (r.materia ? ' (' + r.materia + ')' : '') + '.');
+  else razones.push('El profesor lo propone para toda la comunidad.');
+  if (clase >= 2) { alcance = Math.max(0, alcance - 1); razones.push('El texto menciona elementos de curso (tareas, entregas, rúbricas o grupos).'); }
+  // Relevancia: ¿se ubica en la carrera?
+  var relevancia = (r.disciplina ? 1 : 0) + (r.software ? 1 : 0) + (r.semestre ? 1 : 0);
+  if (!r.disciplina && !r.software) razones.push('No indica disciplina ni software: será difícil encontrarlo en la biblioteca.');
+  // Aplicabilidad: formatos que la comunidad reutiliza
+  var aplic = { guia: 3, tutorial: 3, plantilla: 3, video: 2, documento: 1, enlace: 1, docente: 0 }[r.tipo];
+  if (aplic === undefined) aplic = 1;
+  if (r.tipo === 'docente') razones.push('Es material docente (para profesores).');
+  if (r.video) razones.push('Video enlazado desde ' + (r.video.proveedor === 'drive' ? 'Google Drive' : r.video.proveedor === 'sharepoint' ? 'OneDrive UDEM' : 'OneDrive') + '; no ocupa almacenamiento de la plataforma.');
+  // Utilidad: descripción clara y contenido de práctica profesional
+  var utilidad = (resumen.length >= 80 ? 2 : resumen.length >= 20 ? 1 : 0) + (comunidad >= 2 ? 1 : 0);
+  if (resumen.length < 20) razones.push('La descripción es muy breve para que un alumno sepa para qué sirve.');
+  if (comunidad >= 2) razones.push('Usa términos de práctica profesional (guía, pipeline, plantilla, referencia).');
+  utilidad = Math.min(3, utilidad);
+  var puntaje = utilidad + relevancia + aplic + alcance;
+  // Una plantilla o guía de una materia todavía puede servir a otros: queda «revisar», no «específico».
+  var tipoClase = (alcance === 0 || (alcance === 1 && aplic < 3 && puntaje < 9)) ? 'especifico' : (puntaje >= 9 && alcance >= 2) ? 'comunitario' : 'revisar';
+  var etiqueta = { comunitario: 'Valor para toda la comunidad', revisar: 'Revisar: podría servir a la comunidad', especifico: 'Uso académico específico' }[tipoClase];
+  return { utilidad: utilidad, relevancia: relevancia, aplicabilidad: aplic, alcance: alcance, puntaje: puntaje, clase: tipoClase, etiqueta: etiqueta, razones: razones };
+}
+
+/** Nombre de archivo seguro para Drive: sin rutas ni caracteres de control. */
+function nombreArchivo(rid, nombre) {
+  var n = limpio(String(nombre || 'archivo')).replace(/[\\/:*?"<>|]+/g, '-').replace(/\s+/g, ' ').trim().slice(0, 120) || 'archivo';
+  return rid + ' · ' + n;
+}
+
 if (typeof module !== 'undefined') {
   module.exports = { coincidePadron: coincidePadron, decidirSolicitud: decidirSolicitud, decidirAprobada: decidirAprobada,
     decidirSincronizacion: decidirSincronizacion, creoContrasena: creoContrasena, validarFilaPadron: validarFilaPadron,
@@ -430,5 +511,6 @@ if (typeof module !== 'undefined') {
     registroAprobacion: registroAprobacion,
     planearAvisos: planearAvisos, tocaResumenRafaga: tocaResumenRafaga, tocaResumenDiario: tocaResumenDiario,
     correoSolicitud: correoSolicitud, correoRafaga: correoRafaga, correoDiario: correoDiario, correoAlerta: correoAlerta,
-    prepararCatalogo: prepararCatalogo, prepararContactosEstudios: prepararContactosEstudios, fichaNueva: fichaNueva };
+    prepararCatalogo: prepararCatalogo, prepararContactosEstudios: prepararContactosEstudios, fichaNueva: fichaNueva,
+    revisarSubida: revisarSubida, evaluarRecurso: evaluarRecurso, nombreArchivo: nombreArchivo, FORMATOS_DOC: FORMATOS_DOC };
 }

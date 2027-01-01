@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="../codigo/css/laed-comunidad.css">
 <link rel="stylesheet" href="../codigo/css/laed-acceso.css">
 <link rel="stylesheet" href="../codigo/css/laed-ui.css">
+<link rel="stylesheet" href="../codigo/css/laed-visor.css">
 <style>
 /* ── BOLSA DE TRABAJO ── */
 .stats{display:flex;gap:28px;margin-top:28px;flex-wrap:wrap}
@@ -18,25 +19,13 @@
 .note+.note{margin-top:4px}
 .note b{color:var(--white);font-weight:500}
 .note .warn{color:var(--accent)}
-nav.tabs{position:sticky;top:64px;z-index:40;background:var(--dark);border-bottom:1px solid var(--rule)}
-@media(max-width:959px){nav.tabs{top:56px}}
-/* Barra de pestañas: completa en escritorio e iPad (4 columnas iguales);
-   en móvil se desliza con imán, con bordes difuminados y flechas que indican que hay más. */
+nav.tabs{position:sticky;top:var(--c-nav-h);z-index:40;background:var(--dark);border-bottom:1px solid var(--rule)}
+/* Barra de pestañas: completa en escritorio e iPad (columnas iguales); en móvil se desliza con imán.
+   El degradado y las flechas que indican que hay más los pone el componente compartido .lu-desl (laed-ui). */
 nav.tabs .wrap{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
-nav.tabs .tabs-in{position:relative}
-nav.tabs .tabs-arrow{display:none}
 @media(max-width:599px){
-  nav.tabs .wrap{display:flex;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding:0 var(--gutter);scrollbar-width:none;-webkit-overflow-scrolling:touch}
-  nav.tabs .wrap::-webkit-scrollbar{display:none}
+  nav.tabs .wrap{display:flex;scroll-snap-type:x proximity;scroll-padding:0 var(--gutter)}
   nav.tabs button{scroll-snap-align:start}
-  nav.tabs .tabs-in::before,nav.tabs .tabs-in::after{content:'';position:absolute;top:0;bottom:0;width:40px;pointer-events:none;z-index:1;opacity:0;transition:opacity .2s}
-  nav.tabs .tabs-in::before{left:0;background:linear-gradient(90deg,var(--dark),transparent)}
-  nav.tabs .tabs-in::after{right:0;background:linear-gradient(270deg,var(--dark),transparent)}
-  nav.tabs .tabs-in.mas-izq::before,nav.tabs .tabs-in.mas-der::after{opacity:1}
-  nav.tabs .tabs-arrow{position:absolute;top:50%;z-index:2;width:32px;height:32px;margin-top:-16px;display:grid;place-items:center;padding:0;background:var(--card);border:1px solid var(--rule);border-radius:50%;color:var(--accent);font-size:16px;line-height:1;cursor:pointer;opacity:0;visibility:hidden;transition:opacity .2s}
-  nav.tabs .tabs-arrow.izq{left:6px}
-  nav.tabs .tabs-arrow.der{right:6px}
-  nav.tabs .tabs-in.mas-izq .tabs-arrow.izq,nav.tabs .tabs-in.mas-der .tabs-arrow.der{opacity:1;visibility:visible}
 }
 nav.tabs button{flex:none;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.35;background:none;border:0;padding:14px 10px 11px;min-height:56px;cursor:pointer;color:var(--muted);border-bottom:3px solid transparent;white-space:normal;font-family:'DM Mono',monospace;font-size:12.5px;letter-spacing:.12em;text-transform:uppercase}
 nav.tabs button[aria-selected=true]{color:var(--white);border-color:var(--accent)}
@@ -49,7 +38,7 @@ nav.tabs button:hover{color:var(--white)}
 .tools input,.tools select,.filters select{min-height:46px;font:16px 'DM Sans',sans-serif;color:var(--white);border:1px solid var(--rule);background:var(--card);border-radius:var(--radius);padding:0 12px;width:100%}
 .chips{display:flex;flex-wrap:wrap;gap:8px;padding:16px 0 8px}
 @media(max-width:599px){.chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;margin-right:calc(var(--gutter) * -1);padding-right:var(--gutter)}}
-.chips button{flex:none;border:1px solid var(--rule);background:transparent;color:var(--white);border-radius:var(--radius);padding:8px 14px;min-height:40px;cursor:pointer;font-family:'DM Mono',monospace;font-size:12px;letter-spacing:.06em}
+.chips button{flex:none;border:1px solid var(--rule);background:transparent;color:var(--white);border-radius:var(--radius);padding:8px 14px;min-height:44px;cursor:pointer;font-family:'DM Mono',monospace;font-size:12px;letter-spacing:.06em}
 .chips button[aria-pressed=true]{background:var(--accent);color:var(--dark);border-color:var(--accent);font-weight:700}
 .chips em{font-style:normal;opacity:.6;margin-left:6px}
 .filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;padding:8px 0 0}
@@ -89,13 +78,10 @@ dt{color:var(--muted)}
 .cg button{text-align:left;background:var(--card);color:var(--white);border:0;border-left:4px solid var(--faint);border-radius:var(--radius);padding:14px 16px;cursor:pointer;min-height:68px;display:flex;justify-content:space-between;gap:8px;align-items:center;font:inherit}
 .cg button:hover{border-left-color:var(--accent)}
 .cg b{font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:34px;color:var(--accent)}
-.cg .z b{color:var(--faint)}
+.cg .z b{color:var(--muted)}
 .cg small{display:block;color:var(--muted);font-size:13px}
 
 /* ── Herramientas personales: bitácora, cover letter y guía ── */
-.herr-nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
-.herr-nav a{font-family:'DM Mono',monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--white);border:1px solid var(--rule);border-radius:var(--radius);padding:10px 14px;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
-.herr-nav a:hover{border-color:var(--accent);color:var(--accent)}
 .herr{border-top:1px solid var(--rule);padding:64px 0;scroll-margin-top:72px}
 .herr h2{font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:clamp(34px,3.8vw,54px);letter-spacing:.04em;line-height:1;margin-top:8px}
 .herr h2 span{color:var(--accent)}
@@ -119,7 +105,7 @@ dt{color:var(--muted)}
 .mp-n{background:var(--card);border-radius:var(--radius);padding:12px}
 .mp-n b{display:block;font-family:'Bebas Neue',sans-serif;font-size:34px;font-weight:400;line-height:1;color:var(--accent)}
 .mp-n span{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-.mp-n.cero b{color:var(--faint)}
+.mp-n.cero b{color:var(--muted)}
 .mp-agregar{background:var(--card);border-radius:var(--radius);padding:4px 16px;margin-bottom:16px}
 .mp-agregar summary,.guia summary,.mp-hist summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:500}
 .mp-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:8px 0 16px}
@@ -133,7 +119,7 @@ dt{color:var(--muted)}
 .mp-hist ol{margin:4px 0 0;padding-left:20px;font-size:13px;color:var(--muted)}
 .st.mp-seleccionado{border-color:var(--ok);color:var(--ok)}
 .st.mp-entrevista,.st.mp-en_revision{border-color:var(--accent);color:var(--accent)}
-.st.mp-rechazado{color:var(--faint)}
+.st.mp-rechazado{color:var(--muted)}
 .c-aviso-b{font-size:14px;color:var(--muted)}
 .c-aviso-b[data-tipo=error],.mp-msg[data-tipo=error]{color:var(--bad)}
 .mp-msg[data-tipo=ok]{color:var(--ok)}
@@ -144,7 +130,7 @@ dt{color:var(--muted)}
 .cl-radio,.cl-check{display:flex!important;gap:8px;align-items:center;min-height:40px;color:var(--white)!important;font-size:15px!important}
 .cl-radio input,.cl-check input{width:20px;height:20px;min-height:0;accent-color:var(--accent)}
 .cl-editor label{font-size:13px;color:var(--muted);display:block;margin-bottom:6px}
-#cl-texto{font:15px/1.55 'DM Sans',sans-serif;resize:vertical}
+#cl-texto{font:16px/1.55 'DM Sans',sans-serif;resize:vertical}
 .cl-cuenta{font-size:12.5px;color:var(--muted);margin-top:6px}
 .cl-botones{margin:10px 0 4px}
 .cl-h3{font-family:'DM Mono',monospace;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:20px 0 8px;font-weight:500}
@@ -168,38 +154,6 @@ dt{color:var(--muted)}
 .guia a{color:var(--accent)}
 .reels-ir{max-width:860px;margin:0 0 16px;padding:12px 16px;border:1px solid var(--rule);border-radius:var(--radius);line-height:1.55;color:var(--muted)}
 .reels-ir b{color:var(--white);font-weight:500}
-.gr-filtros{padding-top:4px}
-.gr-cuenta{font-family:'DM Mono',monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:8px 0 14px}
-.gr-lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
-.gr-card{background:var(--card);border:1px solid var(--rule);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column}
-.gr-mini{position:relative;aspect-ratio:16/9;background:#141414;overflow:hidden}
-.gr-mini img{width:100%;height:100%;object-fit:cover;display:block}
-.gr-mini.vacia::before{content:attr(data-ini);position:absolute;inset:0;display:grid;place-items:center;font-family:'Bebas Neue',sans-serif;font-size:56px;letter-spacing:.06em;color:var(--accent);opacity:.55}
-.gr-mini[data-video]::after{content:"▶";position:absolute;right:10px;bottom:10px;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:rgba(10,10,10,.72);color:var(--accent);font-size:13px}
-.gr-nivel{position:absolute;left:10px;top:10px;background:rgba(10,10,10,.78);color:var(--accent);border:1px solid rgba(255,224,51,.35);border-radius:999px;padding:4px 10px;font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;max-width:calc(100% - 20px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.gr-cuerpo{padding:14px 16px 16px;display:flex;flex-direction:column;gap:4px;flex:1}
-.gr-cuerpo h4{margin:0;font-size:17px;font-weight:500;line-height:1.3}
-.gr-rol{margin:0;color:var(--accent);font-family:'DM Mono',monospace;font-size:12px;letter-spacing:.04em}
-.gr-meta{margin:0;color:var(--muted);font-size:13px}
-.gr-obs{margin:6px 0 10px;color:var(--muted);font-size:14px;line-height:1.55;flex:1}
-.gr-acc{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}
-.gr-ver{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--accent);border-radius:var(--radius);background:transparent;color:var(--accent);font-family:'DM Mono',monospace;font-size:12px;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;text-decoration:none}
-.gr-ver:hover,.gr-ver:focus-visible{background:var(--accent);color:var(--dark)}
-.gr-fuente{display:inline-flex;align-items:center;min-height:44px;color:var(--muted);font-size:13px}
-.gr-fuente:hover{color:var(--white)}
-.gr-visor{border:0;padding:0;margin:auto;background:transparent;max-width:min(1000px,94vw);width:100%;max-height:94vh;overflow:auto;color:var(--white)}
-.gr-visor::backdrop{background:rgba(0,0,0,.82)}
-.gr-v-caja{position:relative;background:var(--card);border:1px solid var(--rule);border-radius:var(--radius);overflow:hidden}
-.gr-v-marco{aspect-ratio:16/9;background:#000}
-.gr-v-marco iframe{width:100%;height:100%;border:0;display:block}
-.gr-v-info{padding:16px 20px 20px}
-.gr-v-info h3{margin:0 0 4px;font-size:20px;font-weight:500}
-.gr-v-meta{margin:0 0 8px;color:var(--accent);font-family:'DM Mono',monospace;font-size:12px}
-.gr-v-info p{line-height:1.55}
-.gr-v-enlaces{display:flex;flex-wrap:wrap;gap:4px 18px}
-.gr-v-enlaces a{display:inline-flex;align-items:center;min-height:44px;color:var(--accent)}
-.gr-v-cerrar{position:absolute;top:8px;right:8px;z-index:2;width:44px;height:44px;border-radius:50%;border:1px solid var(--rule);background:rgba(10,10,10,.8);color:var(--white);font-size:16px;cursor:pointer}
-@media(max-width:599px){.gr-lista{grid-template-columns:1fr}.gr-v-info{padding:14px 16px 16px}}
 </style>
 </head>
 <body>
@@ -211,6 +165,7 @@ dt{color:var(--muted)}
       <li><a href="../index.html#ecosistema">Comunidad</a></li>
       <li><a href="../alumnos/index.html">Guías</a></li>
       <li><a href="../practicas/index.html">Prácticas</a></li>
+      <li><a href="../festivales/index.html">Festivales</a></li>
       <li><a href="./index.html" aria-current="page">Bolsa</a></li>
       <li><a href="../exlaed/index.html">ExLAED</a></li>
       <li><a href="../actualiza/index.html">Mis datos</a></li>
@@ -229,7 +184,7 @@ dt{color:var(--muted)}
   <nav class="herr-nav" id="herr-nav" aria-label="Herramientas de la bolsa" hidden><a href="#mis-postulaciones">Seguimiento de postulaciones</a><a href="#cover-letter">Cover letter</a><a href="#guia">Qué revisan los estudios</a><a href="#galeria-reels">Reels de referencia</a></nav>
 </section>
 
-<nav class="tabs" aria-label="Tipos de vacante"><div class="tabs-in" id="tabs-in"><button type="button" class="tabs-arrow izq" aria-label="Ver pestañas anteriores" tabindex="-1">‹</button><div class="wrap" id="tabs" role="tablist"></div><button type="button" class="tabs-arrow der" aria-label="Ver más pestañas" tabindex="-1">›</button></div></nav>
+<nav class="tabs" aria-label="Tipos de vacante"><div class="wrap" id="tabs" role="tablist"></div></nav>
 
 <section class="wrap">
   <div class="tools">
@@ -406,7 +361,7 @@ dt{color:var(--muted)}
 </div></section>
 <dialog class="gr-visor" id="gr-visor" aria-labelledby="gr-v-nombre">
   <div class="gr-v-caja">
-    <button type="button" class="gr-v-cerrar" id="gr-v-cerrar" aria-label="Cerrar el reel">✕</button>
+    <button type="button" class="gr-v-cerrar" id="gr-v-cerrar" aria-label="Cerrar el reel">×</button>
     <div class="gr-v-marco" id="gr-v-marco"></div>
     <div class="gr-v-info">
       <h3 id="gr-v-nombre"></h3>
@@ -435,100 +390,6 @@ dt{color:var(--muted)}
 <script src="./bolsa-personal.js"></script>
 <script src="./bolsa-herramientas.js"></script>
 <script src="./galeria-reels.js"></script>
-<script>
-{
-const D=["Modelado 3D","Texturizado y materiales","Iluminación 3D","Animación 3D","Arte conceptual","Animación 2D","Storyboard","Game Art / 3D videojuegos","Unreal Engine Artist (Junior)","Rigging Artist","Character FX Artist (Junior)","FX / VFX Artist"];
-const NE="No especificado";
-/* Las vacantes son el catálogo «vacantes» de Firestore, que publica cada día .github/workflows/actualizar-vacantes.yml */
-let J=[];
-const MXL={g:"Confirmado",y:"Ubicación por confirmar",r:"No elegible sin visa"};
-const today=new Date();today.setHours(0,0,0,0);
-const pd=s=>{if(!s)return null;const[a,b,c]=s.split("-").map(Number);return new Date(a,b-1,c)};
-const days=d=>Math.round((d-today)/864e5);
-const fmt=s=>s?pd(s).toLocaleDateString("es-MX",{day:"numeric",month:"short",year:"numeric"}):NE;
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const prep=()=>J.forEach(j=>{const p=pd(j.pub),c=pd(j.cierre);j.soft=j.soft||[];j.disc=j.disc||[];j.url=j.url||"";
-  j.estado=(c&&days(c)<0)||j.enlace==="caido"?"Vencida":p&&days(p)>=-7?"Nueva":c&&days(c)<=7?"Por vencer":"Activa";
-  j.remInt=j.modo==="Remoto internacional";});
-
-let S={tab:"todas",disc:"",q:"",sort:"new",nivel:"",pais:"",modo:"",mx:"",estado:""};
-const $=i=>document.getElementById(i);
-const opts=(id,label,vals)=>{$(id).innerHTML=`<option value="">${label}</option>`+vals.map(v=>`<option>${esc(v)}</option>`).join("")};
-opts("nivel","Todos",["Internship","Graduate","Entry Level","Junior","Mid",NE]);
-
-opts("modo","Todas",["Remoto internacional","Remoto México/LATAM","Híbrido","Presencial (México)","Presencial (extranjero)","No especificada (México)"]);
-$("mx").innerHTML='<option value="">Todas</option><option value="g">Confirmado</option><option value="y">Ubicación por confirmar</option><option value="r">No elegible sin visa</option>';
-opts("estado","Todos",["Nueva","Activa","Por vencer","Vencida"]);
-
-const TABS=[["todas","Nivel inicial"],["practicas","Prácticas profesionales"],["mexico","Abiertas a México"],["remoto","Remotas internacionales"],["prueba","Con prueba técnica"]];
-const inTab=(j,k)=>k==="practicas"?j.nivel==="Internship"&&j.mx==="g"&&j.estado!=="Vencida":k==="mexico"?j.mx==="g":k==="remoto"?j.remInt&&j.nivel!=="Mid":k==="prueba"?!!j.test:j.nivel!=="Mid";
-const base=()=>J.filter(j=>inTab(j,S.tab));
-function filt(){const q=S.q.trim().toLowerCase();
-  let r=base().filter(j=>(!S.disc||j.disc.includes(S.disc))&&(!S.nivel||j.nivel===S.nivel)&&(!S.pais||j.pais===S.pais)&&(!S.modo||j.modo===S.modo)&&(!S.mx||j.mx===S.mx)&&(!S.estado||j.estado===S.estado)&&(!q||[j.estudio,j.puesto,j.soft.join(" "),j.req,j.disc.join(" ")].join(" ").toLowerCase().includes(q)));
-  const t=s=>s?pd(s).getTime():null;
-  r.sort((a,b)=>{if(S.sort==="close"){const x=t(a.cierre)??9e15,y=t(b.cierre)??9e15;return x-y}
-    const x=t(a.pub)??-1,y=t(b.pub)??-1;return S.sort==="new"?y-x:x-y});
-  /* En Prácticas van primero las confirmadas para México y, dentro de cada grupo, las remotas */
-  if(S.tab==="practicas"){const rk=j=>(j.mx==="g"?0:2)+(/^Remoto/.test(j.modo)?0:1);r.sort((a,b)=>rk(a)-rk(b))}
-  return r}
-function card(j){return `<article class="job${j.estado==="Vencida"?" off":""}">
-  <div class="top"><div><div class="studio">${esc(j.estudio)}</div><h3>${esc(j.puesto)}</h3></div><span class="st ${j.estado.replace(" ","")}">${j.estado}</span></div>${j.verif?"":`<div class="nv">${j.oficial?"Tomada del portal oficial del estudio":"Tomada de la hoja comunitaria, sin verificar en la fuente original"}</div>`}
-  <div class="tags">${j.disc.map(d=>`<span>${esc(d)}</span>`).join("")}<span>${esc(j.nivel)}</span><span>${esc(j.modo)}</span></div>
-  <div class="mx ${j.mx}"><i></i><div><b>Desde México: ${MXL[j.mx]}.</b> ${esc(j.mxn)}</div></div>
-  <dl><dt>País</dt><dd>${esc(j.pais)}${j.ciudad?" · "+esc(j.ciudad):""}</dd>
-  <dt>Requisitos</dt><dd>${esc(j.req)}</dd>
-  <dt>Software</dt><dd>${j.soft.length?esc(j.soft.join(", ")):NE}</dd>
-  <dt>Experiencia</dt><dd>${esc(j.exp)}</dd>${j.pago?`<dt>Pago</dt><dd>${esc(j.pago)}</dd>`:""}
-  <dt>Publicada</dt><dd>${j.pub?(j.pub_aprox?"Aprox. ":"")+fmt(j.pub):NE}</dd>${j.verif&&j.verificado?`<dt>Verificada</dt><dd>${fmt(j.verificado)}</dd>`:""}
-  <dt>Cierre</dt><dd>${j.cierre?fmt(j.cierre):"No especificado"}</dd></dl>
-  ${j.test?`<div class="test"><b>Prueba técnica:</b> ${esc(j.test)}</div>`:""}
-  <div class="mia-caja" data-vid="${esc(j.id)}"></div>
-  <div class="act">${j.url?`<a class="go" href="${esc(j.url)}" target="_blank" rel="noopener">Aplicar</a>`:j.contacto?`<span class="go">${esc(j.contacto)}</span>`:""}${j.enlace==="caido"?`<span class="src">El enlace ya no responde: la vacante pudo cerrarse.</span>`:""}<button type="button" class="mini" data-carta="${esc(j.id)}">Escribir cover letter</button><span class="src">Fuente: ${esc(j.fuente)}</span></div>
-</article>`}
-function render(){
-  $("tabs").innerHTML=TABS.map(([k,l])=>{const n=J.filter(j=>inTab(j,k)).length;return `<button role="tab" data-t="${k}" aria-selected="${S.tab===k}">${l}<small>${n}</small></button>`}).join("");requestAnimationFrame(()=>bordesTabs());
-  const b=base();
-  $("disc").innerHTML=`<button data-d="" aria-pressed="${!S.disc}">Todas<em>${b.length}</em></button>`+D.map(d=>`<button data-d="${esc(d)}" aria-pressed="${S.disc===d}">${esc(d)}<em>${b.filter(j=>j.disc.includes(d)).length}</em></button>`).join("");
-  const r=filt();
-  $("intro").textContent=S.tab==="practicas"?"Prácticas profesionales e internships que aceptan candidatos en México por escrito o son en México. Las internships que no lo aclaran, o que piden permiso de trabajo en otro país, no aparecen aquí. Muchas piden estar inscrito en la universidad: revisa los requisitos en la publicación original.":S.tab==="mexico"?"Vacantes que confirman por escrito que aceptan candidatos en México, LATAM o de todo el mundo. Incluye puestos Mid que piden experiencia previa.":S.tab==="remoto"?"Vacantes remotas con sede fuera de México. Revisa el semáforo: la mayoría no dice si acepta candidatos mexicanos.":S.tab==="prueba"?"Vacantes que piden una prueba técnica o art test, con el tipo de evaluación.":`${r.length} vacantes de nivel inicial con los filtros actuales. Los puestos Mid abiertos a México están en su propia pestaña.`;
-  $("list").innerHTML=r.length?r.map(card).join(""):`<div class="empty">Ninguna vacante activa coincide con estos filtros${S.disc?" en "+esc(S.disc):""}. Quita alguno o vuelve en unos días: la bolsa se renueva cada mañana.</div>`;
-  const act=J.filter(j=>j.estado!=="Vencida");
-  $("stats").innerHTML=[[act.filter(j=>j.nivel!=="Mid").length,"nivel inicial"],[J.filter(j=>j.estado==="Nueva").length,"nuevas"],[J.filter(j=>j.mx==="g").length,"confirmadas MX"]].map(([n,l])=>`<div><b>${n}</b><span>${l}</span></div>`).join("");
-  window.LAEDBolsaHerr&&LAEDBolsaHerr.pintado();
-  $("cg").innerHTML=D.map(d=>{const n=act.filter(j=>j.disc.includes(d)).length;return `<button data-d="${esc(d)}" class="${n?"":"z"}"><span>${esc(d)}<small>${n?"vacantes activas":"Sin vacantes activas"}</small></span><b>${n}</b></button>`}).join("");
-}
-$("tabs").addEventListener("click",e=>{const t=e.target.closest("[data-t]");if(t){S.tab=t.dataset.t;S.disc="";render();bordesTabs(true)}});
-/* Barra de pestañas en móvil: indica si hay más a los lados y mantiene visible la pestaña activa */
-function bordesTabs(centrar){
-  const w=$("tabs"),box=$("tabs-in");if(!w||!box)return;
-  box.classList.toggle("mas-izq",w.scrollLeft>4);
-  box.classList.toggle("mas-der",w.scrollLeft+w.clientWidth<w.scrollWidth-4);
-  if(centrar){const a=w.querySelector('[aria-selected="true"]');if(a&&w.scrollWidth>w.clientWidth)w.scrollTo({left:a.offsetLeft-(w.clientWidth-a.offsetWidth)/2,behavior:"smooth"})}
-}
-$("tabs").addEventListener("scroll",()=>bordesTabs(),{passive:true});
-window.addEventListener("resize",()=>bordesTabs());
-document.querySelectorAll(".tabs-arrow").forEach(b=>b.addEventListener("click",()=>{const w=$("tabs");w.scrollBy({left:(b.classList.contains("izq")?-1:1)*w.clientWidth*.7,behavior:"smooth"})}));
-/* Flechas ← → entre pestañas (patrón de tablist accesible) */
-$("tabs").addEventListener("keydown",e=>{if(e.key!=="ArrowRight"&&e.key!=="ArrowLeft")return;const bs=[...$("tabs").querySelectorAll("[data-t]")];const i=bs.findIndex(b=>b.getAttribute("aria-selected")==="true");const n=bs[(i+(e.key==="ArrowRight"?1:-1)+bs.length)%bs.length];e.preventDefault();n.click();$("tabs").querySelector('[aria-selected="true"]').focus()});
-$("disc").addEventListener("click",e=>{const t=e.target.closest("[data-d]");if(t){S.disc=t.dataset.d;render()}});
-$("cg").addEventListener("click",e=>{const t=e.target.closest("[data-d]");if(t){S.tab="todas";S.disc=t.dataset.d;render();window.scrollTo({top:0,behavior:"smooth"})}});
-$("q").addEventListener("input",e=>{S.q=e.target.value;render()});
-["sort","nivel","pais","modo","mx","estado"].forEach(k=>$(k).addEventListener("change",e=>{S[k]=e.target.value;render()}));
-const T=(location.hash||"").slice(1);if(["practicas","mexico","remoto","prueba"].includes(T))S.tab=T;
-const fechaLarga=iso=>new Date(iso).toLocaleString("es-MX",{day:"numeric",month:"long",year:"numeric",hour:"2-digit",minute:"2-digit"});
-const start=()=>{
-  $("list").innerHTML=`<div class="empty">Cargando vacantes…</div>`;
-  LAEDAuth.catalogo("vacantes","./vacantes.json").then(data=>{
-    J=Array.isArray(data.vacantes)?data.vacantes:[];prep();window.LAEDBolsaHerr&&LAEDBolsaHerr.vacantes(J);
-    opts("pais","Todos",[...new Set(J.map(j=>j.pais))].sort());
-    const vieja=(Date.now()-new Date(data.generado).getTime())>36*36e5;const est=Array.isArray(data.estudios)?data.estudios:[];
-    $("upd").innerHTML=`Última actualización: <b>${esc(fechaLarga(data.generado))}</b> · se renueva cada mañana con los portales de empleo de los estudios${est.length?` (hoy respondieron ${est.filter(x=>x.ok).length} de ${est.length})`:""}, la <a href="${esc((data.fuentes&&data.fuentes[0]&&data.fuentes[0].url)||"#")}" target="_blank" rel="noopener">hoja comunitaria</a> y las vacantes que verifica LAED. Solo aparecen publicaciones de los últimos ${data.ventana_dias||30} días.`+(vieja?` <b class="warn">La actualización automática lleva más de un día sin correr: algunas vacantes pueden haber cerrado.</b>`:"");
-    $("q").value=S.q;["sort","nivel","pais","modo","mx","estado"].forEach(k=>$(k).value=S[k]);render();
-  }).catch(()=>{$("list").innerHTML=`<div class="empty">No se pudieron cargar las vacantes. Revisa tu conexión y recarga la página en unos minutos.</div>`;});
-};
-LAEDAuth.guard({titulo:'Vacantes y <span>bolsa de trabajo</span>',texto:'Entra con tu cuenta ExLAED para ver vacantes de animación, VFX y videojuegos y llevar el seguimiento de tus postulaciones. Si eres alumno, a partir de 7.º semestre tu espacio es Prácticas profesionales.',textoEn:'Sign in with your LAED Community alumni account to see animation, VFX and games openings. Current students from 7th semester on use Internships.',opciones:['egresado'],onReady:s=>{$("who").textContent=s.correo+" · "+LAEDAuth.perfiles[s.perfil];$("herr-nav").hidden=false;start();LAEDBolsaHerr.iniciar(s).catch(()=>{})}});
-$("out").addEventListener("click",()=>{LAEDAuth.signOut();location.reload()});
-}
-</script>
+<script src="./bolsa-vacantes.js"></script>
 </body>
 </html>

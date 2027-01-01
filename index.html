@@ -62,6 +62,7 @@
   </div>
 </nav>
 
+<main id="main">
 <!-- ── Encabezado ── -->
 <section id="hero">
   <video class="hero-grid" autoplay muted loop playsinline preload="auto">
@@ -910,7 +911,7 @@
   </div>
   <dialog class="cv-dlg" id="dlg-convenios" aria-labelledby="cv-title">
     <div class="cv-in">
-      <button type="button" class="cv-close" data-cerrar aria-label="Cerrar" data-en-aria-label="Close"><span aria-hidden="true">✕</span></button>
+      <button type="button" class="cv-close" data-cerrar aria-label="Cerrar" data-en-aria-label="Close"><span aria-hidden="true">×</span></button>
       <div class="cv-head">
         <div class="cv-stat"><b>30</b><span data-i18n="379">convenios internacionales</span></div>
         <div>
@@ -1084,12 +1085,13 @@
     <p class="eco-intro" data-i18n="329">Guías y herramientas de soporte para tu trayectoria: una biblioteca de consulta por disciplina y software, exclusiva para alumnos actuales.</p>
     <div class="eco-grid">
       <a class="eco-card" href="./alumnos/index.html"><span class="eco-n">01</span><h3 data-i18n="330">Guías y herramientas de soporte para tu trayectoria</h3><p data-i18n="331">Biblioteca de guías, tutoriales y videos cortos por disciplina y software.</p><span class="eco-tag lock" data-i18n="332">Requiere matrícula</span></a>
-      <a class="eco-card" href="./alumnos/index.html#hardware"><span class="eco-n">02</span><h3 data-i18n="333">Manual de hardware</h3><p data-i18n="334">Qué computadora necesitas en cada etapa de la carrera.</p><span class="eco-tag lock" data-i18n="335">Biblioteca · Hardware</span></a>
-      <a class="eco-card" href="./alumnos/index.html#render"><span class="eco-n">03</span><h3 data-i18n="336">Render en Unreal Engine</h3><p data-i18n="337">Variables de consola de Movie Render Queue para cinemáticas.</p><span class="eco-tag lock" data-i18n="338">Biblioteca · Render</span></a>
-      <a class="eco-card" href="./alumnos/index.html#pipeline"><span class="eco-n">04</span><h3 data-i18n="339">Estructura de proyectos en UE5</h3><p data-i18n="340">Nomenclatura de assets y organización de carpetas.</p><span class="eco-tag lock" data-i18n="341">Biblioteca · Proyectos</span></a>
+      <a class="eco-card" href="./alumnos/hardware/index.html"><span class="eco-n">02</span><h3 data-i18n="333">Manual de hardware</h3><p data-i18n="334">Qué computadora necesitas en cada etapa de la carrera.</p><span class="eco-tag lock" data-i18n="335">Biblioteca · Hardware</span></a>
+      <a class="eco-card" href="./alumnos/unreal-render/index.html"><span class="eco-n">03</span><h3 data-i18n="336">Render en Unreal Engine</h3><p data-i18n="337">Variables de consola de Movie Render Queue para cinemáticas.</p><span class="eco-tag lock" data-i18n="338">Biblioteca · Render</span></a>
+      <a class="eco-card" href="./alumnos/unreal-estructura/index.html"><span class="eco-n">04</span><h3 data-i18n="339">Estructura de proyectos en UE5</h3><p data-i18n="340">Nomenclatura de assets y organización de carpetas.</p><span class="eco-tag lock" data-i18n="341">Biblioteca · Proyectos</span></a>
       <a class="eco-card" href="./practicas/index.html"><span class="eco-n">05</span><h3 data-i18n="348">Prácticas profesionales</h3><p data-i18n="349">Estudios con convenio LAED y vacantes de prácticas. Tú aplicas; aquí registras tu envío con evidencia y tu profesor le da seguimiento.</p><span class="eco-tag lock" data-i18n="350">Requiere matrícula</span></a>
       <a class="eco-card" href="./bolsa/index.html#mexico"><span class="eco-n">06</span><h3 data-i18n="345">Vacantes abiertas a México</h3><p data-i18n="346">Oportunidades de nivel inicial que aceptan candidatos desde México.</p><span class="eco-tag lock" data-i18n="347">Requiere matrícula</span></a>
       <a class="eco-card" href="./alumnos/referencias/index.html"><span class="eco-n">07</span><h3 data-i18n="454">Referencias de VFX</h3><p data-i18n="455">Efectos de videojuegos, cine y animación por elemento, tipo de efecto y estilo visual.</p><span class="eco-tag lock" data-i18n="456">Requiere cuenta</span></a>
+      <a class="eco-card" href="./festivales/index.html"><span class="eco-n">08</span><h3 data-i18n="457">Ruta de festivales</h3><p data-i18n="458">Estrategia para llevar tu cortometraje a festivales, checklist de materiales y calendario de 72 festivales.</p><span class="eco-tag lock" data-i18n="459">Requiere cuenta</span></a>
     </div>
   </div>
 
@@ -1099,9 +1101,10 @@
       <a class="eco-card" href="./exlaed/index.html"><span class="eco-n">01</span><h3 data-i18n="307">ExLAED</h3><p data-i18n="308">Tu espacio como egresado de LAED.</p><span class="eco-tag lock" data-i18n="309">Requiere matrícula</span></a>
       <a class="eco-card" href="./bolsa/index.html"><span class="eco-n">02</span><h3 data-i18n="310">Bolsa de trabajo y vacantes</h3><p data-i18n="311">Vacantes por disciplina, nivel y país.</p><span class="eco-tag lock" data-i18n="312">Requiere matrícula</span></a>
       <a class="eco-card" href="./actualiza/index.html"><span class="eco-n">03</span><h3 data-i18n="326">Actualiza tus datos</h3><p data-i18n="327">Contacto, estudio actual, portafolio e intereses.</p><span class="eco-tag lock" data-i18n="328">Requiere matrícula</span></a>
-      <a class="eco-card" href="#egresados"><span class="eco-n">04</span><h3 data-i18n="313">Historias de egresados</h3><p data-i18n="314">Dónde trabajan hoy los egresados de LAED.</p><span class="eco-tag" data-i18n="315">Ver en esta página</span></a>
-      <div class="eco-card soon"><span class="eco-n">05</span><h3 data-i18n="316">Comparte una vacante</h3><p data-i18n="317">Publica oportunidades de tu estudio para la comunidad.</p><span class="eco-tag" data-i18n="318">Próximamente</span></div>
-      <div class="eco-card soon"><span class="eco-n">06</span><h3 data-i18n="319">Mentorías</h3><p data-i18n="320">Revisión de portafolio y reel con egresados.</p><span class="eco-tag" data-i18n="321">Próximamente</span></div>
+      <a class="eco-card" href="./festivales/index.html"><span class="eco-n">04</span><h3 data-i18n="457">Ruta de festivales</h3><p data-i18n="458">Estrategia para llevar tu cortometraje a festivales, checklist de materiales y calendario de 72 festivales.</p><span class="eco-tag lock" data-i18n="459">Requiere cuenta</span></a>
+      <a class="eco-card" href="#egresados"><span class="eco-n">05</span><h3 data-i18n="313">Historias de egresados</h3><p data-i18n="314">Dónde trabajan hoy los egresados de LAED.</p><span class="eco-tag" data-i18n="315">Ver en esta página</span></a>
+      <div class="eco-card soon"><span class="eco-n">06</span><h3 data-i18n="316">Comparte una vacante</h3><p data-i18n="317">Publica oportunidades de tu estudio para la comunidad.</p><span class="eco-tag" data-i18n="318">Próximamente</span></div>
+      <div class="eco-card soon"><span class="eco-n">07</span><h3 data-i18n="319">Mentorías</h3><p data-i18n="320">Revisión de portafolio y reel con egresados.</p><span class="eco-tag" data-i18n="321">Próximamente</span></div>
     </div>
   </div>
 </section>
@@ -1383,6 +1386,8 @@
     <a href="mailto:christian.mendez@udem.edu" class="btn-g cta-btn" data-i18n="169">Contactar al director</a>
   </div>
 </section>
+
+</main>
 
 <!-- ── Pie de página ── -->
 <footer>

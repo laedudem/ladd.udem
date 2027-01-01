@@ -1,0 +1,230 @@
+/* Estilos originales de la guía (repositorio laedudem/HARDWARE-LAED), acotados a .rec-hardware para convivir con Comunidad LAED. Generado con integrar.py; los ajustes de integración van en codigo/css/guia-recurso.css. */.rec-hardware{--void:#070709;--obsidian:#0d0d14;--deep:#12121e;--surface:#1a1a2e;--card:#1e1e32;--border:#2a2a45;--muted:#3a3a5c;--violet:#6d28d9;--violet-glow:#7c3aed;--royal:#2563eb;--royal-light:#3b82f6;--coral:#f43f5e;--coral-soft:#fb7185;--gold:#f59e0b;--mint:#10b981;--text-primary:#f8f8ff;--text-secondary:#c4c4dc;--text-muted:#7a7a9a;--text-xs:13px;--text-sm:15px;--text-base:17px;--text-lg:19px;--text-xl:22px;--text-2xl:28px;--text-3xl:36px}
+.rec-hardware{scroll-behavior:smooth}
+.rec-hardware{background-color:var(--void);color:var(--text-primary);font-family:DM Sans,sans-serif;font-size:var(--text-base);-webkit-font-smoothing:antialiased;line-height:1.65}
+.rec-hardware h1,
+.rec-hardware h2,
+.rec-hardware h3,
+.rec-hardware h4,
+.rec-hardware h5{letter-spacing:-.02em;font-family:'DM Sans',sans-serif;line-height:1.2}
+.rec-hardware p,
+.rec-hardware li{font-size:var(--text-base);line-height:1.7}
+.rec-hardware .font-mono{font-family:'DM Mono',monospace}
+.rec-hardware ::-webkit-scrollbar{width:6px}
+.rec-hardware ::-webkit-scrollbar-track{background:var(--obsidian)}
+.rec-hardware ::-webkit-scrollbar-thumb{background:var(--muted);border-radius:3px}
+.rec-hardware ::-webkit-scrollbar-thumb:hover{background:var(--violet)}
+.rec-hardware .grad-violet{background:linear-gradient(135deg,#6d28d9,#2563eb)}
+.rec-hardware .grad-coral{background:linear-gradient(135deg,#f43f5e,#f59e0b)}
+.rec-hardware .text-grad-violet{background:linear-gradient(90deg,#a78bfa,#60a5fa);-webkit-text-fill-color:transparent;-webkit-background-clip:text;background-clip:text}
+.rec-hardware .text-grad-coral{background:linear-gradient(90deg,#f43f5e,#f59e0b);-webkit-text-fill-color:transparent;-webkit-background-clip:text;background-clip:text}
+.rec-hardware .section-wrap{max-width:1200px;margin:0 auto;padding:0 32px}
+.rec-hardware .card-base{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:28px;transition:border-color .2s,transform .2s}
+.rec-hardware .card-base:hover{border-color:var(--muted)}
+/* El levantamiento al pasar el cursor, solo con mouse (en pantallas táctiles quedaba «pegado») */
+@media (hover:hover) and (pointer:fine){.rec-hardware .card-base:hover{transform:translateY(-2px)}}
+.rec-hardware .check-item{border-bottom:1px solid var(--border);cursor:pointer;align-items:flex-start;gap:14px;padding:12px 0;transition:opacity .15s;display:flex}
+.rec-hardware .check-item:last-child{border-bottom:none}
+.rec-hardware .check-item.done{opacity:.45;text-decoration:line-through}
+.rec-hardware .check-item span{font-size:var(--text-sm);line-height:1.55}
+.rec-hardware .check-box{border:2px solid var(--muted);border-radius:var(--radius);justify-content:center;align-items:center;width:22px;min-width:22px;height:22px;margin-top:1px;transition:color 0.15s ease,background-color 0.15s ease,border-color 0.15s ease,opacity 0.15s ease,transform 0.15s ease;display:flex}
+.rec-hardware .check-box.checked{background:var(--violet);border-color:var(--violet)}
+.rec-hardware .check-box.checked span{color:#fff;font-size:13px}
+.rec-hardware .timeline-line{background:linear-gradient(to bottom, var(--violet), var(--royal), var(--coral));width:2px;position:absolute;top:0;bottom:0;left:16px}
+.rec-hardware .timeline-dot{z-index:1;border-radius:50%;justify-content:center;align-items:center;width:34px;min-width:34px;height:34px;font-family:'DM Mono',monospace;font-size:12px;font-weight:700;display:flex;position:relative}
+.rec-hardware .progress-bar{background:var(--border);border-radius:var(--radius);height:7px;overflow:hidden}
+.rec-hardware .progress-fill{border-radius:var(--radius);height:100%;transition:width .4s}
+.rec-hardware .input-base{background:var(--deep);border:1px solid var(--border);width:100%;color:var(--text-primary);font-size:var(--text-sm);border-radius:var(--radius);outline:none;padding:12px 16px;font-family:DM Sans,sans-serif;transition:border-color .15s}
+.rec-hardware .input-base:focus{border-color:var(--violet)}
+.rec-hardware .input-base::placeholder{color:var(--text-muted)}
+.rec-hardware select.input-base option{background:var(--deep)}
+@media (hover:hover) and (pointer:fine){}
+.rec-hardware .tag{letter-spacing:.04em;border-radius:var(--radius);align-items:center;padding:4px 10px;font-family:'DM Mono',monospace;font-size:12px;font-weight:600;display:inline-flex}
+.rec-hardware .tag-2d{color:#a78bfa;background:#6d28d933}
+.rec-hardware .tag-3d{color:#60a5fa;background:#2563eb33}
+.rec-hardware .tag-exp{color:#fb7185;background:#f43f5e33}
+.rec-hardware .tag-mix{color:#fbbf24;background:#f59e0b33}
+.rec-hardware .tag-intl{color:#34d399;background:#10b98133}
+.rec-hardware .section-anchor{scroll-margin-top:80px}
+.rec-hardware .eyebrow{letter-spacing:.1em;color:var(--violet-glow);text-transform:uppercase;font-family:'DM Mono',monospace;font-size:12px}
+.rec-hardware .section-desc{color:var(--text-secondary);font-size:var(--text-base);max-width:640px;line-height:1.7}
+.rec-hardware .tip-box{font-size:var(--text-sm);color:var(--text-secondary);background:#6d28d914;border:1px solid #6d28d938;border-radius:var(--radius);padding:12px 16px;line-height:1.6}
+.rec-hardware .tip-box strong{color:var(--violet-glow);letter-spacing:.06em;font-family:'DM Mono',monospace;font-size:12px}
+
+@media (width<=900px){.rec-hardware .section-wrap{padding:0 24px}
+.rec-hardware .card-base{padding:22px}
+.rec-hardware section{padding-top:60px!important;padding-bottom:60px!important}
+}
+
+@media (width<=600px){.rec-hardware{--text-xs:13px;--text-sm:15px;--text-base:16px;--text-lg:18px;--text-xl:20px;--text-2xl:24px;--text-3xl:30px}
+.rec-hardware{font-size:var(--text-base)}
+.rec-hardware .section-wrap{padding:0 16px}
+.rec-hardware .card-base{border-radius:var(--radius);padding:18px}
+.rec-hardware section{padding-top:48px!important;padding-bottom:48px!important}
+.rec-hardware .timeline-line{left:12px}
+.rec-hardware .timeline-dot{width:28px;min-width:28px;height:28px;font-size:11px}
+.rec-hardware [style*=grid-template-columns]{grid-template-columns:1fr!important}
+}
+
+@media print{.rec-hardware nav{display:none!important}
+.rec-hardware{font-size:13px;color:#000!important;background:#fff!important}
+.rec-hardware .card-base{box-shadow:none!important;background:#fff!important;border:1px solid #ddd!important;transform:none!important}
+.rec-hardware h1,
+.rec-hardware h2,
+.rec-hardware h3,
+.rec-hardware h4{color:#111!important}
+.rec-hardware .text-grad-violet,
+.rec-hardware .text-grad-coral{-webkit-text-fill-color:#1a1a2e!important}
+.rec-hardware section{padding:24px 0!important}
+.rec-hardware a{color:#2563eb!important}
+
+}
+.rec-hardware .section-anchor{scroll-margin-top:132px}
+.rec-hardware .comp-icon-wrap{width:44px;height:44px;border-radius:var(--radius);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.rec-hardware .stage-panel{display:none}
+.rec-hardware .stage-panel.active{display:block}
+.rec-hardware .config-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:26px;display:flex;flex-direction:column;gap:14px}
+.rec-hardware .upgrade-row{display:flex;gap:16px;align-items:flex-start;padding:16px 0;border-bottom:1px solid var(--border)}
+.rec-hardware .upgrade-row:last-child{border-bottom:none}
+
+@media (width<=780px){
+}
+
+@media (width>780px){
+}
+/* ============================================================
+   AJUSTES UI/UX -- legibilidad tipografica, matriz de prioridades
+   y tamano de logos de software. No modifica contenido/estructura.
+   ============================================================ *//* --- 1. TIPOGRAFIA: tamano base, interlineado y contraste --- */.rec-hardware{
+  --text-xs:14px;
+  --text-sm:16px;
+  --text-base:18px;
+  --text-lg:20px;
+  --text-xl:23px;
+  --text-2xl:29px;
+  --text-3xl:37px;
+  --text-secondary:#d3d3e8;
+  --text-muted:#9393b5;
+}
+.rec-hardware{line-height:1.75;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.rec-hardware p,
+.rec-hardware li{line-height:1.8}
+.rec-hardware h1,
+.rec-hardware h2,
+.rec-hardware h3,
+.rec-hardware h4,
+.rec-hardware h5{line-height:1.28}
+.rec-hardware .tip-box{line-height:1.7}
+.rec-hardware .tag{font-size:13px}
+.rec-hardware,
+.rec-hardware h1,
+.rec-hardware h2,
+.rec-hardware h3,
+.rec-hardware h4,
+.rec-hardware h5,
+.rec-hardware p,
+.rec-hardware li,
+.rec-hardware span,
+.rec-hardware div,
+.rec-hardware td,
+.rec-hardware th,
+.rec-hardware a{
+  overflow-wrap:break-word;
+  word-break:normal;
+}
+.rec-hardware img{max-width:100%}
+.rec-hardware table{max-width:100%}
+.rec-hardware .section-wrap{max-width:1240px}
+/* --- 2. MATRIZ DE PRIORIDADES: legibilidad reforzada --- */.rec-hardware #matriz .data-table{min-width:760px}
+.rec-hardware #matriz .data-table th{
+  font-size:14px;
+  padding:16px 20px;
+  letter-spacing:.08em;
+  font-weight:700;
+  color:var(--text-primary);
+  background:var(--surface);
+}
+.rec-hardware #matriz .data-table td{
+  font-size:16px;
+  padding:18px 20px;
+  line-height:1.6;
+}
+.rec-hardware #matriz .data-table tr td:first-child{font-size:16px;font-weight:600}
+.rec-hardware #matriz .data-table tr{border-bottom:1px solid var(--border)}
+.rec-hardware #matriz .data-table tbody tr:nth-child(even) td{background:#ffffff03}
+.rec-hardware #matriz .data-table td span[style*="border-radius:50%"]{
+  width:10px!important;
+  height:10px!important;
+  margin-right:4px!important;
+}
+.rec-hardware #matriz .data-table th,
+.rec-hardware #matriz .data-table td{white-space:nowrap}
+
+@media (width<=900px){.rec-hardware #matriz .data-table{min-width:820px}
+.rec-hardware #matriz .data-table th{font-size:13px;padding:14px 16px}
+.rec-hardware #matriz .data-table td{font-size:15px;padding:15px 16px}
+
+}
+
+@media (width<=600px){.rec-hardware #matriz .data-table{min-width:860px}
+.rec-hardware #matriz .data-table th{font-size:13px;padding:12px 14px}
+.rec-hardware #matriz .data-table td{font-size:15px;padding:14px 14px}
+
+}
+/* --- 3. LOGOS DE SOFTWARE: tamano ligeramente mayor, proporciones intactas --- */.rec-hardware #software .card-base img{
+  width:56px!important;
+  height:56px!important;
+  border-radius:var(--radius);
+}
+.rec-hardware #matriz .data-table td img{
+  width:28px!important;
+  height:28px!important;
+  border-radius:var(--radius);
+}
+
+@media (width<=900px){.rec-hardware #software .card-base img{width:50px!important;height:50px!important}
+.rec-hardware #matriz .data-table td img{width:26px!important;height:26px!important}
+
+}
+
+@media (width<=600px){.rec-hardware #software .card-base img{width:44px!important;height:44px!important}
+.rec-hardware #matriz .data-table td img{width:24px!important;height:24px!important}
+
+}
+/* --- 4. RESPONSIVE general: refuerzo de breakpoints desktop/tablet/movil --- */
+@media (width<=1024px) and (width>900px){.rec-hardware .section-wrap{padding:0 28px}
+
+}
+
+@media (width<=900px) and (width>600px){.rec-hardware{font-size:17px}
+
+}
+
+@media (width<=600px){.rec-hardware{font-size:16px}
+.rec-hardware p,
+.rec-hardware li{line-height:1.75}
+.rec-hardware .card-base{line-height:1.7}
+
+}
+/* Also push main content and section scroll offsets */.rec-hardware .section-anchor{
+      scroll-margin-top: 132px !important;
+    }
+.rec-hardware #cal{
+      scroll-margin-top: 52px;
+    }
+
+@media (max-width: 600px){
+
+    }
+
+@media print{
+
+    }
+.rec-hardware .equipo-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column}
+.rec-hardware .equipo-card img{width:100%;height:190px;object-fit:contain;background:#0d0d0f;padding:16px}
+.rec-hardware .equipo-spec-row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--border);font-size:13px}
+.rec-hardware .equipo-spec-row:last-child{border-bottom:none}
+.rec-hardware .equipo-spec-label{color:var(--text-muted);font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.04em;white-space:nowrap}
+.rec-hardware .equipo-spec-val{color:var(--text-secondary);text-align:right}
+.rec-hardware .mini-qa{font-size:13px;color:var(--text-secondary);line-height:1.55;margin-bottom:8px}
+.rec-hardware .mini-qa b{color:var(--text-primary)}
+

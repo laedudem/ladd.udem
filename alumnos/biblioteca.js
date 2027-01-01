@@ -12,6 +12,29 @@
   var B = null;
   var CATS_SW = [];   // categorías de software (img/software/catalogo.json)
   var S = { eje: 'd', cat: 'todo', tipo: '', q: '' };
+  /* Recursos que publican los profesores autorizados (recursos-profes.js): se suman a la biblioteca con su disciplina
+     y su software, y se abren en la ventana de «Recursos de profesores». */
+  var PROF = [];
+  var DIS_PROF = { 'Modelado 3D': 'modelado', 'Texturizado y materiales': 'texturizado', 'Iluminación 3D': 'render', 'Animación 3D': 'animacion3d',
+    'Arte conceptual': 'concept', 'Animación 2D': 'animacion2d', 'Storyboard': 'animacion2d', 'Game Art / 3D videojuegos': 'videojuegos',
+    'Unreal Engine': 'videojuegos', 'Rigging': 'rigging', 'Character FX': 'fx', 'FX / VFX': 'fx' };
+  var TIPO_PROF = { guia: 'guia', tutorial: 'tutorial', video: 'video', documento: 'documentacion', plantilla: 'documentacion', docente: 'documentacion' };
+  function norm(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/^(adobe|autodesk|maxon|sidefx)\s+/, '').replace(/\s+\d+$/, '').trim(); }
+  function deProfesores(x) {
+    var s = x.software && B ? (B.software || []).filter(function (w) { var a = norm(w.nombre), b = norm(x.software); return a && b && (a === b || a.indexOf(b) >= 0 || b.indexOf(a) >= 0); })[0] : null;
+    var E = x.estructura && window.LAEDRecursosProfes ? LAEDRecursosProfes.ESTRUCTURA[x.estructura] : null;
+    var f = x.actualizado && x.actualizado.toDate ? x.actualizado.toDate() : null;
+    return { profe: x.id, titulo: x.titulo, resumen: x.resumen || '', autor: x.autorNombre || 'Profesor de LAED',
+      tipo: E ? (x.estructura === 'capitulos' ? 'tutorial' : 'guia') : (TIPO_PROF[x.tipo] || 'guia'),
+      estructura: E ? E.nombre : '', partes: x.partes || 0, partesNombre: E ? E.partes : '', hechas: x.hechas || 0,
+      disciplinas: DIS_PROF[x.disciplina] ? [DIS_PROF[x.disciplina]] : [], software: s ? [s.id] : [],
+      actualizado: f ? f.toISOString().slice(0, 10) : '' };
+  }
+  function todos() { return B ? B.recursos.concat(PROF) : PROF; }
+  document.addEventListener('laed:recursos-profes', function () {
+    PROF = window.LAEDRecursosProfes ? LAEDRecursosProfes.publicados().map(deProfesores) : [];
+    if (B && $('res')) render();
+  });
 
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function safeUrl(u) {
@@ -20,6 +43,8 @@
     if (/^(\.\/|\.\.\/)?[\w\-./]+$/.test(u) && u.indexOf('..') <= 3) return u;   // rutas internas del sitio
     return '';
   }
+  /* Las guías de LAED integradas en Comunidad (rutas internas) se abren en la misma pestaña; lo externo, en una nueva */
+  function destino(u) { return /^https?:/i.test(u) ? ' target="_blank" rel="noopener"' : ''; }
   function sw(id) { return B.software.filter(function (s) { return s.id === id; })[0]; }
   function dis(id) { return B.disciplinas.filter(function (d) { return d.id === id; })[0]; }
   function fecha(s) { if (!s) return ''; var p = s.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString('es-MX', { month: 'short', year: 'numeric' }); }
@@ -32,7 +57,7 @@
   }
   function filtrar() {
     var q = S.q.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
-    return B.recursos.filter(function (r) {
+    return todos().filter(function (r) {
       if (S.cat !== 'todo') {
         var lista = S.eje === 'd' ? r.disciplinas : r.software;
         if ((lista || []).indexOf(S.cat) < 0) return false;
@@ -43,7 +68,7 @@
     }).sort(function (a, b) { return (b.actualizado || '').localeCompare(a.actualizado || ''); });
   }
   function cuenta(eje, id) {
-    return B.recursos.filter(function (r) { return ((eje === 'd' ? r.disciplinas : r.software) || []).indexOf(id) >= 0; }).length;
+    return todos().filter(function (r) { return ((eje === 'd' ? r.disciplinas : r.software) || []).indexOf(id) >= 0; }).length;
   }
 
   function logos(r) {
@@ -121,12 +146,22 @@
   }
 
   function card(r) {
-    var url = safeUrl(r.url), repo = safeUrl(r.repo);
+    if (r.profe) {
+      return '<article class="card card-profe">' +
+        '<div class="meta"><span class="tag t">' + esc(r.estructura || TIPOS[r.tipo] || 'Recurso') + '</span><span class="tag">De profesores</span>' +
+          (r.partes ? '<span class="tag">' + r.partes + ' ' + esc(r.partesNombre) + '</span>' : '') + '</div>' +
+        '<h3>' + esc(r.titulo) + '</h3><p>' + esc(r.resumen) + '</p>' +
+        '<div class="logos">' + logos(r) + '</div>' +
+        '<div class="by">' + esc(r.autor) + (r.actualizado ? ' · ' + esc(fecha(r.actualizado)) : '') + (r.partes && r.hechas ? ' · ' + r.hechas + ' de ' + r.partes + ' completados' : '') + '</div>' +
+        '<div class="go-row"><button class="go" type="button" data-profe="' + esc(r.profe) + '">' + (r.partes ? (r.hechas && r.hechas < r.partes ? 'Continuar' : 'Abrir guía') : 'Ver recurso') + '</button></div>' +
+        '</article>';
+    }
+    var url = safeUrl(r.url), repo = /^https?:/i.test(url) ? safeUrl(r.repo) : '';   // las guías integradas en Comunidad no enlazan a su repositorio
     var secs = (r.secciones || []).length && url ? '<details class="sec"><summary>Ir a una sección (' + r.secciones.length + ')</summary><ol>' +
-      r.secciones.map(function (s) { return '<li><a href="' + esc(url + '#' + encodeURIComponent(s.ancla)) + '" target="_blank" rel="noopener">' + esc(s.titulo) + '</a></li>'; }).join('') + '</ol></details>' : '';
+      r.secciones.map(function (s) { return '<li><a href="' + esc(url + '#' + encodeURIComponent(s.ancla)) + '"' + destino(url) + '>' + esc(s.titulo) + '</a></li>'; }).join('') + '</ol></details>' : '';
     var abrir = r.tipo === 'video' && /\.mp4$/i.test(url)
       ? '<button class="go" type="button" data-video="' + esc(url) + '" data-title="' + esc(r.titulo) + '">Ver video</button>'
-      : (url ? '<a class="go" href="' + esc(url) + '" target="_blank" rel="noopener">Abrir ' + esc((TIPOS[r.tipo] || 'recurso').toLowerCase()) + '</a>' : '');
+      : (url ? '<a class="go" href="' + esc(url) + '"' + destino(url) + '>Abrir ' + esc((TIPOS[r.tipo] || 'recurso').toLowerCase()) + '</a>' : '');
     return '<article class="card">' +
       '<div class="meta"><span class="tag t">' + esc(TIPOS[r.tipo] || r.tipo) + '</span><span class="tag">' + esc(NIVEL[r.nivel] || r.nivel || '') + '</span>' + (r.duracion ? '<span class="tag">' + esc(r.duracion) + '</span>' : '') + '</div>' +
       '<h3>' + esc(r.titulo) + '</h3><p>' + esc(r.resumen) + '</p>' +
@@ -141,7 +176,7 @@
     var cats = S.eje === 'd' ? B.disciplinas : B.software;
     $('ax-d').setAttribute('aria-pressed', S.eje === 'd');
     $('ax-s').setAttribute('aria-pressed', S.eje === 's');
-    var lista = '<li><button type="button" data-c="todo" aria-current="' + (S.cat === 'todo') + '"><span class="nm">Toda la biblioteca</span><em>' + B.recursos.length + '</em></button></li>' +
+    var lista = '<li><button type="button" data-c="todo" aria-current="' + (S.cat === 'todo') + '"><span class="nm">Toda la biblioteca</span><em>' + todos().length + '</em></button></li>' +
       cats.map(function (c) {
         return '<li><button type="button" data-c="' + esc(c.id) + '" aria-current="' + (S.cat === c.id) + '"><span class="nm">' + icono(c) + esc(c.nombre) + '</span><em>' + cuenta(S.eje, c.id) + '</em></button></li>';
       }).join('');
@@ -150,8 +185,8 @@
     var actual = S.cat === 'todo' ? null : (S.eje === 'd' ? dis(S.cat) : sw(S.cat));
     $('pick-lbl').textContent = S.eje === 'd' ? 'Disciplina' : 'Software';
     $('pick-val').innerHTML = (actual ? icono(actual) : '') + '<span>' + esc(actual ? actual.nombre : 'Toda la biblioteca') + '</span>';
-    $('pick-n').textContent = actual ? cuenta(S.eje, actual.id) : B.recursos.length;
-    $('pick-panel').innerHTML = '<button type="button" class="pick-opt" data-c="todo" aria-pressed="' + (S.cat === 'todo') + '"><span class="nm">Toda la biblioteca</span><em>' + B.recursos.length + '</em></button>' +
+    $('pick-n').textContent = actual ? cuenta(S.eje, actual.id) : todos().length;
+    $('pick-panel').innerHTML = '<button type="button" class="pick-opt" data-c="todo" aria-pressed="' + (S.cat === 'todo') + '"><span class="nm">Toda la biblioteca</span><em>' + todos().length + '</em></button>' +
       cats.map(function (c) {
         return '<button type="button" class="pick-opt" data-c="' + esc(c.id) + '" aria-pressed="' + (S.cat === c.id) + '"><span class="nm">' + icono(c) + esc(c.nombre) + '</span><em>' + cuenta(S.eje, c.id) + '</em></button>';
       }).join('');
@@ -172,9 +207,9 @@
 
   function feat() {
     $('feat').innerHTML = B.recursos.filter(function (r) { return r.destacado; }).map(function (r) {
-      var url = safeUrl(r.url), repo = safeUrl(r.repo);
+      var url = safeUrl(r.url), repo = /^https?:/i.test(url) ? safeUrl(r.repo) : '';   // las guías integradas en Comunidad no enlazan a su repositorio
       return '<article class="feat-card"><span class="tag t" style="align-self:flex-start">' + esc(TIPOS[r.tipo]) + '</span><h3>' + esc(r.titulo) + '</h3><p>' + esc(r.resumen) + '</p><div class="logos">' + logos(r) + '</div><div class="go-row">' +
-        (url ? '<a class="go" href="' + esc(url) + '" target="_blank" rel="noopener">Abrir ' + esc((TIPOS[r.tipo] || 'guía').toLowerCase()) + '</a>' : '') + (repo ? '<a class="go ghost" href="' + esc(repo) + '" target="_blank" rel="noopener">Repositorio</a>' : '') + '</div></article>';
+        (url ? '<a class="go" href="' + esc(url) + '"' + destino(url) + '>Abrir ' + esc((TIPOS[r.tipo] || 'guía').toLowerCase()) + '</a>' : '') + (repo ? '<a class="go ghost" href="' + esc(repo) + '" target="_blank" rel="noopener">Repositorio</a>' : '') + '</div></article>';
     }).join('');
     var grupos = CATS_SW.map(function (c) { return { c: c, s: B.software.filter(function (x) { return x.categoria === c.id; }) }; })
       .concat([{ c: { es: 'Otros' }, s: B.software.filter(function (x) { return !CATS_SW.some(function (c) { return c.id === x.categoria; }); }) }])
@@ -208,6 +243,8 @@
       $('biblioteca').scrollIntoView({ behavior: 'smooth' });
     });
     $('res').addEventListener('click', function (e) {
+      var pr = e.target.closest('[data-profe]');
+      if (pr) { if (window.LAEDRecursosProfes) LAEDRecursosProfes.abrir(pr.getAttribute('data-profe')); return; }
       var b = e.target.closest('[data-video]'); if (!b) return;
       $('vm-t').textContent = b.getAttribute('data-title');
       $('vm-v').src = b.getAttribute('data-video');
@@ -223,9 +260,11 @@
   function start(s) {
     $('who').textContent = s.correo + ' · ' + LAEDAuth.perfiles[s.perfil];
     if (window.LAEDAcademias) LAEDAcademias.iniciar(s);
+    if (window.LAEDRecursosProfes) LAEDRecursosProfes.iniciar(s);
     // En Firebase la biblioteca es el catálogo «biblioteca» (solo con sesión); en demostración, el archivo local.
     LAEDAuth.catalogo('biblioteca', './biblioteca.json').then(function (data) {
       B = data;
+      if (window.LAEDRecursosProfes) PROF = LAEDRecursosProfes.publicados().map(deProfesores);
       return LAEDSoftware.cargar().then(function (cat) { unirSoftware(cat); }, function () { CATS_SW = []; });
     }).then(function () {
       if ($('docsdir')) directorioDocs();

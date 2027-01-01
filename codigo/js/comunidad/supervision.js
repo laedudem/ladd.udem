@@ -40,7 +40,7 @@ async function cargar() {
     actual = sa.exists() ? sa.data().id : null;
     const nombres = new Map(pa.docs.map((d) => [d.id.toUpperCase(), d.data().nombre]));
     mi.docs.forEach((d) => {
-      const x = d.data(), p = { uid: d.id, clave: x.clave, nombre: nombres.get(String(x.clave || '').toUpperCase()) || 'Clave ' + x.clave };
+      const x = d.data(), p = { uid: d.id, clave: x.clave, nombre: nombres.get(String(x.clave || '').toUpperCase()) || 'Nómina ' + x.clave };
       porUid.set(d.id, p); porClave.set(String(x.clave || '').toUpperCase(), p);
     });
     periodos = new Map(pe.docs.map((d) => [d.id, { id: d.id, ...d.data() }]));

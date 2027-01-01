@@ -23,11 +23,11 @@
 .op-h:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .op-h[aria-expanded="true"]{border-bottom-color:var(--rule)}
 .op-h .op-c{white-space:nowrap}
-.op-panel{display:grid;grid-template-rows:1fr;transition:grid-template-rows .35s ease}
+.op-panel{display:grid;grid-template-rows:1fr;transition:grid-template-rows .3s cubic-bezier(.22,.61,.36,1)}
 .op-panel-in{overflow:hidden;min-height:0}
 .op-panel-in .op-list{padding:16px 24px 24px}
 .js-op .op-hh:has(.op-h[aria-expanded="false"])+.op-panel{grid-template-rows:0fr}
-.js-op .op-hh:has(.op-h[aria-expanded="false"])+.op-panel .op-panel-in{visibility:hidden;transition:visibility 0s .35s}
+.js-op .op-hh:has(.op-h[aria-expanded="false"])+.op-panel .op-panel-in{visibility:hidden;transition:visibility 0s .3s}
 @media (max-width:1199px){
   .op-grid{grid-template-columns:minmax(0,1fr)}
   .op-card:last-child{grid-column:auto}

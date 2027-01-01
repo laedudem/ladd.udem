@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="../codigo/css/laed-comunidad.css">
 <link rel="stylesheet" href="../codigo/css/laed-acceso.css">
 <link rel="stylesheet" href="../codigo/css/laed-ui.css">
+<link rel="stylesheet" href="../codigo/css/laed-visor.css">
 <style>
 /* ── BIBLIOTECA ALUMNOS ── */
 .wrap{padding-left:var(--gutter);padding-right:var(--gutter)}
@@ -26,14 +27,21 @@
 .logos{display:flex;flex-wrap:wrap;gap:6px}
 .logos img{width:28px;height:28px;border-radius:4px;object-fit:contain}
 .go-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}
-.go{display:inline-flex;align-items:center;min-height:42px;padding:0 16px;border-radius:var(--radius);font-family:'DM Mono',monospace;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;text-decoration:none;background:var(--accent);color:var(--dark)}
+.go{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:var(--radius);font-family:'DM Mono',monospace;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;text-decoration:none;background:var(--accent);color:var(--dark)}
 .go.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent);font-weight:500}
 
 /* Navegación de la biblioteca */
 .lib{display:grid;grid-template-columns:260px minmax(0,1fr);gap:32px;padding-top:48px;padding-bottom:64px}
 @media(max-width:900px){.lib{grid-template-columns:1fr;gap:16px}}
 .side{position:sticky;top:80px;align-self:start;display:grid;gap:14px}
-@media(max-width:900px){.side{position:static}}
+/* Tablet y móvil: el selector de disciplina o software queda fijo bajo la barra superior mientras recorres la biblioteca.
+   .side se disuelve (display:contents) para que el selector se fije respecto a toda la biblioteca, no solo a la columna. */
+@media(max-width:900px){
+  .side{display:contents}
+  .side .pick{position:sticky;top:var(--c-nav-h);z-index:30;padding:8px 0;background:var(--dark);box-shadow:0 0 0 100vmax var(--dark);clip-path:inset(0 -100vmax -100vh)}
+  .side .types{flex-wrap:nowrap}
+  .side .types button{flex:none;white-space:nowrap}
+}
 .axis{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--rule);border-radius:var(--radius);overflow:hidden}
 .axis button{min-height:44px;background:none;border:0;color:var(--muted);font-family:'DM Mono',monospace;font-size:12px;letter-spacing:.12em;text-transform:uppercase;cursor:pointer}
 .axis button[aria-pressed=true]{background:var(--accent);color:var(--dark);font-weight:700}
@@ -57,6 +65,10 @@
 .pick.open .pick-btn i{transform:rotate(-135deg) translate(-2px,-2px)}
 .pick-panel{display:none;position:absolute;z-index:30;top:calc(100% + 6px);left:0;right:0;max-height:min(60vh,520px);overflow-y:auto;background:var(--mid);border:1px solid var(--accent);border-radius:var(--radius);padding:8px;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;box-shadow:0 20px 40px rgba(0,0,0,.55)}
 .pick.open .pick-panel{display:grid}
+/* El panel del selector se despliega desde el botón (200 ms) y se cierra sin saltos */
+.pick-panel{transform-origin:top center;transition:opacity var(--lu-menu,200ms) var(--lu-curva,ease),transform var(--lu-menu,200ms) var(--lu-curva,ease),display var(--lu-menu,200ms) allow-discrete}
+.pick:not(.open) .pick-panel{opacity:0;transform:translateY(-4px) scale(.98)}
+@starting-style{.pick.open .pick-panel{opacity:0;transform:translateY(-4px) scale(.98)}}
 .pick-opt{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:52px;padding:8px 12px;background:var(--card);border:1px solid transparent;border-radius:var(--radius);color:var(--white);text-align:left;cursor:pointer;font:14px 'DM Sans',sans-serif}
 .pick-opt .nm{display:flex;align-items:center;gap:8px;min-width:0}
 .pick-opt img,.pick-opt .sw-mono{width:22px;height:22px;flex:none}
@@ -71,12 +83,12 @@
 .head-cat .sw-mono{width:48px;height:48px;font-size:24px;border-radius:6px}
 .head-cat .tag{align-self:center}
 .types{display:flex;flex-wrap:wrap;gap:6px}
-.types button{border:1px solid var(--rule);background:none;color:var(--white);border-radius:var(--radius);padding:6px 12px;min-height:40px;cursor:pointer;font-family:'DM Mono',monospace;font-size:11.5px;letter-spacing:.08em}
+.types button{border:1px solid var(--rule);background:none;color:var(--white);border-radius:var(--radius);padding:6px 14px;min-height:44px;cursor:pointer;font-family:'DM Mono',monospace;font-size:12px;letter-spacing:.06em}
 .types button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
 
 .head-cat{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-bottom:6px}
 .head-cat img{width:48px;height:48px;border-radius:6px;object-fit:contain}
-.head-cat h2{font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:clamp(34px,3.6vw,50px);line-height:1;letter-spacing:.03em}
+.head-cat h2{font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:clamp(34px,3.8vw,54px);line-height:1;letter-spacing:.04em}
 .cat-desc{color:var(--muted);margin-bottom:6px}
 .cat-doc{font-size:14px;margin-bottom:18px}
 .cat-doc a{color:var(--accent)}
@@ -112,6 +124,16 @@
 .docs-cat{display:grid;gap:8px}
 .docs-cat+.docs-cat{margin-top:16px}
 .docs-cat-t{font-family:'DM Mono',monospace;font-size:12px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0}
+/* Escritorio: las categorías se acomodan en dos columnas (antes una sola fila por software a todo lo ancho, con mucho espacio vacío).
+   column + break-inside: cada categoría queda completa en su columna y abrir un software no deja huecos. */
+@media(min-width:960px){
+  .docsdir{display:block;columns:2;column-gap:24px}
+  .docs-cat{break-inside:avoid;margin-bottom:24px}
+  .docs-cat+.docs-cat{margin-top:0}
+  .docs-otros{column-span:all}
+  .docs-sw summary{min-height:56px}
+  .docs-sw .docs-mods{grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr))}
+}
 .docs-canales a{padding-top:12px}
 .docs-canales small{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 .docs-canales a[data-tipo="youtube"] small,.docs-canales a[data-tipo="video"] small{color:#ff6b6b}
@@ -177,9 +199,100 @@ details.sec a:hover{color:var(--accent)}
 .aca-msg.err{color:#ff8a80}
 .aca-mios{list-style:none;display:grid;gap:6px}
 .aca-mios li{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--rule);padding:8px 0;font-size:14px}
+/* Recursos de profesores: tarjetas y visor de laed-visor.css; formulario y lista con los estilos de academias */
+.rp{padding-top:48px;padding-bottom:24px}
+.rp .gr-cuerpo h3{font-size:17px}
+.rp-mios{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:959px){.rp-mios{grid-template-columns:1fr}}
+.rp-mios[hidden],.aca-lider[hidden],.rp-barra[hidden],.rp-previa[hidden]{display:none}
+.rp-lista-mios{display:grid;gap:10px}
+.rp-lista-mios h3,.rp-form h3{font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:30px;letter-spacing:.03em;line-height:1}
+.rp-form{display:grid;gap:12px}
+.rp-ayuda{color:var(--muted);font-size:13px}
+.rp-previa{display:flex;gap:12px;align-items:center;font-size:14px}
+.rp-previa img,.rp-previa .gr-mini{width:120px;aspect-ratio:16/9;object-fit:cover;border-radius:var(--radius);flex:none;border:1px solid var(--rule)}
+.rp-modo{margin:0;display:grid;grid-template-columns:repeat(3,1fr);overflow:visible}
+.rp-modo .c-tab{white-space:normal;text-align:center;line-height:1.3}
+.rp-reglas{border-left:3px solid var(--accent);background:var(--card);padding:12px 14px;border-radius:var(--radius);display:grid;gap:6px;font-size:14px}
+.rp-reglas p{margin:0}
+.rp-previa-video{display:grid;gap:8px}
+.rp-marco{aspect-ratio:16/9;background:#000;border-radius:var(--radius);overflow:hidden;border:1px solid var(--rule)}
+.rp-marco iframe{width:100%;height:100%;border:0;display:block}
+.rp-propio{display:flex!important;gap:10px;align-items:flex-start;font-size:14px;border:1px solid var(--accent);border-radius:var(--radius);padding:12px}
+.rp-propio[hidden]{display:none!important}
+.rp-propio input{margin-top:3px;flex:none;width:18px;height:18px}
+/* Guías y procesos agrupados: tarjeta con avance, ventana con índice y editor del profesor */
+.rp-avance{height:6px;background:var(--rule);border-radius:999px;overflow:hidden;margin-top:auto}
+.rp-avance span{display:block;height:100%;background:var(--accent);border-radius:999px}
+.rp-avance.grande{height:8px;margin:12px 0 6px}
+.rp-guia{max-width:min(1180px,96vw)}
+.rp-g-cab{padding:18px 64px 12px 20px;border-bottom:1px solid var(--rule)}
+.rp-g-cab h2{margin:2px 0 0;font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:clamp(28px,3.4vw,40px);letter-spacing:.02em;line-height:1}
+.rp-g-cuerpo{display:grid;grid-template-columns:300px minmax(0,1fr)}
+.rp-g-indice{border-right:1px solid var(--rule);padding:12px;max-height:calc(94vh - 110px);overflow:auto}
+.rp-g-indice summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-family:'DM Mono',monospace;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.rp-g-indice ol{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.rp-g-indice button{width:100%;display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:start;text-align:left;background:transparent;border:1px solid transparent;border-radius:var(--radius);padding:8px;color:var(--white);cursor:pointer;font:inherit;font-size:14px;line-height:1.35;min-height:44px}
+.rp-g-indice button:hover,.rp-g-indice button:focus-visible{border-color:var(--rule);background:rgba(255,255,255,.03)}
+.rp-g-indice li[aria-current] button{border-color:var(--accent);background:rgba(255,224,51,.06)}
+.rp-g-indice b{display:block;font-family:'DM Mono',monospace;font-size:11px;font-weight:400;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.rp-g-indice small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.rp-g-n{width:28px;height:28px;border-radius:50%;border:1px solid var(--rule);display:grid;place-items:center;font-family:'DM Mono',monospace;font-size:12px;color:var(--muted);flex:none}
+.rp-g-n.hecho{background:var(--accent);border-color:var(--accent);color:var(--dark,#0d0d0d)}
+.rp-g-parte{padding:16px 20px 22px;display:grid;gap:10px;align-content:start;min-width:0;max-height:calc(94vh - 110px);overflow:auto}
+.rp-g-parte h3{margin:0;font-size:22px;font-weight:500;line-height:1.25}
+.rp-g-parte p{margin:0;line-height:1.55}
+.rp-g-portada{width:100%;max-height:260px;object-fit:cover;border-radius:var(--radius);border:1px solid var(--rule)}
+.rp-g-nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.rp-g-nav .go:last-child{margin-left:auto}
+.rp-g-link{background:none;border:0;padding:0;min-height:44px;color:var(--accent);font:inherit;font-size:14px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:899px){
+  .rp-g-cuerpo{grid-template-columns:1fr}
+  .rp-g-indice{border-right:0;border-bottom:1px solid var(--rule);max-height:none}
+  .rp-g-parte{max-height:none}
+  .rp-g-nav .go{flex:1 1 100%;justify-content:center}
+  .rp-g-nav .go:last-child{margin-left:0}
+}
+.rp-e-sub{margin:14px 0 4px;font-family:'DM Mono',monospace;font-size:12px;font-weight:400;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.rp-partes{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.rp-partes li{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:6px 10px;align-items:start;padding:10px;border:1px solid var(--rule);border-radius:var(--radius);background:var(--card)}
+.rp-partes .rp-acc{grid-column:2/-1}
+.rp-pf{border-top:1px solid var(--rule);padding-top:12px;margin-top:8px}
+.rp-modo-2{grid-template-columns:1fr 1fr!important}
+.rp-como{border:1px solid var(--rule);border-radius:var(--radius);padding:0 14px}
+.rp-como summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-size:14px}
+.rp-como>div{padding:0 0 12px;font-size:14px;display:grid;gap:6px}
+.rp-como ol{margin:0;padding-left:20px;display:grid;gap:4px}
+.rp-como p{margin:0}
+.rp-barra{display:flex;gap:10px;align-items:center;font-family:'DM Mono',monospace;font-size:12px;color:var(--muted)}
+.rp-barra progress{flex:1;height:8px;accent-color:var(--accent)}
+.rp-mio{display:grid!important;grid-template-columns:88px minmax(0,1fr) auto;gap:8px 12px;align-items:start}
+.rp-mini{width:88px;aspect-ratio:16/9;border-radius:var(--radius);overflow:hidden;background:var(--mid);display:grid;place-items:center;font-family:'Bebas Neue',sans-serif;font-size:22px;color:var(--accent)}
+.rp-mini img{width:100%;height:100%;object-fit:cover}
+.rp-dato{display:grid;gap:3px;min-width:0}
+.rp-dato b{font-size:15px;overflow-wrap:anywhere}
+.rp-estado{justify-self:start;font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);border:1px solid var(--rule);border-radius:var(--radius);padding:2px 8px}
+.rp-estado[data-estado=publicado]{color:var(--ok,#5fd48a);border-color:currentColor}
+.rp-estado[data-estado=ajustes]{color:var(--accent);border-color:currentColor}
+.rp-nota{font-size:13px;color:var(--white);border-left:2px solid var(--accent);padding-left:8px}
+.rp-orden{display:flex;flex-direction:column;gap:4px}
+.rp-mover{width:44px;height:44px;border:1px solid var(--rule);border-radius:var(--radius);background:transparent;color:var(--white);cursor:pointer;font-size:16px}
+.rp-mover:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+.rp-mover:disabled{opacity:.35;cursor:default}
+.rp-acc{grid-column:2/-1;margin-top:2px}
+.rp-acc .go{min-height:40px;padding:0 12px;font-size:11px}
+.rp-borrar{color:#ff8a80!important;border-color:#ff8a80!important}
+.rp-vacio{color:var(--muted);font-size:14px}
+@media(max-width:599px){.rp-mio{grid-template-columns:64px minmax(0,1fr) auto}.rp-mini{width:64px}.rp-acc{grid-column:1/-1}}
+/* Confirmar eliminación: ventana de Comunidad (transiciones de dialog en laed-ui.css) */
+.rp-confirmar{border:1px solid var(--rule);border-radius:var(--radius);background:var(--card);color:var(--white);padding:24px;max-width:min(480px,92vw)}
+.rp-confirmar::backdrop{background:rgba(0,0,0,.7)}
+.rp-confirmar h3{font-size:20px;margin-bottom:8px}
+.rp-confirmar p{color:var(--muted);font-size:15px;margin-bottom:18px}
+.rp-borrar-si{background:#ff8a80!important;color:var(--dark)!important}
 .prof{padding-top:64px;padding-bottom:72px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:32px;align-items:start}
 @media(max-width:900px){.prof{grid-template-columns:1fr}}
-.prof h2{font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:clamp(32px,3.4vw,46px);line-height:1;letter-spacing:.03em}
+.prof h2{font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:clamp(34px,3.8vw,54px);line-height:1;letter-spacing:.04em}
 .prof h2 span{color:var(--accent)}
 .prof p{opacity:.88;margin-top:10px}
 .steps{list-style:none;display:grid;gap:8px;counter-reset:s}
@@ -189,6 +302,10 @@ details.sec a:hover{color:var(--accent)}
 /* Video */
 .vmodal{position:fixed;inset:0;z-index:1500;background:rgba(13,13,13,.94);display:none;align-items:center;justify-content:center;padding:20px}
 .vmodal.on{display:flex}
+.vmodal{transition:opacity 180ms var(--lu-curva,ease),display 180ms allow-discrete}
+.vmodal.on{transition-duration:var(--lu-ventana,240ms)}
+.vmodal:not(.on){opacity:0}
+@starting-style{.vmodal.on{opacity:0}}
 .vmodal-box{width:min(960px,100%);display:grid;gap:12px}
 .vmodal video{width:100%;max-height:78vh;background:#000;border-radius:var(--radius)}
 .vmodal-top{display:flex;justify-content:space-between;gap:12px;align-items:center}
@@ -205,6 +322,7 @@ details.sec a:hover{color:var(--accent)}
       <li><a href="../index.html#ecosistema">Comunidad</a></li>
       <li><a href="./index.html" aria-current="page">Guías</a></li>
       <li><a href="../practicas/index.html">Prácticas</a></li>
+      <li><a href="../festivales/index.html">Festivales</a></li>
       <li><a href="../bolsa/index.html">Bolsa</a></li>
       <li><a href="../exlaed/index.html">ExLAED</a></li>
       <li><a href="../actualiza/index.html">Mis datos</a></li>
@@ -213,11 +331,13 @@ details.sec a:hover{color:var(--accent)}
   <div class="c-session"><span class="c-user" id="who"></span><button class="c-out" id="out" type="button">Salir</button><button class="c-menu" type="button" aria-expanded="false" aria-haspopup="dialog" aria-label="Menú: todas las secciones"><i aria-hidden="true"></i><span>Menú</span></button></div>
 </header>
 
+<main id="main">
 <section class="c-head">
   <div class="c-eye">Comunidad LAED · Alumnos actuales</div>
   <h1 class="c-title">Guías y herramientas de soporte <span>para tu trayectoria</span></h1>
   <p class="c-sub">Biblioteca de consulta de LAED: guías, tutoriales y videos cortos organizados por disciplina y por software.</p>
   <div class="lib-search"><input id="q" type="search" placeholder="Busca un tema, software o sección (ej. Lumen, matriz, carpetas)" aria-label="Buscar en la biblioteca"></div>
+  <nav class="herr-nav" aria-label="Partes de Guías y herramientas" data-desliza><a href="#feat-l">Destacadas</a><a href="#biblioteca">Biblioteca</a><a href="./hardware/index.html">Manual de hardware</a><a href="./unreal-render/index.html">Render en UE5 (CVars)</a><a href="./unreal-estructura/index.html">Proyectos en UE5</a><a href="./referencias/index.html">Referencias de VFX</a><a href="#recursos-profes">Recursos de profesores</a><a href="#profesores">Profesores</a></nav>
 </section>
 
 <section class="wrap feat" aria-labelledby="feat-l">
@@ -238,7 +358,7 @@ details.sec a:hover{color:var(--accent)}
       <div class="pick-panel" id="pick-panel" role="group" aria-label="Elige una categoría"></div>
     </div>
     <ul class="cats" id="cats"></ul>
-    <div class="types" id="types" aria-label="Tipo de recurso"></div>
+    <div class="types" id="types" aria-label="Tipo de recurso" data-desliza></div>
   </aside>
   <div>
     <div class="head-cat" id="head"></div>
@@ -256,6 +376,23 @@ details.sec a:hover{color:var(--accent)}
   <div class="docsdir" id="docsdir"></div>
 </div></section>
 
+<section class="wrap rp" id="recursos-profes" aria-labelledby="rp-l" hidden>
+  <h2 class="lbl" id="rp-l">Recursos de profesores</h2>
+  <p class="aca-intro">Guías, tutoriales, plantillas, videos y documentos que comparten los profesores de LAED. La coordinación revisa cada uno antes de publicarlo.</p>
+  <div class="aca-filtro" id="rp-filtro" role="group" aria-label="Filtrar por disciplina"></div>
+  <p class="gr-cuenta" id="rp-cuenta" aria-live="polite"></p>
+  <div class="gr-lista" id="rp-lista"></div>
+  <div class="aca-lider rp-mios" id="rp-mios" hidden>
+    <div class="rp-form" id="rp-form" aria-labelledby="rp-form-t"></div>
+    <div class="rp-lista-mios">
+      <h3>Mis recursos</h3>
+      <p class="aca-msg" id="rp-mios-m" role="status" aria-live="polite"></p>
+      <div class="rp-barra" id="rp-barra-l" hidden><progress id="rp-prog-l" max="100" value="0"></progress><span id="rp-pct-l" aria-live="polite"></span></div>
+      <ul class="aca-mios rp-mios-lista" id="rp-mios-lista"></ul>
+    </div>
+  </div>
+</section>
+
 <section class="wrap aca" id="academias" aria-labelledby="aca-l" hidden>
   <h2 class="lbl" id="aca-l">Materiales de las academias</h2>
   <p class="aca-intro">Guías, plantillas y documentos que publican los líderes de cada academia: Fundamentos, Animación 2D, Animación 3D, Personajes, Escenarios, VFX, Videojuegos y las demás.</p>
@@ -269,6 +406,7 @@ details.sec a:hover{color:var(--accent)}
     <h2>Para <span>profesores</span></h2>
     <p>La biblioteca crece con tus guías breves, tutoriales y videos cortos. Cada recurso es una entrada en <code>alumnos/biblioteca.json</code> y aparece en su disciplina y software sin tocar el diseño.</p>
     <p>Si eres líder de academia, publicas los materiales de tu academia directamente en esta página, en «Materiales de las academias».</p>
+    <p>Si la coordinación te autorizó para cargar recursos, súbelos desde esta página en «Recursos de profesores»: PDF y documentos de Office hasta 20 MB, imágenes hasta 10 MB y videos como enlace de Google Drive, OneDrive o YouTube propio. También puedes reunir varias partes en una guía, un flujo de trabajo, una serie o un tutorial por capítulos. Cada uno pasa por revisión antes de publicarse.</p>
     <div class="go-row" style="margin-top:18px">
       <a class="go" href="https://github.com/laedudem/ladd.udem/blob/main/alumnos/CONTRIBUIR.md" target="_blank" rel="noopener">Cómo agregar un recurso</a>
       <a class="go ghost" href="./guias/plantilla-guia.html">Ver plantilla de guía</a>
@@ -281,6 +419,33 @@ details.sec a:hover{color:var(--accent)}
   </ol>
 </section>
 
+<dialog class="gr-visor" id="gr-visor" aria-labelledby="gr-v-nombre">
+  <div class="gr-v-caja">
+    <button type="button" class="gr-v-cerrar" id="gr-v-cerrar" aria-label="Cerrar">×</button>
+    <div class="gr-v-marco" id="gr-v-marco"></div>
+    <div class="gr-v-info" id="gr-v-info"></div>
+  </div>
+</dialog>
+
+<dialog class="gr-visor rp-guia" id="rp-guia" aria-labelledby="rp-g-titulo">
+  <div class="gr-v-caja">
+    <button type="button" class="gr-v-cerrar" id="rp-g-cerrar" aria-label="Cerrar la guía">×</button>
+    <div class="rp-g-cab"><p class="gr-rol" id="rp-g-tipo"></p><h2 id="rp-g-titulo"></h2></div>
+    <div class="rp-g-cuerpo">
+      <nav class="rp-g-indice" aria-label="Índice del proceso"><details id="rp-g-det" open><summary id="rp-g-resumen">Índice</summary><ol id="rp-g-lista"></ol></details></nav>
+      <section class="rp-g-parte" id="rp-g-parte"></section>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="rp-confirmar" id="rp-confirmar" aria-labelledby="rp-confirmar-t">
+  <form method="dialog">
+    <h3 id="rp-confirmar-t">¿Eliminar el recurso?</h3>
+    <p>Se quita de Comunidad LAED y el archivo pasa a la papelera de la carpeta institucional. No se puede deshacer desde aquí.</p>
+    <div class="go-row"><button class="go ghost" value="no">Cancelar</button><button class="go rp-borrar-si" value="si">Eliminar</button></div>
+  </form>
+</dialog>
+
 <div class="vmodal" id="vm" role="dialog" aria-modal="true" aria-labelledby="vm-t">
   <div class="vmodal-box">
     <div class="vmodal-top"><b id="vm-t"></b><button type="button" id="vm-x">Cerrar ×</button></div>
@@ -288,6 +453,7 @@ details.sec a:hover{color:var(--accent)}
   </div>
 </div>
 
+</main>
 <footer class="c-foot">
   <span>Comunidad LAED · Alumnos actuales · Universidad de Monterrey</span>
   <a href="../index.html">← Volver a la página de LAED</a>
@@ -298,6 +464,8 @@ details.sec a:hover{color:var(--accent)}
 <script src="../codigo/js/laed-ui.js"></script>
 <script src="../codigo/js/laed-software.js"></script>
 <script src="./academias.js"></script>
+<script src="../codigo/js/laed-video.js"></script>
+<script src="./recursos-profes.js"></script>
 <script src="./biblioteca.js"></script>
 </body>
 </html>

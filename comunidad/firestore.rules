@@ -88,7 +88,7 @@ service cloud.firestore {
              'publicar_aviso', 'editar_aviso', 'moderar_proyecto', 'consultar_contactos',
              'alta_cuenta', 'editar_cuenta', 'invitar_cuenta', 'alta_contacto_estudio', 'editar_contacto_estudio', 'desactivar_contacto_estudio',
              'editar_academia', 'asignar_academias', 'crear_periodo', 'asignar_responsables', 'periodo_actual', 'asignar_periodo',
-             'migrar_periodo']
+             'migrar_periodo', 'autorizar_carga', 'evaluar_recurso', 'alta_festival', 'editar_festival', 'publicar_festival', 'archivar_festival', 'importar_festivales']
         && texto(request.resource.data.objetivo, 1, 128)
         && (!('detalle' in request.resource.data) || texto(request.resource.data.detalle, 0, 500));
       // Líder de academia: solo deja constancia de sus propios materiales (publicar, editar, archivar).
@@ -248,9 +248,61 @@ service cloud.firestore {
     // ── Recursos (biblioteca, guías, tutoriales, material docente) ──
     // Los archivos viven fuera de Firebase (sin Storage en el plan sin costo):
     // el campo 'enlace' apunta a una carpeta institucional con acceso restringido.
+    // Recursos cargados por profesores autorizados (origen 'carga', 30/12/2026): el archivo se sube por partes a
+    // subidas/{id}; el procesador (Apps Script, sin pasar por estas reglas) lo pasa a la carpeta institucional de Drive,
+    // escribe enlace, archivo.driveId, miniatura y autorNombre, y deja la evaluación en recursos_eval/{id} (solo administración).
+    function estadosRecurso() { return ['borrador', 'en_revision', 'publicado', 'archivado', 'subiendo', 'restringido', 'ajustes', 'eliminar']; }
+    // Formatos admitidos (31/12/2026): documentos que sirven como guía o consulta hasta 20 MB e imágenes sueltas hasta 10 MB.
+    // Los videos no se suben: se enlazan desde Google Drive, OneDrive o YouTube propio (campo video).
+    function mimesDoc() {
+      return ['application/pdf', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+              'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+              'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'text/plain', 'text/markdown',
+              'image/jpeg', 'image/png', 'image/webp'];
+    }
+    function tamanoDoc(mime, bytes) { return bytes is int && bytes > 0 && bytes <= (mime.matches('^image/.*') ? 10485760 : 20971520); }
+    function validVideo(v) {
+      return v is map && v.keys().hasOnly(['proveedor', 'id', 'url', 'propio'])
+        && ((v.proveedor == 'drive' && v.keys().hasOnly(['proveedor', 'id']) && v.id is string && v.id.matches('^[A-Za-z0-9_-]{20,80}$'))
+          // YouTube solo con la declaración del profesor: video propio, exclusivo para UDEM y sin distribución externa
+          || (v.proveedor == 'youtube' && v.keys().hasOnly(['proveedor', 'id', 'propio']) && v.id is string && v.id.matches('^[A-Za-z0-9_-]{11}$') && v.propio == true)
+          || (v.proveedor == 'onedrive' && v.keys().hasOnly(['proveedor', 'url']) && v.url is string
+              && v.url.matches('^https://(onedrive[.]live[.]com|1drv[.]ms)/[^\\s<>"\'`\\\\]{1,590}$'))
+          || (v.proveedor == 'sharepoint' && v.keys().hasOnly(['proveedor', 'url']) && v.url is string
+              && v.url.matches('^https://udemedumx-my[.]sharepoint[.]com/[^\\s<>"\'`\\\\]{1,790}$')));
+    }
+    function validArchivo(a) {
+      return a is map && a.keys().hasOnly(['nombre', 'mime', 'bytes', 'driveId', 'ver'])
+        && texto(a.nombre, 1, 140) && a.mime is string && a.mime in mimesDoc() && tamanoDoc(a.mime, a.bytes)
+        && (!('driveId' in a) || (a.driveId is string && a.driveId.matches('^[A-Za-z0-9_-]{10,80}$')))
+        && (!('ver' in a) || urlHttps(a.ver));
+    }
+    function validMiniatura(v) {
+      return v is string && v.size() <= 150000
+        && (v.matches('^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$') || urlHttps(v));
+    }
     function validRecurso(d) {
       return d.keys().hasOnly(['titulo', 'resumen', 'tipo', 'disciplina', 'software', 'semestre', 'audiencia', 'estado',
-                               'enlace', 'autor', 'creado', 'actualizado', 'ultimaAccion', 'academia'])
+                               'enlace', 'autor', 'creado', 'actualizado', 'ultimaAccion', 'academia',
+                               'origen', 'archivo', 'miniatura', 'materia', 'alcance', 'mensaje', 'orden', 'autorNombre', 'video',
+                               'estructura', 'grupo', 'parte'])
+        && (!('origen' in d) || d.origen == 'carga')
+        && (!('archivo' in d) || validArchivo(d.archivo))
+        // Un recurso es un archivo o un video enlazado, nunca los dos; el video solo existe en recursos cargados
+        && (!('video' in d) || (validVideo(d.video) && !('archivo' in d) && esCarga(d) && d.tipo in ['video', 'tutorial']))
+        // Guías y procesos agrupados (31/12/2026): el grupo es un recurso sin archivo ni video; cada parte es un recurso
+        // normal (documento o video) que apunta a su grupo y tiene una posición.
+        && (!('estructura' in d) || (esCarga(d) && d.estructura in ['guia_completa', 'flujo', 'serie', 'capitulos']
+              && !('archivo' in d) && !('video' in d) && !('grupo' in d)))
+        && (!('grupo' in d) || (esCarga(d) && d.grupo is string && d.grupo.matches('^[A-Za-z0-9_-]{1,40}$')
+              && d.parte is int && d.parte >= 1 && d.parte <= 200))
+        && (!('parte' in d) || 'grupo' in d)
+        && (!('miniatura' in d) || validMiniatura(d.miniatura))
+        && (!('materia' in d) || texto(d.materia, 0, 80))
+        && (!('alcance' in d) || d.alcance in ['comunidad', 'materia', 'grupo'])
+        && (!('mensaje' in d) || texto(d.mensaje, 0, 500))
+        && (!('orden' in d) || (d.orden is int && d.orden >= 0 && d.orden <= 9999))
+        && (!('autorNombre' in d) || texto(d.autorNombre, 0, 80))
         && (!('academia' in d) || (d.academia is string && d.academia.matches('^[a-z0-9-]{2,40}$')))
         && texto(d.titulo, 3, 120) && texto(d.resumen, 0, 600)
         && d.tipo in ['guia', 'tutorial', 'plantilla', 'documento', 'video', 'enlace', 'docente']
@@ -258,15 +310,77 @@ service cloud.firestore {
         && (!('software' in d) || texto(d.software, 0, 60))
         && (!('semestre' in d) || (d.semestre is int && d.semestre >= 1 && d.semestre <= 10))
         && d.audiencia is list && d.audiencia.size() >= 1 && d.audiencia.hasOnly(roles())
-        && d.estado in ['borrador', 'en_revision', 'publicado', 'archivado']
-        && urlHttps(d.enlace)
+        && d.estado in estadosRecurso()
+        && (('origen' in d && d.origen == 'carga') ? (d.enlace == '' || urlHttps(d.enlace)) : (urlHttps(d.enlace) && d.estado in ['borrador', 'en_revision', 'publicado', 'archivado']))
         && d.actualizado == request.time;
+    }
+    // Profesor autorizado por el administrador propietario para cargar recursos en Guías (perfiles_docentes/{uid}.subir).
+    function puedeSubir() {
+      let p = ruta('perfiles_docentes', request.auth.uid);
+      return esRol(['profesor']) && exists(p) && get(p).data.get('subir', false) == true;
+    }
+    function esCarga(d) { return 'origen' in d && d.origen == 'carga'; }
+    // La miniatura que genera el navegador del profesor es una imagen incrustada; los enlaces externos solo los pone el procesador.
+    function miniaturaPropia(d) { return !('miniatura' in d) || d.miniatura.matches('^data:image/.*'); }
+    // Campos que el profesor no toca: los escribe el procesador o la administración.
+    function sinCamposDeSistema(d) { return !('mensaje' in d) && !('autorNombre' in d) && !('academia' in d); }
+    // Al reemplazar el archivo el profesor solo describe el nuevo (nombre, tipo, tamaño); Drive lo asigna el procesador.
+    function archivoDelProfesor(d) { return !('archivo' in d) || d.archivo.keys().hasOnly(['nombre', 'mime', 'bytes']); }
+    // Cambios del profesor sobre un recurso cargado: se valida solo lo que cambia (el documento ya se validó completo al
+    // crearse). Validar todo en cada cambio superaba el límite de 1000 expresiones de Firestore (31/12/2026).
+    function validCambiosCarga(d) {
+      let a = d.diff(resource.data).affectedKeys();
+      return d.estado in estadosRecurso() && d.actualizado == request.time
+        && (!('titulo' in a) || texto(d.titulo, 3, 120))
+        && (!('resumen' in a) || texto(d.resumen, 0, 600))
+        && (!('tipo' in a) || (d.tipo in ['guia', 'tutorial', 'plantilla', 'documento', 'video', 'docente'] && (!('video' in d) || d.tipo in ['video', 'tutorial'])))
+        && (!('disciplina' in a) || !('disciplina' in d) || d.disciplina in disciplinas())
+        && (!('software' in a) || !('software' in d) || texto(d.software, 0, 60))
+        && (!('semestre' in a) || !('semestre' in d) || (d.semestre is int && d.semestre >= 1 && d.semestre <= 10))
+        && (!('materia' in a) || !('materia' in d) || texto(d.materia, 0, 80))
+        && (!('alcance' in a) || !('alcance' in d) || d.alcance in ['comunidad', 'materia', 'grupo'])
+        && (!('audiencia' in a) || (d.audiencia is list && d.audiencia.size() >= 1 && d.audiencia.hasOnly(roles())))
+        && (!('orden' in a) || (d.orden is int && d.orden >= 0 && d.orden <= 9999))
+        && (!('parte' in a) || ('grupo' in d && d.parte is int && d.parte >= 1 && d.parte <= 200))
+        && (!('miniatura' in a) || !('miniatura' in d) || validMiniatura(d.miniatura))
+        && (!('archivo' in a) || (validArchivo(d.archivo) && !('video' in d) && !('estructura' in d)))
+        && (!('video' in a) || (validVideo(d.video) && !('archivo' in d) && !('estructura' in d) && d.tipo in ['video', 'tutorial']))
+        && (!('estructura' in a) || (d.estructura in ['guia_completa', 'flujo', 'serie', 'capitulos'] && !('archivo' in d) && !('video' in d)));
+    }
+    // Una parte solo se agrega a un grupo propio
+    function grupoPropio(d) {
+      return !('grupo' in d) || (exists(ruta('recursos', d.grupo)) && get(ruta('recursos', d.grupo)).data.autor == request.auth.uid
+        && 'estructura' in get(ruta('recursos', d.grupo)).data);
+    }
+    // Decisión de la administración: solo estado, audiencia y mensaje (lo demás ya se validó al crearlo). Rama ligera para
+    // publicar o retirar un grupo con todas sus partes en un solo lote.
+    // Una acción de la administración siempre trae una entrada de bitácora nueva (ultimaAccion cambia). Se comprueba
+    // primero para que los cambios que hace el administrador como profesor autor no recorran las ramas de
+    // administración completas y agoten el límite de 1000 expresiones (31/12/2026).
+    function nuevaAccion() { return request.resource.data.get('ultimaAccion', '') != resource.data.get('ultimaAccion', ''); }
+    function decisionAdmin() {
+      return nuevaAccion() && esAdmin() && cambia(['estado', 'audiencia', 'mensaje', 'actualizado', 'ultimaAccion'])
+        && request.resource.data.estado in estadosRecurso()
+        && request.resource.data.audiencia is list && request.resource.data.audiencia.size() >= 1 && request.resource.data.audiencia.hasOnly(roles())
+        && texto(request.resource.data.get('mensaje', ''), 0, 500)
+        && request.resource.data.actualizado == request.time
+        && conBitacora(['publicar_recurso', 'editar_recurso', 'archivar_recurso']);
     }
     match /recursos/{id} {
       allow get, list: if (activo() && resource.data.estado == 'publicado' && yo().rol in resource.data.audiencia)
         || (activo() && resource.data.autor == request.auth.uid)
         || esAdmin();
-      allow create: if (esRol(['profesor']) && validRecurso(request.resource.data)
+      allow create: if (puedeSubir() && esCarga(request.resource.data) && validRecurso(request.resource.data)
+          && request.resource.data.autor == request.auth.uid && request.resource.data.creado == request.time
+          && sinCamposDeSistema(request.resource.data) && archivoDelProfesor(request.resource.data)
+          && miniaturaPropia(request.resource.data)
+          // Todo lo que se carga pasa por la administración antes de publicarse.
+          && request.resource.data.estado in ['borrador', 'subiendo', 'en_revision']
+          && grupoPropio(request.resource.data)
+          // Video enlazado: no hay archivo que procesar. Subiendo: siempre con archivo descrito.
+          && (!('video' in request.resource.data) || request.resource.data.estado in ['borrador', 'en_revision'])
+          && (request.resource.data.estado != 'subiendo' || 'archivo' in request.resource.data))
+        || (puedeSubir() && !esCarga(request.resource.data) && validRecurso(request.resource.data)
           && request.resource.data.autor == request.auth.uid && request.resource.data.creado == request.time
           && !('academia' in request.resource.data)
           // Material solo para profesores: se publica directo. Lo que ven alumnos o ExLAED pasa por revisión.
@@ -279,20 +393,95 @@ service cloud.firestore {
         || (validRecurso(request.resource.data) && 'academia' in request.resource.data && esLiderDe(request.resource.data.academia)
           && request.resource.data.autor == request.auth.uid && request.resource.data.creado == request.time
           && request.resource.data.estado in ['borrador', 'publicado'] && conBitacora(['publicar_recurso', 'editar_recurso']));
-      allow update: if ('academia' in resource.data && resource.data.autor == request.auth.uid && esLiderDe(resource.data.academia)
+      // La administración va primero: Firestore corta la evaluación en 1000 expresiones y, si el administrador también es
+      // profesor autorizado y autor del recurso, recorrer antes las ramas de profesor (cada una valida el documento completo)
+      // agotaba el límite y el panel no podía publicar (31/12/2026).
+      allow update: if decisionAdmin()
+        || (nuevaAccion() && esAdmin() && validRecurso(request.resource.data)
+          && request.resource.data.autor == resource.data.autor && request.resource.data.creado == resource.data.creado
+          && conBitacora(['publicar_recurso', 'editar_recurso', 'archivar_recurso']))
+        || ('academia' in resource.data && resource.data.autor == request.auth.uid && esLiderDe(resource.data.academia)
           && validRecurso(request.resource.data) && request.resource.data.academia == resource.data.academia
           && cambia(['titulo', 'resumen', 'tipo', 'disciplina', 'software', 'semestre', 'audiencia', 'estado', 'enlace', 'actualizado', 'ultimaAccion'])
           && request.resource.data.estado in ['borrador', 'publicado', 'archivado']
           && conBitacora(['publicar_recurso', 'editar_recurso', 'archivar_recurso']))
-        || (esRol(['profesor']) && resource.data.autor == request.auth.uid && !('academia' in resource.data)
+        // Recurso cargado: el profesor autorizado edita, reemplaza, organiza, archiva o pide eliminar los suyos.
+        // Cualquier cambio de contenido vuelve a revisión; solo reordenar (orden) conserva el estado.
+        || (resource.data.autor == request.auth.uid && esCarga(resource.data) && puedeSubir()
+          && validCambiosCarga(request.resource.data)
+          && (
+            (cambia(['orden', 'parte', 'actualizado']) && request.resource.data.estado == resource.data.estado)
+            || (cambia(['titulo', 'resumen', 'tipo', 'disciplina', 'software', 'semestre', 'materia', 'alcance', 'audiencia', 'estado', 'actualizado', 'orden', 'miniatura', 'video', 'estructura'])
+                && request.resource.data.get('enlace', '') == resource.data.get('enlace', '')
+                && request.resource.data.get('archivo', null) == resource.data.get('archivo', null)
+                && (request.resource.data.get('miniatura', null) == resource.data.get('miniatura', null) || miniaturaPropia(request.resource.data))
+                && request.resource.data.estado in ['borrador', 'en_revision', 'archivado', 'eliminar'])
+            || (cambia(['archivo', 'miniatura', 'estado', 'actualizado', 'titulo', 'resumen', 'tipo', 'disciplina', 'software', 'semestre', 'materia', 'alcance', 'audiencia', 'orden'])
+                && archivoDelProfesor(request.resource.data) && miniaturaPropia(request.resource.data) && request.resource.data.estado == 'subiendo')
+          ))
+        || (puedeSubir() && resource.data.autor == request.auth.uid && !('academia' in resource.data) && !esCarga(resource.data)
           && validRecurso(request.resource.data) && cambia(['titulo', 'resumen', 'tipo', 'disciplina', 'software', 'semestre', 'audiencia', 'estado', 'enlace', 'actualizado'])
           && (request.resource.data.audiencia == ['profesor']
                 ? request.resource.data.estado in ['borrador', 'publicado', 'archivado']
-                : request.resource.data.estado in ['borrador', 'en_revision', 'archivado']))
-        || (esAdmin() && validRecurso(request.resource.data)
-          && request.resource.data.autor == resource.data.autor && request.resource.data.creado == resource.data.creado
-          && conBitacora(['publicar_recurso', 'editar_recurso', 'archivar_recurso']));
+                : request.resource.data.estado in ['borrador', 'en_revision', 'archivado']));
       allow delete: if esPrincipal();
+    }
+
+    // ── Avance del alumno en guías y procesos agrupados ──
+    // Partes que cada persona marcó como completadas, por grupo. Solo la propia persona lo lee y lo escribe.
+    match /avance_recursos/{uid} {
+      allow get: if activo() && request.auth.uid == uid;
+      allow create, update: if activo() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['grupos', 'actualizado'])
+        && request.resource.data.grupos is map && request.resource.data.grupos.size() <= 300
+        && request.resource.data.actualizado == request.time;
+      allow list, delete: if false;
+    }
+
+    // ── Evaluación del valor de cada recurso cargado (solo administración) ──
+    // La calcula el procesador al recibir el archivo (utilidad, relevancia, aplicabilidad y alcance) y sugiere si sirve
+    // a toda la comunidad o a una clase, materia o grupo. Es una orientación: la decisión la toma el administrador.
+    // Profesores y alumnos no la leen ni la escriben; tampoco las notas internas.
+    match /recursos_eval/{id} {
+      allow get, list: if esPrincipal();
+      allow update: if esPrincipal()
+        && cambia(['notas', 'decision', 'revisado', 'revisadoPor', 'ultimaAccion'])
+        && (!('notas' in request.resource.data) || texto(request.resource.data.notas, 0, 1000))
+        && request.resource.data.decision in ['pendiente', 'publicar', 'restringir', 'ajustes', 'archivar']
+        && request.resource.data.revisado == request.time && request.resource.data.revisadoPor == request.auth.uid
+        && conBitacora(['evaluar_recurso', 'publicar_recurso', 'editar_recurso', 'archivar_recurso']);
+      allow create, delete: if false;                // la crea y la borra el procesador
+    }
+
+    // ── Archivos en camino (carga por partes) ──────────────────
+    // Sin Storage en el plan sin costo: el navegador escribe el archivo en partes de hasta ~650 KB y el procesador
+    // lo pasa a la carpeta institucional de Drive y borra las partes. Nadie lee las partes desde el sitio.
+    match /subidas/{sid} {
+      allow create: if puedeSubir() && sid.matches('^[A-Za-z0-9_-]{10,40}$')
+        && request.resource.data.keys().hasOnly(['autor', 'recurso', 'nombre', 'mime', 'bytes', 'partes', 'estado', 'creado'])
+        && request.resource.data.autor == request.auth.uid
+        && request.resource.data.estado == 'cargando' && request.resource.data.creado == request.time
+        && texto(request.resource.data.nombre, 1, 140)
+        && request.resource.data.mime is string && request.resource.data.mime in mimesDoc()
+        && tamanoDoc(request.resource.data.mime, request.resource.data.bytes)
+        && request.resource.data.partes is int && request.resource.data.partes >= 1 && request.resource.data.partes <= 45
+        && request.resource.data.recurso is string && request.resource.data.recurso.matches('^[A-Za-z0-9_-]{1,40}$')
+        && exists(ruta('recursos', request.resource.data.recurso))
+        && get(ruta('recursos', request.resource.data.recurso)).data.autor == request.auth.uid
+        && get(ruta('recursos', request.resource.data.recurso)).data.estado == 'subiendo';
+      allow update: if puedeSubir() && resource.data.autor == request.auth.uid && resource.data.estado == 'cargando'
+        && cambia(['estado']) && request.resource.data.estado == 'lista';
+      allow delete: if puedeSubir() && resource.data.autor == request.auth.uid && resource.data.estado == 'cargando';
+      allow read: if false;
+      match /partes/{n} {
+        allow create: if puedeSubir() && n.matches('^[0-9]{1,2}$')
+          && get(/databases/$(database)/documents/subidas/$(sid)).data.autor == request.auth.uid
+          && get(/databases/$(database)/documents/subidas/$(sid)).data.estado == 'cargando'
+          && int(n) < get(/databases/$(database)/documents/subidas/$(sid)).data.partes
+          && request.resource.data.keys().hasOnly(['d'])
+          && request.resource.data.d is string && request.resource.data.d.size() >= 1 && request.resource.data.d.size() <= 900000;
+        allow read, update, delete: if false;
+      }
     }
 
     // ── Proyectos de alumnos ───────────────────────────────────
@@ -361,6 +550,91 @@ service cloud.firestore {
         && d.historial is list && d.historial.size() >= 1 && d.historial.size() <= 60
         && d.actualizado == request.time;
     }
+    /* Ruta de festivales (29/12/2026): avance personal de la guía de festivales (datos del cortometraje,
+       checklist de 30 puntos, festivales propios, favoritos y mi ruta). Un documento por persona;
+       solo la persona dueña lo lee y lo escribe (ni otros miembros ni la administración). */
+    function duenoFestivales(uid) { return esYo(uid) && activo() && yo().rol in ['alumno', 'exlaed', 'profesor']; }
+    function festivalesValido(d) {
+      let p = d.proyecto;
+      // v2 (panel personal): proyectos (hasta 6 cortos), activo, postulaciones (hasta 150) y preferencias.
+      // «proyecto» y «checks» reflejan el proyecto activo; «propios» y «ruta» quedan vacíos tras convertir la v1.
+      return d.keys().hasOnly(['proyecto', 'checks', 'propios', 'favoritos', 'ruta', 'actualizado',
+                               'v', 'proyectos', 'activo', 'postulaciones', 'preferencias', 'curso'])
+        && d.keys().hasAll(['proyecto', 'checks', 'propios', 'favoritos', 'ruta', 'actualizado'])
+        && p is map && p.keys().hasOnly(['nombre', 'tecnica', 'duracion', 'idioma', 'estado'])
+        && texto(p.nombre, 0, 120) && texto(p.duracion, 0, 40) && texto(p.idioma, 0, 60)
+        && p.tecnica in ['2D', '3D', 'Stop Motion', 'Experimental', 'Mixta', 'Motion Design', 'VFX', 'Realtime']
+        && p.estado in ['en-produccion', 'en-postproduccion', 'listo', 'en-ruta', 'cerrada']
+        && d.checks is list && d.checks.size() <= 30
+        && d.propios is list && d.propios.size() <= 60
+        && d.favoritos is list && d.favoritos.size() <= 100
+        && d.ruta is list && d.ruta.size() <= 100
+        && (!('v' in d) || d.v == 2)
+        && (!('proyectos' in d) || (d.proyectos is list && d.proyectos.size() >= 1 && d.proyectos.size() <= 6))
+        && (!('activo' in d) || texto(d.activo, 1, 24))
+        && (!('postulaciones' in d) || (d.postulaciones is list && d.postulaciones.size() <= 150))
+        && (!('curso' in d) || (d.curso is list && d.curso.size() <= 40))   // módulos y ejercicios del curso completados
+        && (!('preferencias' in d) || (d.preferencias is map && d.preferencias.keys().hasOnly(['region', 'presupuesto'])
+              && d.preferencias.get('region', 'todas') in ['todas', 'mexico', 'latam', 'internacional']
+              && d.preferencias.get('presupuesto', 'cualquiera') in ['cualquiera', 'bajo', 'gratis']))
+        && d.actualizado == request.time;
+    }
+    // ── Calendario de la Ruta de festivales ──────────────────
+    // Un documento por festival externo (id f<num>). Lo administra solo el propietario desde
+    // Administración › Festivales, con bitácora. Alumnos, ExLAED y profesores leen solo lo publicado;
+    // los borradores y los archivados solo los ve administración.
+    function lectorFestivales() { return activo() && yo().rol in ['alumno', 'exlaed', 'profesor']; }
+    function fechaIsoOVacia(v) { return v is string && (v == '' || v.matches('^20[0-9]{2}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$')); }
+    function urlOVacia(v) { return v == '' || urlHttps(v); }
+    function festivalCatalogoValido(d, id) {
+      return d.keys().hasOnly(['num', 'n', 'co', 'ci', 'cat', 'tags', 'lv', 'status', 'dl', 'month', 'fee', 'st', 'url', 'note',
+                               'edicion', 'deadline', 'fuente', 'verificado', 'estado',
+                               'tipo', 'obras', 'periodicidad', 'ultima', 'actividad', 'estreno', 'calificador', 'consultado',
+                               'creado', 'creadoPor', 'actualizado', 'actualizadoPor', 'ultimaAccion'])
+        && d.num is int && d.num >= 1 && d.num <= 9999 && id == 'f' + string(d.num)
+        && texto(d.n, 2, 100) && texto(d.co, 2, 60) && texto(d.ci, 0, 60)
+        && d.cat in ['Animación', 'Cine', 'Arte Digital', 'Estudiantil', 'Videojuegos', 'Plataforma', 'Inmersivo', 'Industria']
+        && d.tags is list && d.tags.size() <= 8
+        && d.tags.toSet().difference(['2D', '3D', 'Experimental', 'Latinoamérica', 'Arte Digital', 'Estudiantil', 'México', 'Videojuegos', 'Stop Motion', 'XR'].toSet()).size() == 0
+        // Campos del directorio ampliado (opcionales): tipo de oportunidad, obras que recibe y datos de actividad
+        && (!('tipo' in d) || d.tipo in ['festival', 'premio', 'mercado', 'laboratorio', 'residencia', 'pitching', 'showcase', 'competencia', 'jam', 'plataforma'])
+        && (!('obras' in d) || (d.obras is list && d.obras.size() <= 8
+              && d.obras.toSet().difference(['corto', 'largo', 'serie', 'videoclip', 'motion', 'videojuego', 'xr', 'documental'].toSet()).size() == 0))
+        && (!('periodicidad' in d) || texto(d.periodicidad, 0, 40))
+        && (!('ultima' in d) || texto(d.ultima, 0, 80))
+        && (!('actividad' in d) || d.actividad in ['activo', 'abierta', 'no_confirmado'])
+        && (!('estreno' in d) || texto(d.estreno, 0, 120))
+        && (!('calificador' in d) || texto(d.calificador, 0, 160))
+        && (!('consultado' in d) || fechaIsoOVacia(d.consultado))
+        && d.lv in ['S', 'A', 'B', 'C']
+        && d.status in ['open', 'check', 'confirmada']
+        && texto(d.dl, 1, 40) && d.month is int && d.month >= 0 && d.month <= 12
+        && texto(d.fee, 1, 40) && d.st is bool
+        && urlOVacia(d.url) && texto(d.note, 0, 400)
+        && texto(d.edicion, 0, 20) && fechaIsoOVacia(d.deadline) && urlOVacia(d.fuente) && fechaIsoOVacia(d.verificado)
+        && (d.status != 'confirmada' || (d.deadline != '' && d.verificado != ''))
+        && d.estado in ['borrador', 'publicado', 'archivado']
+        && d.actualizado == request.time && d.actualizadoPor == request.auth.uid;
+    }
+    match /festivales_catalogo/{id} {
+      allow get: if esAdmin() || (lectorFestivales() && resource.data.estado == 'publicado');
+      allow list: if esAdmin() || (lectorFestivales() && resource.data.estado == 'publicado');
+      allow create: if esPrincipal() && festivalCatalogoValido(request.resource.data, id)
+        && request.resource.data.creado == request.time && request.resource.data.creadoPor == request.auth.uid
+        && conBitacora(['alta_festival', 'importar_festivales']);
+      allow update: if esPrincipal() && festivalCatalogoValido(request.resource.data, id)
+        && request.resource.data.num == resource.data.num
+        && request.resource.data.creado == resource.data.creado && request.resource.data.creadoPor == resource.data.creadoPor
+        && conBitacora(['editar_festival', 'publicar_festival', 'archivar_festival']);
+      allow delete: if false;
+    }
+
+    match /festivales/{uid} {
+      allow get: if duenoFestivales(uid);
+      allow create, update: if duenoFestivales(uid) && festivalesValido(request.resource.data);
+      allow delete: if duenoFestivales(uid);
+    }
+
     match /postulaciones/{uid}/items/{id} {
       allow get, list: if duenoExlaed(uid);
       allow create: if duenoExlaed(uid) && id.matches('^[a-z0-9_-]{6,64}$')
@@ -431,13 +705,14 @@ service cloud.firestore {
       allow get: if esPrincipal() || esYo(uid);
       allow list: if esPrincipal();
       allow create, update: if esPrincipal()
-        && request.resource.data.keys().hasOnly(['academias', 'lider', 'actualizado', 'actualizadoPor', 'ultimaAccion'])
+        && request.resource.data.keys().hasOnly(['academias', 'lider', 'subir', 'actualizado', 'actualizadoPor', 'ultimaAccion'])
+        && (!('subir' in request.resource.data) || request.resource.data.subir is bool)
         && request.resource.data.academias is list && request.resource.data.academias.size() <= 20
         && request.resource.data.lider is list && request.resource.data.lider.size() <= 20
         && request.resource.data.lider.toSet().difference(request.resource.data.academias.toSet()).size() == 0
         && get(ruta('miembros', uid)).data.rol == 'profesor'
         && request.resource.data.actualizado == request.time && request.resource.data.actualizadoPor == request.auth.uid
-        && conBitacora(['asignar_academias']);
+        && conBitacora(['asignar_academias', 'autorizar_carga']);
       allow delete: if false;
     }
 

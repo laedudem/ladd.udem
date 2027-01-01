@@ -10,6 +10,10 @@
       o al elegir un enlace. Mantiene el foco dentro mientras está
       abierto y lo devuelve al botón al cerrar.
    2. Botón flotante "Volver al inicio": aparece al bajar una pantalla.
+   3. Barras deslizables (.lu-desl): cualquier menú o fila de pestañas que no
+      cabe a lo ancho muestra un degradado y una flecha en el lado donde hay
+      más opciones, y centra la opción activa. Se aplica sola a DESLIZABLES y,
+      para contenido que se pinta después, con LAEDUI.desliza(elemento, centrar).
 
    Para agregar una sección al menú, súmala al grupo que le toca en GRUPOS.
    ───────────────────────────────────────────────────────────── */
@@ -58,14 +62,21 @@
      están apagadas: el menú y la página principal las muestran como «Próximamente», sin enlace.
      Para encenderlas: publicar esas carpetas (rama comunidad-laed), activar Firebase
      (laed-firebase-config.js) y cambiar esto a true. */
-  var COMUNIDAD_ACTIVA = false;
-  var RUTA_PRIVADA = /(^|\/)(alumnos|bolsa|practicas|exlaed|actualiza)\/(index\.html)?(#.*)?$/;
+  var COMUNIDAD_ACTIVA = true;   // paso 7: Comunidad abierta en laedudem.github.io (31/12/2026)
+  /* Piloto y vista previa: en las direcciones propias de Firebase Hosting (comunidad-laed y
+     comunidad-laed-pruebas) la Comunidad se enlaza; el acceso lo siguen cerrando la cuenta y las reglas.
+     En laedudem.github.io manda el interruptor de arriba. */
+  if (/^comunidad-laed(-pruebas)?\.(web\.app|firebaseapp\.com)$/.test(location.hostname)) COMUNIDAD_ACTIVA = true;
+  /* Páginas que todavía no existen en esta rama: siguen como «Próximamente» aunque la Comunidad esté activa. */
+  var SIN_PAGINA = /(^|\/)actualiza\//;
+  var RUTA_PRIVADA = /(^|\/)(alumnos(\/(hardware|unreal-render|unreal-estructura))?|bolsa|practicas|festivales|exlaed|actualiza)\/(index\.html)?(#.*)?$/;
 
   /* 6.º dato true = página publicada: se enlaza aunque COMUNIDAD_ACTIVA sea false (el acceso lo cierra laed-auth.js) */
   var COMUNIDAD = [
     ['alumnos/', 'Guías y herramientas', 'Guides & tools', 'Alumnos'],
     ['alumnos/referencias/', 'Referencias de VFX', 'VFX references', 'Requiere cuenta', '', true],
     ['practicas/', 'Prácticas profesionales', 'Internships', 'Alumnos desde 7.º semestre'],
+    ['festivales/', 'Ruta de festivales', 'Festival route', 'Alumnos, ExLAED y profesores'],
     ['bolsa/', 'Bolsa de trabajo', 'Job board', 'Solo ExLAED', 'egresado'],
     ['exlaed/', 'ExLAED', 'ExLAED', 'Egresados'],
     ['actualiza/', 'Actualiza tus datos', 'Update your details', 'Solo ExLAED', 'egresado']
@@ -75,7 +86,31 @@
      y ellos usan Prácticas profesionales (desde 7.º semestre). */
   function sesion() { try { return window.LAEDAuth && LAEDAuth.current(); } catch (e) { return null; } }
   function visiblePara(c) { var s = sesion(); return !c[4] || !s || s.perfil === c[4] || Boolean(s.admin); }
+  /* Administración: quien tiene nivel de administración (sin vista de prueba) ve siempre el acceso a su panel,
+     en la barra de Comunidad y en el menú lateral. Los demás roles no lo ven; las páginas del panel y las reglas
+     de Firestore siguen exigiendo la cuenta de administración. */
+  function marcarAdmin() {
+    var s = sesion(), es = !!(s && (s.admin === 'principal' || s.admin === 'auxiliar') && !s.prueba);
+    document.querySelectorAll('.c-links').forEach(function (ul) {
+      var li = ul.querySelector('[data-lu-admin]');
+      if (es && !li) {
+        li = document.createElement('li'); li.setAttribute('data-lu-admin', '');
+        li.innerHTML = '<a href="' + esc(RAIZ + 'acceso/index.html') + '">' + (en() ? 'Admin' : 'Administración') + '</a>';
+        ul.appendChild(li);
+      } else if (!es && li) li.remove();
+    });
+    var g = panel.querySelector('#lu-g-comunidad');
+    if (g) {
+      var it = g.querySelector('[data-lu-admin]');
+      if (es && !it) {
+        it = document.createElement('li'); it.setAttribute('data-lu-admin', '');
+        it.innerHTML = '<a href="' + esc(RAIZ + 'acceso/index.html') + '" class="lu-pag"><span>' + (en() ? 'Administration panel' : 'Panel de administración') + '</span><small>' + (en() ? 'Your account' : 'Tu cuenta') + '</small></a>';
+        g.appendChild(it);
+      } else if (!es && it) it.remove();
+    }
+  }
   function ocultarExclusivos() {
+    marcarAdmin();
     COMUNIDAD.forEach(function (c) {
       if (visiblePara(c)) return;
       document.querySelectorAll('.c-links a[href$="' + c[0] + 'index.html"]').forEach(function (a) { var li = a.closest('li'); (li || a).hidden = true; });
@@ -121,7 +156,7 @@
             return '<li><a href="' + esc(href) + '" data-sec="' + esc(it[0]) + '">' + esc(E ? it[2] : it[1]) + '</a></li>';
           }).join('') + (g.paginas ? COMUNIDAD.filter(visiblePara).map(function (c) {
             var actual = aqui.slice(-c[0].length - 1) === '/' + c[0];
-            if (!COMUNIDAD_ACTIVA && !c[5]) return '<li><span class="lu-pag lu-prox" aria-disabled="true"><span>' + esc(E ? c[2] : c[1]) + '</span><small>' + (E ? 'Coming soon' : 'Próximamente') + '</small></span></li>';
+            if ((!COMUNIDAD_ACTIVA && !c[5]) || SIN_PAGINA.test(c[0])) return '<li><span class="lu-pag lu-prox" aria-disabled="true"><span>' + esc(E ? c[2] : c[1]) + '</span><small>' + (E ? 'Coming soon' : 'Próximamente') + '</small></span></li>';
             return '<li><a href="' + esc(RAIZ + c[0] + 'index.html') + '" class="lu-pag"' + (actual ? ' aria-current="page"' : '') + '><span>' + esc(E ? c[2] : c[1]) + '</span><small>' + esc(E && c[5] ? 'Requires an account' : c[3]) + '</small></a></li>';
           }).join('') : '');
           return '<div class="lu-g' + (open ? ' open' : '') + '" role="group">' +
@@ -132,7 +167,7 @@
         }).join('') +
       '</div>';
     panel.querySelector('.lu-x').addEventListener('click', function () { cerrar(); });
-    marcarSeccion();
+    marcarSeccion(); marcarAdmin();
   }
   // Acordeón: un grupo abierto a la vez
   panel.addEventListener('click', function (e) {
@@ -234,12 +269,12 @@
   /* Con Comunidad apagada, ningún enlace de la página lleva a una sección con acceso:
      se convierten en elementos informativos marcados «Próximamente». */
   function apagarComunidad() {
-    if (COMUNIDAD_ACTIVA) return;
-    document.documentElement.classList.add('comunidad-off');
+    if (!COMUNIDAD_ACTIVA) document.documentElement.classList.add('comunidad-off');
     [].forEach.call(document.querySelectorAll('a[href]'), function (a) {
       if (a.closest('#lu-panel')) return;
       var h = a.getAttribute('href');
-      if (!RUTA_PRIVADA.test(h.replace(/^\.\//, ''))) return;
+      var r = h.replace(/^\.\//, '');
+      if (COMUNIDAD_ACTIVA ? !SIN_PAGINA.test(r) : !RUTA_PRIVADA.test(r)) return;
       var d = document.createElement(a.classList.contains('eco-card') ? 'div' : 'span');
       d.className = a.className + ' laed-prox';
       d.setAttribute('aria-disabled', 'true');
@@ -251,8 +286,91 @@
     });
   }
 
+  /* ── Barras deslizables con indicador (Material 3 «scrollable tabs», Fluent 2 «overflow») ── */
+  var DESLIZABLES = '.c-links,.fx-sub-links,.pp-tabs,.pd-tabs,.eco-tabs,.fx-tabs,#tabs[role=tablist],[data-desliza]';
+  function activo(el) { return el.querySelector('[aria-current="page"],[aria-current="true"],[aria-current="location"],[aria-selected="true"],[aria-pressed="true"],.on,.activo'); }
+  function centrar(el) {
+    var a = activo(el); if (!a || el.scrollWidth <= el.clientWidth) return;
+    var d = a.getBoundingClientRect().left - el.getBoundingClientRect().left - (el.clientWidth - a.offsetWidth) / 2;
+    el.scrollTo({ left: el.scrollLeft + d, behavior: reduce ? 'auto' : 'smooth' });
+  }
+  function bordes(el) {
+    var w = el.parentNode; if (!w || !w.classList.contains('lu-desl')) return;
+    var max = el.scrollWidth - el.clientWidth;
+    w.classList.toggle('lu-mas-izq', el.scrollLeft > 4);
+    w.classList.toggle('lu-mas-der', el.scrollLeft < max - 4);
+  }
+  function desliza(el, centra) {
+    if (!el) return;
+    if (!el.parentNode.classList.contains('lu-desl')) {
+      var w = document.createElement('div'); w.className = 'lu-desl';
+      el.parentNode.insertBefore(w, el); w.appendChild(el); el.classList.add('lu-desl-c');
+      ['izq', 'der'].forEach(function (lado) {
+        var b = document.createElement('button');
+        b.type = 'button'; b.className = 'lu-desl-b ' + lado; b.tabIndex = -1;   // el teclado recorre las opciones; la flecha es para ratón y toque
+        b.setAttribute('aria-label', lado === 'izq' ? (en() ? 'Show previous options' : 'Ver opciones anteriores') : (en() ? 'Show more options' : 'Ver más opciones'));
+        b.innerHTML = '<i aria-hidden="true"></i>';
+        b.addEventListener('click', function () { el.scrollBy({ left: (lado === 'izq' ? -1 : 1) * el.clientWidth * 0.7, behavior: reduce ? 'auto' : 'smooth' }); });
+        w.appendChild(b);
+      });
+      el.addEventListener('scroll', function () { bordes(el); }, { passive: true });
+      if (window.ResizeObserver) new ResizeObserver(function () { bordes(el); }).observe(el);
+      new MutationObserver(function () { bordes(el); }).observe(el, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'aria-current', 'aria-selected'] });
+      // El elemento enfocado con el teclado siempre queda a la vista
+      el.addEventListener('focusin', function (e) { if (e.target !== el) e.target.scrollIntoView({ block: 'nearest', inline: 'nearest' }); });
+    }
+    bordes(el); if (centra) centrar(el);
+  }
+  function deslizables() {
+    document.querySelectorAll(DESLIZABLES).forEach(function (el) { desliza(el, true); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { document.querySelectorAll('.lu-desl-c').forEach(function (el) { bordes(el); centrar(el); }); });
+  }
+  window.LAEDUI = { desliza: desliza };
+
+  /* Palabras compuestas (precio-rendimiento, full-tower, 2014–2016, 9.2): el navegador las partía en el guion o el
+     punto y quedaban mitad en un renglón y mitad en otro. Se envuelven en .gr-nb (white-space:nowrap) sin cambiar el
+     texto. No toca código, comandos, campos ni botones. También corre sobre lo que las páginas pintan después. */
+  var COMPUESTA = /[^\s]*(?:[\p{L}\p{N}°][-–.]|—)[\p{L}\p{N}][^\s]*/gu, HAY_COMPUESTA = /(?:[\p{L}\p{N}°][-–.]|—)[\p{L}\p{N}]/u;
+  var NO_PARTIR_EXCLUYE = 'code,pre,kbd,samp,script,style,textarea,select,option,button,input,svg,.gr-nb,[contenteditable],.lu-panel';
+  function noPartir(cont) {
+    if (!cont || cont.nodeType !== 1 || cont.closest(NO_PARTIR_EXCLUYE)) return;
+    var tw = document.createTreeWalker(cont, NodeFilter.SHOW_TEXT, { acceptNode: function (n) {
+      var p = n.parentElement;
+      // En un contenedor flex o grid cada span sería un elemento aparte y cambiaría el acomodo: ahí no se toca
+      return p && HAY_COMPUESTA.test(n.nodeValue) && !p.closest(NO_PARTIR_EXCLUYE) && !/flex|grid/.test(getComputedStyle(p).display) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+    } });
+    var nodos = []; while (tw.nextNode()) nodos.push(tw.currentNode);
+    nodos.forEach(function (n) {
+      var t = n.nodeValue, frag = document.createDocumentFragment(), ult = 0, m, cambia = false;
+      COMPUESTA.lastIndex = 0;
+      while ((m = COMPUESTA.exec(t))) {
+        if (m[0].length > 24 || /^https?:|@|\//.test(m[0])) continue;   // direcciones y rutas largas sí pueden partirse
+        cambia = true;
+        frag.appendChild(document.createTextNode(t.slice(ult, m.index)));
+        var s = document.createElement('span'); s.className = 'gr-nb'; s.textContent = m[0]; frag.appendChild(s);
+        ult = m.index + m[0].length;
+      }
+      if (!cambia) return;
+      frag.appendChild(document.createTextNode(t.slice(ult)));
+      n.parentNode.replaceChild(frag, n);
+    });
+  }
+  function vigilarCompuestas() {
+    var raiz = document.body; noPartir(document.querySelector('main') || raiz);
+    if (!window.MutationObserver) return;
+    var cola = [], pendiente = false;
+    new MutationObserver(function (ms) {
+      ms.forEach(function (m) { [].forEach.call(m.addedNodes, function (x) { if (x.nodeType === 1 && !x.classList.contains('gr-nb')) cola.push(x); else if (x.nodeType === 3 && x.parentElement) cola.push(x.parentElement); }); });
+      if (pendiente || !cola.length) return;
+      pendiente = true;
+      requestAnimationFrame(function () { pendiente = false; var l = cola; cola = []; l.forEach(function (e) { if (e.isConnected) noPartir(e); }); });
+    }).observe(raiz, { childList: true, subtree: true });
+  }
+
   function montar() {
+    vigilarCompuestas();
     apagarComunidad();
+    deslizables();
     document.body.appendChild(fondo);
     document.body.appendChild(panel);
     document.body.appendChild(arriba);

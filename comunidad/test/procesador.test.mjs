@@ -27,7 +27,7 @@ function nuevoContexto() {
     cfg_: () => ({ proyecto: 'demo', adminCorreo: 'coordinacion@udem.edu', invitarPadron: props.get('INVITAR_PADRON') === 'si',
       invitacionesDia: Number(props.get('INVITACIONES_DIA') || 100), hojaPadron: '',
       avisos: props.get('AVISOS') === 'si', avisosPorHora: 5, resumenHora: 8, panel: 'https://demo.web.app/solicitudes',
-      carpetaCatalogos: props.get('CATALOGOS_CARPETA_ID') || '' }),
+      carpetaCatalogos: props.get('CATALOGOS_CARPETA_ID') || '', carpetaRecursos: props.get('RECURSOS_CARPETA_ID') || '' }),
     fsObtener: (ruta) => (db.has(ruta) ? Object.assign(copia(db.get(ruta)), { __id: ruta.split('/').pop(), __ruta: ruta }) : null),
     fsConsultar: (col, filtros = [], limite = 500) => [...db.entries()]
       .filter(([r]) => r.split('/').length === 2 && r.startsWith(col + '/'))
@@ -37,6 +37,7 @@ function nuevoContexto() {
     fsLote: (cambios) => {
       for (const c of cambios) if (c.crear && db.has(c.ruta)) throw new Error('ya existe: ' + c.ruta);
       for (const c of cambios) {
+        if (c.borrar) { db.delete(c.ruta); continue; }
         const datos = {};
         for (const [k, v] of Object.entries(c.datos || {})) datos[k] = v === TS ? ahora() : v;
         const base = c.unir && db.has(c.ruta) ? db.get(c.ruta) : {};
@@ -66,7 +67,7 @@ function nuevoContexto() {
       if (n >= Number(props.get('INVITACIONES_DIA') || 100)) return false;
       props.set(hoy, String(n + 1)); enlaces.push(correo); return true;
     },
-    PropertiesService: { getScriptProperties: () => ({ getProperty: (k) => props.get(k) ?? null, setProperty: (k, v) => props.set(k, v) }) },
+    PropertiesService: { getScriptProperties: () => ({ getProperty: (k) => props.get(k) ?? null, setProperty: (k, v) => props.set(k, v), deleteProperty: (k) => props.delete(k) }) },
     LockService: { getScriptLock: () => ({ tryLock: () => true, releaseLock: () => {} }) },
     MailApp: { sendEmail: (m) => correos.push(m) },
     DriveApp: { getFolderById: (id) => { if (id !== 'carpeta1') throw new Error('sin acceso a la carpeta'); let i = 0;
@@ -238,7 +239,23 @@ test('invitaciones del padrón: apagadas por defecto; con INVITAR_PADRON=si sale
   props.set('INVITAR_PADRON', 'si');
   db.set('padron/100001', { ...en('padron/100001'), actualizado: new Date(reloj) });
   ciclo();
-  assert.deepEqual(enlaces, ['eva.prueba@udem.edu']);
+  // La fila que cambió se invita en su ciclo; el resto del padrón sin cuenta, por prioridad (ExLAED primero)
+  assert.deepEqual(enlaces, ['ana@example.com', 'eva.prueba@udem.edu', 'pablo.profe@udem.edu']);
+});
+
+test('invitaciones pendientes: ExLAED primero, hasta el cupo diario, y continúan al día siguiente', () => {
+  for (let i = 1; i <= 4; i++) padron('30000' + i, { nombre: 'Alumno ' + i, rol: 'alumno', correo: 'alumno' + i + '@udem.edu' });
+  for (let i = 1; i <= 3; i++) padron('40000' + i, { nombre: 'Ex ' + i, rol: 'exlaed', correo: 'ex' + i + '@gmail.com', generacion: 2018 });
+  padron('500001', { nombre: 'Baja', rol: 'exlaed', correo: 'baja@gmail.com', estado: 'baja' });
+  props.set('INVITAR_PADRON', 'si'); props.set('INVITACIONES_DIA', '5');
+  ciclo();
+  assert.deepEqual(enlaces, ['ana@example.com', 'ex1@gmail.com', 'ex2@gmail.com', 'ex3@gmail.com', 'eva.prueba@udem.edu']);
+  ciclo(); assert.equal(enlaces.length, 5);                                   // sin cupo: nadie más hoy
+  props.set('ENVIOS_x', '0');                                                  // día siguiente
+  ciclo();
+  assert.deepEqual(enlaces.slice(5), ['alumno1@udem.edu', 'alumno2@udem.edu', 'alumno3@udem.edu', 'alumno4@udem.edu', 'pablo.profe@udem.edu']);
+  assert.ok(!enlaces.includes('baja@gmail.com'));
+  props.set('ENVIOS_x', '0'); const n = enlaces.length; ciclo(); assert.equal(enlaces.length, n);   // ya no hay pendientes
 });
 
 /* ── Alta manual desde el panel del propietario (Cuentas) ── */
@@ -331,6 +348,19 @@ test('validación de filas del padrón: mismos criterios que las reglas', () => 
   assert.equal(v({ clave: '200001', nombre: 'Ana', rol: 'exlaed', correo: 'ana@gmail.com', generacion: 2019 }).ok, true);
   assert.equal(v({ clave: '200001', nombre: 'Ana', rol: 'exlaed', correo: 'ana@gmail.com' }).ok, false);
   assert.equal(v({ clave: '1', nombre: 'X', rol: 'otro', correo: 'x' }).errores.length >= 3, true);
+});
+test('padrón: la hoja usa «matricula» para alumnos y ExLAED y «nomina» para profesores (también se acepta «clave»)', () => {
+  const v = (f) => vm.runInContext('validarFilaPadron(' + JSON.stringify(f) + ', 2027)', ctx);
+  // Una hoja con las dos columnas: cada fila toma la suya según el rol.
+  assert.equal(v({ matricula: '100001', nomina: '', nombre: 'Eva Prueba', rol: 'alumno', correo: 'eva@udem.edu' }).dato.clave, '100001');
+  assert.equal(v({ matricula: '', nomina: 'p30001', nombre: 'Pablo Profe', rol: 'profesor', correo: 'pablo@udem.edu' }).dato.clave, 'P30001');
+  assert.equal(v({ matricula: '200001', nombre: 'Ana', rol: 'exlaed', correo: 'ana@gmail.com', generacion: 2019 }).ok, true);
+  // Una sola columna con cualquiera de los nombres.
+  assert.equal(v({ nomina: '30001', nombre: 'Pablo Profe', rol: 'profesor', correo: 'pablo@udem.edu' }).ok, true);
+  assert.equal(v({ clave: '100001', nombre: 'Eva Prueba', rol: 'alumno', correo: 'eva@udem.edu' }).ok, true);
+  // Sin identificador: el error dice cuál falta.
+  assert.equal(JSON.stringify(v({ nombre: 'Pablo Profe', rol: 'profesor', correo: 'pablo@udem.edu' }).errores), '["nómina inválida"]');
+  assert.equal(JSON.stringify(v({ nombre: 'Eva Prueba', rol: 'alumno', correo: 'eva@udem.edu' }).errores), '["matrícula inválida"]');
 });
 
 /* ── Historial de aprobaciones ────────────────────────────── */
@@ -651,4 +681,200 @@ test('avisos: si la bolsa lleva más de 36 horas sin actualizarse llega una aler
   assert.equal(avisos().length, 1);
   assert.match(avisos()[0].subject, /bolsa de trabajo no se ha actualizado/);
   assert.equal(en('catalogos/vacantes').datos, '{"total":45}');
+});
+
+/* ── Recursos cargados por profesores (30/12/2026) ─────────── */
+function conDrive() {
+  props.set('RECURSOS_CARPETA_ID', 'carpetaR');
+  ctx.__archivos = new Map(); ctx.__papelera = []; ctx.__mini = new Map(); let n = 0;
+  vm.runInContext(`
+    driveGuardar_ = function (carpeta, nombre, mime, partes) { var id = 'drv' + (++__n.v) + 'abcdefghij'; __archivos.set(id, { carpeta: carpeta, nombre: nombre, mime: mime, datos: partes.join('') }); return { id: id, bytes: partes.join('').length }; };
+    drivePapelera_ = function (id) { __papelera.push(id); };
+    driveMiniatura_ = function (id) { return __mini.get(id) || ''; };`, Object.assign(ctx, { __n: { v: n } }));
+}
+const recursoCarga = (id, d) => db.set('recursos/' + id, { titulo: 'Guía de iluminación', resumen: 'Paso a paso para iluminar un personaje con tres puntos, HDRI y el pipeline del estudio.',
+  tipo: 'guia', disciplina: 'Iluminación 3D', software: 'Autodesk Maya', audiencia: ['alumno', 'profesor'], estado: 'subiendo', enlace: '', origen: 'carga',
+  archivo: { nombre: 'iluminacion.pdf', mime: 'application/pdf', bytes: 8 }, alcance: 'comunidad', autor: 'uprof', creado: new Date(reloj), actualizado: new Date(reloj), ...d });
+const subidaLista = (sid, rid, partes, d) => {
+  db.set('subidas/' + sid, { autor: 'uprof', recurso: rid, nombre: 'iluminacion.pdf', mime: 'application/pdf', bytes: 8, partes: partes.length, estado: 'lista', creado: new Date(reloj), ...d });
+  partes.forEach((p, i) => db.set('subidas/' + sid + '/partes/' + i, { d: p }));
+};
+
+test('recursos: une las partes, guarda en Drive, pasa a revisión con nombre del autor y deja la evaluación solo para la administración', () => {
+  conDrive();
+  db.set('miembros/uprof', { clave: 'P30001', rol: 'profesor', estado: 'activa' });
+  recursoCarga('rc1');
+  subidaLista('s1', 'rc1', ['JVBERi0x', 'REVG']);
+  ciclo();
+  const r = en('recursos/rc1');
+  assert.equal(r.estado, 'en_revision');
+  assert.equal(r.autorNombre, 'Pablo Profe');
+  assert.match(r.enlace, /^https:\/\/drive\.google\.com\/file\/d\/drv1abcdefghij\/view$/);
+  assert.equal(r.archivo.driveId, 'drv1abcdefghij');
+  assert.equal(ctx.__archivos.get('drv1abcdefghij').datos, 'JVBERi0xREVG');
+  assert.equal(ctx.__archivos.get('drv1abcdefghij').nombre, 'rc1 · iluminacion.pdf');
+  const ev = en('recursos_eval/rc1');
+  assert.equal(ev.clase, 'comunitario'); assert.equal(ev.decision, 'pendiente'); assert.ok(ev.razones.length);
+  assert.equal(en('subidas/s1'), undefined); assert.equal(en('subidas/s1/partes/0'), undefined);
+});
+
+test('recursos: miniatura de Drive cuando el navegador no pudo (PDF) y reintento en ciclos siguientes', () => {
+  conDrive();
+  db.set('miembros/uprof', { clave: 'P30001', rol: 'profesor', estado: 'activa' });
+  recursoCarga('rc2'); subidaLista('s2', 'rc2', ['JVBERi0x']);
+  ciclo();
+  assert.equal(en('recursos/rc2').miniatura, undefined);
+  ctx.__mini.set('drv1abcdefghij', 'data:image/png;base64,AAAA');
+  ciclo();
+  assert.equal(en('recursos/rc2').miniatura, 'data:image/png;base64,AAAA');
+});
+
+test('recursos: reemplazo manda el archivo anterior a la papelera y conserva las notas internas', () => {
+  conDrive();
+  db.set('miembros/uprof', { clave: 'P30001', rol: 'profesor', estado: 'activa' });
+  recursoCarga('rc3', { archivo: { nombre: 'nuevo.pdf', mime: 'application/pdf', bytes: 4, driveId: 'viejoabcdefghij' }, miniatura: 'data:image/jpeg;base64,BBBB' });
+  db.set('recursos_eval/rc3', { notas: 'Revisar con la academia de 3D', decision: 'publicar' });
+  subidaLista('s3', 'rc3', ['JVBERi0x']);
+  ciclo();
+  assert.deepEqual(ctx.__papelera, ['viejoabcdefghij']);
+  assert.equal(en('recursos_eval/rc3').notas, 'Revisar con la academia de 3D');
+  assert.equal(en('recursos_eval/rc3').decision, 'pendiente');
+  assert.equal(en('recursos_eval/rc3').reemplazo, true);
+  assert.equal(en('recursos/rc3').miniatura, 'data:image/jpeg;base64,BBBB');
+});
+
+test('recursos: partes incompletas o subida ajena no se guardan; eliminar borra el documento y manda el archivo a la papelera', () => {
+  conDrive();
+  db.set('miembros/uprof', { clave: 'P30001', rol: 'profesor', estado: 'activa' });
+  recursoCarga('rc4');
+  db.set('subidas/s4', { autor: 'uprof', recurso: 'rc4', nombre: 'x.pdf', mime: 'application/pdf', bytes: 8, partes: 2, estado: 'lista', creado: new Date(reloj) });
+  db.set('subidas/s4/partes/0', { d: 'JVBERi0x' });
+  recursoCarga('rc5', { autor: 'otro' });
+  subidaLista('s5', 'rc5', ['JVBERi0x']);
+  recursoCarga('rc6', { estado: 'eliminar', archivo: { nombre: 'a.pdf', mime: 'application/pdf', bytes: 4, driveId: 'borrarabcdefghij' } });
+  db.set('recursos_eval/rc6', { notas: '' });
+  ciclo();
+  assert.equal(en('recursos/rc4').estado, 'ajustes'); assert.match(en('recursos/rc4').mensaje, /Faltan partes/);
+  assert.equal(ctx.__archivos.size, 0);
+  assert.equal(en('subidas/s5'), undefined); assert.equal(en('recursos/rc5').estado, 'subiendo');
+  assert.equal(en('recursos/rc6'), undefined); assert.equal(en('recursos_eval/rc6'), undefined); assert.deepEqual(ctx.__papelera, ['borrarabcdefghij']);
+});
+
+test('recursos: la evaluación distingue material de una clase de material para la comunidad, sin descartarlo', () => {
+  const ev = vm.runInContext(`evaluarRecurso({ titulo: 'Rúbrica del parcial', resumen: 'Rúbrica de la entrega del grupo 3', tipo: 'documento', alcance: 'grupo', materia: 'Animación 3D I' })`, ctx);
+  assert.equal(ev.clase, 'especifico');
+  const ev2 = vm.runInContext(`evaluarRecurso({ titulo: 'Plantilla de rig', resumen: 'Plantilla base para rig de bípedo', tipo: 'plantilla', software: 'Maya', alcance: 'materia' })`, ctx);
+  assert.equal(ev2.clase, 'revisar');
+});
+
+test('recursos: sin carpeta configurada no hace nada', () => {
+  recursoCarga('rc7'); subidaLista('s7', 'rc7', ['JVBERi0x']);
+  ciclo();
+  assert.equal(en('recursos/rc7').estado, 'subiendo');
+});
+
+
+/* ── Reenviar invitaciones caducadas (función manual) ── */
+test('reenviar invitaciones: solo cuentas «invitadas» del rol pedido, al correo del padrón, con bitácora y respetando el cupo', () => {
+  padron('A100', { nombre: 'Ana Pérez', rol: 'alumno', correo: 'ana@udem.edu' });
+  padron('A200', { nombre: 'Beto Ruiz', rol: 'alumno', correo: 'beto@udem.edu' });
+  padron('A300', { nombre: 'Caro Díaz', rol: 'alumno', correo: 'caro@udem.edu' });
+  padron('E100', { nombre: 'Eva Gil', rol: 'exlaed', correo: 'eva@gmail.com', generacion: 2015 });
+  padron('A400', { nombre: 'Dani Ríos', rol: 'alumno', correo: 'dani@udem.edu', estado: 'baja' });
+  db.set('miembros/u1', { clave: 'A100', rol: 'alumno', estado: 'invitada' });
+  db.set('miembros/u2', { clave: 'A200', rol: 'alumno', estado: 'activa' });
+  db.set('miembros/u3', { clave: 'A300', rol: 'alumno', estado: 'invitada' });
+  db.set('miembros/u4', { clave: 'E100', rol: 'exlaed', estado: 'invitada' });
+  db.set('miembros/u5', { clave: 'A400', rol: 'alumno', estado: 'invitada' });
+  props.set('INVITACIONES_DIA', '1');
+  let n = vm.runInContext('reenviarInvitacionesAlumnos()', ctx);
+  assert.deepEqual([n.enviadas, n.faltan, n.sinPadron], [1, 1, 1]);
+  assert.deepEqual(enlaces, ['ana@udem.edu']);
+  assert.equal(bitacora().filter((b) => b.accion === 'invitar_cuenta').length, 1);
+  props.set('INVITACIONES_DIA', '10');
+  n = vm.runInContext('reenviarInvitaciones()', ctx);
+  assert.equal(n.enviadas, 3);   // Ana otra vez, Caro y Eva; nunca la cuenta activa ni la dada de baja
+  assert.ok(!enlaces.includes('beto@udem.edu') && !enlaces.includes('dani@udem.edu') && enlaces.includes('eva@gmail.com'));
+  assert.equal(en('miembros/u2').estado, 'activa');
+});
+
+/* ── Carga simplificada (31/12/2026) ── */
+test('recursos: formatos no admitidos o archivos disfrazados regresan al profesor con el motivo', () => {
+  conDrive();
+  recursoCarga('rf1'); subidaLista('sf1', 'rf1', ['AAAA'], { mime: 'video/mp4', nombre: 'clase.mp4' });
+  recursoCarga('rf2'); subidaLista('sf2', 'rf2', ['TVqQAAMAAAAE']);                       // un .exe renombrado a .pdf
+  recursoCarga('rf3'); subidaLista('sf3', 'rf3', ['iVBORw0KGgoAAA'], { mime: 'image/png', nombre: 'lamina.png', bytes: 11 * 1048576 });
+  ciclo();
+  assert.match(en('recursos/rf1').mensaje, /Formato no admitido.*enlace/);
+  assert.match(en('recursos/rf2').mensaje, /no corresponde a su formato/);
+  assert.match(en('recursos/rf3').mensaje, /supera 10 MB/);
+  assert.equal(ctx.__archivos.size, 0);
+});
+
+const videoCarga = (id, video, d) => db.set('recursos/' + id, { titulo: 'Clase de rigging', resumen: 'Explicación del pipeline de rigging facial paso a paso.', tipo: 'video',
+  disciplina: 'Rigging', audiencia: ['alumno'], estado: 'en_revision', origen: 'carga', enlace: '', video, autor: 'uprof', creado: new Date(reloj), actualizado: new Date(reloj), ...d });
+function conVideos(archivos) {
+  conDrive();
+  ctx.__videos = archivos;
+  vm.runInContext(`DriveApp = { getFileById: function (id) { var f = __videos[id]; if (!f) throw new Error('sin acceso');
+    return { isTrashed: function () { return false; }, getMimeType: function () { return f.mime; }, getSharingAccess: function () { return f.acceso; }, getSharingPermission: function () { return f.permiso; } }; } };`, ctx);
+}
+test('videos: Drive bien compartido pasa a la administración con miniatura; sin permiso o editable vuelve al profesor', () => {
+  conVideos({
+    bien000000000000000000: { mime: 'video/mp4', acceso: 'ANYONE_WITH_LINK', permiso: 'VIEW' },
+    udem000000000000000000: { mime: 'video/mp4', acceso: 'DOMAIN_WITH_LINK', permiso: 'VIEW' },
+    edit000000000000000000: { mime: 'video/quicktime', acceso: 'ANYONE_WITH_LINK', permiso: 'EDIT' },
+    pdf0000000000000000000: { mime: 'application/pdf', acceso: 'ANYONE_WITH_LINK', permiso: 'VIEW' } });
+  ctx.__mini.set('bien000000000000000000', 'data:image/png;base64,AAAA');
+  videoCarga('v1', { proveedor: 'drive', id: 'bien000000000000000000' });
+  videoCarga('v2', { proveedor: 'drive', id: 'udem000000000000000000' });
+  videoCarga('v3', { proveedor: 'drive', id: 'edit000000000000000000' });
+  videoCarga('v4', { proveedor: 'drive', id: 'pdf0000000000000000000' });
+  videoCarga('v5', { proveedor: 'drive', id: 'borrado000000000000000' });
+  videoCarga('v6', { proveedor: 'sharepoint', url: 'https://udemedumx-my.sharepoint.com/personal/p/_layouts/15/embed.aspx?UniqueId=1' });
+  ciclo();
+  assert.equal(en('recursos/v1').estado, 'en_revision'); assert.equal(en('recursos/v1').miniatura, 'data:image/png;base64,AAAA');
+  assert.equal(en('recursos_eval/v1').decision, 'pendiente');
+  assert.equal(en('recursos/v2').estado, 'ajustes'); assert.match(en('recursos/v2').mensaje, /Cualquier persona con el enlace/);
+  assert.match(en('recursos/v3').mensaje, /editar/);
+  assert.match(en('recursos/v4').mensaje, /no es un video/);
+  assert.match(en('recursos/v5').mensaje, /No se pudo abrir/);
+  assert.equal(en('recursos/v6').estado, 'en_revision');
+  assert.ok(en('recursos_eval/v6').razones.some((t) => /OneDrive no se revisa/.test(t)));
+  assert.equal(ctx.__archivos.size, 0);                                         // nunca se descarga ni se copia un video
+  // Ya revisado: no se vuelve a revisar en el siguiente ciclo
+  const antes = bitacora().length; ciclo(); assert.equal(bitacora().length, antes);
+});
+test('videos: YouTube propio se revisa con oEmbed; privado o inexistente vuelve al profesor; el canal queda para la administración', () => {
+  conVideos({});
+  ctx.__yt = { okokokokok1: [200, { author_name: 'Profe LAED', thumbnail_url: 'https://i.ytimg.com/vi/okokokokok1/hqdefault.jpg' }], privado0001: [401, null], borrado0001: [404, null] };
+  vm.runInContext('youtubeOembed_ = function (id) { var x = __yt[id]; return { codigo: x[0], datos: x[1] }; };', ctx);
+  videoCarga('y1', { proveedor: 'youtube', id: 'okokokokok1', propio: true });
+  videoCarga('y2', { proveedor: 'youtube', id: 'privado0001', propio: true });
+  videoCarga('y3', { proveedor: 'youtube', id: 'borrado0001', propio: true });
+  ciclo();
+  assert.equal(en('recursos/y1').estado, 'en_revision');
+  assert.equal(en('recursos/y1').miniatura, 'https://i.ytimg.com/vi/okokokokok1/hqdefault.jpg');
+  assert.ok(en('recursos_eval/y1').razones.some((t) => /Canal según YouTube: «Profe LAED»/.test(t)));
+  assert.match(en('recursos/y2').mensaje, /privado/); assert.equal(en('recursos/y2').estado, 'ajustes');
+  assert.match(en('recursos/y3').mensaje, /no encuentra/);
+});
+test('grupos: se evalúan con sus partes y al eliminarlos se van sus partes y archivos', () => {
+  conVideos({ cap1000000000000000001: { mime: 'video/mp4', acceso: 'ANYONE_WITH_LINK', permiso: 'VIEW' } });
+  db.set('recursos/g1', { titulo: 'Rigging facial', resumen: 'Proceso completo del pipeline de rigging facial, del blendshape al control.', tipo: 'guia', estructura: 'capitulos',
+    disciplina: 'Rigging', audiencia: ['alumno'], estado: 'en_revision', origen: 'carga', enlace: '', autor: 'uprof', creado: new Date(reloj), actualizado: new Date(reloj) });
+  videoCarga('g1p1', { proveedor: 'drive', id: 'cap1000000000000000001' }, { grupo: 'g1', parte: 1 });
+  videoCarga('g1p2', { proveedor: 'sharepoint', url: 'https://udemedumx-my.sharepoint.com/personal/p/_layouts/15/embed.aspx?UniqueId=2' }, { grupo: 'g1', parte: 2 });
+  db.set('recursos/g1p3', { titulo: 'Hoja de controles', tipo: 'documento', audiencia: ['alumno'], estado: 'en_revision', origen: 'carga', enlace: '', autor: 'uprof', grupo: 'g1', parte: 3,
+    archivo: { nombre: 'controles.pdf', mime: 'application/pdf', bytes: 10, driveId: 'pdfdrive00001abc' }, creado: new Date(reloj), actualizado: new Date(reloj) });
+  ciclo();
+  const ev = en('recursos_eval/g1');
+  assert.ok(ev && ev.razones.some((t) => /Tutorial por capítulos con 3 partes \(2 en video, 1 documentos\)/.test(t)));
+  assert.equal(en('recursos/g1').estado, 'en_revision');
+  assert.equal(en('recursos/g1p1').estado, 'en_revision');                     // la parte en video también se revisó
+  db.set('recursos/g1', { ...en('recursos/g1'), estado: 'eliminar' });
+  ciclo();
+  assert.equal(en('recursos/g1'), undefined);
+  assert.equal(en('recursos/g1p1'), undefined); assert.equal(en('recursos/g1p3'), undefined);
+  assert.ok(ctx.__papelera.includes('pdfdrive00001abc'));
 });
