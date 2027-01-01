@@ -41,7 +41,7 @@
     serie: { nombre: 'Serie por volúmenes', parte: 'Volumen', partes: 'volúmenes' },
     guia_completa: { nombre: 'Guía completa', parte: 'Sección', partes: 'secciones' }
   };
-  var PARTES_PUB = {}, AVANCE = {}, GUIA = null, VISIBLES = [], EDITOR = null;
+  var PARTES_PUB = {}, AVANCE = {}, GUIA = null, VISIBLES = [], EDITOR = null, PUEDE = false;
 
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function driveId(r) { return r && r.archivo && /^[A-Za-z0-9_-]{10,80}$/.test(r.archivo.driveId || '') ? r.archivo.driveId : ''; }
@@ -240,7 +240,7 @@
     var f = FB.fs;
     return f.getDoc(f.doc(FB.db, 'perfiles_docentes', S.uid)).then(function (d) {
       if (!(d.exists() && d.data().subir === true)) return;
-      $('rp-mios').hidden = false;
+      PUEDE = true; $('rp-mios').hidden = false;
       formulario();
       return misRecursos();
     }).catch(function () {});
@@ -267,6 +267,8 @@
       '<li>En YouTube Studio → <b>Visibilidad</b> elige <b>No listado</b> (no «Privado»: los privados no se pueden ver aquí) y deja activada la opción <b>Permitir inserción</b>.</li>' +
       '<li>En el video: <b>Compartir → Copiar</b> y pégalo aquí. Marca la declaración de autoría.</li></ol></div></details>';
 
+  function VER_COMO(t) { return '<p><button type="button" class="rp-g-link" data-tutorial="2:' + t + '" aria-haspopup="dialog">Ver cómo, paso a paso</button></p>'; }
+
   function formulario(x) {
     editando = x || null;
     if (x) modo = x.estructura ? 'grupo' : x.video ? 'video' : 'doc';
@@ -279,14 +281,15 @@
       '<div class="c-tabs rp-modo" role="tablist" aria-label="Qué vas a compartir">' + pest('doc', 'Documento') + pest('video', 'Video') + pest('grupo', 'Guía o proceso') + '</div>';
     var reglas = esGrupo
       ? '<div class="rp-reglas"><p><b>Una guía o proceso reúne varias partes en orden:</b> capítulos de un tutorial, pasos de un flujo de trabajo, volúmenes de una serie o secciones de una guía.</p>' +
-        '<p class="rp-ayuda">Primero crea la guía con su título, descripción e imagen; después agregas sus partes (videos de Drive, OneDrive o YouTube propio, y documentos PDF u Office) y las ordenas. Los alumnos la ven como un solo proceso, con índice y avance.</p></div>'
+        '<p class="rp-ayuda">Primero crea la guía con su título, descripción e imagen; después agregas sus partes (videos de Drive, OneDrive o YouTube propio, y documentos PDF u Office) y las ordenas. Los alumnos la ven como un solo proceso, con índice y avance.</p>' + VER_COMO('grupo') + '</div>'
       : esVideo
       ? '<div class="rp-reglas"><p><b>Los videos no se suben a la plataforma.</b> Pega el enlace de Google Drive u OneDrive; el video sigue en tu cuenta y aquí solo se muestra.</p>' +
-        '<p class="rp-ayuda">Se admiten: Google Drive (recomendado), OneDrive de UDEM, OneDrive personal y YouTube solo para videos propios, exclusivos para UDEM y sin distribución externa. No se admiten: archivos de video ni otros sitios.</p></div>'
+        '<p class="rp-ayuda">Se admiten: Google Drive (recomendado), OneDrive de UDEM, OneDrive personal y YouTube solo para videos propios, exclusivos para UDEM y sin distribución externa. No se admiten: archivos de video ni otros sitios.</p>' + VER_COMO('video') + '</div>'
       : '<div class="rp-reglas"><p><b>Se admiten:</b> PDF (recomendado), Word (.docx), PowerPoint (.pptx), Excel (.xlsx) y texto (.txt, .md) hasta 20 MB; imágenes JPG, PNG o WebP hasta 10 MB.</p>' +
-        '<p class="rp-ayuda"><b>No se admiten:</b> videos (compártelos como enlace en «Video de Drive u OneDrive»), audio, ZIP, formatos antiguos de Office (.doc, .ppt, .xls) ni archivos de software 3D.</p></div>';
+        '<p class="rp-ayuda"><b>No se admiten:</b> videos (compártelos como enlace en la pestaña «Video»), audio, ZIP, formatos antiguos de Office (.doc, .ppt, .xls) ni archivos de software 3D.</p>' + VER_COMO('doc') + '</div>';
     $('rp-form').innerHTML =
-      '<h3 id="rp-form-t">' + (x ? (esGrupo ? 'Editar datos de la guía' : esVideo ? 'Editar video' : 'Editar recurso') : 'Compartir un recurso') + '</h3>' + pestanas + reglas +
+      '<div class="rp-form-cab"><h3 id="rp-form-t">' + (x ? (esGrupo ? 'Editar datos de la guía' : esVideo ? 'Editar video' : 'Editar recurso') : 'Compartir un recurso') + '</h3>' +
+        '<button type="button" class="rp-t-ayuda" data-tutorial="' + (x ? '5' : '0') + '" aria-haspopup="dialog">Guía paso a paso</button></div>' + pestanas + reglas +
       '<p class="aca-msg">' + (x ? (esGrupo ? (x.estado === 'borrador' ? 'La guía sigue en borrador hasta que la envíes a revisión.' : 'Al guardar cambios, la guía vuelve a revisión.') : 'Al guardar cambios, el recurso vuelve a revisión.' + (esVideo ? '' : ' Para cambiar solo el archivo, usa «Reemplazar archivo».')) : 'La coordinación revisa cada recurso antes de publicarlo.') + '</p>' +
       '<form class="aca-form" id="rp-f" novalidate>' +
         (esGrupo
@@ -621,7 +624,8 @@
     EDITOR = gid; editando = null;
     var E = ESTRUCTURA[g.estructura] || ESTRUCTURA.guia_completa, partes = partesDe(gid), est = g.estado;
     $('rp-form').innerHTML =
-      '<p class="rp-g-volver"><button type="button" class="rp-g-link" id="rp-e-salir">← Compartir otro recurso</button></p>' +
+      '<p class="rp-g-volver"><button type="button" class="rp-g-link" id="rp-e-salir">← Compartir otro recurso</button>' +
+        '<button type="button" class="rp-t-ayuda" data-tutorial="2:grupo" aria-haspopup="dialog">Guía paso a paso</button></p>' +
       '<p class="gr-rol">' + esc(E.nombre) + '</p><h3 id="rp-form-t">' + esc(g.titulo) + '</h3>' +
       '<p><span class="rp-estado" data-estado="' + esc(est) + '">' + esc(ESTADO[est] || est) + '</span></p>' +
       (est === 'ajustes' && g.mensaje ? '<p class="rp-nota">Coordinación: ' + esc(g.mensaje) + '</p>' : '') +
@@ -791,5 +795,14 @@
     else if (x.video ? V.insertar(x.video) : driveId(x)) ver(x);
     else { var u = x.video ? V.abrir(x.video) : https(x.enlace); if (u) window.open(u, '_blank', 'noopener'); }
   }
-  window.LAEDRecursosProfes = { iniciar: iniciar, publicados: publicados, abrir: abrir, ESTRUCTURA: ESTRUCTURA };
+  /* Para la guía paso a paso: saber si la cuenta puede cargar y llevar al formulario */
+  function irACrear() {
+    if (!PUEDE) return;
+    if (EDITOR) { EDITOR = null; modo = 'doc'; formulario(); }
+    var c = $('rp-form'); if (!c) return;
+    c.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+    var t = $('rp-m-' + modo) || c.querySelector('input,select,textarea'); if (t) t.focus({ preventScroll: true });
+  }
+  window.LAEDRecursosProfes = { iniciar: iniciar, publicados: publicados, abrir: abrir, ESTRUCTURA: ESTRUCTURA,
+    puede: function () { return PUEDE; }, irACrear: irACrear };
 })();

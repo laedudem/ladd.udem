@@ -239,7 +239,7 @@ details.sec a:hover{color:var(--accent)}
 .rp-g-indice small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
 .rp-g-n{width:28px;height:28px;border-radius:50%;border:1px solid var(--rule);display:grid;place-items:center;font-family:'DM Mono',monospace;font-size:12px;color:var(--muted);flex:none}
 .rp-g-n.hecho{background:var(--accent);border-color:var(--accent);color:var(--dark,#0d0d0d)}
-.rp-g-parte{padding:16px 20px 22px;display:grid;gap:10px;align-content:start;min-width:0;max-height:calc(94vh - 110px);overflow:auto}
+.rp-g-parte{padding:16px 20px 22px;display:grid;gap:10px;align-content:start;grid-auto-rows:max-content;min-width:0;max-height:calc(94vh - 110px);overflow:auto}
 .rp-g-parte h3{margin:0;font-size:22px;font-weight:500;line-height:1.25}
 .rp-g-parte p{margin:0;line-height:1.55}
 .rp-g-portada{width:100%;max-height:260px;object-fit:cover;border-radius:var(--radius);border:1px solid var(--rule)}
@@ -284,6 +284,52 @@ details.sec a:hover{color:var(--accent)}
 .rp-borrar{color:#ff8a80!important;border-color:#ff8a80!important}
 .rp-vacio{color:var(--muted);font-size:14px}
 @media(max-width:599px){.rp-mio{grid-template-columns:64px minmax(0,1fr) auto}.rp-mini{width:64px}.rp-acc{grid-column:1/-1}}
+/* Guía paso a paso para profesores (tutorial-recursos.js): ventana de laed-visor.css, pestañas c-tabs y avance de las guías */
+.rp-form-cab{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
+.rp-g-volver{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin:0}
+.rp-t-ayuda{min-height:44px;display:inline-flex;align-items:center;gap:8px;padding:0 14px;border-radius:999px;border:1px solid var(--rule);background:transparent;color:var(--white);font:inherit;font-size:14px;cursor:pointer}
+.rp-t-ayuda::before{content:'?';width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--dark,#0d0d0d);font-weight:700;font-size:13px;flex:none}
+.rp-t-ayuda:hover,.rp-t-ayuda:focus-visible{border-color:var(--accent)}
+.rp-tuto{max-width:min(1120px,96vw)}
+.rp-t-cab{padding:18px 64px 14px 20px;border-bottom:1px solid var(--rule)}
+.rp-t-cab h2{margin:2px 0 12px;font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:clamp(28px,3.4vw,40px);letter-spacing:.02em;line-height:1}
+.rp-t-pasos{list-style:none;margin:0 0 10px;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.rp-t-pasos button{width:100%;min-height:44px;display:flex;gap:8px;align-items:center;padding:6px 8px;border-radius:var(--radius);border:1px solid transparent;background:transparent;color:var(--muted);font:inherit;font-size:13px;text-align:left;cursor:pointer}
+.rp-t-pasos button:hover,.rp-t-pasos button:focus-visible{border-color:var(--rule);color:var(--white)}
+.rp-t-pasos button[aria-current]{border-color:var(--accent);color:var(--white);background:rgba(255,224,51,.06)}
+.rp-t-pasos button[aria-current] .rp-g-n{border-color:var(--accent);color:var(--accent)}
+.rp-t-pasos .hecho .rp-g-n{background:var(--accent);border-color:var(--accent);color:var(--dark,#0d0d0d)}
+.rp-t-corto{min-width:0;line-height:1.2}
+.rp-t-cab .rp-avance span{transition:width .2s cubic-bezier(.2,0,0,1)}
+.rp-t-cuerpo{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);grid-auto-rows:max-content;gap:24px;padding:20px;align-items:start;max-height:calc(94vh - 230px);overflow:auto}
+.rp-t-texto{display:grid;gap:12px;align-content:start;grid-auto-rows:max-content;min-width:0}
+.rp-t-texto p{margin:0;line-height:1.55}
+.rp-t-num{font-family:'DM Mono',monospace;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.rp-t-texto h3{margin:0;font-size:24px;font-weight:500;line-height:1.2}
+.rp-t-texto h3:focus{outline:none}
+.rp-t-subs{grid-template-columns:repeat(3,minmax(0,1fr))}
+#rp-t-panel{display:grid;gap:12px}
+.rp-t-lista{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.rp-t-lista li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;align-items:start;line-height:1.5;font-size:15px}
+.rp-t-marca{width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--dark,#0d0d0d);display:grid;place-items:center;font-family:'DM Mono',monospace;font-size:12px;font-weight:500;margin-top:1px}
+.rp-t-nota{border-left:3px solid var(--accent);background:rgba(255,255,255,.03);padding:10px 12px;border-radius:var(--radius);font-size:14px}
+.rp-t-fig{margin:0;display:grid;gap:8px;min-width:0;position:sticky;top:0}
+.rp-t-fig img{width:100%;height:auto;display:block;border-radius:var(--radius);border:1px solid var(--rule);background:var(--dark)}
+.rp-t-pie{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 20px;border-top:1px solid var(--rule)}
+@media(max-width:899px){
+  .rp-t-cuerpo{grid-template-columns:1fr;max-height:none}
+  .rp-t-fig{position:static}
+  .rp-t-pasos{grid-template-columns:repeat(6,44px);justify-content:space-between}
+  .rp-t-pasos button{justify-content:center;padding:6px 0}
+  .rp-t-corto{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+}
+.rp-tuto .gr-v-caja{overflow:clip}
+@media(max-width:899px){.rp-t-pie{position:sticky;bottom:0;background:var(--card);z-index:1}}
+@media(max-width:520px){
+  .rp-t-pie #rp-t-cuenta{display:none}
+  .rp-t-pie .go{flex:1 1 0;justify-content:center}
+}
+@media (prefers-reduced-motion:reduce){.rp-t-cab .rp-avance span{transition:none}}
 /* Confirmar eliminación: ventana de Comunidad (transiciones de dialog en laed-ui.css) */
 .rp-confirmar{border:1px solid var(--rule);border-radius:var(--radius);background:var(--card);color:var(--white);padding:24px;max-width:min(480px,92vw)}
 .rp-confirmar::backdrop{background:rgba(0,0,0,.7)}
@@ -404,18 +450,18 @@ details.sec a:hover{color:var(--accent)}
 <section class="wrap prof" id="profesores">
   <div>
     <h2>Para <span>profesores</span></h2>
-    <p>La biblioteca crece con tus guías breves, tutoriales y videos cortos. Cada recurso es una entrada en <code>alumnos/biblioteca.json</code> y aparece en su disciplina y software sin tocar el diseño.</p>
+    <p>La biblioteca crece con tus guías, tutoriales, plantillas y videos. Todo se comparte desde esta página, con tu cuenta de Comunidad LAED: no necesitas instalar nada ni usar otras plataformas.</p>
     <p>Si eres líder de academia, publicas los materiales de tu academia directamente en esta página, en «Materiales de las academias».</p>
     <p>Si la coordinación te autorizó para cargar recursos, súbelos desde esta página en «Recursos de profesores»: PDF y documentos de Office hasta 20 MB, imágenes hasta 10 MB y videos como enlace de Google Drive, OneDrive o YouTube propio. También puedes reunir varias partes en una guía, un flujo de trabajo, una serie o un tutorial por capítulos. Cada uno pasa por revisión antes de publicarse.</p>
     <div class="go-row" style="margin-top:18px">
-      <a class="go" href="https://github.com/laedudem/ladd.udem/blob/main/alumnos/CONTRIBUIR.md" target="_blank" rel="noopener">Cómo agregar un recurso</a>
-      <a class="go ghost" href="./guias/plantilla-guia.html">Ver plantilla de guía</a>
+      <button type="button" class="go" data-tutorial="0" aria-haspopup="dialog">Cómo agregar un recurso</button>
+      <a class="go ghost" href="./guias/plantilla-guia.html">Ver estructura sugerida de una guía</a>
     </div>
   </div>
   <ol class="steps">
-    <li>Escribe tu guía con la plantilla, o sube tu video corto (MP4, máx. 3 min) a <code>alumnos/videos/</code>.</li>
-    <li>Agrega una entrada en <code>biblioteca.json</code> con título, resumen, disciplina, software y nivel.</li>
-    <li>Coordinación revisa y publica el cambio en GitHub.</li>
+    <li>En «Recursos de profesores», elige qué compartes: un documento, un video de Drive u OneDrive, o una guía con varias partes.</li>
+    <li>Llena sus datos, agrega el archivo o el enlace y revisa la vista previa.</li>
+    <li>Envíalo a revisión. Cuando la coordinación lo aprueba, aparece en la biblioteca para quienes elegiste.</li>
   </ol>
 </section>
 
@@ -466,6 +512,7 @@ details.sec a:hover{color:var(--accent)}
 <script src="./academias.js"></script>
 <script src="../codigo/js/laed-video.js"></script>
 <script src="./recursos-profes.js"></script>
+<script src="./tutorial-recursos.js"></script>
 <script src="./biblioteca.js"></script>
 </body>
 </html>
