@@ -1,47 +1,86 @@
 /* ─────────────────────────────────────────────────────────────
    LAED · ACCESO A COMUNIDAD LAED  (laed-auth.js)
 
-   USUARIO = nombre de la persona (como lo dio de alta la coordinación;
-   da igual mayúsculas, acentos o espacios). CONTRASEÑA = su matrícula
-   la primera vez; al entrar, el sitio le pide crear una contraseña
-   propia (se puede desactivar por cuenta desde el script de alta).
+   Modelo de la Fase 3 (aprobado por la coordinación):
+   USUARIO = el correo de la persona. CONTRASEÑA = la que ella misma
+   creó con el enlace de invitación (15 caracteres o más). La matrícula
+   NUNCA es contraseña ni usuario.
 
    Requiere cargar antes laed-firebase-config.js.
 
-   MODO CERRADO (LAED_FIREBASE.enabled = false, sitio publicado):
+   MODO CERRADO (enabled = false, sitio publicado):
    nadie entra. La página muestra que el acceso se abrirá cuando la
    coordinación dé de alta las cuentas; no pide ni recibe datos.
 
    MODO DEMOSTRACIÓN (enabled = false, solo en localhost):
-   no valida contra ningún servidor. Acepta cualquier nombre y una
-   matrícula de 5 a 8 dígitos como contraseña. La sesión vive solo en
-   sessionStorage y se borra al cerrar la pestaña.
+   no valida contra ningún servidor; cualquier correo y una contraseña de
+   15 caracteres o más entran. La sesión vive solo en sessionStorage.
 
    MODO FIREBASE (enabled = true):
-   - Firebase Authentication con la cuenta <usuario>@<authEmailDomain>,
-     donde <usuario> es el nombre normalizado (p. ej. regina.garza.lopez).
-     Esas cuentas solo las crea la coordinación desde el padrón
-     (firebase/admin/crear-cuentas.mjs): nadie puede registrarse solo.
-   - El perfil (alumno / egresado) viene del token firmado por Firebase
-     (custom claim), no de lo que el usuario elija en pantalla.
-   - Persistencia de sesión solo por pestaña.
-   - App Check (reCAPTCHA Enterprise) si hay appCheckSiteKey.
-   - Firebase bloquea por sí mismo los intentos repetidos
-     (auth/too-many-requests); aquí además se espera entre fallos.
+   - Firebase Authentication con correo y contraseña (registro cerrado:
+     las cuentas las crea el procesador desde el padrón o una solicitud aprobada).
+   - El perfil sale de la ficha miembros/{uid}, que solo escribe el sistema:
+     rol alumno / exlaed / profesor, estado «activa» y, si aplica, nivel de administración.
+   - Persistencia de sesión solo por pestaña. App Check (reCAPTCHA Enterprise).
+   - Firebase frena los intentos repetidos; aquí además se espera entre fallos.
 
-   Interfaz pública (no cambia entre modos):
-   LAEDAuth.signIn, signOut, current, guard, firebase(), demo
+   VISTA DE PRUEBA POR ROL (solo administrador propietario, admin == 'principal'):
+   el propietario elige en el panel de administración uno de los roles que ya
+   existen (alumno, ExLAED, profesor o administración auxiliar) y recorre el
+   sitio como lo vería esa cuenta: navegación, secciones, botones y catálogos
+   según la audiencia de cada rol. La simulación SOLO cambia lo que ve este
+   navegador: no toca la ficha, los permisos ni las reglas de Firestore.
+   Mientras está activa, las acciones (registros, postulaciones, cartas…) se
+   guardan en un espacio de prueba de este navegador (LAEDAuth.demo = true) y
+   nunca se escriben en Firestore. Si la cuenta verificada no es la del
+   propietario, la simulación se descarta. Ver simAplicar().
+
+   Interfaz pública (la usan las páginas y laed-ui.js):
+   LAEDAuth.signIn, signOut, current, guard, firebase(), catalogo(), demo, prueba, cerrado, perfiles,
+   simulacion.{roles, activa(), iniciar(rol), salir(), borrarDatos()}
+   Perfiles de sesión: 'alumno', 'egresado' (ExLAED), 'profesor'.
    ───────────────────────────────────────────────────────────── */
 (function (global) {
   var KEY = 'laed-session';
   var CFG = global.LAED_FIREBASE || { enabled: false };
   var LOCAL = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
   var DEMO = !CFG.enabled && LOCAL;
-  var CERRADO = !CFG.enabled && !LOCAL;   // publicado sin cuentas: el acceso no abre para nadie
+  var CERRADO = !CFG.enabled && !LOCAL;   // sin cuentas abiertas en esta dirección: no entra nadie
   var PERFIL = { alumno: 'Alumno actual', egresado: 'ExLAED', profesor: 'Profesor' };
-  var OPC = { alumno: ['Alumno actual', 'Inscrito en LAED'], egresado: ['ExLAED', 'Egresado'], profesor: ['Profesor', 'Docente o coordinación LAED'] };
+  var DE_ROL = { alumno: 'alumno', exlaed: 'egresado', profesor: 'profesor' };   // rol de la ficha → perfil de sesión
+  var MIN_CLAVE = 15;
   var fails = 0;
 
+  /* ── Vista de prueba por rol (solo el propietario) ── */
+  var SIM_KEY = 'laed-simulacion';
+  // Los cuatro roles que existen en las fichas: tres roles y el nivel de administración auxiliar.
+  var ROLES_SIM = {
+    alumno:   { perfil: 'alumno',   admin: null,       nombre: 'Alumno',  rolFicha: 'alumno' },
+    exlaed:   { perfil: 'egresado', admin: null,       nombre: 'ExLAED',  rolFicha: 'exlaed' },
+    profesor: { perfil: 'profesor', admin: null,       nombre: 'Profesor', rolFicha: 'profesor' },
+    auxiliar: { perfil: 'profesor', admin: 'auxiliar', nombre: 'Administración auxiliar', rolFicha: 'profesor' }
+  };
+  // Datos de prueba que guardan las páginas en este navegador mientras se simula.
+  var SIM_DATOS = ['laed-practicas-demo-v2', 'laed-practicas-demo-ev-v2', 'laed-practicas-demo-v1'];
+  function simLeer() {
+    try { var x = JSON.parse(sessionStorage.getItem(SIM_KEY) || 'null'); return x && ROLES_SIM[x.rol] ? x : null; } catch (e) { return null; }
+  }
+  /* Convierte la sesión REAL en la sesión simulada. Solo si la sesión real es del propietario;
+     cualquier otra cuenta que tenga la marca la pierde. La sesión real nunca se modifica. */
+  function simAplicar(real) {
+    var sim = simLeer();
+    if (!real || !sim) return real;
+    if (real.admin !== 'principal') { try { sessionStorage.removeItem(SIM_KEY); } catch (e) {} return real; }
+    var r = ROLES_SIM[sim.rol];
+    return { uid: real.uid, correo: real.correo, perfil: r.perfil, clave: 'PRUEBA-' + sim.rol.toUpperCase(), admin: r.admin,
+      demo: true, prueba: true, simulacion: { rol: sim.rol, nombre: r.nombre, rolFicha: r.rolFicha }, desde: real.desde };
+  }
+  // Al cargar la página: ¿hay una simulación del propietario en curso? (se confirma otra vez en verify()).
+  var vistaInicial = CERRADO ? null : simAplicar(read());
+  var PRUEBA = !!(vistaInicial && vistaInicial.prueba);
+
+  function E() { return (document.documentElement.lang || 'es').slice(0, 2) === 'en'; }
+  function T(es, en) { return E() ? en : es; }
   function read() {
     try { return JSON.parse(sessionStorage.getItem(KEY) || 'null'); } catch (e) { return null; }
   }
@@ -55,7 +94,7 @@
   function firebase() {
     if (DEMO || CERRADO) return Promise.resolve(null);
     if (fbPromise) return fbPromise;
-    var base = 'https://www.gstatic.com/firebasejs/' + (CFG.sdkVersion || '10.12.2') + '/';
+    var base = 'https://www.gstatic.com/firebasejs/' + (CFG.sdkVersion || '12.19.0') + '/';
     fbPromise = Promise.all([
       import(base + 'firebase-app.js'),
       import(base + 'firebase-auth.js'),
@@ -67,6 +106,7 @@
         m[3].initializeAppCheck(app, { provider: new m[3].ReCaptchaEnterpriseProvider(CFG.appCheckSiteKey), isTokenAutoRefreshEnabled: true });
       }
       var auth = m[1].getAuth(app);
+      auth.languageCode = 'es';
       return m[1].setPersistence(auth, m[1].browserSessionPersistence).then(function () {
         return { app: app, auth: auth, authMod: m[1], db: m[2].getFirestore(app), fs: m[2] };
       });
@@ -74,107 +114,118 @@
     return fbPromise;
   }
 
-  /* Nombre → usuario técnico. DEBE ser idéntica a usuarioDe() en admin/crear-cuentas.mjs */
-  function usuarioDe(nombre) {
-    var u = String(nombre || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
-      .replace(/ñ/g, 'n').replace(/[^a-z0-9]+/g, '.').replace(/^\.+|\.+$/g, '').replace(/\.{2,}/g, '.');
-    return u.slice(0, 60).replace(/\.+$/, '');
+  function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function correoOk(c) { return c.length <= 120 && /^[^@\s]+@[^@\s]+\.[A-Za-z]{2,}$/.test(c); }
+
+  /* Lee la ficha y arma la sesión. Devuelve null si la cuenta no está activa. */
+  function sesionDe(fb, user) {
+    if (!user || !user.emailVerified) return Promise.resolve(null);
+    return fb.fs.getDoc(fb.fs.doc(fb.db, 'miembros', user.uid)).then(function (d) {
+      var f = d.exists() ? d.data() : null;
+      if (!f || f.estado !== 'activa' || !DE_ROL[f.rol]) return null;
+      return { uid: user.uid, correo: user.email, perfil: DE_ROL[f.rol], clave: f.clave || null, admin: f.admin || null, demo: false, desde: Date.now() };
+    }, function () { return null; });
   }
 
-  function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
-
-  function signIn(nombre, password, perfil) {
-    if (CERRADO) return Promise.reject(new Error('El acceso todavía no está abierto.'));
-    var usuario = usuarioDe(nombre);
+  function signIn(correo, password) {
+    if (CERRADO) return Promise.reject(new Error(T('El acceso todavía no está abierto.', 'Access is not open yet.')));
+    correo = String(correo || '').trim().toLowerCase();
     password = String(password || '');
-    perfil = PERFIL[perfil] ? perfil : 'egresado';
-    if (usuario.length < 3) return Promise.reject(new Error('Escribe tu nombre como lo registró la coordinación de LAED.'));
-    if (password.length < 5) return Promise.reject(new Error('Escribe tu contraseña. La primera vez es tu matrícula UDEM.'));
+    if (!correoOk(correo)) return Promise.reject(new Error(T('Escribe tu correo completo.', 'Enter your full email address.')));
+    if (!password) return Promise.reject(new Error(T('Escribe tu contraseña.', 'Enter your password.')));
     // Espera creciente entre intentos fallidos (frena ataques de fuerza bruta).
     var delay = Math.min(8000, fails * 1500);
 
     if (DEMO) {
-      if (!/^\d{5,8}$/.test(password)) return Promise.reject(new Error('Modo demostración: usa tu matrícula (5 a 8 dígitos) como contraseña.'));
+      if (password.length < MIN_CLAVE) return Promise.reject(new Error(T('Modo demostración: usa una contraseña de 15 caracteres o más.', 'Demo mode: use a password of 15 characters or more.')));
       return wait(350 + delay).then(function () {
-        var s = { matricula: password, usuario: usuario, perfil: perfil, demo: true, desde: Date.now() };
+        // «propietario» en el correo = propietario de demostración (solo localhost, sin servidor) para probar la vista por rol.
+        var duenio = /propietario/.test(correo);
+        var perfil = duenio || /profe/.test(correo) ? 'profesor' : /exlaed|egres/.test(correo) ? 'egresado' : 'alumno';
+        var s = { uid: 'demo', correo: correo, perfil: perfil, clave: 'DEMO-' + perfil.toUpperCase(), admin: duenio ? 'principal' : null, demo: true, desde: Date.now() };
         write(s);
         return s;
       });
     }
 
     return wait(delay).then(firebase).then(function (fb) {
-      var email = usuario + '@' + CFG.authEmailDomain;
-      return fb.authMod.signInWithEmailAndPassword(fb.auth, email, password)
-        .then(function (cred) { return cred.user.getIdTokenResult(true); })
-        .then(function (tok) {
-          var real = tok.claims.perfil, mat = tok.claims.matricula;
-          if (!mat || !PERFIL[real]) {
-            return fb.authMod.signOut(fb.auth).then(function () { throw new Error('Tu cuenta no está activa en el padrón de LAED. Escribe a la coordinación.'); });
-          }
-          if (real !== perfil) {
+      return fb.authMod.signInWithEmailAndPassword(fb.auth, correo, password)
+        .then(function (cred) { return sesionDe(fb, cred.user); })
+        .then(function (s) {
+          if (!s) {
             return fb.authMod.signOut(fb.auth).then(function () {
-              throw new Error('Tu cuenta está registrada como ' + PERFIL[real] + '. Elige esa opción para entrar.');
+              throw new Error(T('Tu cuenta todavía no está activa. Si acabas de crear tu contraseña, espera 5 minutos y vuelve a intentarlo.',
+                'Your account is not active yet. If you just created your password, wait 5 minutes and try again.'));
             });
           }
           fails = 0;
-          var s = { matricula: mat, usuario: usuario, perfil: real, demo: false, desde: Date.now() };
-          // ¿Debe crear su propia contraseña? (la coordinación lo marca al dar de alta la cuenta)
-          return fb.fs.getDoc(fb.fs.doc(fb.db, 'claves', fb.auth.currentUser.uid)).then(function (d) {
-            s.cambiarClave = !!(d.exists() && d.data().pendiente === true);
-            if (!s.cambiarClave) write(s);
-            return s;
-          }, function () { write(s); return s; });
+          write(s);
+          return s;
         })
         .catch(function (e) {
-          fails++;
           var c = e && e.code;
-          if (c === 'auth/too-many-requests') throw new Error('Demasiados intentos. Espera unos minutos e inténtalo de nuevo.');
-          if (c === 'auth/network-request-failed') throw new Error('Sin conexión. Revisa tu internet.');
-          if (c && c.indexOf('auth/') === 0) throw new Error('Nombre o contraseña incorrectos.');
-          throw e;
+          if (!c) throw e;
+          fails++;
+          if (c === 'auth/too-many-requests') throw new Error(T('Demasiados intentos. Espera unos minutos e inténtalo de nuevo.', 'Too many attempts. Wait a few minutes and try again.'));
+          if (c === 'auth/network-request-failed') throw new Error(T('Sin conexión. Revisa tu internet.', 'No connection. Check your internet.'));
+          throw new Error(T('Correo o contraseña incorrectos.', 'Incorrect email or password.'));
         });
     });
   }
 
-  /* Primer ingreso: reemplaza la matrícula por una contraseña propia */
-  function cambiarClave(s, nueva) {
-    nueva = String(nueva || '');
-    if (nueva.length < 8) return Promise.reject(new Error('Usa al menos 8 caracteres.'));
-    if (nueva === s.matricula || nueva.indexOf(s.matricula) >= 0) return Promise.reject(new Error('Tu nueva contraseña no puede contener tu matrícula.'));
-    if (!/[A-Za-zÁÉÍÓÚÑáéíóúñ]/.test(nueva) || !/\d/.test(nueva)) return Promise.reject(new Error('Combina letras y números.'));
-    if (DEMO) { delete s.cambiarClave; write(s); return Promise.resolve(s); }
-    return firebase().then(function (fb) {
-      var u = fb.auth.currentUser;
-      if (!u) throw new Error('Tu sesión expiró. Vuelve a entrar.');
-      return fb.authMod.updatePassword(u, nueva).then(function () {
-        return fb.fs.updateDoc(fb.fs.doc(fb.db, 'claves', u.uid), { pendiente: false, cambiada: fb.fs.serverTimestamp() });
-      }).then(function () { delete s.cambiarClave; write(s); return s; });
-    });
-  }
-
   function signOut() {
+    try { sessionStorage.removeItem(SIM_KEY); } catch (e) {}
     write(null);
     if (!DEMO && !CERRADO) firebase().then(function (fb) { fb && fb.authMod.signOut(fb.auth); });
   }
-  function current() { return CERRADO ? null : read(); }
+  function current() { return CERRADO ? null : simAplicar(read()); }
 
-  /* En modo Firebase, confirma que la sesión guardada sigue viva. */
+  /* En modo Firebase, confirma que la sesión guardada sigue viva y que la cuenta sigue activa. */
   function verify(s) {
     if (CERRADO) { write(null); return Promise.resolve(null); }
-    if (DEMO || !s) return Promise.resolve(s);
+    if (DEMO) return Promise.resolve(simAplicar(s));
+    if (!s) return Promise.resolve(null);
     return firebase().then(function (fb) {
       return new Promise(function (res) {
         var off = fb.authMod.onAuthStateChanged(fb.auth, function (u) {
           off();
-          if (!u || u.email !== s.usuario + '@' + CFG.authEmailDomain) { write(null); res(null); } else res(s);
+          if (!u || u.uid !== s.uid) { write(null); res(null); return; }
+          sesionDe(fb, u).then(function (s2) {
+            write(s2);
+            var vista = simAplicar(s2);
+            // La página se cargó en un modo distinto al que corresponde a la cuenta verificada: se vuelve a cargar.
+            if (!!(vista && vista.prueba) !== PRUEBA) { location.reload(); return; }
+            res(vista);
+          });
         });
       });
     }).catch(function () { return null; });
   }
 
+  /* Catálogo de consulta (Firestore catalogos/{nombre}, un solo documento con el listado en JSON).
+     En demostración se lee el archivo local de respaldo, si existe. */
+  function catalogo(nombre, respaldo) {
+    if (DEMO) return fetch(respaldo, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
+    return firebase().then(function (fb) {
+      if (!fb) throw new Error('cerrado');
+      return fb.fs.getDoc(fb.fs.doc(fb.db, 'catalogos', nombre));
+    }).then(function (d) {
+      if (!d.exists()) throw new Error('sin catálogo');
+      if (PRUEBA) {
+        var v = simAplicar(read());
+        // El propietario puede leer todos los catálogos; en la vista de prueba solo pasa lo que la regla real dejaría leer a ese rol.
+        if (!v || (!v.admin && (d.data().audiencia || []).indexOf(v.simulacion.rolFicha) < 0)) {
+          var e = new Error('Sin permiso para este rol'); e.code = 'permission-denied'; throw e;
+        }
+      }
+      var x = d.data().datos;
+      return typeof x === 'string' ? JSON.parse(x) : x;
+    });
+  }
+
   function esc(t) { return String(t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 
-  /* Pantalla de acceso. opts: { titulo, tituloEn, texto, volver, perfilDefault, soloPerfil, opciones:[perfiles a mostrar], onReady(session) }
+  /* Pantalla de acceso. opts: { titulo, tituloEn, texto, textoEn, volver, soloPerfil, opciones:[perfiles permitidos], onReady(session) }
      Con 'opciones', solo esas cuentas pasan (p. ej. ['alumno','profesor']).
      titulo admite <span> para el acento; lo escribe el sitio, nunca el usuario. */
   function guard(opts) {
@@ -186,7 +237,7 @@
         opts.onReady && opts.onReady(s);
         return;
       }
-      showGate(opts);
+      showGate(opts, s);
     });
   }
 
@@ -199,18 +250,21 @@
   var vigia = null;
   function cerrar(g) {
     if (!vigia) { vigia = new MutationObserver(function () { cerrar(g); }); vigia.observe(document.body, { childList: true }); }   // también lo que otros scripts agreguen después
-    [].forEach.call(document.body.children, function (e) { if (e !== g && !e.inert && !/^(SCRIPT|STYLE)$/.test(e.tagName)) { e.inert = true; e.setAttribute('data-laed-inerte', ''); } });
+    [].forEach.call(document.body.children, function (e) { if (e !== g && e.id !== 'laed-prueba' && !e.inert && !/^(SCRIPT|STYLE)$/.test(e.tagName)) { e.inert = true; e.setAttribute('data-laed-inerte', ''); } });
+  }
+
+  function raiz(opts) { return String(opts.volver || '../index.html').replace(/index\.html$/, ''); }
+  function cabecera(opts) {
+    return '<a class="laed-gate-back" href="' + esc(opts.volver || '../index.html') + '">' + T('← Volver a LAED', '← Back to LAED') + '</a>' +
+      '<div class="laed-gate-eye">' + T('Comunidad LAED · UDEM', 'LAED Community · UDEM') + '</div>' +
+      '<h1 id="laed-gate-title" class="laed-gate-title">' + ((E() && opts.tituloEn) || opts.titulo || T('Ingresa a <span>Comunidad LAED</span>', 'Sign in to <span>LAED Community</span>')) + '</h1>';
   }
 
   /* Aviso del modo cerrado, en el idioma de la página */
   function avisoCerrado(g, opts) {
-    var E = (document.documentElement.lang || 'es').slice(0, 2) === 'en';
-    g.innerHTML = '<div class="laed-gate-box" tabindex="-1">' +
-      '<a class="laed-gate-back" href="' + esc(opts.volver || '../index.html') + '">' + (E ? '← Back to LAED' : '← Volver a LAED') + '</a>' +
-      '<div class="laed-gate-eye">' + (E ? 'LAED Community · UDEM' : 'Comunidad LAED · UDEM') + '</div>' +
-      '<h1 id="laed-gate-title" class="laed-gate-title">' + ((E && opts.tituloEn) || opts.titulo || 'Comunidad <span>LAED</span>') + '</h1>' +
-      '<p class="laed-gate-text">' + (E ? 'This section requires an account. Access will open once LAED coordination sets up the accounts.' : 'Esta sección requiere una cuenta. El acceso se abrirá cuando la coordinación de LAED dé de alta las cuentas.') + '</p>' +
-      '<p class="laed-gate-help">' + (E ? 'There is nothing to sign up for or fill in yet.' : 'Por ahora no necesitas registrarte ni enviar datos.') + '</p></div>';
+    g.innerHTML = '<div class="laed-gate-box" tabindex="-1">' + cabecera(opts) +
+      '<p class="laed-gate-text">' + T('Esta sección requiere una cuenta. El acceso se abrirá cuando la coordinación de LAED dé de alta las cuentas.', 'This section requires an account. Access will open once LAED coordination sets up the accounts.') + '</p>' +
+      '<p class="laed-gate-help">' + T('Por ahora no necesitas registrarte ni enviar datos.', 'There is nothing to sign up for or fill in yet.') + '</p></div>';
   }
 
   function permitido(opts, perfil) {
@@ -218,90 +272,100 @@
     if (opts.opciones) return opts.opciones.indexOf(perfil) >= 0;
     return true;
   }
+  function nombresPermitidos(opts) {
+    var l = opts.soloPerfil ? [opts.soloPerfil] : (opts.opciones || []);
+    return l.map(function (o) { return PERFIL[o]; }).join(T(' o ', ' or '));
+  }
 
-  function showGate(opts) {
+  function formulario(g, opts, sesionOtra) {
+    var acceso = raiz(opts) + 'acceso/index.html';
+    g.innerHTML =
+      '<form class="laed-gate-box" novalidate autocomplete="on">' + cabecera(opts) +
+        '<p class="laed-gate-text">' + esc((E() && opts.textoEn) || opts.texto || T('Este espacio es exclusivo para la comunidad LAED.', 'This space is only for the LAED community.')) + '</p>' +
+        (sesionOtra ? '<p class="laed-gate-err" role="status">' + esc(T('Esta sección es solo para ', 'This section is only for ') + nombresPermitidos(opts) + '.') + '</p>' : '') +
+        '<label class="laed-gate-field">' + T('Correo', 'Email') + '<input id="laed-correo" name="email" type="email" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="120" required></label>' +
+        '<label class="laed-gate-field">' + T('Contraseña', 'Password') + '<input id="laed-pass" name="password" type="password" autocomplete="current-password" maxlength="128" required></label>' +
+        '<p class="laed-gate-err" role="alert"></p>' +
+        '<button type="submit" class="laed-gate-btn">' + T('Entrar', 'Sign in') + '</button>' +
+        '<p class="laed-gate-help">' + (DEMO
+          ? T('Modo demostración: cualquier correo y una contraseña de 15 caracteres o más entran. No se guarda nada.', 'Demo mode: any email and a password of 15+ characters work. Nothing is saved.')
+          : '<a href="' + esc(acceso) + '#solicitar">' + T('¿Primera vez? Solicita acceso', 'First time? Request access') + '</a> · <a href="' + esc(acceso) + '#olvide">' + T('Olvidé mi contraseña', 'I forgot my password') + '</a>') + '</p>' +
+        '<p class="laed-gate-help">' + T('LAED nunca te pedirá tu contraseña por correo, WhatsApp ni redes sociales. Entra solo desde esta página.', 'LAED will never ask for your password by email, WhatsApp or social media. Sign in only from this page.') + '</p>' +
+      '</form>';
+    var form = g.querySelector('form'), correo = g.querySelector('#laed-correo'), pass = g.querySelector('#laed-pass'),
+      err = g.querySelector('.laed-gate-err[role=alert]'), btn = g.querySelector('.laed-gate-btn');
+    setTimeout(function () { correo && correo.focus(); }, 50);
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      err.textContent = ''; btn.disabled = true; btn.textContent = T('Entrando…', 'Signing in…');
+      signIn(correo.value, pass.value).then(function (s) {
+        pass.value = '';
+        if (!permitido(opts, s.perfil)) {
+          err.textContent = T('Esta sección es solo para ', 'This section is only for ') + nombresPermitidos(opts) + '.';
+          btn.disabled = false; btn.textContent = T('Entrar', 'Sign in');
+          return;
+        }
+        g.dataset.fin = '1'; g.remove();
+        abrir();
+        opts.onReady && opts.onReady(s);
+      }).catch(function (ex) {
+        err.textContent = ex.message; btn.disabled = false; btn.textContent = T('Entrar', 'Sign in');
+      });
+    });
+  }
+
+  function showGate(opts, sesionOtra) {
     var g = document.createElement('div');
     g.className = 'laed-gate';
     g.setAttribute('role', 'dialog');
     g.setAttribute('aria-modal', 'true');
     g.setAttribute('aria-labelledby', 'laed-gate-title');
-    if (CERRADO) {
-      avisoCerrado(g, opts);
-      document.body.appendChild(g); cerrar(g);
-      g.firstChild.focus();
-      new MutationObserver(function () { avisoCerrado(g, opts); }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
-      return;
-    }
-    var opciones = (opts.opciones || ['alumno', 'egresado']).filter(function (o) { return PERFIL[o]; });
-    var pd = opciones.indexOf(opts.perfilDefault) >= 0 ? opts.perfilDefault : opciones[0];
-    g.innerHTML =
-      '<form class="laed-gate-box" novalidate autocomplete="on">' +
-        '<a class="laed-gate-back" href="' + esc(opts.volver || '../index.html') + '">← Volver a LAED</a>' +
-        '<div class="laed-gate-eye">Comunidad LAED · UDEM</div>' +
-        '<h1 id="laed-gate-title" class="laed-gate-title">' + (opts.titulo || 'Ingresa a <span>Comunidad LAED</span>') + '</h1>' +
-        '<p class="laed-gate-text">' + esc(opts.texto || 'Este espacio es exclusivo para la comunidad LAED.') + '</p>' +
-        '<fieldset class="laed-gate-seg' + (opciones.length === 1 ? ' uno' : '') + '"><legend>¿Cómo entras?</legend>' +
-          opciones.map(function (o) { return '<label><input type="radio" name="perfil" value="' + o + '"' + (pd === o ? ' checked' : '') + '><span><b>' + OPC[o][0] + '</b><small>' + OPC[o][1] + '</small></span></label>'; }).join('') +
-        '</fieldset>' +
-        '<label class="laed-gate-field">Usuario: tu nombre completo<input id="laed-mat" name="usuario" autocomplete="username" autocapitalize="words" spellcheck="false" maxlength="80" placeholder="Ej. Regina Garza López" required></label>' +
-        '<label class="laed-gate-field">Contraseña <small>(la primera vez, tu ' + (opciones.indexOf('profesor') >= 0 ? 'matrícula o nómina' : 'matrícula') + ' UDEM)</small><input id="laed-pass" name="password" type="password" autocomplete="current-password" minlength="5" maxlength="128" required></label>' +
-        '<p class="laed-gate-err" role="alert"></p>' +
-        '<button type="submit" class="laed-gate-btn">Entrar</button>' +
-        '<p class="laed-gate-help">' + (DEMO
-          ? 'Modo demostración: cualquier nombre y una matrícula de 5 a 8 dígitos entran. El acceso real se activa con Firebase.'
-          : 'Tu cuenta la da de alta la coordinación de LAED. Si tu nombre no entra o olvidaste tu contraseña, escribe a la coordinación desde tu correo.') + '</p>' +
-        '<p class="laed-gate-help">LAED nunca te pedirá tu contraseña por correo, WhatsApp ni redes sociales. Entra solo desde esta página.</p>' +
-      '</form>';
+    var pintar = CERRADO ? function () { avisoCerrado(g, opts); } : function () {
+      if (g.dataset.fin) return;
+      if (!g.querySelector('input') || (!g.querySelector('#laed-correo').value && !g.querySelector('#laed-pass').value)) formulario(g, opts, sesionOtra);
+    };
+    pintar();
     document.body.appendChild(g); cerrar(g);
-    var form = g.querySelector('form'), mat = g.querySelector('#laed-mat'), pass = g.querySelector('#laed-pass'), err = g.querySelector('.laed-gate-err'), btn = g.querySelector('.laed-gate-btn');
-    setTimeout(function () { var m = g.querySelector('#laed-mat'); m && m.focus(); }, 50);
-    form.addEventListener('submit', onLogin);
-    function onLogin(e) {
-      e.preventDefault();
-      err.textContent = ''; btn.disabled = true; btn.textContent = 'Entrando…';
-      var perfil = (form.querySelector('input[name=perfil]:checked') || {}).value;
-      signIn(mat.value, pass.value, perfil).then(function (s) {
-        pass.value = '';
-        if (s.cambiarClave) return pedirClave(s);
-        if (!permitido(opts, s.perfil)) {
-          err.textContent = 'Esta sección es solo para ' + (opts.soloPerfil ? PERFIL[opts.soloPerfil] : (opts.opciones || []).map(function (o) { return PERFIL[o]; }).join(' o ')) + '.';
-          btn.disabled = false; btn.textContent = 'Entrar';
-          return;
-        }
-        entrar(s);
-      }).catch(function (ex) {
-        err.textContent = ex.message; btn.disabled = false; btn.textContent = 'Entrar';
-      });
-    }
-    function entrar(s) {
-      g.remove();
-      abrir();
-      opts.onReady && opts.onReady(s);
-    }
-    /* Paso obligatorio del primer ingreso: crear contraseña propia */
-    function pedirClave(s) {
-      form.removeEventListener('submit', onLogin);
-      form.innerHTML =
-        '<div class="laed-gate-eye">Primer ingreso</div>' +
-        '<h1 id="laed-gate-title" class="laed-gate-title">Crea tu <span>contraseña</span></h1>' +
-        '<p class="laed-gate-text">Entraste con tu matrícula. Para proteger tu cuenta, elige una contraseña propia: al menos 8 caracteres, con letras y números, sin tu matrícula.</p>' +
-        '<input type="text" name="usuario" autocomplete="username" value="' + esc(s.usuario) + '" hidden>' +
-        '<label class="laed-gate-field">Nueva contraseña<input id="laed-n1" type="password" autocomplete="new-password" minlength="8" maxlength="128" required></label>' +
-        '<label class="laed-gate-field">Confírmala<input id="laed-n2" type="password" autocomplete="new-password" minlength="8" maxlength="128" required></label>' +
-        '<p class="laed-gate-err" role="alert"></p>' +
-        '<button type="submit" class="laed-gate-btn">Guardar y entrar</button>';
-      var n1 = form.querySelector('#laed-n1'), n2 = form.querySelector('#laed-n2'), e2 = form.querySelector('.laed-gate-err'), b2 = form.querySelector('.laed-gate-btn');
-      setTimeout(function () { n1.focus(); }, 50);
-      form.onsubmit = function (ev) {
-        ev.preventDefault();
-        e2.textContent = '';
-        if (n1.value !== n2.value) { e2.textContent = 'Las contraseñas no coinciden.'; return; }
-        b2.disabled = true; b2.textContent = 'Guardando…';
-        cambiarClave(s, n1.value).then(function (s2) { n1.value = n2.value = ''; entrar(s2); })
-          .catch(function (x) { e2.textContent = x.message; b2.disabled = false; b2.textContent = 'Guardar y entrar'; });
-      };
-    }
+    if (CERRADO) g.firstChild.focus();
+    new MutationObserver(pintar).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
   }
 
-  global.LAEDAuth = { signIn: signIn, cambiarClave: cambiarClave, usuarioDe: usuarioDe, signOut: signOut, current: current, guard: guard, firebase: firebase, demo: DEMO, cerrado: CERRADO, perfiles: PERFIL };
+  /* ── Banda de la vista de prueba: siempre visible mientras se simula ── */
+  var simulacion = {
+    roles: Object.keys(ROLES_SIM).map(function (k) { return { id: k, nombre: ROLES_SIM[k].nombre }; }),
+    activa: function () { var v = simAplicar(read()); return v && v.prueba ? v.simulacion : null; },
+    // Solo tiene efecto si la sesión real es del propietario; si no, simAplicar() la descarta.
+    iniciar: function (rol) {
+      var real = read();
+      if (!ROLES_SIM[rol] || !real || real.admin !== 'principal') return false;
+      sessionStorage.setItem(SIM_KEY, JSON.stringify({ rol: rol, desde: Date.now() }));
+      return true;
+    },
+    salir: function () { try { sessionStorage.removeItem(SIM_KEY); } catch (e) {} simulacion.borrarDatos(); },
+    borrarDatos: function () { SIM_DATOS.forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} }); }
+  };
+  function bandaPrueba() {
+    var v = simulacion.activa();
+    if (!v || document.getElementById('laed-prueba')) return;
+    var b = document.createElement('div');
+    b.id = 'laed-prueba'; b.className = 'laed-prueba'; b.setAttribute('role', 'region'); b.setAttribute('aria-label', 'Vista de prueba por rol');
+    b.innerHTML = '<span class="laed-prueba-k">Vista de prueba</span>' +
+      '<label class="laed-prueba-rol">Viendo como <select aria-label="Rol simulado">' + simulacion.roles.map(function (r) {
+        return '<option value="' + r.id + '"' + (r.id === v.rol ? ' selected' : '') + '>' + esc(r.nombre) + '</option>'; }).join('') + '</select></label>' +
+      '<span class="laed-prueba-n">Nada de lo que hagas aquí cambia datos reales.</span>' +
+      '<button type="button" data-p="borrar">Borrar datos de prueba</button>' +
+      '<button type="button" data-p="salir" class="laed-prueba-salir">Volver a mi vista de propietario</button>';
+    document.body.appendChild(b);
+    document.documentElement.classList.add('laed-en-prueba');
+    b.querySelector('select').addEventListener('change', function () { if (simulacion.iniciar(this.value)) location.reload(); });
+    b.querySelector('[data-p=borrar]').addEventListener('click', function () {
+      if (window.confirm('¿Borrar los registros de prueba guardados en este navegador?')) { simulacion.borrarDatos(); location.reload(); }
+    });
+    b.querySelector('[data-p=salir]').addEventListener('click', function () { simulacion.salir(); location.reload(); });
+  }
+  if (PRUEBA) {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bandaPrueba); else bandaPrueba();
+  }
+
+  global.LAEDAuth = { signIn: signIn, signOut: signOut, current: current, guard: guard, firebase: firebase, catalogo: catalogo, demo: DEMO || PRUEBA, prueba: PRUEBA, cerrado: CERRADO, perfiles: PERFIL, simulacion: simulacion };
 })(window);

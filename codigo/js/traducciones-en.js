@@ -318,7 +318,7 @@ window.LAED_EN = {
   "346": "Entry-level opportunities that accept candidates from Mexico.",
   "347": "UDEM ID required",
   "348": "Professional internships",
-  "349": "Studios with a LAED agreement. Apply with your portfolio; your professor reviews and approves before it is sent.",
+  "349": "LAED partner studios and internship openings. You apply yourself; here you log your submission with evidence and your professor follows up.",
   "350": "UDEM ID required",
   "351": "Menu",
   "352": "Professional internships",

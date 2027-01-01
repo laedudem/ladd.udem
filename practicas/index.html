@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Prácticas profesionales · Comunidad LAED</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,700;1,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../codigo/css/laed-comunidad.css">
+<link rel="stylesheet" href="../codigo/css/laed-acceso.css">
+<link rel="stylesheet" href="../codigo/css/laed-ui.css">
+<link rel="stylesheet" href="./practicas.css">
+</head>
+<body>
+<a class="skip" href="#main">Saltar al contenido</a>
+
+<header class="c-nav">
+  <a class="c-brand" href="../index.html" aria-label="LAED · UDEM, página de admisiones">LAED <span>·</span> UDEM</a>
+  <nav class="c-menu-list" id="c-menu-list" aria-label="Comunidad LAED">
+    <ul class="c-links">
+      <li><a href="../index.html#ecosistema">Comunidad</a></li>
+      <li><a href="../alumnos/index.html">Guías</a></li>
+      <li><a href="./index.html" aria-current="page">Prácticas</a></li>
+      <li><a href="../bolsa/index.html">Bolsa</a></li>
+      <li><a href="../exlaed/index.html">ExLAED</a></li>
+      <li><a href="../actualiza/index.html">Mis datos</a></li>
+    </ul>
+  </nav>
+  <div class="c-session"><span class="c-user" id="who"></span><button class="c-out" id="out" type="button">Salir</button><button class="c-menu" type="button" aria-expanded="false" aria-haspopup="dialog" aria-label="Menú: todas las secciones"><i aria-hidden="true"></i><span>Menú</span></button></div>
+</header>
+
+<main id="main">
+  <header class="pp-head wrap">
+    <div class="lbl">Comunidad LAED · Alumnos desde 7.º semestre</div>
+    <h1>Prácticas <span>profesionales</span></h1>
+    <p class="pp-intro">Tú buscas y solicitas tus prácticas: escribes al estudio o aplicas a la vacante con tu portafolio o demo reel. Este portal sirve para registrar lo que ya enviaste, guardar la evidencia y que tu profesor le dé seguimiento. <b>Nadie envía solicitudes en tu nombre.</b></p>
+    <div class="pp-modos">
+      <section class="pp-modo conv" aria-labelledby="modoConv">
+        <h2 id="modoConv">Estudios con convenio LAED</h2>
+        <ol>
+          <li><b>Escríbele tú al estudio</b> desde tu correo UDEM, con tu portafolio o demo reel.</li>
+          <li><b>Si no recibes respuesta</b>, registra aquí ese contacto con la captura del correo enviado.</li>
+          <li><b>Tu profesor</b> coteja la evidencia y da continuidad al caso.</li>
+        </ol>
+      </section>
+      <section class="pp-modo" aria-labelledby="modoExt">
+        <h2 id="modoExt">Otras empresas y vacantes</h2>
+        <ol>
+          <li><b>Aplica por tu cuenta</b>: por correo, en el portal de la empresa o en su formulario.</li>
+          <li><b>Registra aquí tu aplicación</b> y adjunta la evidencia: el correo enviado o la confirmación de la plataforma.</li>
+          <li><b>Tu profesor</b> coteja la evidencia y actualiza el seguimiento.</li>
+        </ol>
+      </section>
+    </div>
+    <p class="pp-aviso">Registra solo lo que ya enviaste. Si la evidencia no corresponde al envío, tu profesor marcará el registro como no válido.</p>
+    <p class="pp-demo" id="demoNote" hidden>Modo demostración: los registros y la evidencia se quedan en este navegador. Para ver la vista del profesor, sal y entra con un correo que contenga «profe».</p>
+  </header>
+
+  <div class="wrap">
+    <p class="pp-periodo" id="pPeriodo" role="status" hidden></p>
+    <div class="pp-tabs" role="tablist" aria-label="Secciones de prácticas">
+      <button role="tab" id="t-explorar" aria-controls="p-explorar" aria-selected="true">Estudios</button>
+      <button role="tab" id="t-vac" aria-controls="p-vac" aria-selected="false">Vacantes de prácticas</button>
+      <button role="tab" id="t-mias" aria-controls="p-mias" aria-selected="false" data-rol="alumno">Mis registros <i id="nMias"></i></button>
+      <button role="tab" id="t-panel" aria-controls="p-panel" aria-selected="false" data-rol="profesor">Seguimiento <i id="nPanel"></i></button>
+    </div>
+
+    <section id="p-explorar" role="tabpanel" aria-labelledby="t-explorar" class="pp-panel">
+      <div class="pp-filters">
+        <input id="q" type="search" placeholder="Estudio, ciudad, área o software" aria-label="Buscar estudios">
+        <select id="fArea" aria-label="Área"><option value="">Todas las áreas</option></select>
+        <select id="fCiudad" aria-label="Ciudad"><option value="">Todas las ciudades</option></select>
+        <label class="pp-check"><input type="checkbox" id="fConv"> Solo con convenio LAED</label>
+      </div>
+      <p class="pp-count" id="cuenta" aria-live="polite"></p>
+      <h2 class="pp-sub">Estudios con convenio LAED</h2>
+      <div class="pp-grid" id="gConv"></div>
+      <h2 class="pp-sub" id="hOtros">Otros estudios en México <small>sin convenio · aplicas por tu cuenta</small></h2>
+      <div class="pp-grid" id="gOtros"></div>
+    </section>
+
+    <section id="p-vac" role="tabpanel" aria-labelledby="t-vac" class="pp-panel" hidden>
+      <p class="vp-intro">Internships y prácticas de animación, VFX, videojuegos, motion design y producción digital a los que un alumno de LAED puede aplicar desde México. Cada mañana se revisan los portales de los estudios y una hoja comunitaria de la industria, y se lee cada publicación original. Aquí solo aparecen las que cumplen todo: aceptan estudiantes inscritos, se pueden hacer a distancia desde México, son en México o aceptan candidatos de México por escrito, no piden permiso de trabajo ni residencia en otro país, no exigen título ni experiencia profesional y siguen abiertas.</p>
+      <p class="vp-intro vp-aviso">Tú aplicas en la publicación original: los requisitos y fechas que cuentan son los de ahí. Después de enviar tu aplicación, regístrala con «Ya apliqué: registrar aplicación» y adjunta la evidencia para que tu profesor la coteje.</p>
+      <p class="pp-count" id="vpAct"></p>
+      <div class="pp-kpis vp-vistas" id="vpVistas" role="group" aria-label="Tipo de práctica"></div>
+      <div class="pp-filters vp-filtros">
+        <input id="vpQ" type="search" placeholder="Estudio, puesto, país o software" aria-label="Buscar prácticas">
+        <select id="vpDisc" aria-label="Disciplina"><option value="">Todas las disciplinas</option></select>
+        <select id="vpModo" aria-label="Modalidad"><option value="">Todas las modalidades</option></select>
+        <select id="vpPago" aria-label="Pago"><option value="">Pagadas y no pagadas</option><option>Pagada</option><option>No pagada</option><option value="No especificado">Pago no especificado</option></select>
+        <select id="vpOrden" aria-label="Orden"><option value="prioridad">Abiertas a México primero</option><option value="recientes">Más recientes</option><option value="cierre">Cierre más próximo</option></select>
+      </div>
+      <p class="pp-count" id="vpCuenta" aria-live="polite"></p>
+      <div class="vp-lista" id="vpLista"></div>
+      <details class="vp-desc" id="vpConf" hidden>
+        <summary>Por confirmar (<span id="vpConfN"></span>) · todavía no disponibles</summary>
+        <p class="pp-meta">Su publicación no deja claro si un alumno de LAED puede aplicar desde México: no dice qué países acepta, si recibe estudiantes inscritos o no se pudo comprobar que siga abierta. No las cuentes como oportunidades hasta que se confirmen; se listan como referencia con lo que falta.</p>
+        <ul id="vpConfL"></ul>
+      </details>
+    </section>
+
+    <section id="p-mias" role="tabpanel" aria-labelledby="t-mias" class="pp-panel" hidden>
+      <div class="pp-guia">
+        <dl class="pp-dl">
+          <dt>Cuándo registrar</dt><dd><b>Convenio LAED:</b> después de escribir al estudio, si no te respondió. <b>Otras empresas:</b> en cuanto envíes tu aplicación.</dd>
+          <dt>Qué evidencia subir</dt><dd>Captura o PDF del correo enviado donde se vean el destinatario, la fecha y el asunto, o la confirmación de la plataforma donde aplicaste. Imagen JPG, PNG o WebP, o PDF de hasta 650 KB.</dd>
+          <dt>Qué hace tu profesor</dt><dd>Coteja que la evidencia corresponda al envío. Si coincide, da seguimiento al caso; si falta algo, te devuelve el registro con una nota para que lo completes.</dd>
+        </dl>
+        <div class="pp-actions"><button class="go" type="button" id="nuevaExterna">Registrar una aplicación externa</button></div>
+      </div>
+      <div id="listaMias"></div>
+    </section>
+
+    <section id="p-panel" role="tabpanel" aria-labelledby="t-panel" class="pp-panel" hidden>
+      <div class="pp-guia">
+        <dl class="pp-dl">
+          <dt>Qué revisar</dt><dd>Los registros «Por revisar»: cada uno es un envío que el alumno ya hizo, con evidencia adjunta.</dd>
+          <dt>Qué cotejar</dt><dd>Que la evidencia muestre el envío del alumno: destinatario o plataforma, fecha y el estudio o empresa que registró. Si no coincide, devuélvelo con una nota o márcalo como no válido.</dd>
+          <dt>Cuándo dar seguimiento</dt><dd><b>Convenio LAED:</b> el alumno escribió al estudio y no tuvo respuesta; después de cotejar, das continuidad al caso. <b>Aplicación externa:</b> el alumno aplicó por su cuenta; después de cotejar, registras el resultado cuando lo conozcas.</dd>
+        </dl>
+      </div>
+      <div class="pp-filters">
+        <input id="pq" type="search" placeholder="Alumno, estudio, empresa o puesto" aria-label="Buscar registro">
+        <select id="pMod" aria-label="Modalidad"><option value="">Convenio y externas</option><option value="convenio">Convenio LAED</option><option value="externa">Aplicaciones externas</option></select>
+        <select id="pEstado" aria-label="Estado"><option value="">Todos los estados</option></select>
+      </div>
+      <div class="pp-kpis" id="kpis"></div>
+      <div id="listaPanel"></div>
+    </section>
+  </div>
+</main>
+
+<dialog id="dEstudio" class="pp-dlg" aria-labelledby="deTitulo"><div class="pp-dlg-in" id="deCuerpo"></div></dialog>
+
+<dialog id="dRegistro" class="pp-dlg" aria-labelledby="frTitulo">
+  <form class="pp-dlg-in pp-form" id="fReg" novalidate>
+    <button type="button" class="pp-x" data-close aria-label="Cerrar">×</button>
+    <div class="lbl" id="frLbl"></div>
+    <h2 id="frTitulo"></h2>
+    <p class="pp-note" id="frIntro"></p>
+    <div class="pp-row">
+      <label>Nombre completo<input name="nombre" required maxlength="80" autocomplete="name"></label>
+      <label>Correo UDEM<input name="correo" type="email" required maxlength="120" placeholder="nombre@udem.edu" autocomplete="email"></label>
+    </div>
+    <div class="pp-row">
+      <label>Semestre que cursas<select name="semestre" required><option value="">Elige</option><option>7</option><option>8</option><option>9</option><option>10</option></select></label>
+      <label>Fecha en que enviaste tu solicitud<input name="fecha_envio" type="date" required></label>
+    </div>
+    <label>Empresa o estudio<input name="empresa" required maxlength="100"></label>
+    <div class="pp-row" data-solo="externa">
+      <label>Puesto o convocatoria<input name="puesto" maxlength="120" placeholder="3D Art Intern"></label>
+      <label>Enlace a la vacante <small>(opcional)</small><input name="vacante_url" type="url" maxlength="300" placeholder="https://"></label>
+    </div>
+    <div class="pp-row">
+      <label id="frContactoLbl">Correo o contacto al que escribiste<input name="contacto" required maxlength="120"></label>
+      <label>Cómo la enviaste<select name="medio" required><option value="correo">Correo electrónico</option><option value="plataforma">Plataforma o portal de empleo</option><option value="formulario">Formulario del estudio o empresa</option><option value="otro">Otro</option></select></label>
+    </div>
+    <label>Enlace al portafolio o demo reel que enviaste <small>(opcional)</small><input name="portafolio" type="url" maxlength="200" placeholder="https://www.artstation.com/tu-usuario"></label>
+    <label>Evidencia del envío<input name="evidencia" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" required>
+      <small class="pp-meta">Captura o PDF del correo enviado (que se vean destinatario, fecha y asunto) o de la confirmación de la plataforma. Imagen JPG, PNG o WebP, o PDF de hasta 650 KB.</small>
+      <small class="pp-meta" id="frEvMsg" aria-live="polite"></small></label>
+    <label>Comentario para tu profesor <small>(opcional, sin enlaces)</small><textarea name="nota" maxlength="800" rows="3"></textarea></label>
+    <label class="pp-hp" aria-hidden="true">Sitio web<input name="sitio_web" tabindex="-1" autocomplete="off"></label>
+    <label class="pp-check" data-solo="convenio"><input type="checkbox" name="sin_respuesta"> Escribí al estudio y no he recibido respuesta.</label>
+    <label class="pp-check"><input type="checkbox" name="confirmo" required> Confirmo que yo envié esta solicitud y que la evidencia corresponde a ese envío.</label>
+    <p class="pp-err" role="alert" id="frErr"></p>
+    <div class="pp-actions"><button type="button" class="go ghost" data-close>Cancelar</button><button type="submit" class="go" id="frBtn">Registrar</button></div>
+  </form>
+</dialog>
+
+<dialog id="dDetalle" class="pp-dlg" aria-labelledby="ddTitulo"><div class="pp-dlg-in" id="ddCuerpo"></div></dialog>
+
+<footer class="c-foot">
+  <span>Prácticas profesionales · Comunidad LAED · Universidad de Monterrey</span>
+  <a href="../index.html">← Volver a la página de LAED</a>
+</footer>
+
+<script src="../codigo/js/laed-firebase-config.js"></script>
+<script src="../codigo/js/laed-auth.js"></script>
+<script src="../codigo/js/laed-ui.js"></script>
+<script src="./vacantes-practicas.js"></script>
+<script src="./practicas.js"></script>
+</body>
+</html>

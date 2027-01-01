@@ -1,0 +1,115 @@
+# Procesador de Comunidad LAED (Google Apps Script)
+
+Corre con **tu cuenta institucional** cada 5 minutos. Usa los permisos de esa cuenta sobre el proyecto de Firebase, así que **no hay llaves ni contraseñas guardadas** en el script ni en el repositorio. Los avisos de Prácticas salen de tu correo.
+
+## Archivos
+
+| Archivo | Qué hace |
+| --- | --- |
+| `Nucleo.gs` | Decisiones (coincide o no con el padrón, sincronización, validaciones). Sin llamadas externas; se prueba con `test/procesador.test.mjs`. |
+| `Servicios.gs` | Acceso a Firestore e Identity Toolkit por REST con tu token, y conteo del cupo diario de correos. |
+| `Procesador.gs` | El ciclo de cada 5 minutos y las funciones que se ejecutan a mano. |
+| `appsscript.json` | Permisos que pide el script. |
+
+## Instalación (una sola vez)
+
+1. Entra a <https://script.google.com> con tu cuenta institucional (la que es **Propietario** del proyecto de Firebase) y crea un proyecto llamado *Procesador Comunidad LAED*.
+2. **Configuración del proyecto** (engrane) → marca **Mostrar el archivo de manifiesto «appsscript.json»**. Abre `appsscript.json` en el editor y reemplaza su contenido por el de este repositorio.
+3. Crea tres archivos de secuencia de comandos con los nombres `Nucleo`, `Servicios` y `Procesador`, y pega en cada uno el contenido del archivo `.gs` correspondiente. Borra el archivo `Código.gs` vacío.
+4. **Configuración del proyecto → Propiedades de la secuencia de comandos**. Agrega:
+
+   | Propiedad | Valor |
+   | --- | --- |
+   | `PROYECTO_ID` | `comunidad-laed-pruebas` |
+   | `ADMIN_CORREO` | Tu correo institucional (recibe los avisos de Prácticas) |
+   | `PRINCIPAL_CLAVE` | Tu número de empleado |
+   | `PRINCIPAL_NOMBRE` | Tu nombre completo |
+   | `PRINCIPAL_CORREO` | Tu correo institucional `@udem.edu` |
+   | `INVITACIONES_DIA` | `100` (máximo 140; Firebase permite 150 correos de contraseña al día y se deja margen para «Olvidé mi contraseña») |
+   | `INVITAR_PADRON` | `no` (con `si`, todo el padrón recibe invitación sin pedir acceso, en tandas diarias) |
+   | `PADRON_HOJA_ID` | ID de la hoja de cálculo del padrón (ver abajo) |
+
+5. En el editor elige la función **`probarConexion`** y pulsa **Ejecutar**. Google te pedirá autorizar los permisos: revisa que la cuenta sea la institucional y acepta. El registro debe terminar con «Conexión correcta. No se escribió nada.»
+6. Ejecuta **`crearPrincipal`**. Te llega el correo de Firebase: crea tu contraseña (15 caracteres o más). En el siguiente ciclo tu cuenta queda activa como administrador principal.
+7. Ejecuta **`instalarActivador`**. Desde ese momento `procesar` corre cada 5 minutos. Puedes verlo en **Activadores** (reloj) y sus registros en **Ejecuciones**.
+
+## El padrón
+
+Crea una hoja de cálculo **privada** en tu Drive institucional, compartida solo con quien administre. La primera fila lleva estos encabezados:
+
+| clave | nombre | rol | correo | generacion | estado |
+| --- | --- | --- | --- | --- | --- |
+| 100001 | Nombre Apellido | alumno | nombre.apellido@udem.edu | | activo |
+| 200001 | Nombre Apellido | exlaed | correo.personal@gmail.com | 2019 | activo |
+| P30001 | Nombre Apellido | profesor | nombre.apellido@udem.edu | | activo |
+
+- `rol`: `alumno`, `exlaed` o `profesor`. Alumnos y profesores con correo `@udem.edu`; ExLAED con su correo personal y su `generacion`.
+- `estado`: `activo` o `baja`. Una baja deshabilita la cuenta y cierra sus sesiones.
+- Para pasar a alguien de **Alumno a ExLAED**, cambia su `rol` a `exlaed`, su `correo` al personal, agrega su `generacion` y vuelve a cargar: el procesador cambia el rol y le manda el enlace al correo nuevo.
+- El ID de la hoja es la parte de la dirección entre `/d/` y `/edit`.
+
+Primero ejecuta **`revisarPadron`**: muestra cuántas filas son válidas, por rol, y los errores, sin escribir nada. Si todo está bien, ejecuta **`cargarPadron`**. La hoja nunca se sube al repositorio.
+
+## Catálogos de consulta (Fase 5)
+
+Los listados que solo ve la comunidad (Referencias de VFX y, después, biblioteca, vacantes y estudios) **no viven en el repositorio público**: son archivos `.json` en una carpeta privada de tu Drive institucional.
+
+1. Sube cada archivo a esa carpeta con su nombre (`referencias.json`, …). Para editar un listado, reemplaza el archivo.
+2. Agrega la propiedad `CATALOGOS_CARPETA_ID` con el ID de la carpeta (lo que va después de `/folders/` en su dirección).
+3. Ejecuta **`revisarCatalogos`** (vista previa, no escribe) y luego **`cargarCatalogos`**. Después, el ciclo revisa la carpeta cada 30 minutos y solo vuelve a cargar lo que cambió.
+
+Cada archivo se guarda como un solo documento `catalogos/{nombre}` (máximo 900 KB). Por omisión lo leen: `referencias` y `biblioteca` alumnos, ExLAED y profesores; `vacantes` alumnos y ExLAED; `estudios` alumnos y profesores. Otro nombre necesita `"_audiencia": ["alumno", "exlaed", "profesor"]` dentro del archivo. Esta función usa el permiso de **solo lectura de Drive**.
+
+## Avisos a la administración (Fase 4)
+
+Al final de cada ciclo, el procesador te escribe desde tu cuenta institucional (texto plano, sin datos del padrón; el único enlace es el del panel):
+
+| Aviso | Cuándo |
+| --- | --- |
+| Solicitud por revisar | Cada solicitud que no se pudo aprobar sola o que quedó en revisión. |
+| Resumen de ráfaga | Si en una hora llegarían más de 5 avisos, las solicitudes se juntan y llegan en un solo correo una hora después. |
+| Resumen diario | Una vez al día, desde las 8:00 (hora de Monterrey), solo si hay solicitudes pendientes. |
+| Alertas | Cambio en los permisos de administración; 3 ciclos seguidos con error (máximo una vez al día); cupo diario de invitaciones agotado. |
+
+Para probarlo sin tocar nada real, ejecuta **`probarAvisos`**: manda los cuatro tipos marcados `[PRUEBA]`, con una ráfaga simulada de 8 solicitudes en un solo resumen.
+
+Propiedades opcionales (si no existen, se usan los valores entre paréntesis): `AVISOS` (`si`; `no` los apaga), `AVISOS_POR_HORA` (`5`), `RESUMEN_HORA` (`8`), `PANEL_URL` (la página de Solicitudes del proyecto).
+
+## Historial de aprobaciones
+
+Cada vez que el procesador crea una cuenta, guarda en el mismo paso su registro en `aprobaciones/` con quién fue aprobado, cómo, cuándo y por quién. Ese registro no se vuelve a escribir: el estado actual se lee de la ficha y los cambios quedan en la bitácora.
+
+Para las cuentas que ya existían antes de esta versión, ejecuta una vez **`reconstruirAprobaciones`**. Toma los datos de la ficha, el padrón y la solicitud, marca los registros como «reconstruido» y no cambia ninguna cuenta. Si la vuelves a ejecutar, no duplica nada.
+
+## Qué hace cada ciclo
+
+1. Solicitudes nuevas: si coinciden con el padrón, cuenta + invitación; si no, pasan a revisión.
+2. Solicitudes aprobadas en el módulo: cuenta + invitación (y alta manual en el padrón si la persona no estaba).
+3. Padrón actualizado: cambios de rol, de correo y bajas.
+4. Fichas cambiadas por la administración: suspender, bloquear o reactivar la cuenta.
+5. Cuentas invitadas que ya crearon su contraseña: correo verificado y ficha activa.
+6. Prácticas: aviso a la coordinación de cada solicitud nueva y envío al estudio de las que un profesor autorizó. La revisión de que quien aprobó es profesor ahora busca la ficha por clave en `miembros` (antes buscaba un correo `<matrícula>@laed.udem` que no existía).
+
+Cada acción queda en la bitácora (`auditoria`) con actor `procesador`.
+
+## Consumo del plan gratuito
+
+Cada ciclo hace pocas consultas pequeñas (solo lo que cambió desde el ciclo anterior): unas 2,000 lecturas al día de las 50,000 gratuitas. Con cuentas de Google Workspace, Apps Script permite 6 horas de activadores al día; cada ciclo tarda segundos.
+
+## Contactos de prácticas de los estudios (Fase 5)
+
+El procesador manda una solicitud de prácticas al estudio solo si ese estudio tiene un contacto activo en `estudios_privado/{id}`. Ninguna página puede leer esa colección.
+
+1. En la misma carpeta privada de Drive de los catálogos (`CATALOGOS_CARPETA_ID`), crea un archivo llamado exactamente `contactos-estudios.json`.
+2. Usa el mismo `id` que el estudio tiene en `estudios.json`. Ejemplo (los datos son de muestra):
+
+```json
+{ "contactos": [
+  { "id": "liquid-development", "correo_practicas": "practicas@ejemplo.com", "nombre_contacto": "Nombre Apellido", "activo": true, "vigencia": "2027-12-31" }
+] }
+```
+
+- `activo`: `true` o `false`. Un estudio que quites del archivo queda inactivo y ya no recibe envíos.
+- `vigencia`: opcional, AAAA-MM-DD. Con el convenio vencido el envío se marca como «Error al enviar».
+- Se carga junto con los catálogos (cada 30 minutos, o con `cargarCatalogos`). Nunca se publica como catálogo.
+- `revisarCatalogos` muestra si el archivo es válido sin escribir nada.

@@ -1,0 +1,16 @@
+
+# Listados privados: viven en Drive y Firestore, nunca en el repositorio público
+alumnos/referencias/referencias.json
+alumnos/biblioteca.json
+bolsa/vacantes.json
+bolsa/vacantes-curadas.json
+practicas/estudios.json
+practicas/practicas-curadas.json
+practicas/vacantes-practicas.json
+practicas/descartes-practicas.json
+
+# Respaldo administrativo: nunca subir respaldos descifrados ni llaves privadas
+respaldo/*.json
+respaldo/*.age
+*llave-respaldo*
+AGE-SECRET-KEY*

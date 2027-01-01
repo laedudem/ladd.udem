@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://www.google.com https://www.recaptcha.net; connect-src 'self' https://*.googleapis.com https://www.google.com https://www.recaptcha.net; frame-src https://www.google.com https://www.recaptcha.net https://comunidad-laed.firebaseapp.com https://comunidad-laed-pruebas.firebaseapp.com; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; base-uri 'none'; form-action 'self'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Historial de aprobaciones · Comunidad LAED</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500&display=swap">
+<link rel="stylesheet" href="../codigo/css/comunidad-acceso.css">
+<link rel="stylesheet" href="../codigo/css/laed-acceso.css">
+</head>
+<body>
+<header class="c-top">
+  <a class="c-marca" href="../index.html">Comunidad <span>LAED</span></a>
+  <nav class="c-nav" aria-label="Administración">
+    <a href="./">Inicio</a>
+    <a href="./solicitudes.html" data-solo-admin hidden>Solicitudes</a>
+    <a href="./historial.html" aria-current="page" data-solo-admin hidden>Historial</a>
+    <a href="./cuentas.html" data-solo-propietario hidden>Cuentas</a>
+    <a href="./contactos.html" data-solo-propietario hidden>Contactos</a>
+    <a href="./semestres.html" data-solo-propietario hidden>Responsables</a>
+    <a href="./supervision.html" data-solo-propietario hidden>Supervisión</a>
+    <button class="c-salir" type="button" data-salir data-solo-admin hidden aria-label="Cerrar sesión"><span class="c-largo">Cerrar sesión</span><span class="c-corto" aria-hidden="true">Salir</span></button>
+  </nav>
+  <span class="c-prueba" id="c-prueba" hidden>Entorno de prueba</span>
+</header>
+<main class="c-main ancho">
+  <a class="c-volver" href="./">← Volver al inicio</a>
+  <p class="c-eye">Administración</p>
+  <h1>Historial <span>de aprobaciones</span></h1>
+  <p class="c-lead">Cada persona que recibió su cuenta: cómo se aprobó, cuándo y quién la autorizó. Estos registros los genera el procesador y nadie puede editarlos ni borrarlos desde las páginas. El estado actual de cada cuenta se consulta al cargar, y en «Ver trazabilidad» están todos sus cambios posteriores.</p>
+  <p class="c-aviso" id="a-estado" role="status" aria-live="polite">Cargando…</p>
+  <form class="h-filtros" id="filtros" hidden>
+    <div class="c-campo c-m0 h-buscar"><label for="f-texto">Buscar</label>
+      <input id="f-texto" type="search" placeholder="Nombre, correo o clave" autocomplete="off"></div>
+    <div class="c-campo c-m0"><label for="f-rol">Rol asignado</label>
+      <select id="f-rol"><option value="">Todos</option><option value="alumno">Alumno</option><option value="exlaed">ExLAED</option><option value="profesor">Profesor</option></select></div>
+    <div class="c-campo c-m0"><label for="f-estado">Estado actual</label>
+      <select id="f-estado"><option value="">Todos</option><option value="activa">Activa</option><option value="invitada">Invitada</option><option value="suspendida">Suspendida</option><option value="bloqueada">Bloqueada</option><option value="baja">Baja</option></select></div>
+    <button class="c-btn sec" type="button" id="recargar">Actualizar</button>
+  </form>
+  <p class="c-ayuda h-conteo" id="conteo" aria-live="polite"></p>
+  <ul class="s-lista" id="lista"></ul>
+  <section class="h-actividad" id="actividad" hidden aria-labelledby="t-act">
+    <h2 class="a-grupo" id="t-act">Actividad administrativa</h2>
+    <p class="c-ayuda">Todos los cambios hechos desde el panel y los materiales de los líderes de academia: qué se hizo, quién lo hizo y cuándo. Nadie puede editar ni borrar estos registros.</p>
+    <div class="c-fila c-barra">
+      <label class="sr-only" for="act-tipo">Tipo de actividad</label>
+      <select id="act-tipo" class="c-auto"><option value="">Toda la actividad</option></select>
+      <button class="c-btn sec" type="button" id="act-cargar">Ver actividad</button>
+      <span class="c-ayuda" id="act-conteo" aria-live="polite"></span>
+    </div>
+    <ol class="h-eventos h-act" id="act-lista"></ol>
+  </section>
+</main>
+<template id="tpl">
+  <li class="s-item">
+    <div class="s-cab"><span class="s-nombre"></span><span class="s-estado"></span></div>
+    <dl class="h-datos">
+      <div><dt>Correo</dt><dd class="h-correo"></dd></div>
+      <div><dt>Cuenta</dt><dd class="h-cuenta"></dd></div>
+      <div><dt>Rol asignado</dt><dd class="h-rol"></dd></div>
+      <div><dt>Aprobada el</dt><dd class="h-fecha"></dd></div>
+      <div><dt>Autorizó</dt><dd class="h-admin"></dd></div>
+      <div><dt>Cómo se aprobó</dt><dd class="h-origen"></dd></div>
+    </dl>
+    <details class="h-traza">
+      <summary>Ver trazabilidad</summary>
+      <ol class="h-eventos"></ol>
+    </details>
+  </li>
+</template>
+<script src="../codigo/js/laed-firebase-config.js"></script>
+<script src="../codigo/js/comunidad/entorno.js"></script>
+<script type="module" src="../codigo/js/comunidad/historial.js"></script>
+</body>
+</html>

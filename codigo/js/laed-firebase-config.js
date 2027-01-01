@@ -1,34 +1,56 @@
 /* ─────────────────────────────────────────────────────────────
    LAED · CONFIGURACIÓN DE FIREBASE  (laed-firebase-config.js)
 
-   Mientras enabled = false, en el sitio publicado NADIE puede entrar:
-   las páginas con acceso muestran que se abrirán cuando se den de
-   alta las cuentas. Solo en localhost hay MODO DEMOSTRACIÓN, con
-   acceso simulado y formularios que NO guardan nada.
+   Dos proyectos (los valores NO son secretos: Firebase los expone en
+   cualquier app web; la protección real está en las reglas de Firestore,
+   el registro cerrado, App Check y el padrón):
+     pruebas     comunidad-laed-pruebas  → vista previa en comunidad-laed-pruebas.web.app
+     definitivo  comunidad-laed          → sitio publicado (laedudem.github.io)
 
-   Para activarlo (ver firebase/README.md):
-   1. Crea el proyecto en Firebase y una app web.
-   2. Copia aquí los valores de firebaseConfig.
-   3. Registra el sitio en reCAPTCHA Enterprise (App Check) y pega
-      la clave de sitio en appCheckSiteKey.
-   4. Cambia enabled a true.
+   enabled = false  → en esa dirección NADIE entra: las páginas con acceso
+                      muestran que se abrirán cuando se den de alta las cuentas.
+   En localhost, con enabled = false, hay MODO DEMOSTRACIÓN sin servidor.
 
-   Estos valores NO son secretos (Firebase los expone en cualquier
-   app web). La protección real está en firebase/firestore.rules,
-   App Check y las cuentas creadas solo desde el padrón de LAED.
+   Para abrir la Comunidad en el sitio publicado (Fase 5, con autorización
+   de la coordinación): pegar la clave de App Check del definitivo y
+   cambiar enabled a true en «definitivo».
+
+   Las cuentas son el correo de cada persona con una contraseña propia de
+   15 caracteres o más. Las crea el procesador (Apps Script) desde el padrón
+   o desde una solicitud aprobada; nadie puede registrarse solo.
    ───────────────────────────────────────────────────────────── */
-window.LAED_FIREBASE = {
-  enabled: false,
-  config: {
-    apiKey: '',
-    authDomain: '',
-    projectId: '',
-    appId: ''
-  },
-  appCheckSiteKey: '',
-  // Las cuentas se crean con el correo técnico <matricula>@<authEmailDomain>.
-  // Debe coincidir con AUTH_EMAIL_DOMAIN en firebase/admin/crear-cuentas.mjs
-  // y con authEmailDomain() en firebase/firestore.rules.
-  authEmailDomain: 'laed.udem',
-  sdkVersion: '10.12.2'
-};
+(function (global) {
+  var PROYECTOS = {
+    pruebas: {
+      enabled: true,
+      config: {
+        apiKey: 'AIzaSyAecqwNhmV8OKjUCNuwZsuTGqyd1GS_gaE',
+        authDomain: 'comunidad-laed-pruebas.firebaseapp.com',
+        projectId: 'comunidad-laed-pruebas',
+        appId: '1:1098612509572:web:f4f382e9cd2c622c1d2bd1',
+        messagingSenderId: '1098612509572'
+      },
+      appCheckSiteKey: '6LelRVMuAAAAANX8axPUtcXw0O-nj40BTcyG-V6d'
+    },
+    definitivo: {
+      enabled: false,   // ← se cambia a true solo con la autorización de la coordinación
+      config: {
+        apiKey: 'AIzaSyAvI98-BxiLVm81e_bPW0Byjq9JMsuH9Cw',
+        authDomain: 'comunidad-laed.firebaseapp.com',
+        projectId: 'comunidad-laed',
+        appId: '1:266410677469:web:a382fe21e914c171e47734',
+        messagingSenderId: '266410677469'
+      },
+      appCheckSiteKey: ''   // pendiente: clave web de reCAPTCHA Enterprise del definitivo
+    }
+  };
+  var entorno = /^comunidad-laed-pruebas\./.test(location.hostname) ? 'pruebas' : 'definitivo';
+  var p = PROYECTOS[entorno];
+  global.LAED_FIREBASE = {
+    entorno: entorno,
+    enabled: p.enabled,
+    config: p.config,
+    appCheckSiteKey: p.appCheckSiteKey,
+    sdkVersion: '12.19.0'
+  };
+})(window);

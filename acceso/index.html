@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://www.google.com https://www.recaptcha.net; connect-src 'self' https://*.googleapis.com https://www.google.com https://www.recaptcha.net; frame-src https://www.google.com https://www.recaptcha.net https://comunidad-laed.firebaseapp.com https://comunidad-laed-pruebas.firebaseapp.com; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; base-uri 'none'; form-action 'self'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Acceso · Comunidad LAED</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500&display=swap">
+<link rel="stylesheet" href="../codigo/css/comunidad-acceso.css">
+<link rel="stylesheet" href="../codigo/css/laed-acceso.css">
+</head>
+<body>
+<header class="c-top">
+  <a class="c-marca" href="../index.html">Comunidad <span>LAED</span></a>
+  <nav class="c-nav" aria-label="Administración" data-solo-admin hidden>
+    <a href="./" aria-current="page">Inicio</a>
+    <a href="./solicitudes.html" data-solo-admin hidden>Solicitudes</a>
+    <a href="./historial.html" data-solo-admin hidden>Historial</a>
+    <a href="./cuentas.html" data-solo-propietario hidden>Cuentas</a>
+    <a href="./contactos.html" data-solo-propietario hidden>Contactos</a>
+    <a href="./semestres.html" data-solo-propietario hidden>Responsables</a>
+    <a href="./supervision.html" data-solo-propietario hidden>Supervisión</a>
+    <button class="c-salir" type="button" data-salir data-solo-admin hidden aria-label="Cerrar sesión"><span class="c-largo">Cerrar sesión</span><span class="c-corto" aria-hidden="true">Salir</span></button>
+  </nav>
+  <span class="c-prueba" id="c-prueba" hidden>Entorno de prueba</span>
+</header>
+<main class="c-main">
+  <p class="c-eye">Alumnos · ExLAED · Profesores</p>
+  <h1>Acceso a <span>Comunidad LAED</span></h1>
+  <p class="c-lead">Solo pueden entrar personas de la comunidad LAED. Si es tu primera vez, solicita acceso: si tus datos coinciden con nuestros registros, te llegará un correo para crear tu contraseña.</p>
+
+  <section class="c-panel-cerrado" id="cerrado" hidden>
+    <p class="c-aviso" data-tipo="info">El acceso a Comunidad LAED se abrirá cuando la coordinación dé de alta las cuentas. Por ahora no necesitas registrarte ni enviar datos.</p>
+    <p><a href="../index.html">← Volver a LAED</a></p>
+  </section>
+  <div class="c-tabs" role="tablist" aria-label="Opciones de acceso">
+    <button class="c-tab" role="tab" id="t-entrar" aria-controls="p-entrar" aria-selected="true">Iniciar sesión</button>
+    <button class="c-tab" role="tab" id="t-solicitar" aria-controls="p-solicitar" aria-selected="false" tabindex="-1">Solicitar acceso</button>
+    <button class="c-tab" role="tab" id="t-olvide" aria-controls="p-olvide" aria-selected="false" tabindex="-1">Olvidé mi contraseña</button>
+  </div>
+
+  <section class="c-panel" role="tabpanel" id="p-entrar" aria-labelledby="t-entrar">
+    <form id="f-entrar" novalidate>
+      <div class="c-campo"><label for="e-correo">Correo</label>
+        <input id="e-correo" name="correo" type="email" autocomplete="username" required inputmode="email"></div>
+      <div class="c-campo"><label for="e-clave">Contraseña</label>
+        <input id="e-clave" name="clave" type="password" autocomplete="current-password" required></div>
+      <button class="c-btn" type="submit">Entrar</button>
+    </form>
+    <p class="c-aviso" id="a-entrar" role="status" aria-live="polite" hidden></p>
+    <div id="sesion" hidden>
+      <p class="c-aviso" data-tipo="ok" id="a-sesion"></p>
+      <div class="c-fila c-mt">
+        <a class="c-btn sec" id="ir-solicitudes" href="./solicitudes.html" hidden>Revisar solicitudes</a>
+        <a class="c-btn sec" id="ir-historial" href="./historial.html" hidden>Historial de aprobaciones</a>
+        <button class="c-btn sec" type="button" id="salir">Cerrar sesión</button>
+      </div>
+      <section class="c-prueba-roles" id="prueba-roles" aria-labelledby="prueba-t" hidden>
+        <h2 id="prueba-t">Vista de prueba por rol</h2>
+        <p>Recorre la plataforma como la vería cada tipo de cuenta: navegación, secciones, botones y contenido según sus permisos. Solo cambia lo que ves en este navegador. Tu cuenta, los roles reales y los datos de los demás no se modifican, y las acciones que hagas se guardan como datos de prueba que no llegan a la plataforma.</p>
+        <div class="c-fila">
+          <div class="c-campo c-m0"><label for="prueba-rol">Ver como</label>
+            <select id="prueba-rol"><option value="alumno">Alumno</option><option value="exlaed">ExLAED</option><option value="profesor">Profesor</option><option value="auxiliar">Administración auxiliar</option></select></div>
+          <button class="c-btn" type="button" id="prueba-ir">Entrar en vista de prueba</button>
+        </div>
+        <p class="c-ayuda">Solo tu cuenta de administrador propietario ve esta opción. Para terminar, usa «Volver a mi vista de propietario» en la banda naranja.</p>
+      </section>
+    </div>
+  </section>
+
+  <section class="c-panel" role="tabpanel" id="p-solicitar" aria-labelledby="t-solicitar" hidden>
+    <form id="f-solicitar" novalidate>
+      <div class="c-campo"><label for="s-nombre">Nombre completo</label>
+        <input id="s-nombre" name="nombre" autocomplete="name" required maxlength="80" aria-describedby="s-nombre-e">
+        <span class="c-err" id="s-nombre-e" aria-live="polite"></span></div>
+      <div class="c-campo"><label for="s-clave">Matrícula o número de empleado</label>
+        <input id="s-clave" name="clave" required maxlength="12" autocomplete="off" aria-describedby="s-clave-a s-clave-e">
+        <span class="c-ayuda" id="s-clave-a">Solo la usamos para comprobar que eres parte de LAED. Nunca será tu contraseña.</span>
+        <span class="c-err" id="s-clave-e" aria-live="polite"></span></div>
+      <div class="c-campo"><label for="s-correo">Correo</label>
+        <input id="s-correo" name="correo" type="email" inputmode="email" autocomplete="email" required maxlength="120" aria-describedby="s-correo-a s-correo-e">
+        <span class="c-ayuda" id="s-correo-a">Alumnos y profesores: tu correo institucional. ExLAED: tu correo personal.</span>
+        <span class="c-err" id="s-correo-e" aria-live="polite"></span></div>
+      <div class="c-campo"><label for="s-tipo">Soy</label>
+        <select id="s-tipo" name="tipo" required aria-describedby="s-tipo-e">
+          <option value="">Elige una opción</option>
+          <option value="alumno">Alumno de LAED</option>
+          <option value="exlaed">Egresado (ExLAED)</option>
+          <option value="profesor">Profesor de LAED</option>
+        </select>
+        <span class="c-err" id="s-tipo-e" aria-live="polite"></span></div>
+      <div class="c-campo"><label for="s-mensaje">Mensaje para la coordinación (opcional)</label>
+        <textarea id="s-mensaje" name="mensaje" maxlength="500" aria-describedby="s-mensaje-a s-mensaje-e"></textarea>
+        <span class="c-ayuda" id="s-mensaje-a">Por ejemplo, tu generación o si cambiaste de correo. Sin enlaces, correos ni teléfonos.</span>
+        <span class="c-err" id="s-mensaje-e" aria-live="polite"></span></div>
+      <button class="c-btn" type="submit">Enviar solicitud</button>
+    </form>
+    <p class="c-aviso" id="a-solicitar" role="status" aria-live="polite" hidden></p>
+  </section>
+
+  <section class="c-panel" role="tabpanel" id="p-olvide" aria-labelledby="t-olvide" hidden>
+    <form id="f-olvide" novalidate>
+      <div class="c-campo"><label for="o-correo">Correo de tu cuenta</label>
+        <input id="o-correo" name="correo" type="email" inputmode="email" autocomplete="username" required maxlength="120" aria-describedby="o-correo-e">
+        <span class="c-err" id="o-correo-e" aria-live="polite"></span></div>
+      <button class="c-btn" type="submit">Enviar enlace</button>
+    </form>
+    <p class="c-aviso" id="a-olvide" role="status" aria-live="polite" hidden></p>
+  </section>
+
+  <p class="c-nota">LAED nunca te pedirá tu contraseña por correo, mensaje o teléfono. Tu contraseña debe tener al menos 15 caracteres; puede ser una frase fácil de recordar.</p>
+</main>
+<script src="../codigo/js/laed-firebase-config.js"></script>
+<script src="../codigo/js/comunidad/entorno.js"></script>
+<script type="module" src="../codigo/js/comunidad/acceso.js"></script>
+</body>
+</html>

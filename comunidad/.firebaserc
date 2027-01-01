@@ -1,0 +1,7 @@
+{
+  "projects": {
+    "default": "comunidad-laed-pruebas",
+    "definitivo": "comunidad-laed",
+    "pruebas": "comunidad-laed-pruebas"
+  }
+}

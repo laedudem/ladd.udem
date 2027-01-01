@@ -65,15 +65,16 @@
   var COMUNIDAD = [
     ['alumnos/', 'Guías y herramientas', 'Guides & tools', 'Alumnos'],
     ['alumnos/referencias/', 'Referencias de VFX', 'VFX references', 'Requiere cuenta', '', true],
-    ['practicas/', 'Prácticas profesionales', 'Internships', 'Alumnos'],
-    ['bolsa/', 'Bolsa de trabajo', 'Job board', 'Alumnos y ExLAED'],
+    ['practicas/', 'Prácticas profesionales', 'Internships', 'Alumnos desde 7.º semestre'],
+    ['bolsa/', 'Bolsa de trabajo', 'Job board', 'Solo ExLAED', 'egresado'],
     ['exlaed/', 'ExLAED', 'ExLAED', 'Egresados'],
     ['actualiza/', 'Actualiza tus datos', 'Update your details', 'Solo ExLAED', 'egresado']
   ];
   /* Páginas con perfil exclusivo (5.º dato): se ocultan si hay sesión de otro perfil.
-     "Actualiza tus datos" es solo para ExLAED; a los alumnos actuales los administra la universidad. */
+     "Actualiza tus datos" y la Bolsa de trabajo son solo para ExLAED; a los alumnos actuales los administra la universidad
+     y ellos usan Prácticas profesionales (desde 7.º semestre). */
   function sesion() { try { return window.LAEDAuth && LAEDAuth.current(); } catch (e) { return null; } }
-  function visiblePara(c) { var s = sesion(); return !c[4] || !s || s.perfil === c[4] || s.perfil === 'admin'; }
+  function visiblePara(c) { var s = sesion(); return !c[4] || !s || s.perfil === c[4] || Boolean(s.admin); }
   function ocultarExclusivos() {
     COMUNIDAD.forEach(function (c) {
       if (visiblePara(c)) return;

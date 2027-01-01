@@ -1,0 +1,82 @@
+# Respaldo administrativo de Comunidad LAED, cifrado, en la rama «respaldo-admin».
+#
+# Firestore es la fuente operativa; esto es solo una copia versionada y recuperable de la información
+# administrativa (profesores y colaboradores, academias y subroles, responsables de prácticas por semestre,
+# contactos de estudios con convenio, semestre en curso y catálogos administrativos). Lista cerrada en
+# scripts/respaldo-admin.mjs. Nunca entran alumnos, prácticas, evidencias, bitácora ni credenciales.
+#
+# El repositorio es PÚBLICO: el archivo se cifra con age dentro del runner, antes de salir. En el repositorio
+# solo está la llave pública (respaldo/llave-publica-age.txt); la llave privada la guarda el administrador
+# propietario fuera de GitHub. Los registros de este workflow solo muestran conteos.
+#
+# Autenticación sin llaves (Workload Identity Federation) con una cuenta de servicio SOLO DE LECTURA.
+# Recuperación: ver respaldo/LEEME.md.
+name: Respaldo administrativo (cifrado)
+on:
+  schedule:
+    - cron: '23 15 * * 1'          # lunes, 9:23 en Monterrey (solo corre desde la rama principal)
+  workflow_dispatch:
+  push:
+    branches: [comunidad-fase5]
+    paths: ['scripts/respaldo-admin.mjs', '.github/workflows/respaldo-admin.yml', 'respaldo/llave-publica-age.txt']
+permissions:
+  contents: write                  # para guardar en la rama respaldo-admin
+  id-token: write                  # para la autenticación sin llaves
+concurrency: { group: respaldo-admin, cancel-in-progress: false }
+env:
+  # Mientras dure el piloto se respalda el proyecto de pruebas; después, comunidad-laed.
+  PROYECTO: ${{ vars.RESPALDO_PROYECTO || 'comunidad-laed-pruebas' }}
+jobs:
+  respaldo:
+    # En la rama de la Fase 5 solo corre con un commit marcado [probar-respaldo].
+    if: github.event_name != 'push' || contains(github.event.head_commit.message, '[probar-respaldo]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Revisar la llave pública
+        run: |
+          if ! grep -Eq '^age1[0-9a-z]{58}$' respaldo/llave-publica-age.txt 2>/dev/null; then
+            echo "::error::Falta respaldo/llave-publica-age.txt con la llave PÚBLICA de age (empieza con age1). Sin ella no se respalda nada."
+            exit 1
+          fi
+      - run: sudo apt-get install -y age
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - name: Autenticarse en Google Cloud sin llaves (solo lectura)
+        id: auth
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/266410677469/locations/global/workloadIdentityPools/github/providers/laed
+          service_account: respaldo-admin@comunidad-laed.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_lifetime: 900s
+      - name: Exportar y cifrar (el texto sin cifrar nunca sale de /tmp del runner)
+        env:
+          ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
+        run: |
+          umask 077
+          node scripts/respaldo-admin.mjs exportar "$PROYECTO" /tmp/respaldo.json | tee /tmp/resumen.txt
+          grep -o 'huella [0-9a-f]*' /tmp/resumen.txt | cut -d' ' -f2 > /tmp/huella.txt
+          age -r "$(cat respaldo/llave-publica-age.txt)" -o /tmp/respaldo.json.age /tmp/respaldo.json
+          shred -u /tmp/respaldo.json
+      - name: Guardar en la rama respaldo-admin si cambió
+        run: |
+          git config user.name "Respaldo LAED"
+          git config user.email "respaldo-laed@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin respaldo-admin >/dev/null; then
+            git fetch --depth=1 origin respaldo-admin
+            git worktree add /tmp/rama origin/respaldo-admin -B respaldo-admin
+          else
+            git worktree add --orphan -b respaldo-admin /tmp/rama
+          fi
+          cd /tmp/rama
+          mkdir -p respaldos
+          if [ -f "respaldos/huella-$PROYECTO.txt" ] && cmp -s /tmp/huella.txt "respaldos/huella-$PROYECTO.txt"; then
+            echo "Sin cambios desde el último respaldo de $PROYECTO." | tee -a "$GITHUB_STEP_SUMMARY"; exit 0
+          fi
+          F="respaldos/$PROYECTO-$(date -u +%Y-%m-%d).json.age"
+          cp /tmp/respaldo.json.age "$F"; cp /tmp/huella.txt "respaldos/huella-$PROYECTO.txt"
+          [ -f LEEME.md ] || printf '# Respaldos administrativos cifrados de Comunidad LAED\n\nSolo archivos cifrados con age. Para recuperarlos, ver respaldo/LEEME.md en la rama principal.\n' > LEEME.md
+          git add -A && git commit -qm "Respaldo administrativo $PROYECTO $(date -u +%Y-%m-%d)" && git push -q origin respaldo-admin
+          { echo "Respaldo guardado: $F"; grep '^Respaldo de' /tmp/resumen.txt; } | tee -a "$GITHUB_STEP_SUMMARY"

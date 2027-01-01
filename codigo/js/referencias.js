@@ -252,7 +252,8 @@
     .observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
 
   // Los datos se piden solo después de entrar (laed-auth.js)
-  function cargar() { fetch('./referencias.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (j) {
+  // En Firebase el listado es el catálogo «referencias» (solo con sesión); en demostración, el archivo local.
+  function cargar() { LAEDAuth.catalogo('referencias', './referencias.json').then(function (j) {
     tax = j.clasificacion;
     // Obra y estudio se arman solos con los datos de cada referencia
     function lista2(campo) {
@@ -270,7 +271,7 @@
   }).catch(function () { estado.textContent = T('No se pudieron cargar las referencias. Recarga la página.', 'The references could not be loaded. Reload the page.'); }); }
   LAEDAuth.guard({
     titulo: 'Referencias <span>de VFX</span>', tituloEn: 'VFX <span>references</span>',
-    texto: 'Ingresa con tu cuenta de Comunidad LAED para consultar la biblioteca.',
+    texto: 'Ingresa con tu cuenta de Comunidad LAED para consultar la biblioteca.', textoEn: 'Sign in with your LAED Community account to browse the library.',
     opciones: ['alumno', 'egresado', 'profesor'], volver: '../../index.html', onReady: cargar
   });
 })();
