@@ -11,6 +11,7 @@
       "videos/**",
       "LaedWeb.mp4",
       "LaedWeb.webm",
+      "LaedWeb-movil.mp4",
       "alumnos/referencias/referencias.json",
       "respaldo/**",
       "**/*.age",
