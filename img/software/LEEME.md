@@ -67,7 +67,7 @@ Sin usar en la sección: `ST_Square_Green-1.png` (otra versión de SpeedTree) y 
 | `slug` | Identificador único en minúsculas y con guiones. Es también el nombre del logo (`blender` → `blender.png`) |
 | `nombre` | Como se escribe en el sitio |
 | `categoria` | Una de la tabla de abajo |
-| `logo` | Déjalo vacío (`""`) si el logo se llama como el slug. Solo escribe un nombre si el archivo se llama distinto |
+| `logo` | Déjalo vacío (`""`) si el logo se llama como el slug. Solo escribe un nombre si el archivo se llama distinto. Escribe `"-"` si el programa todavía no tiene logo: se muestran sus iniciales sin buscar archivos |
 | `es` / `en` | Descripción breve en español e inglés |
 
 Cuida las comas: cada bloque `{ … }` termina en `,` excepto el último. GitHub marca en rojo si falta alguna.

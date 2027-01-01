@@ -375,7 +375,7 @@
       "slug": "gaea",
       "nombre": "Gaea",
       "categoria": "tiempo-real",
-      "logo": "",
+      "logo": "-",
       "es": "Generación procedural de terrenos y paisajes",
       "en": "Procedural terrain and landscape generation"
     },

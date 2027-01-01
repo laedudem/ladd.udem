@@ -19,7 +19,7 @@
     }).join('');
     // Sin "logo" en catalogo.json: busca img/software/<slug>.svg, .png o .webp y, si existe, reemplaza el monograma
     D.software.forEach(function (s) {
-      if (s.logo) return;
+      if (s.logo || s.sinLogo) return;
       var caja = lista.querySelector('[data-sw="' + s.slug + '"] .tool-icon-box'); if (!caja) return;
       var ext = ['svg', 'png', 'webp'], k = 0;
       (function probar() {

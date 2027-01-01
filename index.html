@@ -65,7 +65,11 @@
 <main id="main">
 <!-- ── Encabezado ── -->
 <section id="hero">
-  <video class="hero-grid" autoplay muted loop playsinline preload="auto">
+  <!-- Video de fondo: el póster se ve al instante; hero.js inicia el video (silencio, bucle, sin controles) después de cargar la página.
+       En pantallas de hasta 960 px se usa la versión de 1280 px (4.5 MB en lugar de 17 MB). -->
+  <video class="hero-grid" id="hero-video" muted loop playsinline preload="none" poster="./videos/portadas/hero.jpg"
+         aria-hidden="true" tabindex="-1" disablepictureinpicture disableremoteplayback>
+    <source src="./LaedWeb-movil.mp4" type="video/mp4" media="(max-width: 960px)">
     <source src="./LaedWeb.mp4" type="video/mp4">
     <source src="./LaedWeb.webm" type="video/webm">
   </video>
@@ -415,7 +419,7 @@
         <div class="pl-panel" id="pl-panel-avanzados" role="region" aria-labelledby="pl-btn-avanzados">
           <div class="pl-panel-in">
             <div class="pl-top">
-              <figure class="hl-fig" tabindex="0" data-src="./img/destacados/avanzados.png"><span class="hl-ph" aria-hidden="true"><span data-i18n="405">Imagen de proyecto destacado por publicar</span></span><figcaption class="hl-cap etq etq-sobre"><b class="etq-nombre" data-i18n="406">Krisper</b><span class="etq-tag" data-i18n="407">Proyecto de Evaluación Final</span></figcaption></figure>
+              <figure class="hl-fig" tabindex="0" data-src="./img/destacados/avanzados.webp"><span class="hl-ph" aria-hidden="true"><span data-i18n="405">Imagen de proyecto destacado por publicar</span></span><figcaption class="hl-cap etq etq-sobre"><b class="etq-nombre" data-i18n="406">Krisper</b><span class="etq-tag" data-i18n="407">Proyecto de Evaluación Final</span></figcaption></figure>
               <p class="pl-desc" data-i18n="403">Es la etapa de producción profesional. Trabajas en equipo con roles definidos, como en un estudio: planeación, calendario, presupuesto y seguimiento de tareas, con entregas por etapas hasta terminar tu cortometraje 3D. Integras elementos digitales en material filmado con efectos visuales y composición para video, profundizas en tu línea con optativas y realizas prácticas profesionales intensivas. Cierras con tu proyecto de evaluación final (un cortometraje, un teaser de animación, una cinemática en tiempo real, un vertical slice de videojuego, un comercial para una marca o un demo reel de especialidad que demuestra dominio avanzado de tu disciplina) y con un portafolio cuyos breakdowns muestran tu proceso y tu rol en cada pieza.</p>
             </div>
             <div class="pl-sems" role="list">
