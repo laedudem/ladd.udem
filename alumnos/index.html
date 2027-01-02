@@ -45,7 +45,9 @@
    .side se disuelve (display:contents) para que el selector se fije respecto a toda la biblioteca, no solo a la columna. */
 @media(max-width:900px){
   .side{display:contents}
-  .side .pick{position:sticky;top:var(--c-nav-h);z-index:30;padding:8px 0;background:var(--dark);box-shadow:0 0 0 100vmax var(--dark);clip-path:inset(0 -100vmax -100vh)}
+  /* La franja oscura llega a los bordes de la pantalla solo a los lados (border-image no ocupa espacio ni recorta el menú desplegable).
+     Antes era una sombra de 100vmax recortada con clip-path hasta 100vh hacia abajo: al quedar fijo, tapaba de negro toda la biblioteca. */
+  .side .pick{position:sticky;top:var(--c-nav-h);z-index:30;padding:8px 0;background:var(--dark);border-image:linear-gradient(var(--dark),var(--dark)) fill 0 / 0 / 0 100vmax}
   .side .types{flex-wrap:nowrap}
   .side .types button{flex:none;white-space:nowrap}
 }
