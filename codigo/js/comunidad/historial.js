@@ -18,7 +18,7 @@ const ORIGENES = {
 };
 const ACCIONES = {
   aprobar_solicitud: 'Solicitud aprobada', revisar_solicitud: 'Enviada a revisión', rechazar_solicitud: 'Solicitud rechazada',
-  bloquear_solicitud: 'Correo bloqueado', pedir_informacion: 'Se pidió más información', crear_cuenta: 'Cuenta creada e invitación enviada',
+  bloquear_solicitud: 'Correo bloqueado', cerrar_solicitud: 'Solicitud cerrada: la cuenta ya estaba activa', relacionar_solicitud: 'Solicitud con cuenta activa relacionada', reabrir_solicitud: 'Cierre automático deshecho', pedir_informacion: 'Se pidió más información', crear_cuenta: 'Cuenta creada e invitación enviada',
   reactivar: 'Cuenta activada o reactivada', suspender: 'Cuenta deshabilitada y sesiones cerradas', bloquear: 'Cuenta bloqueada',
   dar_baja: 'Baja', cambiar_rol: 'Cambio de rol o de correo', cambiar_admin: 'Cambio de permisos de administración',
   cargar_padron: 'Alta o cambio en el padrón', reconstruir_historial: 'Registro del historial reconstruido',
@@ -35,7 +35,7 @@ const ACCIONES = {
 };
 // Grupos para filtrar la actividad administrativa.
 const GRUPOS = {
-  'Cuentas y accesos': ['aprobar_solicitud', 'revisar_solicitud', 'rechazar_solicitud', 'bloquear_solicitud', 'pedir_informacion', 'crear_cuenta', 'reactivar', 'suspender',
+  'Cuentas y accesos': ['aprobar_solicitud', 'revisar_solicitud', 'rechazar_solicitud', 'bloquear_solicitud', 'cerrar_solicitud', 'relacionar_solicitud', 'reabrir_solicitud', 'pedir_informacion', 'crear_cuenta', 'reactivar', 'suspender',
     'bloquear', 'dar_baja', 'cambiar_rol', 'cambiar_admin', 'cargar_padron', 'alta_cuenta', 'editar_cuenta', 'invitar_cuenta'],
   'Semestres y responsables de prácticas': ['crear_periodo', 'asignar_responsables', 'periodo_actual', 'asignar_periodo', 'migrar_periodo'],
   'Respaldo y catálogos': ['restaurar_respaldo', 'cargar_catalogo'],

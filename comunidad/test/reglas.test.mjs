@@ -67,6 +67,8 @@ beforeEach(async () => {
     await d.doc('directorio/oculto').set({ nombre: 'Otro', generacion: 2018, trayectoria: [], disciplinas: [], visible: false });
     await d.doc('contactos/exlaed2').set({ correo: 'luis@example.com', telefono: '', alertas: false, consentimiento: true });
     await d.doc('solicitudes/' + sha('x@example.com')).set({ nombre: 'Equis', clave: '999999', correo: 'x@example.com', tipo: 'exlaed', estado: 'pendiente' });
+    await d.doc('solicitudes/' + sha('cerrada@example.com')).set({ nombre: 'Equis', clave: '999999', correo: 'cerrada@example.com', tipo: 'exlaed', estado: 'cuenta_activa', estadoAnterior: 'pendiente', cerradaPor: 'procesador', coincidencia: null });
+    await d.doc('solicitudes/' + sha('aviso@example.com')).set({ nombre: 'Equis', clave: '999999', correo: 'aviso@example.com', tipo: 'exlaed', estado: 'pendiente', coincidencia: 'misma_clave', coincidenciaDetalle: 'Ya existe una cuenta activa con esta clave y otro correo.' });
     await d.doc('auditoria/viejo').set({ accion: 'reactivar', actor: 'principal', objetivo: 'alumno' });
     await d.doc('catalogos/referencias').set({ audiencia: ['alumno', 'exlaed', 'profesor'], version: 1, datos: '{}' });
     await d.doc('catalogos/solo-profes').set({ audiencia: ['profesor'], version: 1, datos: '{}' });
@@ -160,6 +162,18 @@ test('auxiliar: aprueba con bitácora', () =>
   assertSucceeds(conBitacora('auxiliar', 'aprobar_solicitud', 'x', revisar('auxiliar', 'aprobada', { rolAsignado: 'exlaed' }))));
 test('auxiliar: no aprueba sin bitácora', () =>
   assertFails(db('auxiliar').doc('solicitudes/' + sha('x@example.com')).update({ estado: 'aprobada', rolAsignado: 'exlaed', revisadoPor: 'auxiliar', revisado: TS(), ultimaAccion: 'acc_inexistente' })));
+// Solicitudes que el procesador cerró porque la cuenta ya estaba activa (2/1/2027)
+test('auxiliar: no puede reabrir ni aprobar una solicitud cerrada por cuenta activa', () =>
+  assertFails(conBitacora('auxiliar', 'aprobar_solicitud', 'cerrada', (d, b, id) => b.update(d.doc('solicitudes/' + sha('cerrada@example.com')),
+    { estado: 'aprobada', rolAsignado: 'exlaed', revisadoPor: 'auxiliar', revisado: TS(), ultimaAccion: id }))));
+test('auxiliar: no puede borrar ni cambiar el aviso del procesador al decidir', () =>
+  assertFails(conBitacora('auxiliar', 'rechazar_solicitud', 'aviso', (d, b, id) => b.update(d.doc('solicitudes/' + sha('aviso@example.com')),
+    { estado: 'rechazada', revisadoPor: 'auxiliar', revisado: TS(), ultimaAccion: id, coincidencia: null }))));
+test('auxiliar: decide una solicitud con aviso sin tocar el aviso (queda en el historial)', () =>
+  assertSucceeds(conBitacora('auxiliar', 'rechazar_solicitud', 'aviso', (d, b, id) => b.update(d.doc('solicitudes/' + sha('aviso@example.com')),
+    { estado: 'rechazada', revisadoPor: 'auxiliar', revisado: TS(), ultimaAccion: id }))));
+test('auxiliar: no borra solicitudes (solo el principal)', () =>
+  assertFails(db('auxiliar').doc('solicitudes/' + sha('cerrada@example.com')).delete()));
 test('auxiliar: no aprueba sin asignar rol', () =>
   assertFails(conBitacora('auxiliar', 'aprobar_solicitud', 'x', revisar('auxiliar', 'aprobada'))));
 const fichaAdmin = (uid, cambios) => (d, b, id) =>

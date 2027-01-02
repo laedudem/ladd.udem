@@ -45,6 +45,7 @@ input[aria-invalid="true"],select[aria-invalid="true"],textarea[aria-invalid="tr
 .s-nombre{font-weight:500;font-size:18px}
 .s-meta{font-family:"DM Mono",monospace;font-size:12px;letter-spacing:.08em;color:var(--muted)}
 .s-estado{font-family:"DM Mono",monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;padding:2px 8px;border:1px solid var(--rule);border-radius:var(--radius);color:var(--muted)}
+.s-aviso{margin:0;padding:10px 12px;border-left:3px solid var(--accent);background:var(--card);font-size:14px}
 .s-msg{margin:0;color:var(--white);white-space:pre-wrap;overflow-wrap:anywhere}
 .s-acciones{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end}
 .s-acciones .c-fila{justify-content:flex-end}

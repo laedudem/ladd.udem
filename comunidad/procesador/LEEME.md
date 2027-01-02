@@ -86,6 +86,20 @@ Cada vez que el procesador crea una cuenta, guarda en el mismo paso su registro 
 
 Para las cuentas que ya existían antes de esta versión, ejecuta una vez **`reconstruirAprobaciones`**. Toma los datos de la ficha, el padrón y la solicitud, marca los registros como «reconstruido» y no cambia ninguna cuenta. Si la vuelves a ejecutar, no duplica nada.
 
+## Solicitudes que ya resolvió una cuenta activa (2/1/2027)
+
+**Error que corrige:** una solicitud que quedó «pendiente» (la persona aún no estaba en el padrón, escribió otro correo o su cuenta estaba suspendida) no volvía a revisarse cuando su cuenta se creaba por otra vía (carga del padrón, alta desde Cuentas, reenvío) y se activaba. El panel de Solicitudes la seguía mostrando.
+
+**Regla:** el procesador pasa la solicitud a `cuenta_activa` solo si la cuenta activa coincide en los tres identificadores del sistema: clave de la ficha, correo de la cuenta de Authentication y rol. Si coincide solo una parte, no decide: deja un aviso en la tarjeta (`otro_rol`, `misma_clave` o `mismo_correo`) y la administración resuelve. Nunca borra solicitudes ni cambia cuentas, roles o el padrón. Cada cierre guarda `estadoAnterior`, `cerrada`, `cuenta` y un registro `cerrar_solicitud` en la bitácora.
+
+**Cuándo corre:** al activarse una cuenta (una lectura) y, cada hora, sobre las solicitudes por decidir.
+
+**Cómo se enciende:**
+1. Pega las versiones nuevas de `Nucleo.gs` y `Procesador.gs`.
+2. Ejecuta `revisarSolicitudesResueltas()`: solo lee y muestra, sin nombres ni correos, qué se cerraría y qué quedaría con aviso.
+3. Si el resultado es correcto, agrega la propiedad `CERRAR_SOLICITUDES_RESUELTAS` = `si`. El siguiente ciclo aplica el cierre (o ejecuta `cerrarSolicitudesResueltas()` para hacerlo ya).
+4. Para deshacer: cambia la propiedad a `no` y ejecuta `revertirSolicitudesResueltas()`.
+
 ## Qué hace cada ciclo
 
 1. Solicitudes nuevas: si coinciden con el padrón, cuenta + invitación; si no, pasan a revisión.

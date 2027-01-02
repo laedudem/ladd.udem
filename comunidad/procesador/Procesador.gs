@@ -24,6 +24,9 @@
  *   probarAvisos()      manda a la administración los cuatro tipos de aviso marcados [PRUEBA]
  *   revisarCatalogos()  vista previa de la carpeta de catálogos: qué se cargaría, sin escribir
  *   cargarCatalogos()   carga ya los catálogos que cambiaron
+ *   revisarSolicitudesResueltas()  qué solicitudes por decidir ya tienen cuenta activa, sin escribir
+ *   cerrarSolicitudesResueltas()   las cierra una vez (estado «cuenta_activa», con el anterior guardado)
+ *   revertirSolicitudesResueltas() deshace esos cierres
  */
 
 var MARGEN_MS = 2 * 60 * 1000;   // traslape entre ciclos para no perder cambios
@@ -44,6 +47,7 @@ function procesar() {
     resumen.push(tarea_('padrón', function () { return padronActualizado_(desde); }));
     resumen.push(tarea_('fichas', function () { return fichasActualizadas_(desde); }));
     resumen.push(tarea_('invitadas', cuentasInvitadas_));
+    resumen.push(tarea_('solicitudes resueltas', function () { return solicitudesResueltas_(inicio, false); }));
     resumen.push(tarea_('invitaciones pendientes', function () { return invitacionesPendientes_(inicio); }));
     resumen.push(tarea_('prácticas', function () { return practicas_(desde); }));
     resumen.push(tarea_('catálogos', function () { return catalogosSiToca_(inicio); }));
@@ -272,7 +276,86 @@ function sincronizar_(uid, padron, ficha) {
     }
   });
   if (lote.length) fsLote(lote);
+  if (ops.some(function (op) { return op.tipo === 'activar'; })) solicitudDeCuentaActivada_(uid, ficha, cuenta);
   return ops.length;
+}
+
+/* ── 5b. Solicitudes que ya resolvió una cuenta activa (2/1/2027) ──────────
+   Ver decidirSolicitudResuelta en Nucleo.gs. Dos caminos, los dos con la misma regla de identidad:
+   · al activarse una cuenta, se revisa su solicitud (id = sha256 del correo de la cuenta): una lectura;
+   · cada hora, las solicitudes por decidir, para las cuentas que se activaron por otra vía o antes de esta corrección.
+   Nada cambia hasta que la propiedad CERRAR_SOLICITUDES_RESUELTAS valga «si». Antes, revisarSolicitudesResueltas()
+   muestra en el registro qué haría, sin escribir. Cada cierre guarda el estado anterior, y revertirSolicitudesResueltas()
+   lo deshace. Nunca se borra una solicitud, ni se cambia una cuenta, un rol o el padrón. */
+var SOLICITUDES_RESUELTAS_CADA_MS = 60 * 60 * 1000;
+function cerrarResueltasActivo_() {
+  return PropertiesService.getScriptProperties().getProperty('CERRAR_SOLICITUDES_RESUELTAS') === 'si';
+}
+
+/** Cuentas que pueden ser de quien hizo la solicitud: la ficha de su clave y la cuenta de su correo. */
+function cuentasRelacionadas_(s) {
+  var vistas = {}, out = [];
+  var agrega = function (uid, ficha, cuenta) {
+    if (!uid || vistas[uid]) return;
+    vistas[uid] = true;
+    ficha = ficha || fsObtener('miembros/' + uid);
+    cuenta = cuenta || (ficha ? cuentaPorUid(uid) : null);
+    if (ficha && cuenta) out.push({ uid: uid, ficha: ficha, cuenta: cuenta });
+  };
+  var porClave = fichaDeClave_(s.clave);
+  if (porClave) agrega(porClave.__id, porClave, null);
+  var porCorreo = cuentaPorCorreo(s.correo);
+  if (porCorreo) agrega(porCorreo.localId, null, porCorreo);
+  return out;
+}
+
+function evaluarSolicitudResuelta_(s) {
+  return elegirDecisionResuelta(cuentasRelacionadas_(s).map(function (r) {
+    return Object.assign(decidirSolicitudResuelta(s, r.ficha, r.cuenta), { uid: r.uid });
+  }));
+}
+
+/** Aplica una decisión. Devuelve 'cerrada', 'marcada' o 'sin cambio'. */
+function aplicarSolicitudResuelta_(s, d) {
+  var ruta = 'solicitudes/' + s.__id;
+  if (d.accion === 'cerrar') {
+    fsLote([{ ruta: ruta, datos: { estado: d.estado, estadoAnterior: s.estado, cerradaPor: 'procesador', cerrada: TS,
+        cuenta: d.uid, motivoCierre: d.motivo }, unir: true },
+      bitacora_('cerrar_solicitud', ruta, 'Estado anterior: ' + s.estado + '. ' + d.motivo)]);
+    return 'cerrada';
+  }
+  if (d.accion === 'marcar') {
+    if (s.coincidencia === d.coincidencia) return 'sin cambio';
+    fsLote([{ ruta: ruta, datos: { coincidencia: d.coincidencia, coincidenciaDetalle: d.motivo, coincidenciaFecha: TS }, unir: true },
+      bitacora_('relacionar_solicitud', ruta, d.motivo)]);
+    return 'marcada';
+  }
+  if (s.coincidencia) {   // la cuenta relacionada ya no está activa: se quita el aviso para no confundir
+    fsLote([{ ruta: ruta, datos: { coincidencia: null, coincidenciaDetalle: null, coincidenciaFecha: TS }, unir: true }]);
+    return 'marcada';
+  }
+  return 'sin cambio';
+}
+
+function solicitudDeCuentaActivada_(uid, ficha, cuenta) {
+  if (!cerrarResueltasActivo_() || !cuenta || !cuenta.email) return;
+  var s = fsObtener('solicitudes/' + huella_(normCorreo(cuenta.email)));
+  if (!s || s.estado === 'aprobada') return;      // las aprobadas las atiende solicitudesAprobadas_
+  var d = decidirSolicitudResuelta(s, Object.assign({}, ficha, { estado: 'activa' }), cuenta);
+  if (d.accion === 'cerrar') aplicarSolicitudResuelta_(s, Object.assign(d, { uid: uid }));
+}
+
+function solicitudesResueltas_(ahora, forzar) {
+  if (!forzar && !cerrarResueltasActivo_()) return 'desactivado';
+  var p = PropertiesService.getScriptProperties();
+  var ultima = parseInt(p.getProperty('SOLICITUDES_RESUELTAS_ULTIMA') || '0', 10);
+  if (!forzar && ahora.getTime() - ultima < SOLICITUDES_RESUELTAS_CADA_MS) return 'en espera';
+  var n = { cerrada: 0, marcada: 0, 'sin cambio': 0 };
+  fsConsultar('solicitudes', [['estado', 'in', ESTADOS_POR_DECIDIR]], 300).forEach(function (s) {
+    n[aplicarSolicitudResuelta_(s, evaluarSolicitudResuelta_(s))]++;
+  });
+  p.setProperty('SOLICITUDES_RESUELTAS_ULTIMA', String(ahora.getTime()));
+  return n.cerrada + ' cerradas por cuenta activa, ' + n.marcada + ' avisos actualizados';
 }
 
 /* ── 6. Prácticas: aviso de registros nuevos ───────────────────
@@ -294,6 +377,44 @@ function practicas_(desde) {
 }
 
 /* ── Funciones para ejecutar a mano ────────────────────────── */
+/* Diagnóstico de SOLO LECTURA de las solicitudes por decidir. No escribe nada. El registro no muestra nombres,
+   correos ni claves: cada solicitud aparece por los primeros 6 caracteres de su id. */
+function revisarSolicitudesResueltas() {
+  var todas = fsConsultar('solicitudes', [], 3000), porEstado = {}, porClave = {};
+  todas.forEach(function (s) {
+    porEstado[s.estado] = (porEstado[s.estado] || 0) + 1;
+    var k = normClave(s.clave); (porClave[k] = porClave[k] || []).push(s.estado);
+  });
+  console.log('Solicitudes por estado: ' + Object.keys(porEstado).sort().map(function (k) { return k + ' ' + porEstado[k]; }).join(', '));
+  var n = { cerrar: 0, marcar: 0, nada: 0 }, motivos = {};
+  todas.filter(function (s) { return ESTADOS_POR_DECIDIR.indexOf(s.estado) >= 0; }).forEach(function (s) {
+    var d = evaluarSolicitudResuelta_(s), otras = porClave[normClave(s.clave)].length - 1;
+    n[d.accion]++;
+    var k = d.accion + (d.coincidencia ? ' (' + d.coincidencia + ')' : '') + ': ' + d.motivo;
+    motivos[k] = (motivos[k] || 0) + 1;
+    console.log(s.__id.slice(0, 6) + ' · ' + s.estado + ' · ' + s.tipo + ' → ' + d.accion + (d.coincidencia ? ' (' + d.coincidencia + ')' : '') +
+      (otras ? ' · la misma clave tiene otras ' + otras + ' solicitud(es): ' + porClave[normClave(s.clave)].join(', ') : ''));
+  });
+  Object.keys(motivos).sort().forEach(function (k) { console.log('  ' + motivos[k] + ' × ' + k); });
+  console.log('Por decidir: ' + (n.cerrar + n.marcar + n.nada) + ' · se cerrarían (cuenta activa): ' + n.cerrar +
+    ' · seguirían con aviso: ' + n.marcar + ' · seguirían igual: ' + n.nada + '. No se escribió nada.');
+}
+/* Aplica una vez el cierre verificado (aunque la propiedad esté apagada) y muestra el conteo. */
+function cerrarSolicitudesResueltas() { console.log(solicitudesResueltas_(new Date(), true)); }
+/* Deshace los cierres automáticos: cada solicitud vuelve a su estado anterior, con registro en la bitácora. */
+function revertirSolicitudesResueltas() {
+  if (cerrarResueltasActivo_()) { console.log('Primero cambia CERRAR_SOLICITUDES_RESUELTAS a «no»; si no, el siguiente ciclo las volvería a cerrar.'); return; }
+  var n = 0, validos = ESTADOS_POR_DECIDIR.concat(['invitacion_enviada']);
+  fsConsultar('solicitudes', [['estado', '==', 'cuenta_activa']], 1000).forEach(function (s) {
+    if (s.cerradaPor !== 'procesador' || validos.indexOf(s.estadoAnterior) < 0) return;
+    var ruta = 'solicitudes/' + s.__id;
+    fsLote([{ ruta: ruta, datos: { estado: s.estadoAnterior, reabierta: TS }, unir: true },
+      bitacora_('reabrir_solicitud', ruta, 'Se deshizo el cierre automático; vuelve a ' + s.estadoAnterior + '.')]);
+    n++;
+  });
+  console.log(n + ' solicitud(es) reabiertas.');
+}
+
 function probarConexion() {
   var c = cfg_();
   console.log('Proyecto: ' + c.proyecto + ' · cuenta: ' + Session.getEffectiveUser().getEmail());

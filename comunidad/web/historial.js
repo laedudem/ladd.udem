@@ -18,7 +18,7 @@ const ORIGENES = {
 };
 const ACCIONES = {
   aprobar_solicitud: 'Solicitud aprobada', revisar_solicitud: 'Enviada a revisión', rechazar_solicitud: 'Solicitud rechazada',
-  bloquear_solicitud: 'Correo bloqueado', pedir_informacion: 'Se pidió más información', crear_cuenta: 'Cuenta creada e invitación enviada',
+  bloquear_solicitud: 'Correo bloqueado', cerrar_solicitud: 'Solicitud cerrada: la cuenta ya estaba activa', relacionar_solicitud: 'Solicitud con cuenta activa relacionada', reabrir_solicitud: 'Cierre automático deshecho', pedir_informacion: 'Se pidió más información', crear_cuenta: 'Cuenta creada e invitación enviada',
   reactivar: 'Cuenta activada o reactivada', suspender: 'Cuenta deshabilitada y sesiones cerradas', bloquear: 'Cuenta bloqueada',
   dar_baja: 'Baja', cambiar_rol: 'Cambio de rol o de correo', cambiar_admin: 'Cambio de permisos de administración',
   cargar_padron: 'Alta o cambio en el padrón', reconstruir_historial: 'Registro del historial reconstruido'

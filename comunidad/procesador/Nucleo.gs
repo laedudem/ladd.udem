@@ -503,12 +503,62 @@ function nombreArchivo(rid, nombre) {
   return rid + ' · ' + n;
 }
 
+/* ── Solicitudes que ya resolvió una cuenta activa (2/1/2027) ─────────────────
+   Causa del error: una solicitud que quedó «pendiente» (por ejemplo, la persona aún no estaba en el padrón o
+   escribió otro correo) nunca volvía a revisarse cuando su cuenta se creaba por otra vía (carga del padrón,
+   alta desde Cuentas o reenvío) y se activaba. El panel de Solicitudes la seguía mostrando como por decidir.
+   Ahora el procesador la pasa a «cuenta_activa» solo cuando la identidad coincide con los tres identificadores
+   que usa el sistema: la clave de la ficha, el correo de la cuenta de Authentication y el rol. Si coincide solo
+   una parte, no decide: deja una marca para que la administración la vea y resuelva. */
+var ESTADOS_POR_DECIDIR = ['pendiente', 'en_revision', 'info_solicitada'];
+var PRIORIDAD_COINCIDENCIA = { otro_rol: 3, misma_clave: 2, mismo_correo: 1 };
+
+/**
+ * @param sol     solicitud en su estado actual
+ * @param ficha   miembros/{uid} candidata (por clave o por correo), o null
+ * @param cuenta  cuenta de Authentication de esa ficha, o null
+ * @return { accion: 'cerrar' | 'marcar' | 'nada', estado?, coincidencia?, motivo }
+ *   cerrar → estado «cuenta_activa»: la misma persona ya tiene cuenta activa con el rol que pidió
+ *   marcar → sigue por decidir, con un aviso para la administración (posible cambio de rol o de correo, o suplantación)
+ */
+function decidirSolicitudResuelta(sol, ficha, cuenta) {
+  var estados = ESTADOS_POR_DECIDIR.concat(['invitacion_enviada']);
+  if (!sol || estados.indexOf(sol.estado) < 0) return { accion: 'nada', motivo: 'La solicitud no está por decidir.' };
+  if (!ficha || !cuenta) return { accion: 'nada', motivo: 'Sin cuenta relacionada.' };
+  if (ficha.estado !== 'activa' || cuenta.disabled) return { accion: 'nada', motivo: 'La cuenta relacionada no está activa.' };
+  var clave = normClave(ficha.clave) === normClave(sol.clave);
+  var correo = normCorreo(cuenta.email) === normCorreo(sol.correo);
+  if (clave && correo && ficha.rol === sol.tipo) {
+    return { accion: 'cerrar', estado: 'cuenta_activa', motivo: 'La cuenta ya está activa con la misma clave, correo y rol.' };
+  }
+  if (ESTADOS_POR_DECIDIR.indexOf(sol.estado) < 0) return { accion: 'nada', motivo: 'Coincidencia parcial en una solicitud ya atendida.' };
+  if (clave && correo) return { accion: 'marcar', coincidencia: 'otro_rol',
+    motivo: 'Ya tiene cuenta activa como ' + ficha.rol + ' y la solicitud pide ' + sol.tipo + '. Decide si cambia de rol.' };
+  if (clave) return { accion: 'marcar', coincidencia: 'misma_clave',
+    motivo: 'Ya existe una cuenta activa con esta clave y otro correo. Verifica la identidad antes de aprobar.' };
+  if (correo) return { accion: 'marcar', coincidencia: 'mismo_correo',
+    motivo: 'Este correo ya tiene una cuenta activa con otra clave. Verifica la identidad antes de aprobar.' };
+  return { accion: 'nada', motivo: 'La cuenta no corresponde a esta solicitud.' };
+}
+
+/** De varias decisiones para una misma solicitud, la que manda: cerrar, luego la coincidencia más fuerte. */
+function elegirDecisionResuelta(lista) {
+  var mejor = { accion: 'nada', motivo: 'Sin cuenta relacionada.' };
+  (lista || []).forEach(function (d) {
+    if (mejor.accion === 'cerrar') return;
+    if (d.accion === 'cerrar') { mejor = d; return; }
+    if (d.accion === 'marcar' && (mejor.accion !== 'marcar' || PRIORIDAD_COINCIDENCIA[d.coincidencia] > PRIORIDAD_COINCIDENCIA[mejor.coincidencia])) mejor = d;
+  });
+  return mejor;
+}
+
 if (typeof module !== 'undefined') {
   module.exports = { coincidePadron: coincidePadron, decidirSolicitud: decidirSolicitud, decidirAprobada: decidirAprobada,
     decidirSincronizacion: decidirSincronizacion, creoContrasena: creoContrasena, validarFilaPadron: validarFilaPadron,
     esProfesorActivo: esProfesorActivo, portafolioSeguro: portafolioSeguro, avisoPractica: avisoPractica,
     seguro: seguro, limpio: limpio, contrasenaAleatoria: contrasenaAleatoria, normCorreo: normCorreo, normClave: normClave,
-    registroAprobacion: registroAprobacion,
+    registroAprobacion: registroAprobacion, decidirSolicitudResuelta: decidirSolicitudResuelta,
+    elegirDecisionResuelta: elegirDecisionResuelta, ESTADOS_POR_DECIDIR: ESTADOS_POR_DECIDIR,
     planearAvisos: planearAvisos, tocaResumenRafaga: tocaResumenRafaga, tocaResumenDiario: tocaResumenDiario,
     correoSolicitud: correoSolicitud, correoRafaga: correoRafaga, correoDiario: correoDiario, correoAlerta: correoAlerta,
     prepararCatalogo: prepararCatalogo, prepararContactosEstudios: prepararContactosEstudios, fichaNueva: fichaNueva,

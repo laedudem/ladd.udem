@@ -878,3 +878,166 @@ test('grupos: se evalúan con sus partes y al eliminarlos se van sus partes y ar
   assert.equal(en('recursos/g1p1'), undefined); assert.equal(en('recursos/g1p3'), undefined);
   assert.ok(ctx.__papelera.includes('pdfdrive00001abc'));
 });
+
+/* ── Solicitudes que ya resolvió una cuenta activa (2/1/2027) ───────────────
+   Error: el panel seguía mostrando como «por decidir» solicitudes de personas con cuenta activa. */
+const idDe = (correo) => createHash('sha256').update(correo.toLowerCase()).digest('hex');
+const cerrarActivo = () => props.set('CERRAR_SOLICITUDES_RESUELTAS', 'si');
+const POR_DECIDIR = ['pendiente', 'en_revision', 'info_solicitada'];
+const panel = () => [...db.entries()].filter(([r, d]) => r.startsWith('solicitudes/') && POR_DECIDIR.includes(d.estado)).map(([r]) => r.split('/')[1]);
+/** Cuenta ya activa (creada por cualquier vía), con su ficha y el uid en el padrón. */
+function cuentaActiva(uid, clave, correo, rol, estado = 'activa') {
+  cuentas.set(uid, { localId: uid, email: correo, emailVerified: true, disabled: estado !== 'activa', createdAt: '0', passwordUpdatedAt: 10 * 60 * 1000 });
+  db.set('miembros/' + uid, { clave, rol, estado, creado: new Date(0), actualizado: new Date(0) });
+  db.set('padron/' + clave, { ...en('padron/' + clave), uid });
+}
+const pendiente = (id, d) => db.set('solicitudes/' + id, { estado: 'pendiente', creado: new Date(0), notaInterna: 'nota previa', ...d });
+const copiaCuentas = () => JSON.stringify([[...cuentas.entries()], [...db.entries()].filter(([r]) => r.startsWith('miembros/') || r.startsWith('padron/'))]);
+
+test('resueltas 1: la solicitud pendiente se cierra cuando la cuenta de la misma persona se activa por el padrón', () => {
+  cerrarActivo();
+  const correo = 'lu@example.com', id = idDe(correo);
+  solicitud(id, { nombre: 'Lu Nueva', clave: '400001', correo, tipo: 'exlaed' });
+  ciclo();
+  assert.equal(en('solicitudes/' + id).estado, 'pendiente', 'aún no está en el padrón');
+  padron('400001', { nombre: 'Lu Nueva', rol: 'exlaed', correo, actualizado: new Date(reloj + 1) });
+  props.set('INVITAR_PADRON', 'si');
+  ciclo();
+  const uid = en('padron/400001').uid;
+  assert.equal(en('miembros/' + uid).estado, 'invitada');
+  assert.deepEqual(panel(), [id], 'invitada sin activar: sigue por decidir');
+  cuentas.get(uid).passwordUpdatedAt = reloj + 10 * 60 * 1000;
+  ciclo();
+  const s = en('solicitudes/' + id);
+  assert.equal(en('miembros/' + uid).estado, 'activa');
+  assert.equal(s.estado, 'cuenta_activa');
+  assert.equal(s.estadoAnterior, 'pendiente');
+  assert.equal(s.cerradaPor, 'procesador'); assert.equal(s.cuenta, uid);
+  assert.equal(s.nombre, 'Lu Nueva'); assert.equal(s.notaInterna, en('solicitudes/' + id).notaInterna, 'se conserva la solicitud completa');
+  assert.ok(bitacora().some((b) => b.accion === 'cerrar_solicitud' && b.objetivo === 'solicitudes/' + id && /pendiente/.test(b.detalle)));
+  assert.deepEqual(panel(), []);
+  assert.equal(en('miembros/' + uid).rol, 'exlaed', 'el rol no cambia');
+});
+
+test('resueltas 2: datos anteriores: apagado no cambia nada; la revisión en seco no escribe; encendido cierra en el barrido', () => {
+  cuentaActiva('uA', '200001', 'ana@example.com', 'exlaed');
+  pendiente(idDe('ana@example.com'), { nombre: 'Ana Prueba', clave: '200001', correo: 'ana@example.com', tipo: 'exlaed' });
+  ciclo();
+  assert.equal(en('solicitudes/' + idDe('ana@example.com')).estado, 'pendiente', 'sin la propiedad no se toca');
+  const antes = JSON.stringify([...db.entries()]), logs = [];
+  ctx.console = { log: (m) => logs.push(String(m)) };
+  vm.runInContext('revisarSolicitudesResueltas()', ctx);
+  assert.equal(JSON.stringify([...db.entries()]), antes, 'la revisión en seco no escribe');
+  assert.ok(logs.some((l) => /se cerrarían \(cuenta activa\): 1/.test(l)));
+  assert.ok(!logs.join('\n').includes('ana@example.com') && !logs.join('\n').includes('200001') && !logs.join('\n').includes('Ana'), 'sin datos personales en el registro');
+  cerrarActivo();
+  const cuentasAntes = copiaCuentas();
+  ciclo();
+  assert.equal(en('solicitudes/' + idDe('ana@example.com')).estado, 'cuenta_activa');
+  assert.equal(copiaCuentas(), cuentasAntes, 'cuentas, fichas, roles y padrón intactos');
+});
+
+test('resueltas 3: una solicitud legítima sin cuenta sigue pendiente y sin aviso', () => {
+  cerrarActivo();
+  pendiente('sinCuenta', { nombre: 'Nadie', clave: '999999', correo: 'nadie@example.com', tipo: 'alumno' });
+  ciclo();
+  assert.equal(en('solicitudes/sinCuenta').estado, 'pendiente');
+  assert.equal(en('solicitudes/sinCuenta').coincidencia, undefined);
+});
+
+test('resueltas 4: cuenta activa con otro rol: no se cierra ni cambia el rol; queda con aviso «otro_rol»', () => {
+  cerrarActivo();
+  cuentaActiva('uE', '100001', 'eva.prueba@udem.edu', 'alumno');
+  pendiente('cambioRol', { nombre: 'Eva Prueba', clave: '100001', correo: 'eva.prueba@udem.edu', tipo: 'exlaed' });
+  ciclo();
+  const s = en('solicitudes/cambioRol');
+  assert.equal(s.estado, 'pendiente'); assert.equal(s.coincidencia, 'otro_rol'); assert.match(s.coincidenciaDetalle, /cambia de rol/);
+  assert.equal(s.notaInterna, 'nota previa', 'no se pisa la nota de la administración');
+  assert.equal(en('miembros/uE').rol, 'alumno');
+});
+
+test('resueltas 5: misma clave con otro correo (posible suplantación o duplicado): sigue por decidir con aviso', () => {
+  cerrarActivo();
+  cuentaActiva('uE', '100001', 'eva.prueba@udem.edu', 'alumno');
+  pendiente(idDe('eva.prueba@udem.edu'), { nombre: 'Eva Prueba', clave: '100001', correo: 'eva.prueba@udem.edu', tipo: 'alumno' });
+  pendiente(idDe('otra@gmail.com'), { nombre: 'Eva Prueba', clave: '100001', correo: 'otra@gmail.com', tipo: 'alumno' });
+  ciclo();
+  assert.equal(en('solicitudes/' + idDe('eva.prueba@udem.edu')).estado, 'cuenta_activa', 'la que coincide en todo se cierra');
+  const otra = en('solicitudes/' + idDe('otra@gmail.com'));
+  assert.equal(otra.estado, 'pendiente'); assert.equal(otra.coincidencia, 'misma_clave');
+  assert.deepEqual(panel(), [idDe('otra@gmail.com')]);
+});
+
+test('resueltas 6: correo de una cuenta activa con otra clave: aviso «mismo_correo», sin cerrar', () => {
+  cerrarActivo();
+  cuentaActiva('uA', '200001', 'ana@example.com', 'exlaed');
+  pendiente('otraClave', { nombre: 'Ana', clave: '555555', correo: 'ana@example.com', tipo: 'exlaed' });
+  ciclo();
+  assert.equal(en('solicitudes/otraClave').estado, 'pendiente');
+  assert.equal(en('solicitudes/otraClave').coincidencia, 'mismo_correo');
+});
+
+test('resueltas 7: cuenta suspendida o invitada no cierra la solicitud', () => {
+  cerrarActivo();
+  cuentaActiva('uA', '200001', 'ana@example.com', 'exlaed', 'suspendida');
+  cuentaActiva('uE', '100001', 'eva.prueba@udem.edu', 'alumno', 'invitada');
+  cuentas.get('uE').disabled = false; cuentas.get('uE').passwordUpdatedAt = 0;
+  pendiente('s', { nombre: 'Ana', clave: '200001', correo: 'ana@example.com', tipo: 'exlaed' });
+  pendiente('e', { nombre: 'Eva', clave: '100001', correo: 'eva.prueba@udem.edu', tipo: 'alumno' });
+  ciclo();
+  assert.equal(en('solicitudes/s').estado, 'pendiente');
+  assert.equal(en('solicitudes/e').estado, 'pendiente');
+});
+
+test('resueltas 8: el estado persiste y no se repite: ciclos siguientes no reabren ni duplican la bitácora', () => {
+  cerrarActivo();
+  cuentaActiva('uA', '200001', 'ana@example.com', 'exlaed');
+  pendiente('a', { nombre: 'Ana', clave: '200001', correo: 'ana@example.com', tipo: 'exlaed' });
+  pendiente('x', { nombre: 'Ana', clave: '200001', correo: 'x@gmail.com', tipo: 'exlaed' });
+  ciclo();
+  const n = bitacora().length;
+  const pasaUnaHora = () => props.set('SOLICITUDES_RESUELTAS_ULTIMA', String(Date.now() - 61 * 60 * 1000));
+  pasaUnaHora(); ciclo(); pasaUnaHora(); ciclo();
+  assert.equal(en('solicitudes/a').estado, 'cuenta_activa');
+  assert.equal(bitacora().filter((b) => /cerrar_solicitud|relacionar_solicitud/.test(b.accion)).length, 2);
+  assert.equal(bitacora().length, n, 'sin registros repetidos');
+});
+
+test('resueltas 9: se puede deshacer; con la propiedad encendida se niega para no volver a cerrarlas', () => {
+  cerrarActivo();
+  cuentaActiva('uA', '200001', 'ana@example.com', 'exlaed');
+  db.set('solicitudes/r', { estado: 'en_revision', creado: new Date(0), nombre: 'Ana', clave: '200001', correo: 'ana@example.com', tipo: 'exlaed' });
+  ciclo();
+  assert.equal(en('solicitudes/r').estado, 'cuenta_activa');
+  ctx.console = { log: () => {} };
+  vm.runInContext('revertirSolicitudesResueltas()', ctx);
+  assert.equal(en('solicitudes/r').estado, 'cuenta_activa', 'encendida: no revierte');
+  props.set('CERRAR_SOLICITUDES_RESUELTAS', 'no');
+  vm.runInContext('revertirSolicitudesResueltas()', ctx);
+  assert.equal(en('solicitudes/r').estado, 'en_revision');
+  assert.ok(bitacora().some((b) => b.accion === 'reabrir_solicitud'));
+});
+
+test('resueltas 10: las solicitudes aprobadas, rechazadas o bloqueadas no se tocan (historial intacto)', () => {
+  cerrarActivo();
+  cuentaActiva('uA', '200001', 'ana@example.com', 'exlaed');
+  for (const [id, estado] of [['rz', 'rechazada'], ['bq', 'bloqueada'], ['ie', 'invitacion_enviada']]) {
+    db.set('solicitudes/' + id, { estado, creado: new Date(0), nombre: 'Ana', clave: '200001', correo: 'ana@example.com', tipo: 'exlaed' });
+  }
+  ciclo();
+  assert.equal(en('solicitudes/rz').estado, 'rechazada');
+  assert.equal(en('solicitudes/bq').estado, 'bloqueada');
+  assert.equal(en('solicitudes/ie').estado, 'invitacion_enviada', 'el barrido solo mira lo que está por decidir');
+});
+
+test('resueltas 11: el barrido corre cada hora, no en cada ciclo (cuida las lecturas del plan gratuito)', () => {
+  cerrarActivo();
+  ciclo();
+  cuentaActiva('uA', '200001', 'ana@example.com', 'exlaed');
+  pendiente('tarde', { nombre: 'Ana', clave: '200001', correo: 'ana@example.com', tipo: 'exlaed' });
+  ciclo();
+  assert.equal(en('solicitudes/tarde').estado, 'pendiente', 'dentro de la misma hora espera');
+  props.set('SOLICITUDES_RESUELTAS_ULTIMA', String(Date.now() - 61 * 60 * 1000));   // procesar() usa la hora real
+  ciclo();
+  assert.equal(en('solicitudes/tarde').estado, 'cuenta_activa');
+});

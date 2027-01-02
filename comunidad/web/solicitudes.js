@@ -1,6 +1,7 @@
 // Comunidad LAED · módulo mínimo de Solicitudes (Fase 3)
 // Solo para la administración (principal y auxiliar). Lista las solicitudes que el procesador no pudo
 // aprobar solas (estado «pendiente», «en_revision» o «info_solicitada») y permite aprobar, rechazar o bloquear.
+// Las que ya resolvió una cuenta activa de la misma persona las pasa el procesador a «cuenta_activa» y dejan de aparecer aquí.
 // Cada decisión se escribe en un solo lote junto con su registro en auditoria/{id}: las reglas lo exigen.
 // Al aprobar, el procesador crea la cuenta y manda la invitación en su siguiente ciclo (máximo 5 minutos).
 import { db, F, aviso } from './comun.js';
@@ -46,6 +47,8 @@ function tarjeta(doc) {
   li.querySelector('.s-nombre').textContent = d.nombre || '';
   li.querySelector('.s-estado').textContent = d.estado;
   li.querySelector('.s-meta').textContent = [TIPOS[d.tipo] || d.tipo, 'Clave ' + d.clave, d.correo, fecha(d.creado)].filter(Boolean).join(' · ');
+  // Aviso del procesador: ya hay una cuenta activa que coincide solo en parte (clave, correo o rol). Decide la administración.
+  if (d.coincidencia && d.coincidenciaDetalle) { const av = li.querySelector('.s-aviso'); av.textContent = d.coincidenciaDetalle; av.hidden = false; }
   const msg = li.querySelector('.s-msg'); msg.textContent = d.mensaje || 'Sin mensaje.'; if (!d.mensaje) msg.classList.add('s-vacio');
   if (d.notaInterna) li.querySelector('.s-nota').value = d.notaInterna;
   const rol = li.querySelector('.s-rol'); rol.value = TIPOS[d.tipo] ? d.tipo : 'alumno';
