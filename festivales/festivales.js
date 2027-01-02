@@ -602,7 +602,31 @@
 
   /* ── Programa: módulos del curso (festivales-curso.js) ── */
   var CURSO = window.LAEDFestivalesCurso || { modulos: [], intro: '' };
+  /* El programa del curso (festivales-curso.js) y los casos (festivales-casos.js) pesan ~260 KB y no se ven en la primera
+     pantalla: se descargan después de que la página terminó de cargar, o antes si la persona se acerca a esas secciones. */
+  var DIFERIDOS = null;
+  function cargarDiferidos() {
+    if (DIFERIDOS) return DIFERIDOS;
+    function uno(archivo) {
+      return new Promise(function (ok, mal) {
+        var sc = document.createElement('script'); sc.src = './' + archivo; sc.async = true;
+        sc.onload = ok; sc.onerror = function () { sc.remove(); mal(new Error(archivo)); };
+        document.body.appendChild(sc);
+      });
+    }
+    DIFERIDOS = Promise.all([uno('festivales-curso.js').then(function () { CURSO = window.LAEDFestivalesCurso || CURSO; pintarCurso(); }),
+      uno('festivales-casos.js').then(function () { CASOS = window.LAEDFestivalesCasos || CASOS; pintarCasos(); })])
+      .catch(function () {
+        DIFERIDOS = null;
+        ['fx-curso-etapas', 'fx-casos-lista'].forEach(function (id) {
+          var el = $(id); if (el && !el.querySelector('[data-modulo],[data-caso]')) el.innerHTML = '<p class="fx-vacio">No se pudo cargar esta sección. <button type="button" class="fx-btn fx-ghost" data-recargar-diferidos>Intentar de nuevo</button></p>';
+        });
+      });
+    return DIFERIDOS;
+  }
+  function cargando(id, texto) { var el = $(id); if (el) el.innerHTML = '<p class="fx-vacio" role="status">' + texto + '</p>'; }
   function pintarCurso() {
+    if (!CURSO.modulos.length) { cargando('fx-curso-etapas', 'Cargando el programa…'); return; }
     var m = CURSO.modulos, hechos = m.filter(function (x) { return E.curso.indexOf(x.id) >= 0; }).length, pct = m.length ? Math.round(hechos / m.length * 100) : 0;
     $('fx-curso-intro').textContent = CURSO.intro || '';
     $('fx-curso-pct').textContent = hechos + ' de ' + m.length + ' módulos · ' + pct + '%';
@@ -689,6 +713,7 @@
       '<span class="gr-nivel">' + esc(c.etiqueta) + '</span></div>';
   }
   function pintarCasos() {
+    if (!(CASOS.cortos || []).length && !(CASOS.trayectorias || []).length) { cargando('fx-casos-lista', 'Cargando los casos…'); cargando('fx-tray-lista', 'Cargando las trayectorias…'); return; }
     $('fx-casos-intro').textContent = CASOS.intro || ''; $('fx-tray-intro').textContent = CASOS.introTrayectorias || '';
     var tecs = []; (CASOS.cortos || []).forEach(function (c) { if (tecs.indexOf(c.grupo) < 0) tecs.push(c.grupo); });
     var ORDEN_T = ['2D', '3D', 'Stop motion', 'Híbrido']; tecs.sort(function (a, b) { return (ORDEN_T.indexOf(a) + 9) % 13 - (ORDEN_T.indexOf(b) + 9) % 13; });
@@ -1027,6 +1052,7 @@
       if (t.hasAttribute('data-ir-post')) { irAPostulacion(t.getAttribute('data-ir-post')); return; }
       if (t.hasAttribute('data-ficha')) { abrirFicha(+t.getAttribute('data-ficha'), t); return; }
       if (t.hasAttribute('data-cerrar')) { cerrarFicha(); return; }
+      if (t.hasAttribute('data-recargar-diferidos')) { cargarDiferidos(); return; }
       if (t.hasAttribute('data-modulo')) { abrirModulo(t.getAttribute('data-modulo'), t); return; }
       if (t.hasAttribute('data-cerrar-mod')) { $('fx-modulo').close(); return; }
       if (t.hasAttribute('data-accion-curso')) { accionCurso(t.getAttribute('data-accion-curso')); return; }
@@ -1208,6 +1234,14 @@
     var im = e.target; if (im.tagName !== 'IMG') return; var f = im.parentNode, cr = f.closest('.fx-perfil').querySelector('.fx-credito'); f.classList.add('vacia'); im.remove(); if (cr) cr.remove();
   }, true);
   subnav(); tabs(); puntos(); eventos(); pintarCasos();
+  (function () {   // arranque diferido del curso y los casos
+    var go = function () { cargarDiferidos(); };
+    if (document.readyState === 'complete') setTimeout(go, 200); else addEventListener('load', function () { setTimeout(go, 200); }, { once: true });
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting; })) { io.disconnect(); go(); } }, { rootMargin: '900px 0px' });
+      ['fx-curso-etapas', 'fx-casos-lista', 'fx-tray-lista'].forEach(function (id) { var el = $(id); if (el) io.observe(el); });
+    }
+  })();
   LAEDAuth.guard({
     titulo: 'Ruta de <span>festivales</span>',
     texto: 'Entra con tu cuenta de Comunidad LAED para consultar la guía de festivales, organizar las postulaciones de tus cortometrajes y armar tu ruta. Disponible para alumnos, ExLAED y profesores.',

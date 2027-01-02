@@ -21,6 +21,8 @@
   }
   function cargar(v) {
     if (v.dataset.cargado) return;
+    // Chrome y Firefox anteriores a la versión 120 no respetan media en <source>: se quita la versión para celular si no corresponde
+    [].forEach.call(v.querySelectorAll('source[media]'), function (s) { if (window.matchMedia && !matchMedia(s.getAttribute('media')).matches) s.remove(); });
     v.dataset.cargado = '1'; v.preload = 'auto'; v.load();
   }
   vs.forEach(function (v) {
