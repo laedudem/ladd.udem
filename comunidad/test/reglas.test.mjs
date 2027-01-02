@@ -26,6 +26,7 @@ const M = {
   profesor2:  { clave: 'P30004', rol: 'profesor', estado: 'activa' },
   auxiliar:   { clave: 'P30002', rol: 'profesor', estado: 'activa', admin: 'auxiliar' },
   principal:  { clave: 'P30003', rol: 'profesor', estado: 'activa', admin: 'principal' },
+  profInvitado: { clave: 'P30009', rol: 'profesor', estado: 'invitada' },
 };
 const PADRON = {
   '200001': { clave: '200001', nombre: 'Ana Prueba', rol: 'exlaed', correo: 'ana@example.com', generacion: 2019, estado: 'activo', origen: 'carga' },
@@ -69,6 +70,8 @@ beforeEach(async () => {
     await d.doc('auditoria/viejo').set({ accion: 'reactivar', actor: 'principal', objetivo: 'alumno' });
     await d.doc('catalogos/referencias').set({ audiencia: ['alumno', 'exlaed', 'profesor'], version: 1, datos: '{}' });
     await d.doc('catalogos/solo-profes').set({ audiencia: ['profesor'], version: 1, datos: '{}' });
+    await d.doc('catalogos/guia-game-design').set({ audiencia: ['profesor'], version: 1, datos: '{}' });
+    await d.doc('catalogos/referencias-game-design').set({ audiencia: ['profesor'], version: 1, datos: '{}' });
     // Semestre de prácticas en curso: «profesor» es el responsable; «profesor2» no.
     await d.doc('periodos/PR27').set({ nombre: 'Primavera 2027', responsable: 'profesor', ultimaAsignacion: 'asinicial00' });
     await d.doc('periodos/PR27/asignaciones/asinicial00').set({ uid: 'profesor', anterior: '', asignado: new Date(), asignadoPor: 'principal' });
@@ -302,6 +305,26 @@ test('catálogos · alumnos y profesores leen las vacantes de prácticas; un ExL
   await assertFails(db('exlaed').doc('catalogos/practicas-vacantes').get());
 });
 test('catálogos · un visitante sin sesión no lo lee', () => assertFails(db().doc('catalogos/referencias').get()));
+// Sistema Integral de Game Design (solo profesores, 2 ene 2027)
+for (const cat of ['guia-game-design', 'referencias-game-design']) {
+  test(`game design · ${cat}: un profesor activo lo lee`, () => assertSucceeds(db('profesor').doc('catalogos/' + cat).get()));
+  test(`game design · ${cat}: la administración auxiliar y la principal lo leen`, async () => {
+    await assertSucceeds(db('auxiliar').doc('catalogos/' + cat).get());
+    await assertSucceeds(db('principal').doc('catalogos/' + cat).get());
+  });
+  test(`game design · ${cat}: alumno, ExLAED, suspendido y sin sesión no lo leen`, async () => {
+    await assertFails(db('alumno').doc('catalogos/' + cat).get());
+    await assertFails(db('exlaed').doc('catalogos/' + cat).get());
+    await assertFails(db('suspendido').doc('catalogos/' + cat).get());
+    await assertFails(db().doc('catalogos/' + cat).get());
+  });
+  test(`game design · ${cat}: un profesor que no ha activado su cuenta no lo lee`, () => assertFails(db('profInvitado').doc('catalogos/' + cat).get()));
+  test(`game design · ${cat}: nadie lo escribe desde la página`, async () => {
+    await assertFails(db('profesor').doc('catalogos/' + cat).set({ audiencia: ['alumno'], datos: '{}' }));
+    await assertFails(db('principal').doc('catalogos/' + cat).set({ audiencia: ['alumno'], datos: '{}' }));
+  });
+}
+test('game design · un profesor no puede listar los catálogos', () => assertFails(db('profesor').collection('catalogos').get()));
 test('catálogos · nadie los lista salvo la administración', async () => {
   await assertFails(db('alumno').collection('catalogos').get());
   await assertSucceeds(db('auxiliar').collection('catalogos').get());
